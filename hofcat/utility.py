@@ -1,18 +1,19 @@
 from string import ascii_lowercase, ascii_uppercase
-
 import numpy as np
 import spglib as spg
-
 from ase import Atoms as aseAtoms
 from .atom import Atom
+
 
 class Atoms(aseAtoms):
     @property
     def basis(self):
         return self.get_scaled_positions()
 
+
 def atom_to_spos(atom, basis):
     return np.add(atom.offset, basis[atom.site])
+
 
 def spos_to_atom(spos, basis, tol=1e-4):
     for i, base in enumerate(basis):
@@ -25,16 +26,6 @@ def spos_to_atom(spos, basis, tol=1e-4):
             return Atom(site, offset)
     assert False, spos
 
-#def get_prim(prototype_structure, symprec):
-#    spg_cell = (prototype_structure.cell,
-#                prototype_structure.get_scaled_positions(),
-#                prototype_structure.numbers)
-#    if symprec is None:
-#        prim = spg.standardize_cell(spg_cell, to_primitive=True)
-#    else:
-#        prim = spg.standardize_cell(spg_cell, to_primitive=True, symprec=symprec)
-#    prim = Atoms(cell=prim[0], scaled_positions=prim[1].round(8)%1, numbers=prim[2], pbc=True)
-#    return Atoms(prim)
 
 def symmetrize_fc(fc, tol=1e-10):
     """ Makes a symbolic symmetrization of a fc """
@@ -60,21 +51,26 @@ def symmetrize_fc(fc, tol=1e-10):
 def align_super_cell(sc, target, symprec=None):
 
     if symprec is None:
-        spg_cell = spg.standardize_cell(sc, to_primitive=True, no_idealize=True)
+        spg_cell = spg.standardize_cell(sc, to_primitive=True,
+                                        no_idealize=True)
     else:
-        spg_cell = spg.standardize_cell(sc, to_primitive=True, no_idealize=True, symprec=symprec)
-    sc_prim = Atoms(cell=spg_cell[0], scaled_positions=spg_cell[1].round(8)%1, numbers=spg_cell[2], pbc=True)
+        spg_cell = spg.standardize_cell(sc, to_primitive=True,
+                                        no_idealize=True, symprec=symprec)
+    sc_prim = Atoms(cell=spg_cell[0],
+                    scaled_positions=spg_cell[1].round(8) % 1,
+                    numbers=spg_cell[2], pbc=True)
     R = np.dot(target.cell.T, np.linalg.inv(sc_prim.cell.T))
-    assert abs(abs(np.linalg.det(R)) - 1) < 0.001 
-
+    assert abs(abs(np.linalg.det(R)) - 1) < 0.001
     sc_spos_0 = sc_prim.basis[0]
     for target_spos in target.basis:
         T = np.subtract(target_spos, sc_spos_0)
         for i, sc_prim_spos in enumerate(sc_prim.basis):
             new_sc_prim_spos = np.add(target_spos, T)
             new_sc_prim_spos = np.round(new_sc_prim_spos, decimals=8) % 1
-            for target_spos, target_number in zip(target.basis, target.numbers):
-                if (sc_prim.numbers[i] == target_number) and np.linalg.norm(new_sc_prim_spos - target_spos) < 0.001:
+            for target_spos, target_number in zip(target.basis,
+                                                  target.numbers):
+                if (sc_prim.numbers[i] == target_number) and \
+                        np.linalg.norm(new_sc_prim_spos - target_spos) < 0.001:
                     break
             else:
                 break
@@ -82,7 +78,6 @@ def align_super_cell(sc, target, symprec=None):
             break
     else:
         raise Exception('Found no translation')
-    
     aligned_sc = Atoms(sc.copy())
     aligned_sc.pbc = False
     aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T
