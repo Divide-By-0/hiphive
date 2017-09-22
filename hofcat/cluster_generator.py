@@ -4,6 +4,7 @@ import numpy as np
 from ase.neighborlist import NeighborList
 import itertools
 
+
 def generate_clusters(prim, atom_list, cutoffs, multiplicity=True):
 
     print('Creating neighbor matrices...', flush=True)
@@ -26,7 +27,8 @@ def generate_clusters(prim, atom_list, cutoffs, multiplicity=True):
     nPrim = len(prim)
     for order in cutoffs.keys():
         if multiplicity:
-            iterator = itertools.combinations_with_replacement(range(nAtoms), order)
+            iterator = itertools.combinations_with_replacement(range(nAtoms),
+                                                               order)
         else:
             iterator = itertools.combinations(range(nAtoms), order)
         for tup in iterator:
