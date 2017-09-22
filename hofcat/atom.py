@@ -5,9 +5,11 @@ class Atom(list):
     """
     Atom struct
 
-    An atom struct object collects the information about the position of an atom
-    in site/offset form. I.e. [site, offset_x, offset_y, offset_z]. This is
-    relative to some primitive cell object.
+    An atom struct object collects the information about the position of an
+    atom in site/offset form. I.e. [site, offset_x, offset_y, offset_z]. This
+    is relative to some primitive cell object.
+
+    Checks that input is integers. Have no reference to e.g. AtomList.
 
     Example::
 
@@ -29,10 +31,11 @@ class Atom(list):
         else:
             raise TypeError
 
-        assert isinstance(site, numbers.Integral), 'site must be integral type'
-        assert isinstance(offset_x, numbers.Integral)
-        assert isinstance(offset_y, numbers.Integral)
-        assert isinstance(offset_z, numbers.Integral)
+        integral_error_text = 'site must be integral type'
+        assert isinstance(site, numbers.Integral), integral_error_text
+        assert isinstance(offset_x, numbers.Integral), integral_error_text
+        assert isinstance(offset_y, numbers.Integral), integral_error_text
+        assert isinstance(offset_z, numbers.Integral), integral_error_text
         super().__init__([site, offset_x, offset_y, offset_z])
 
     @property
