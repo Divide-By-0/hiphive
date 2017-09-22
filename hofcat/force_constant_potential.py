@@ -1,10 +1,8 @@
 import numpy as np
 import itertools as it
 import spglib as spg
-from scipy.linalg import lu, eig
-
+from scipy.linalg import lu
 from ase.neighborlist import NeighborList
-
 from .utility import Atoms
 from .atom_list import AtomList
 from .atom import Atom
@@ -14,16 +12,14 @@ from .eigentensor_symmetrizer import symmetrize_tensor
 
 
 class ForceConstantPotential:
-
     def __init__(self, prototype_structure, cutoffs, symprec=1e-5):
         print('Creating fcp...', flush=True)
-
         self.symprec = symprec
-
         self.prototype_structure = prototype_structure
         self.atom_list = AtomList()
         self.cluster_list = None
-        self.cutoffs = {order + 2: cutoff for order, cutoff in enumerate(cutoffs)}
+        self.cutoffs = {order + 2: cutoff for order, cutoff in
+                        enumerate(cutoffs)}
         self.rotation_matrices = []
         self.translation_vectors = []
         self.permutations = []
@@ -32,7 +28,6 @@ class ForceConstantPotential:
         self.hyper_vectors = []
         self.hyper_parameters = []
         self.parameter_mapping = None
-
         self._build()
 
     def get_eigentensors(self, cluster, return_orbit_index=False):
@@ -47,17 +42,19 @@ class ForceConstantPotential:
                 return np.zeros((3,) * order), None
             else:
                 return np.zeros((3,) * order)
-
         for orbit_index, orbit in enumerate(self.orbits):
             for orientation_family in orbit.orientation_families:
                 try:
-                    of_index = orientation_family.cluster_indices.index(sorted_cluster_index)
+                    of_index = orientation_family.cluster_indices.index(
+                        sorted_cluster_index)
                 except ValueError:
                     continue
                 ets = []
                 R = self.rotation_matrices[orientation_family.symmetry_index]
-                R_inv = np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R), np.linalg.inv(self.prim.cell.T)))
-                p = self.permutations[orientation_family.permutation_indices[of_index]]
+                R_inv = np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R),
+                                             np.linalg.inv(self.prim.cell.T)))
+                p = self.permutations[orientation_family.
+                                      permutation_indices[of_index]]
                 for et in orbit.eigentensors:
                     tensor_list = [et, list(range(order))]
                     for i in range(order):
@@ -84,15 +81,21 @@ class ForceConstantPotential:
                 self.permutations.append(list(perm))
 
         print('Finding primitive cell...', flush=True)
-        spgPrim = spg.standardize_cell(self.prototype_structure, no_idealize=True, to_primitive=True, symprec=self.symprec)
+        spgPrim = spg.standardize_cell(self.prototype_structure,
+                                       no_idealize=True, to_primitive=True,
+                                       symprec=self.symprec)
 
-        self.prim = Atoms(cell=spgPrim[0], scaled_positions=spgPrim[1].round(8)%1, numbers=spgPrim[2], pbc=True)
+        self.prim = Atoms(cell=spgPrim[0],
+                          scaled_positions=spgPrim[1].round(8) % 1,
+                          numbers=spgPrim[2], pbc=True)
 
         for i in range(len(self.prim)):
             self.atom_list.append(Atom(i, [0, 0, 0]))
 
-        print('Finding neighbors...',flush=True)
-        nl = NeighborList(cutoffs=[max(self.cutoffs.values()) / 2] * len(self.prim), skin=0, self_interaction=True, bothways=True)
+        print('Finding neighbors...', flush=True)
+        nl = NeighborList(
+                cutoffs=[max(self.cutoffs.values()) / 2] * len(self.prim),
+                skin=0, self_interaction=True, bothways=True)
         nl.build(self.prim)
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
@@ -100,29 +103,28 @@ class ForceConstantPotential:
                 if atom not in self.atom_list:
                     self.atom_list.append(atom)
 
-        self.cluster_list = generate_clusters(self.prim, self.atom_list, self.cutoffs)
-        
+        self.cluster_list = generate_clusters(self.prim, self.atom_list,
+                                              self.cutoffs)
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
         self.rotation_matrices = symmetries['rotations']
         self.translation_vectors = symmetries['translations'] % 1
-        
         self.orbits = categorize_clusters(self.cluster_list,
                                           self.atom_list,
                                           self.rotation_matrices,
                                           self.translation_vectors,
                                           self.permutations,
                                           self.prim)
-        
         print('Finding eigentensors...', flush=True)
         orbits_to_drop = []
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index ,'/', len(self.orbits), end='\r',flush=True)
+            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
                 R_list.append(self.rotation_matrices[eigensymmetry[0]])
                 p_list.append(self.permutations[eigensymmetry[1]])
-            ets = symmetrize_tensor(R_list, p_list, self.prim.cell, self.cluster_list[orbit.prototype_index])
+            ets = symmetrize_tensor(R_list, p_list, self.prim.cell,
+                                    self.cluster_list[orbit.prototype_index])
             orbit.eigentensors = ets
             if not np.any(ets[0]):
                 orbits_to_drop.append(orbit_index)
@@ -130,20 +132,23 @@ class ForceConstantPotential:
         reduced_orbits = []
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
-                print('Dropping orbit',i,self.cluster_list[self.orbits[i].prototype_index], flush=True)
+                print('Dropping orbit', i,
+                      self.cluster_list[self.orbits[i].prototype_index],
+                      flush=True)
             else:
                 reduced_orbits.append(self.orbits[i])
         self.orbits = reduced_orbits
 
     def get_sum_rule_constraint_matrix(self):
-        print('Precomputing eigentensors...',flush=True)
+        print('Precomputing eigentensors...', flush=True)
         lookup = {}
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index,'/',len(self.orbits),end='\r',flush=True)
+            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
             order = orbit.order
             for of in orbit.orientation_families:
                 R = self.rotation_matrices[of.symmetry_index]
-                R = np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R), np.linalg.inv(self.prim.cell.T)))
+                R = np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R),
+                                         np.linalg.inv(self.prim.cell.T)))
                 ets = []
                 for et in orbit.eigentensors:
                     fc = et.copy()
@@ -151,11 +156,13 @@ class ForceConstantPotential:
                         fc = np.tensordot(fc, R, axes=((0,), (0,)))
                     ets.append(fc)
                 of.eigentensors = ets
-                for cluster_index, perm_index in zip(of.cluster_indices, of.permutation_indices):
+                for cluster_index, perm_index in zip(of.cluster_indices,
+                                                     of.permutation_indices):
                     cluster = self.cluster_list[cluster_index]
                     perm = self.permutations[perm_index]
-                    lookup[tuple(cluster)] = [et.transpose(perm) for et in of.eigentensors], orbit_index
-        
+                    lookup[tuple(cluster)] = [et.transpose(perm) for et in
+                                              of.eigentensors], orbit_index
+
         print('Finding hyper parameters...', flush=True)
         params = {}
         nParams = 0
@@ -167,7 +174,8 @@ class ForceConstantPotential:
         self.parameter_mapping = params
         M = np.zeros((nParams, nParams))
         for cluster_index, cluster in enumerate(self.cluster_list):
-            print(cluster_index,'/',len(self.cluster_list),end='\r',flush=True)
+            print(cluster_index, '/', len(self.cluster_list), end='\r',
+                  flush=True)
             M_tmp = np.zeros((3**len(cluster), nParams))
             cluster = cluster.copy()
             for i in range(len(self.atom_list)):
@@ -179,9 +187,8 @@ class ForceConstantPotential:
                 inv_argsort = np.argsort(np.argsort(cluster))
                 ets = [et.transpose(inv_argsort) for et in ets]
                 for et, col in zip(ets, params[orbit_index]):
-                    M_tmp[:,col] += et.flatten()
+                    M_tmp[:, col] += et.flatten()
             M = np.vstack((M, M_tmp)).round(12)
             _, M = lu(M, permute_l=True)
         self.sum_rule_constraint_matrix = M
         return M
-
