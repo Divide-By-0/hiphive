@@ -8,11 +8,17 @@ class FCCalc:
         self.orbits = []
         for orbit in fcm.orbits:
             new_orbit = {}
-            cluster = fcm.cluster_list[orbit.orientation_families[0].cluster_indices[0]]
-            perm = fcm.permutations[orbit.orientation_families[0].permutation_indices[0]]
-            _, new_orbit['positions'], new_orbit['counts'] = np.unique(np.array(cluster)[np.argsort(perm)], return_index=True, return_counts=True)
-            new_orbit['prefactor'] = -1/np.prod([math.factorial(c) for c in new_orbit['counts']])
-            new_orbit['order'] = len(cluster)
+            cluster = fcm.cluster_list[orbit.prototype_index]
+            perm = fcm.permutations[orbit.orientation_families[0].
+                                    permutation_indices[0]]
+            inv_perm = np.argsort(perm)
+            _, pos, counts = np.unique(np.array(cluster)[inv_perm],
+                                       return_index=True, return_counts=True)
+            new_orbit['positions'] = pos
+            new_orbit['counts'] = counts
+            prefactor = -1/np.prod(list(map(math.factorial, counts)))
+            new_orbit['prefactor'] = prefactor
+            new_orbit['order'] = orbit.order
             new_orbit['orientation_families'] = []
             new_orbit['parameters'] = orbit.parameters
             for of in orbit.orientation_families:
@@ -20,13 +26,17 @@ class FCCalc:
                 new_orientation_family['eigentensors'] = of.eigentensors
                 new_orientation_family['force_constant'] = None
                 new_orientation_family['clusters'] = []
-                for cluster_index, perm_index in zip(of.cluster_indices, of.permutation_indices):
+                for cluster_index, perm_index in zip(of.cluster_indices,
+                                                     of.permutation_indices):
                     cluster = fcm.cluster_list[cluster_index]
                     perm = fcm.permutations[perm_index]
-                    new_orientation_family['clusters'].append(np.array(cluster)[np.argsort(perm)])
-                new_orbit['orientation_families'].append(new_orientation_family)
+                    new_cluster = np.array(cluster)[np.argsort(perm)]
+                    new_orientation_family['clusters'].append(new_cluster)
+                new_orbit['orientation_families'].append(
+                        new_orientation_family)
             self.orbits.append(new_orbit)
         self.set_parameters(fcm.parameters)
+
     def set_parameters(self, parameters):
         self.parameters = parameters
         i = 0
@@ -39,11 +49,14 @@ class FCCalc:
                 for et, a in zip(of['eigentensors'], orbit['parameters']):
                     fc += et * a
                 of['force_constant'] = fc
+
     def calc_forces(self, displacements):
-        rotated_displacements = np.dot(self.alignment_rotation, displacements.T).T
+        rotated_displacements = np.dot(self.alignment_rotation,
+                                       displacements.T).T
         F = np.zeros(displacements.shape)
         for orbit in self.orbits:
-            if not np.any(orbit['orientation_families'][0]['force_constant']): continue
+            if np.allclose(orbit['parameters'], 0):
+                continue
             positions = orbit['positions']
             counts = orbit['counts']
             prefactor = orbit['prefactor']
@@ -57,9 +70,13 @@ class FCCalc:
                         tensors[0] = fc
                         tensor_enum = 2
                         for i in range(order):
-                            if i==pos: continue
-                            tensors[tensor_enum] = displacements[cluster[i]]
+                            if i == pos:
+                                continue
+                            tensors[tensor_enum] = \
+                                rotated_displacements[cluster[i]]
                             tensors[tensor_enum + 1] = [i]
                             tensor_enum += 2
-                        F[cluster[pos],:] += prefactor * count * np.einsum(*tensors)
+                        F[cluster[pos], :] += (prefactor
+                                               * count
+                                               * np.einsum(*tensors))
         return np.dot(np.linalg.inv(self.alignment_rotation), F.T).T
