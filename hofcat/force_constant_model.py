@@ -14,7 +14,7 @@ from .cluster_list import ClusterList
 class ForceConstantModel:
     """ForceConstantModel class """
     def __init__(self, atoms, fcp):
-        print('Creting fcm...', flush=True)
+        print('Creating fcm...', flush=True)
         self.fcp = fcp
         self.cutoffs = fcp.cutoffs
         self.rotation_matrices = fcp.rotation_matrices
