@@ -2,7 +2,7 @@ import math
 import numpy as np
 
 
-class FCCalc:
+class FCMCalculator:
     def __init__(self, fcm):
         self.alignment_rotation = fcm.alignment_rotation
         self.orbits = []

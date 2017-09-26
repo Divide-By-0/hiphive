@@ -4,10 +4,10 @@ Force constant model
 import numpy as np
 
 from .atom_list import AtomList
-from .atom import Atom
+from .atoms import Atom
 from .orbit import Orbit
 from .orientation_family import OrientationFamily
-from .utility import atom_to_spos, spos_to_atom, Atoms, align_super_cell
+from .atoms import atom_to_spos, spos_to_atom, Atoms, align_super_cell
 from .cluster_list import ClusterList
 
 
