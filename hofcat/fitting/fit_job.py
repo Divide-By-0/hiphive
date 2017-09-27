@@ -5,7 +5,7 @@ from fcm.force_constant_model import ForceConstantModel as FCM
 length_unit = 0.20  # normalization constant
 
 
-class FitWrapper:
+class FitJob:
 
     def __init__(self, fcp, atoms_list=[]):
         self._fcp = fcp
