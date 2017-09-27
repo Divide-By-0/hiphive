@@ -35,8 +35,8 @@ def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10):
     ----------
     a : array
         Lasso parameters for optimal alpha
-    alphas : array
-        alpha values
+    alpha_min : float
+        alpha value that minimizes mae for test set
     mae_path : array
         mean absolute error for each alpha value
 
@@ -65,7 +65,7 @@ def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10):
     lasso.warm_start = False
     lasso.alpha = alpha_min
     lasso.fit(X, y)
-    return lasso.coef_, alphas, MAE_path
+    return lasso.coef_, alpha_min, MAE_path
 
 
 def fit_bayesian_ridge(X, y):
