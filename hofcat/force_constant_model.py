@@ -36,7 +36,6 @@ class ForceConstantModel:
         for spos in sc.basis:
             self.atom_list.append(spos_to_atom(spos, self.fcp.prim.basis))
         self._brush()
-        self._precompute_eigentensors()
 
     @property
     def parameters(self):
@@ -108,22 +107,6 @@ class ForceConstantModel:
                 new_orbit.orientation_families.append(new_orientation_family)
             self.orbits.append(new_orbit)
 
-    def _precompute_eigentensors(self):
-        for orbit in self.orbits:
-            order = orbit.order
-            for of in orbit.orientation_families:
-                R = self.rotation_matrices[of.symmetry_index]
-                R = np.linalg.inv(np.dot(np.dot(self.fcp.prim.cell.T, R),
-                                  np.linalg.inv(self.fcp.prim.cell.T)))
-                ets = []
-                for et in orbit.eigentensors:
-                    tensors = [et, list(range(order))]
-                    for i in range(order):
-                        tensors.append(R)
-                        tensors.append([i, i + order])
-                    fc = np.einsum(*tensors)
-                    ets.append(fc)
-                of.eigentensors = ets
 
     def get_all_fcs(self):
         R_cart = []
