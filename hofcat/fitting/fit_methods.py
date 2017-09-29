@@ -14,7 +14,7 @@ from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
 from sklearn.model_selection import KFold
 
 
-def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10):
+def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10, max_iter=500, verbose=False):
     """ Wrapper to sklearns lasso.
 
     Alpha parameter is optimized via grid search and test score is computed
@@ -43,11 +43,13 @@ def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10):
     """
 
     # Alpha grid search
-    lasso = Lasso(warm_start=False, max_iter=2000)
+    lasso = Lasso(max_iter=max_iter)
     kf = KFold(n_splits=fold, shuffle=False)
 
     MAE_path = []
-    for alpha in alphas:
+    for i, alpha in enumerate(alphas):
+        if verbose:
+            print('Alpha Search: %d / %d' % (i, len(alphas)), end='\r', flush=True)
         lasso.alpha = alpha
         cv_fold = []
         for train, test in kf.split(X):
@@ -57,12 +59,13 @@ def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10):
             MAE = np.mean(np.abs(y_test - np.dot(X_test, lasso.coef_)))
             cv_fold.append(MAE)
         MAE_path.append(np.mean(cv_fold))
-        print(alpha, lasso.n_iter_)
     MAE_path = np.array(MAE_path)
     alpha_min = alphas[np.argmin(MAE_path)]
 
+    if verbose:
+        print('')
+
     # Make final fit
-    lasso.warm_start = False
     lasso.alpha = alpha_min
     lasso.fit(X, y)
     return lasso.coef_, alpha_min, MAE_path
@@ -81,7 +84,7 @@ def fit_bayesian_ridge(X, y):
     Returns
     ----------
     a : array
-        Bayesian Ridge for optimal alpha
+        Bayesian Ridge optimal alpha
 
     """
     bayesian_ridge = BayesianRidge()
@@ -102,7 +105,7 @@ def fit_ardr(X, y):
     Returns
     ----------
     a : array
-        Bayesian Ridge for optimal alpha
+        ARDR optimal alpha
 
     """
     ardr = ARDRegression()
