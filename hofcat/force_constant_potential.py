@@ -163,21 +163,21 @@ class ForceConstantPotential:
 
     def get_sum_rule_constraint_matrix(self):
         print('Precomputing eigentensors...', flush=True)
+        R_cart = []
+        for R in self.rotation_matrices:
+            R_cart.append(np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R),
+                                        np.linalg.inv(self.prim.cell.T))))
         lookup = {}
         for orbit_index, orbit in enumerate(self.orbits):
             print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
-            order = orbit.order
             for of in orbit.orientation_families:
-                R = self.rotation_matrices[of.symmetry_index]
-                R = np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R),
-                                         np.linalg.inv(self.prim.cell.T)))
-                ets = []
+                R = R_cart[of.symmetry_index]
+                of.eigentensors = []
                 for et in orbit.eigentensors:
-                    fc = et.copy()
-                    for i in range(order):
-                        fc = np.tensordot(fc, R, axes=((0,), (0,)))
-                    ets.append(fc)
-                of.eigentensors = ets
+                    for i in range(orbit.order):
+                        rotated_et = np.tensordot(rotated_et, R,
+                                                  axes=((0,), (0,)))
+                    of.eigentensors.append(rotated_et)
                 for cluster_index, perm_index in zip(of.cluster_indices,
                                                      of.permutation_indices):
                     cluster = self.cluster_list[cluster_index]
