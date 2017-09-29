@@ -1,14 +1,17 @@
 import numpy as np
+from ase import Atoms
+from ase.data import chemical_symbols
 from ase.geometry import find_mic
 
 
-def read_fc_dump(filename):
+def read_forcedisp_dump(filename):
     """ Parse lammps dump file with the following headers
 
     Format should be as following
     ITEM: ATOMS id type xu yu zu dx dy dz fx fy fz
 
     TODO: only cubic cells are supported
+          always assumes pbc True
           only reads single snapshots
     """
 
@@ -36,13 +39,19 @@ def read_fc_dump(filename):
         raise IOError('Could not read cell')
 
     data = np.loadtxt(filename, skiprows=i+1)
+    types = data[:, col_inds['type']].astype(int)
+    symbols = [chemical_symbols[number] for number in types]
     positions = np.stack((data[:, col_inds['xu']], data[:, col_inds['yu']],
                           data[:, col_inds['zu']]), axis=1)
     displacements = np.stack((data[:, col_inds['dx']], data[:, col_inds['dy']],
                              data[:, col_inds['dz']]), axis=1)
     forces = np.stack((data[:, col_inds['fx']], data[:, col_inds['fy']],
                        data[:, col_inds['fz']]), axis=1)
-    return cell, positions, displacements, forces
+
+    atoms = Atoms(cell=cell, positions=positions, pbc=True, symbols=symbols)
+    atoms.new_array('forces', forces)
+    atoms.new_array('displacements', displacements)
+    return atoms
 
 
 def write_lammps_dump_with_disp_forces(atoms, file_name, ideal_positions):
