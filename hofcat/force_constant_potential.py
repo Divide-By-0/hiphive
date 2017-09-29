@@ -173,7 +173,12 @@ class ForceConstantPotential:
                 nParams += 1
         self.parameter_mapping = params
         M = np.zeros((nParams, nParams))
+        old_cluster = []
         for cluster_index, cluster in enumerate(self.cluster_list):
+            if old_cluster[:-1] == cluster[:-1]:
+                continue
+            else:
+                old_cluster = cluster
             print(cluster_index, '/', len(self.cluster_list), end='\r',
                   flush=True)
             M_tmp = np.zeros((3**len(cluster), nParams))
@@ -189,6 +194,6 @@ class ForceConstantPotential:
                 for et, col in zip(ets, params[orbit_index]):
                     M_tmp[:, col] += et.flatten()
             M = np.vstack((M, M_tmp)).round(12)
-            _, M = lu(M, permute_l=True)
+            M = lu(M, permute_l=True)[1]
         self.sum_rule_constraint_matrix = M
         return M
