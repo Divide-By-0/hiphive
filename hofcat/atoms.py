@@ -1,8 +1,53 @@
-from string import ascii_lowercase, ascii_uppercase
 import numpy as np
-import spglib as spg
+import numbers
 from ase import Atoms as aseAtoms
-from .atom import Atom
+import spglib as spg
+
+
+class Atom(list):
+    """
+    Atom struct
+
+    An atom struct object collects the information about the position of an
+    atom in site/offset form. I.e. [site, offset_x, offset_y, offset_z]. This
+    is relative to some primitive cell object.
+
+    Checks that input is integers. Have no reference to e.g. AtomList.
+
+    Example::
+
+        atom = Atom(1, 0, 0, 3)
+        atom = Atom(1, [0,0,3])
+
+    """
+    def __init__(self, *args):
+        if len(args) == 2:
+            site = args[0]
+            offset_x = args[1][0]
+            offset_y = args[1][1]
+            offset_z = args[1][2]
+        elif len(args) == 4:
+            site = args[0]
+            offset_x = args[1]
+            offset_y = args[2]
+            offset_z = args[3]
+        else:
+            raise TypeError
+
+        integral_error_text = 'site must be integral type'
+        assert isinstance(site, numbers.Integral), integral_error_text
+        assert isinstance(offset_x, numbers.Integral), integral_error_text
+        assert isinstance(offset_y, numbers.Integral), integral_error_text
+        assert isinstance(offset_z, numbers.Integral), integral_error_text
+        super().__init__([site, offset_x, offset_y, offset_z])
+
+    @property
+    def site(self):
+        return self[0]
+
+    @property
+    def offset(self):
+        return self[1:]
 
 
 class Atoms(aseAtoms):
@@ -25,27 +70,6 @@ def spos_to_atom(spos, basis, tol=1e-4):
             assert np.linalg.norm(spos - np.add(offset, basis[site])) < tol
             return Atom(site, offset)
     assert False, spos
-
-
-def symmetrize_fc(fc, tol=1e-10):
-    """ Makes a symbolic symmetrization of a fc """
-
-    fc_int = np.round(fc/tol).astype(int)
-
-    fc_chars = np.empty(fc_int.shape, dtype=object).flatten()
-    all_chars = ascii_lowercase + ascii_uppercase
-    lookup_chars = {}
-    for i, val in enumerate(fc_int.flatten()):
-        if val == 0:
-            fc_chars[i] = 0
-        elif val in lookup_chars.keys():
-            fc_chars[i] = lookup_chars[val]
-        elif -val in lookup_chars.keys():
-            fc_chars[i] = '-%s' % lookup_chars[-val]
-        else:
-            lookup_chars[val] = all_chars[len(lookup_chars.keys())]
-            fc_chars[i] = lookup_chars[val]
-    return fc_chars.reshape(fc_int.shape)
 
 
 def align_super_cell(sc, target, symprec=None):

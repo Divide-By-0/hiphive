@@ -1,9 +1,8 @@
 from .atom_list import AtomList
-from .atom import Atom
+from .atoms import Atom, atom_to_spos, spos_to_atom
 from .orbit import Orbit
 from .orientation_family import OrientationFamily
 import numpy as np
-from .utility import atom_to_spos, spos_to_atom
 
 
 def categorize_clusters(cluster_list, atom_list, rotation_matrices,

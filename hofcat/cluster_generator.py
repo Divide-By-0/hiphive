@@ -1,5 +1,5 @@
 from .cluster_list import ClusterList
-from .utility import atom_to_spos, Atoms
+from .atoms import atom_to_spos, Atoms
 import numpy as np
 from ase.neighborlist import NeighborList
 import itertools
