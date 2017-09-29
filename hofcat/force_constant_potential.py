@@ -85,6 +85,12 @@ class ForceConstantPotential:
                                        no_idealize=True, to_primitive=True,
                                        symprec=self.symprec)
 
+        if np.any(spgPrim[1] > 0.9):
+            print('Warning! Found basis close to 1')
+            print(spgPrim[1])
+            print('Wrapping to:')
+            print(spgPrim[1].round(8) % 1)
+
         self.prim = Atoms(cell=spgPrim[0],
                           scaled_positions=spgPrim[1].round(8) % 1,
                           numbers=spgPrim[2], pbc=True)
