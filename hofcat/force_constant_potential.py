@@ -110,7 +110,7 @@ class ForceConstantPotential:
                     self.atom_list.append(atom)
 
         nl = NeighborList(
-                cutoffs=[max(self.cutoffs.values()) / 2 + 0.1] \
+                cutoffs=[(max(self.cutoffs.values()) + 0.1) / 2] \
                 * len(self.prim), skin=0, self_interaction=True,
                 bothways=True)
         nl.build(self.prim)
@@ -118,7 +118,12 @@ class ForceConstantPotential:
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
                 if atom not in self.atom_list:
-                    print('Warning! Found atoms within 0.1 of cutoff')
+                    print('Warning! Found atoms within 0.1 of cutoff',
+                          flush=True)
+                    break
+            else:
+                continue
+            break
 
         self.cluster_list = generate_clusters(self.prim, self.atom_list,
                                               self.cutoffs)
@@ -151,7 +156,7 @@ class ForceConstantPotential:
             if i in orbits_to_drop:
                 print('Dropping orbit', i,
                       self.cluster_list[self.orbits[i].prototype_index],
-                      flush=True)
+                      'keeping clusters in list', flush=True)
             else:
                 reduced_orbits.append(self.orbits[i])
         self.orbits = reduced_orbits
