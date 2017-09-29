@@ -125,36 +125,32 @@ class ForceConstantModel:
                     ets.append(fc)
                 of.eigentensors = ets
 
-    def get_eigentensor(self, cluster):
-        inv_perm = np.argsort(np.argsort(cluster)).tolist()
-        sorted_cluster = sorted(cluster)
-        if sorted_cluster in self.cluster_list:
-            sorted_cluster_index = self.cluster_list.index(sorted_cluster)
-        else:
-            return np.zeros((3,) * len(cluster))
+    def get_all_fcs(self):
+        R_cart = []
+        for R in self.rotation_matrices:
+            R_cart.append(np.linalg.inv(
+                              np.dot(np.dot(self.fcp.prim.cell.T, R),
+                                     np.linalg.inv(self.fcp.prim.cell.T))))
+        fcs = {}
         for orbit in self.orbits:
+            order = orbit.order
+            fc_proto = np.zeros((3,) * order)
+            for et, a in zip(orbit.eigentensors, orbit.parameters):
+                fc_proto += et * a
             for of in orbit.orientation_families:
-                if sorted_cluster_index in of.cluster_indices:
-                    ind = of.cluster_indices.index(sorted_cluster_index)
-                    perm_ind = of.permutation_indices[ind]
-                    perm = self.permutations[perm_ind]
-                    fc_proto = np.zeros((3,) * len(cluster))
-                    for et, a in zip(orbit.eigentensors, orbit.parameters):
-                        fc_proto += et * a
-                    R = self.rotation_matrices[of.symmetry_index]
-                    R = np.linalg.inv(
-                            np.dot(np.dot(self.fcp.prim.cell.T, R),
-                                   np.linalg.inv(self.fcp.prim.cell.T)))
-                    tensors = [fc_proto, list(range(len(cluster)))]
-                    for i in range(len(cluster)):
-                        tensors.append(R)
-                        tensors.append([i, i + len(cluster)])
-                    fc = np.einsum(*tensors)
-                    fc = fc.transpose(perm)
-                    fc = fc.transpose(inv_perm)
-                    tensors = [fc, list(range(len(cluster)))]
-                    for i in range(len(cluster)):
+                R = R_cart[of.symmetry_index]
+                tensors = [fc_proto, list(range(order))]
+                for i in range(order):
+                    tensors.append(R)
+                    tensors.append([i, i + order])
+                fc = np.einsum(*tensors)
+                for cluster_index, perm_index in zip(of.cluster_indices,
+                                                     of.permutation_indices):
+                    fc_tmp = fc.transpose(self.permutations[perm_index])
+                    tensors = [fc, list(range(order))]
+                    for i in range(order):
                         tensors.append(self.alignment_rotation)
-                        tensors.append([i, i+len(cluster)])
-                    fc = np.einsum(*tensors)
-                    return fc
+                        tensors.append([i, i + order])
+                    fc_tmp = np.einsum(*tensors)
+                    fcs[self.cluster_list[cluster_index]] = fc_tmp
+        return fcs
