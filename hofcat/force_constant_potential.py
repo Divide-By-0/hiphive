@@ -109,6 +109,17 @@ class ForceConstantPotential:
                 if atom not in self.atom_list:
                     self.atom_list.append(atom)
 
+        nl = NeighborList(
+                cutoffs=[max(self.cutoffs.values()) / 2 + 0.1] \
+                * len(self.prim), skin=0, self_interaction=True,
+                bothways=True)
+        nl.build(self.prim)
+        for i in range(len(self.prim)):
+            for index, offset in zip(*nl.get_neighbors(i)):
+                atom = Atom(index, offset)
+                if atom not in self.atom_list:
+                    print('Warning! Found atoms within 0.1 of cutoff')
+
         self.cluster_list = generate_clusters(self.prim, self.atom_list,
                                               self.cutoffs)
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
