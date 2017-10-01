@@ -6,17 +6,20 @@ from ase.geometry import find_mic
 
 
 class ASECalculator(Calculator):
-    """
-    ForceConstant calculator class
+    '''This class provides an ASE calculator that can be used in conjunction
+    with integrators and optimizers with the `atomic simulation environment
+    (ASE) <https://wiki.fysik.dtu.dk/ase/index.html>`_. To initialize an object
+    of this class one must provide the ideal atomic configuration along with a
+    compatible force constant model.
 
     Attributes
     -----------
-    ideal_atoms: ase-Atoms
-        ideal atoms object
+    ideal_atoms : ASE Atoms object
+        ideal (reference) configuration (i.e. without displacements)
     fc_dict: dict
-        keys are atomic indices in a cluster, values are their respecitive fc
-
-    """
+        force constants in the form of a dictionary where the keys are atomic
+        indices in a cluster and the values are the respecitive force constants
+    '''
 
     implemented_properties = ['energy', 'forces']
 
@@ -27,30 +30,41 @@ class ASECalculator(Calculator):
 
     def calculate(self, atoms=None, properties=['energy'],
                   system_changes=all_changes):
-
         Calculator.calculate(self, atoms, properties, system_changes)
-        self.check_atoms()
-        self.compute_displacements()
+        self.__check_atoms()
+        self.__compute_displacements()
 
         if 'forces' in properties or 'energy' in properties:
             E, forces = self.compute_energy_and_forces()
             self.results['forces'] = forces
             self.results['energy'] = E
 
-    def check_atoms(self):
-        """ check that atoms corresponds to the ideal atoms """
+    def __check_atoms(self):
+        '''Check that the atomic configuration, with which the calculator is
+        associated, is compatible with the ideal configuration provided during
+        initialization.'''
         assert len(self.atoms) == len(self.ideal_atoms)
         assert all(self.atoms.numbers == self.ideal_atoms.numbers)
 
-    def compute_displacements(self):
+    def __compute_displacements(self):
+        '''Evaluate the atomic displacements between the current and the ideal
+        (reference) configuration.'''
         displacements = []
-        for pos, ideal_pos in zip(self.atoms.positions, self.ideal_atoms.positions):
+        for pos, ideal_pos in zip(self.atoms.positions,
+                                  self.ideal_atoms.positions):
             v_ij = np.array([pos - ideal_pos])
-            displacements.append(find_mic(v_ij, self.atoms.cell, pbc=True)[0][0])
+            displacements.append(find_mic(v_ij, self.atoms.cell,
+                                          pbc=True)[0][0])
         self.displacements = np.array(displacements)
 
     def compute_energy_and_forces(self):
-        """ Compute energy and forces """
+        '''Compute energy and forces.
+
+        Returns
+        -------
+        float, list of 3-dimensional vectors
+            energy and forces
+        '''
 
         E = 0.0
         forces = np.zeros((len(self.atoms), 3))
@@ -68,6 +82,6 @@ class ASECalculator(Calculator):
             # compute einsum
             contraction = np.einsum(*q)
             forces[cluster[0]] -= force_prefac * contraction
-            E += energy_prefac * np.dot(contraction, self.displacements[cluster[0]])
-
+            E += energy_prefac * np.dot(contraction,
+                                        self.displacements[cluster[0]])
         return E, forces

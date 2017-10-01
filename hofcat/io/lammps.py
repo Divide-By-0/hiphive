@@ -1,3 +1,9 @@
+'''
+The ``io.lammps`` module provides functions for reading and writing data files
+in lammps dump format.
+'''
+
+
 import numpy as np
 from ase import Atoms
 from ase.data import chemical_symbols
@@ -5,14 +11,27 @@ from ase.geometry import find_mic
 
 
 def read_forcedisp_dump(filename):
-    """ Parse lammps dump file with the following headers
+    """Parse a lammps dump file with forces and displacements.
 
-    Format should be as following
-    ITEM: ATOMS id type xu yu zu dx dy dz fx fy fz
+    The lammps dump file must contain fields that specify the unwrapped
+    coordinates (`xu`, `yu`, `zu`), the displacements (`dx`, `dy`, `dz`), and
+    the forces (`fx`, `fy`, `fz`).
 
-    TODO: only cubic cells are supported
-          always assumes pbc True
-          only reads single snapshots
+    Parameters
+    ----------
+    filename : str
+        name of the input file
+
+    Returns
+    -------
+    ASE Atoms object
+        atomic configuration with two new arrays representing forces and
+        displacements
+
+    Todo
+    ----
+    At present only cubic cells are supported and periodic boundary conditions
+    are assumed to apply. Also the method reads only single snapshots.
     """
 
     with open(filename, 'r') as f:
@@ -22,7 +41,8 @@ def read_forcedisp_dump(filename):
             if 'ITEM: BOX BOUNDS pp pp pp' in line:
                 cell = np.zeros((3, 3))
                 for j, n in enumerate(range(i+1, i+4)):
-                    cell[j][j] = float(lines[n].split()[1]) - float(lines[n].split()[0])
+                    cell[j][j] = float(lines[n].split()[1])
+                    cell[j][j] -= float(lines[n].split()[0])
 
             if 'ITEM: ATOMS' in line:
                 flds = line.split()
@@ -54,16 +74,29 @@ def read_forcedisp_dump(filename):
     return atoms
 
 
-def write_lammps_dump_with_disp_forces(atoms, file_name, ideal_positions):
-    """ Writes atoms object in lammps dump format,  calls atoms.get_forces().
+def write_lammps_dump_with_disp_forces(atoms, filename, ideal_positions):
+    """ Write atomic configuration to output file in lammps format.
 
-    TODO:
-        Should support all kinds of cells, not only cubic with pbc 111
-        Only writes single frame
+    This method calls ``atoms.get_forces()`` to obtain the atomic forces. In
+    addition to the standard fields the output file will contain the atomic
+    forces and displacements.
 
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+        input configuration
+    filename : str
+        name of output file
+    ideal_positions : list of 3-dimensional vectors
+        ideal atomic positions (used for calculating atomic displacements)
+
+    Todo
+    ----
+    At present only cubic cells are supported and periodic boundary conditions
+    are assumed to apply. Also the method writes only single snapshots.
     """
 
-    # Only cubic cells allowed :()
+    # Only cubic cells allowed :(
     if abs(np.prod(np.diag(atoms.cell)) - atoms.get_volume()) > 1e-3:
         raise RuntimeError('Cell not cubic, please rewrite this function')
 
@@ -80,18 +113,23 @@ def write_lammps_dump_with_disp_forces(atoms, file_name, ideal_positions):
 
     positions = ideal_positions
 
-    f = open(file_name, 'w')
+    f = open(filename, 'w')
     f.write('ITEM: TIMSTEP\n0\n')
     f.write('ITEM: NUMBER OF ATOMS\n%d\n' % len(atoms))
     f.write('ITEM: BOX BOUNDS pp pp pp\n')
-    f.write('0.0  %16.11f\n' % atoms.cell[0][0])
-    f.write('0.0  %16.11f\n' % atoms.cell[1][1])
-    f.write('0.0  %16.11f\n' % atoms.cell[2][2])
+    f.write('0.0  {:16.11f}\n'.format(atoms.cell[0][0]))
+    f.write('0.0  {:16.11f}\n'.format(atoms.cell[1][1]))
+    f.write('0.0  {:16.11f}\n'.format(atoms.cell[2][2]))
 
     f.write('ITEM: ATOMS id type xu yu zu dx dy dz fx fy fz\n')
-    for i, (sym, pos, disp, force) in enumerate(zip(symbols, positions, displacements, forces)):
-        f.write('%5d  %5d  %16.11f %16.11f %16.11f  %16.11f %16.11f %16.11f  %16.11f %16.11f %16.11f\n'
-                % (i + 1, atom_types.index(sym) + 1, pos[0], pos[1], pos[2],
-                   disp[0], disp[1], disp[2], force[0], force[1], force[2]))
+    for k, (sym, pos, disp, force) in enumerate(zip(symbols,
+                                                    positions,
+                                                    displacements,
+                                                    forces), start=1):
+        f.write('{:5d}  {:5d}'.format(k, atom_types.index(sym) + 1))
+        f.write((' ' + 3*' {:16.11f}').format(*pos))
+        f.write((' ' + 3*' {:16.11f}').format(*disp))
+        f.write((' ' + 3*' {:16.11f}').format(*force))
+        f.write('\n')
 
     f.close()

@@ -1,41 +1,8 @@
-"""
-ShengBTE format
+'''
+The ``io.shengBTE`` module provides functions for reading and writing data
+files in shengBTE format.
+'''
 
- 3276
-
-    1
-0.0000000000e+00 0.0000000000e+00 0.0000000000e+00
-0.0000000000e+00 0.0000000000e+00 0.0000000000e+00
-     1      1      1
- 1  1  1     0.0000000000e+00
- 1  1  2    -1.9120484189e+01
- 1  1  3     0.0000000000e+00
- 1  2  1    -1.9120484189e+01
- 1  2  2     0.0000000000e+00
- 1  2  3     0.0000000000e+00
- 1  3  1     0.0000000000e+00
- 1  3  2     0.0000000000e+00
- 1  3  3     0.0000000000e+00
- 2  1  1    -1.9120484189e+01
- 2  1  2     0.0000000000e+00
- 2  1  3     0.0000000000e+00
- 2  2  1     0.0000000000e+00
- 2  2  2     1.9120479820e+01
- 2  2  3     0.0000000000e+00
- 2  3  1     0.0000000000e+00
- 2  3  2     0.0000000000e+00
- 2  3  3     0.0000000000e+00
- 3  1  1     0.0000000000e+00
- 3  1  2     0.0000000000e+00
- 3  1  3     0.0000000000e+00
- 3  2  1     0.0000000000e+00
- 3  2  2     0.0000000000e+00
- 3  2  3     0.0000000000e+00
- 3  3  1     0.0000000000e+00
- 3  3  2     0.0000000000e+00
- 3  3  3     0.0000000000e+00
-
- """
 
 import numpy as np
 from itertools import product
@@ -44,29 +11,32 @@ from hofcat.atoms import spos_to_atom
 from hofcat.utility.geometry import find_pos_in_array
 
 
-def read_shengBTE_fc3(fc3_file, atoms_prim, atoms_super):
-    """ Reads shengBTE third order force constant file
+def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
+    '''Parse third order force constants file in shengBTE format.
 
     Parameters
     -----------
-    fc_file: str
-        force constant file
-    atoms_prim: ase-atoms
-        atoms object for the primitive POSCAR used in calculation
-    atoms_super: ase-atoms
-        atoms object for the supercell SPOSCAR used in calculation
+    filename: str
+        input file name
+    atoms_prim: ASE Atoms object
+        primitive configuration (equivalent to ``POSCAR`` file used in the
+        shengBTE calculation)
+    atoms_super: ASE Atoms object
+        supercell configuration (equivalent to ``SPOSCAR`` file used in the
+        shengBTE calculation)
 
     Returns
     --------
-    fc3_dict: dict
-        dictionary with keys corresponding to triplets in atoms_super and
-        values corresponding to their force constant as a np.array((3,3,3))
-    """
+    dict
+        dictionary with keys corresponding to triplets in `atoms_super` and
+        values corresponding to their force constants as a numpy array with
+        shape (3,3,3)
+    '''
 
     basis = atoms_prim.positions.copy()
 
     fc3_dict = {}
-    with open(fc3_file, 'r') as f:
+    with open(filename, 'r') as f:
 
         lines = f.readlines()
         num_fcs = int(lines[0])
@@ -78,16 +48,20 @@ def read_shengBTE_fc3(fc3_file, atoms_prim, atoms_super):
 
             # find atomic indices in supercell for the three atoms
             cell_pos0 = np.array([0.0, 0.0, 0.0])
-            cell_pos1 = np.array([float(fld) for fld in lines[line_index+1].split()])
-            cell_pos2 = np.array([float(fld) for fld in lines[line_index+2].split()])
+            cell_pos1 = np.array([float(fld)
+                                 for fld in lines[line_index+1].split()])
+            cell_pos2 = np.array([float(fld)
+                                 for fld in lines[line_index+2].split()])
 
-            basis_index0, basis_index1, basis_index2 = [int(fld)-1 for fld in lines[line_index+3].split()]
+            basis_index0, basis_index1, basis_index2 = \
+                [int(fld)-1 for fld in lines[line_index+3].split()]
 
             spos0 = cell_pos0 + basis[basis_index0]
             spos1 = cell_pos1 + basis[basis_index1]
             spos2 = cell_pos2 + basis[basis_index2]
 
-            spos0, spos1, spos2 = wrap_positions([spos0, spos1, spos2], atoms_super.cell, pbc=True)
+            spos0, spos1, spos2 = wrap_positions([spos0, spos1, spos2],
+                                                 atoms_super.cell, pbc=True)
 
             ind0 = find_pos_in_array(spos0, atoms_super.positions)
             ind1 = find_pos_in_array(spos1, atoms_super.positions)
@@ -99,7 +73,8 @@ def read_shengBTE_fc3(fc3_file, atoms_prim, atoms_super):
             # parse fc_ijk
             fc3_ijk = np.zeros((3, 3, 3))
             for n in range(27):
-                x, y, z = [int(fld)-1 for fld in lines[line_index+4+n].split()[:3]]
+                x, y, z = [int(fld) - 1
+                           for fld in lines[line_index+4+n].split()[:3]]
                 fc3_ijk[x, y, z] = float(lines[line_index+4+n].split()[-1])
             fc3_dict[(ind0, ind1, ind2)] = fc3_ijk
 
@@ -108,34 +83,50 @@ def read_shengBTE_fc3(fc3_file, atoms_prim, atoms_super):
     return fc3_dict
 
 
-def write_shengBTE_fc3(fc3_file, atoms_prim, atoms_super, fc3_dict):
-    """ Writes fc3_dict to fc_file in shengBTE format using atoms_super and
-    atoms_prim to determine basis_index cell_offset.
+def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
+    '''Write third order force constants file in shengBTE format.
 
-    """
+    Parameters
+    -----------
+    filename: str
+        input file name
+    atoms_prim: ASE Atoms object
+        primitive configuration (equivalent to ``POSCAR`` file used in the
+        shengBTE calculation)
+    atoms_super: ASE Atoms object
+        supercell configuration (equivalent to ``SPOSCAR`` file used in the
+        shengBTE calculation)
+    fc3_dict : dictionary
+        third order force constant matrix; the dictionary should hold all
+        permutations over all pairs
+    '''
 
     prim_cell = atoms_prim.cell
     scaled_basis = atoms_prim.get_scaled_positions()
 
     scaled_positions = np.linalg.solve(prim_cell.T, atoms_super.positions.T).T
-    index_offsets = [spos_to_atom(spos, scaled_basis) for spos in scaled_positions]
+    index_offsets = [spos_to_atom(spos, scaled_basis)
+                     for spos in scaled_positions]
     cell_positions = [np.dot(atom.offset, prim_cell) for atom in index_offsets]
     basis_indices = [atom.site+1 for atom in index_offsets]
 
-    with open(fc3_file, 'w') as f:
-        f.write('%d\n\n' % len(fc3_dict))
+    with open(filename, 'w') as f:
+        f.write('{}\n\n'.format(len(fc3_dict)))
 
         for index, ((i, j, k), fc_ijk) in enumerate(fc3_dict.items()):
-            f.write('%5d\n' % (index+1))
+            f.write('{:5d}\n'.format(index + 1))
 
             # sanity check
-            assert np.linalg.norm(cell_positions[i]) < 1e-6, 'Atom 0 should be inside prim cell'
+            assert np.linalg.norm(cell_positions[i]) < 1e-6, \
+                'Atom 0 should be inside prim cell'
 
-            f.write('%14.10f %14.10f %14.10f\n' % tuple(cell_positions[j]))
-            f.write('%14.10f %14.10f %14.10f\n' % tuple(cell_positions[k]))
-
-            f.write('%5d %5d %5d\n' % (basis_indices[i], basis_indices[j], basis_indices[k]))
+            f.write((3*'{:14.10f}'+'\n').format(tuple(cell_positions[j])))
+            f.write((3*'{:14.10f}'+'\n').format(tuple(cell_positions[k])))
+            f.write((3*'{:5d}'+'\n').format(basis_indices[i],
+                                            basis_indices[j],
+                                            basis_indices[k]))
 
             for x, y, z in product(range(3), range(3), range(3)):
-                f.write(' %d  %d  %d    %14.10f\n' % (x+1, y+1, z+1, fc_ijk[x, y, z]))
+                f.write((3*' {:}').format(x+1, y+1, z+1))
+                f.write('    {:14.10f}\n'.format(fc_ijk[x, y, z]))
             f.write('\n')

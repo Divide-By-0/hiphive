@@ -3,6 +3,18 @@ import numpy as np
 
 
 class FCMCalculator:
+    '''
+    This class provides a calculator object, which allows one to readily
+    evaluate the forces given a set of displacements. A force constant model
+    (FCM) must be provided for initialization. The FCM parameters can be easily
+    changed using the :func:`set_parameters` method.
+
+    Attributes
+    -----------
+    fcm : :class:`ForceConstantModel` object
+        input force constant model
+    '''
+
     def __init__(self, fcm):
         self.alignment_rotation = fcm.alignment_rotation
         self.orbits = []
@@ -16,7 +28,7 @@ class FCMCalculator:
                                        return_index=True, return_counts=True)
             new_orbit['positions'] = pos
             new_orbit['counts'] = counts
-            prefactor = -1/np.prod(list(map(math.factorial, counts)))
+            prefactor = -1 / np.prod(list(map(math.factorial, counts)))
             new_orbit['prefactor'] = prefactor
             new_orbit['order'] = orbit.order
             new_orbit['orientation_families'] = []
@@ -33,11 +45,18 @@ class FCMCalculator:
                     new_cluster = np.array(cluster)[np.argsort(perm)]
                     new_orientation_family['clusters'].append(new_cluster)
                 new_orbit['orientation_families'].append(
-                        new_orientation_family)
+                    new_orientation_family)
             self.orbits.append(new_orbit)
         self.set_parameters(fcm.parameters)
 
     def set_parameters(self, parameters):
+        '''Set the parameters of the force constant model.
+
+        Parameters
+        ----------
+        parameters : list
+            new set of parameters
+        '''
         self.parameters = parameters
         i = 0
         for orbit in self.orbits:
@@ -51,6 +70,18 @@ class FCMCalculator:
                 of['force_constant'] = fc
 
     def calc_forces(self, displacements):
+        '''Calculate the forces given a set of atomic displacements.
+
+        Parameters
+        ----------
+        displacements : list of 3-dimensional vectors
+            the atomic displacements
+
+        Returns
+        -------
+        list of 3-dimensional vectors
+            the atomic forces
+        '''
         rotated_displacements = np.dot(self.alignment_rotation,
                                        displacements.T).T
         F = np.zeros(displacements.shape)
@@ -61,7 +92,7 @@ class FCMCalculator:
             counts = orbit['counts']
             prefactor = orbit['prefactor']
             order = orbit['order']
-            tensors = [None]*(2*order)
+            tensors = [None] * (2 * order)
             tensors[1] = list(range(order))
             for of in orbit['orientation_families']:
                 fc = of['force_constant']
