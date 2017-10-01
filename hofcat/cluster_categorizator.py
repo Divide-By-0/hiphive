@@ -1,7 +1,7 @@
-from .atom_list import AtomList
-from .atoms import Atom, atom_to_spos, spos_to_atom
-from .orbit import Orbit
-from .orientation_family import OrientationFamily
+from hofcat.atom_list import AtomList
+from hofcat.atoms import Atom, atom_to_spos, spos_to_atom
+from hofcat.orbit import Orbit
+from hofcat.orientation_family import OrientationFamily
 import numpy as np
 
 

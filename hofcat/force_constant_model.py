@@ -3,12 +3,12 @@ Force constant model
 """
 import numpy as np
 
-from .atom_list import AtomList
-from .atoms import Atom
-from .orbit import Orbit
-from .orientation_family import OrientationFamily
-from .atoms import atom_to_spos, spos_to_atom, Atoms, align_super_cell
-from .cluster_list import ClusterList
+from hofcat.atom_list import AtomList
+from hofcat.atoms import Atom
+from hofcat.orbit import Orbit
+from hofcat.orientation_family import OrientationFamily
+from hofcat.atoms import atom_to_spos, spos_to_atom, Atoms, align_super_cell
+from hofcat.cluster_list import ClusterList
 
 
 class ForceConstantModel:
@@ -64,7 +64,7 @@ class ForceConstantModel:
             for of in orbit.orientation_families:
                 n += len(of.cluster_indices)
             d['number of clusters'] = n
-            d['eigentensors'] = [] 
+            d['eigentensors'] = []
             fc = np.zeros((3,) * order)
             for et, a in zip(orbit.eigentensors, orbit.parameters):
                 tensors = [et, list(range(order))]

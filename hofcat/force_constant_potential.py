@@ -3,11 +3,11 @@ import itertools as it
 import spglib as spg
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
-from .atoms import Atom, Atoms
-from .atom_list import AtomList
-from .cluster_generator import generate_clusters
-from .cluster_categorizator import categorize_clusters
-from .eigentensor_symmetrizer import symmetrize_tensor
+from hofcat.atoms import Atom, Atoms
+from hofcat.atom_list import AtomList
+from hofcat.cluster_generator import generate_clusters
+from hofcat.cluster_categorizator import categorize_clusters
+from hofcat.eigentensor_symmetrizer import symmetrize_tensor
 
 
 class ForceConstantPotential:
