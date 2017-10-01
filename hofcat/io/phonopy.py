@@ -8,6 +8,8 @@ def read_phonopy_fc2(fc_file):
 
     with open(fc_file, 'r') as f:
         lines = f.readlines()
+        Natoms = int(lines[0].split()[0])  # First line in fc2 file
+        fc2 = np.empty((Natoms, Natoms, 3, 3)) * np.nan
 
         for n, line in enumerate(lines):
             flds = line.split()
@@ -19,24 +21,34 @@ def read_phonopy_fc2(fc_file):
                     for y in range(3):
                         fc2[i][j][x][y] = float(fc_row[y])
 
-            elif len(flds) == 1:  # First line in fc2 file
-                Natoms = int(flds[0])
-                fc2 = np.empty((Natoms, Natoms, 3, 3)) * np.nan
     return fc2
 
 
-def write_phonopy_fc2(fc_file, fc2_dict):
+def write_phonopy_fc2(fc_file, fc2):
     """ Writes second order force constants in phonopy FORCE_CONSTANT format.
 
-    fc_dict should hold all permutations over all pairs
+    Parameters
+    -----------
+    fc_file : str
+        filename
+    fc2 : dict/np.array
+        should all important permutations of force constants
+
     """
 
-    Natoms = np.max(np.array(list(fc2_dict.keys()))) + 1
+    if isinstance(fc2, dict):
+        Natoms = np.max(np.array(list(fc2.keys()))) + 1
+    elif isinstance(fc2, np.ndarray):
+        Natoms = fc2.shape[0]
+        assert fc2.shape == (Natoms, Natoms, 3, 3)
+    else:
+        raise ValueError('fc2 should be dict or np.ndarray')
+
     with open(fc_file, 'w') as f:
         f.write('%d\n' % Natoms)
         for i, j in product(range(Natoms), range(Natoms)):
             try:
-                fc2_ij = fc2_dict[(i, j)]
+                fc2_ij = fc2[(i, j)]
                 assert fc2_ij.shape == (3, 3), fc2_ij.shape
             except KeyError:
                 fc2_ij = np.zeros((3, 3))
@@ -58,19 +70,27 @@ def read_phonopy_fc3_hdf5(fc_file):
     return fc3
 
 
-def write_phonopy_fc2_hdf5(fc_file, fc2_dict):
+def write_phonopy_fc2_hdf5(fc_file, fc2):
     """ Writes second order force constants in phonopy hdf5 format.
 
-    fc2_dict should hold all permutations over all pairs
+    Parameters
+    -----------
+    fc_file : str
+        filename
+    fc2 : dict/np.array
+        should all important permutations of force constants
+
     """
 
-    Natoms = np.max(np.array(list(fc2_dict.keys()))) + 1
-    fc2_padded = np.zeros((Natoms, Natoms, 3, 3))
-    for pair, fc in fc2_dict.items():
-        fc2_padded[pair] = fc
+    if isinstance(fc2, dict):
+        Natoms = np.max(np.array(list(fc2.keys()))) + 1
+        fc2_padded = np.zeros((Natoms, Natoms, 3, 3))
+        for pair, fc in fc2.items():
+            fc2_padded[pair] = fc
+        fc2 = fc2_padded
 
     with h5py.File(fc_file, 'w') as hf:
-        hf.create_dataset('fc2', data=fc2_padded)
+        hf.create_dataset('fc2', data=fc2)
         hf.flush()
 
 
