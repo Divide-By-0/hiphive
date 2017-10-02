@@ -35,7 +35,12 @@ class Atom(list):
     Check that docstring description is correct.
     """
     def __init__(self, *args):
-        if len(args) == 2:
+        if len(args) == 1:
+            site = args[0][0]
+            offset_x = args[0][1]
+            offset_y = args[0][2]
+            offset_z = args[0][3]
+        elif len(args) == 2:
             site = args[0]
             offset_x = args[1][0]
             offset_y = args[1][1]
