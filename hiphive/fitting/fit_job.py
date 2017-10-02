@@ -1,5 +1,5 @@
 import numpy as np
-from fcm.force_constant_model import ForceConstantModel as FCM
+from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from scipy.linalg import eig, block_diag
 
 length_unit = 0.20  # normalization constant
@@ -83,4 +83,4 @@ def get_hyper_vectors(constraint_matrices):
     for order in sorted(hvs):
         tmp.append(hvs[order])
     return block_diag(*(hvs[order] for order in sorted(hvs)))
-                
+
