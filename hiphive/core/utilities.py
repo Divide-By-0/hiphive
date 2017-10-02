@@ -3,17 +3,42 @@ from string import ascii_lowercase, ascii_uppercase
 
 
 def get_geometrical_radius(positions):
-    """ Computes the geometrical size, of a list of points in 3D, which is
-    defined as the average distance to the geometric center. """
+    '''Compute the geometrical size of a 3-dimensional point cloud. The
+    geometrical size is defined as the average distance to the geometric
+    center.
 
+    Parameters
+    ----------
+    positions : list of 3-dimensional vectors
+
+    Returns
+    -------
+    float
+        geometric size of point cloud
+    '''
     geometric_center = np.array([np.mean(positions[:, i]) for i in range(3)])
     return np.mean(np.sqrt(np.sum((positions - geometric_center)**2, axis=1)))
 
 
 def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
-    """ Returns index of pos in pos_array """
+    '''Return index of an entry specified by value in a list or an array.
 
-    diff = np.abs(pos_array-pos).sum(axis=1)
+    Parameters
+    ----------
+    pos : list/numpy array
+        target value
+    pos_array : list of lists/numpy arrays
+        list/array to search
+    dist_tol : float
+        tolerance imposed during testing
+
+    Returns
+    -------
+    int
+        index of matching entry in pos_array; None if no match has been found
+    '''
+
+    diff = np.abs(pos_array - pos).sum(axis=1)
     ind = np.argmin(diff)
     if diff[ind] < dist_tol:
         return ind
@@ -23,7 +48,7 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
 
 
 def symmetrize_fc(fc, tol=1e-10):
-    """ Makes a symbolic symmetrization of a fc """
+    '''Carry out a symbolic symmetrization of a force constant object.'''
 
     fc_int = np.round(fc/tol).astype(int)
 
@@ -36,7 +61,7 @@ def symmetrize_fc(fc, tol=1e-10):
         elif val in lookup_chars.keys():
             fc_chars[i] = lookup_chars[val]
         elif -val in lookup_chars.keys():
-            fc_chars[i] = '-%s' % lookup_chars[-val]
+            fc_chars[i] = '-{:}'.format(lookup_chars[-val])
         else:
             lookup_chars[val] = all_chars[len(lookup_chars.keys())]
             fc_chars[i] = lookup_chars[val]

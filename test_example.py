@@ -27,13 +27,11 @@ hv = get_hyper_vectors(constraint_matrices)
 n=0
 for orbit in fcp.orbits:
     for i in range(len(orbit.parameters)):
-        hv[:,n] /= 0.1*orbit.order
+        hv[:, n] /= 0.1*orbit.order
         n += 1
 
 
-
 hp = np.random.random(hv.shape[0])
-
 
 params = np.dot(hp, hv)
 calc.set_parameters(params)
