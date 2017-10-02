@@ -7,19 +7,18 @@ import itertools as it
 
 def get_clusters(atoms, cutoffs, multiplicity=True):
     '''
-    Generate the list of all clusters present in the input supercell up to the
-    order and cutoffs specified.
+    Generate a list of all clusters in the atoms object which includes the 
+    center atoms with positions within the cell metric. The cutoff determines
+    up to what order and size the clusters should be generated.
 
     Parameters
     ----------
-    prim : ASE Atoms object
-        primitive cell
-    atom_list : :class:`AtomList` object
-        supercell configuration
+    atoms : ASE Atoms object
+        can be a general atoms object but must have pbc=False.
     cutoffs : dict
         the key specifies the order while the value specifies the cutoff radius
     multiplicity : bool
-        include permutations of clusters
+        includes clusters where same atom appears more than once
 
     Returns
     -------
