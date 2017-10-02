@@ -1,4 +1,4 @@
-hiphive
+hiPhive
 =======
 
 Authors
