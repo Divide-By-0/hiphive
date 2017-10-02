@@ -6,7 +6,7 @@ from ase.neighborlist import NeighborList
 from hiphive.core.atoms import Atom, Atoms
 from hiphive.core.atom_list import AtomList
 from hiphive.core.get_clusters import get_clusters
-from hiphive.core.cluster_categorizator import categorize_clusters
+from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 
 
@@ -129,12 +129,12 @@ class ForceConstantPotential:
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
         self.rotation_matrices = symmetries['rotations']
         self.translation_vectors = symmetries['translations'] % 1
-        self.orbits = categorize_clusters(self.cluster_list,
-                                          self.atom_list,
-                                          self.rotation_matrices,
-                                          self.translation_vectors,
-                                          self.permutations,
-                                          self.prim)
+        self.orbits = get_orbits(self.cluster_list,
+                                 self.atom_list,
+                                 self.rotation_matrices,
+                                 self.translation_vectors,
+                                 self.permutations,
+                                 self.prim)
         print('Finding eigentensors...', flush=True)
         orbits_to_drop = []
         for orbit_index, orbit in enumerate(self.orbits):

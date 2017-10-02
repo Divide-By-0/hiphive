@@ -5,8 +5,8 @@ from hiphive.core.orientation_family import OrientationFamily
 import numpy as np
 
 
-def categorize_clusters(cluster_list, atom_list, rotation_matrices,
-                        translation_vectors, permutations, prim):
+def get_orbits(cluster_list, atom_list, rotation_matrices,
+               translation_vectors, permutations, prim):
     '''
     Generate a list of the orbits for the clusters in a supercell
     configuration.
