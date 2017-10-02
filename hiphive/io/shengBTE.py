@@ -7,8 +7,8 @@ files in shengBTE format.
 import numpy as np
 from itertools import product
 from ase.geometry import wrap_positions
-from hofcat.atoms import spos_to_atom
-from hofcat.utility.geometry import find_pos_in_array
+from hiphive.atoms import spos_to_atom
+from hiphive.utility.utility import find_pos_in_array
 
 
 def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
@@ -98,7 +98,7 @@ def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
         shengBTE calculation)
     fc3_dict : dictionary
         third order force constant matrix; the dictionary should hold all
-        permutations over all pairs
+        permutations over all triplets
     '''
 
     prim_cell = atoms_prim.cell

@@ -3,11 +3,11 @@ import itertools as it
 import spglib as spg
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
-from hofcat.atoms import Atom, Atoms
-from hofcat.atom_list import AtomList
-from hofcat.cluster_generator import generate_clusters
-from hofcat.cluster_categorizator import categorize_clusters
-from hofcat.eigentensor_symmetrizer import symmetrize_tensor
+from hiphive.core.atoms import Atom, Atoms
+from hiphive.core.atom_list import AtomList
+from hiphive.core.cluster_generator import generate_clusters
+from hiphive.core.cluster_categorizator import categorize_clusters
+from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 
 
 class ForceConstantPotential:
@@ -160,7 +160,7 @@ class ForceConstantPotential:
                 reduced_orbits.append(self.orbits[i])
         self.orbits = reduced_orbits
 
-    def get_sum_rule_constraint_matrix(self):
+    def get_sum_rule_constraint_matrices(self):
         print('Precomputing eigentensors...', flush=True)
         R_cart = []
         for R in self.rotation_matrices:
@@ -173,6 +173,7 @@ class ForceConstantPotential:
                 R = R_cart[of.symmetry_index]
                 of.eigentensors = []
                 for et in orbit.eigentensors:
+                    rotated_et = et.copy()
                     for i in range(orbit.order):
                         rotated_et = np.tensordot(rotated_et, R,
                                                   axes=((0,), (0,)))
@@ -185,36 +186,49 @@ class ForceConstantPotential:
                                               of.eigentensors], orbit_index
 
         print('Finding hyper parameters...', flush=True)
+        previous_order = 2
+        for orbit in self.orbits:
+            assert orbit.order >= previous_order
+            previous_order = orbit.order
+
         params = {}
-        nParams = 0
         for orbit_index, orbit in enumerate(self.orbits):
-            params[orbit_index] = []
-            for p in orbit.parameters:
-                params[orbit_index].append(nParams)
-                nParams += 1
-        self.parameter_mapping = params
-        M = np.zeros((nParams, nParams))
-        old_cluster = []
-        for cluster_index, cluster in enumerate(self.cluster_list):
-            if old_cluster[:-1] == cluster[:-1]:
-                continue
-            else:
-                old_cluster = cluster
-            print(cluster_index, '/', len(self.cluster_list), end='\r',
-                  flush=True)
-            M_tmp = np.zeros((3**len(cluster), nParams))
-            cluster = cluster.copy()
-            for i in range(len(self.atom_list)):
-                cluster[-1] = i
-                try:
-                    ets, orbit_index = lookup[tuple(sorted(cluster))]
-                except KeyError:
+            order = orbit.order
+            if order not in params:
+                params[order] = {}
+                nParams = 0
+            nParams_in_orbit = len(orbit.parameters)
+            params[order][orbit_index] = \
+                    list(range(nParams, nParams + nParams_in_orbit))
+            nParams += nParams_in_orbit
+
+        M = {}
+        for order in params.keys():
+            nParams = max(params[order][max(params[order])]) + 1
+            M[order] = np.zeros((nParams, nParams))
+            old_cluster = []
+            for cluster_index, cluster in enumerate(self.cluster_list):
+                if len(cluster) != order:
                     continue
-                inv_argsort = np.argsort(np.argsort(cluster))
-                ets = [et.transpose(inv_argsort) for et in ets]
-                for et, col in zip(ets, params[orbit_index]):
-                    M_tmp[:, col] += et.flatten()
-            M = np.vstack((M, M_tmp)).round(12)
-            M = lu(M, permute_l=True)[1]
-        self.sum_rule_constraint_matrix = M
+                if old_cluster[:-1] == cluster[:-1]:
+                    continue
+                else:
+                    old_cluster = cluster
+                print(cluster_index, '/', len(self.cluster_list), end='\r',
+                      flush=True)
+                M_tmp = np.zeros((3**order, nParams))
+                cluster = cluster.copy()
+                for i in range(len(self.atom_list)):
+                    cluster[-1] = i
+                    try:
+                        ets, orbit_index = lookup[tuple(sorted(cluster))]
+                    except KeyError:
+                        continue
+                    inv_argsort = np.argsort(np.argsort(cluster))
+                    ets = [et.transpose(inv_argsort) for et in ets]
+                    for et, col in zip(ets, params[order][orbit_index]):
+                        M_tmp[:, col] += et.flatten()
+                M[order] = np.vstack((M[order], M_tmp)).round(12)
+                M[order] = lu(M[order], permute_l=True)[1]
+        self.sum_rule_constraint_matrices = M
         return M

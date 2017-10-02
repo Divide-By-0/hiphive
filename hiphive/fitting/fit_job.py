@@ -1,6 +1,6 @@
 import numpy as np
 from fcm.force_constant_model import ForceConstantModel as FCM
-
+from scipy.linalg import eig, block_diag
 
 length_unit = 0.20  # normalization constant
 
@@ -67,3 +67,20 @@ def read_saved_cluster_matrix(fname):
         elif dat[0] == 'forces':
             forces = dat[1]
     return M, forces
+
+def get_hyper_vectors(constraint_matrices):
+    hvs = {}
+    for order, M in constraint_matrices.items():
+        hvs[order] = []
+        sol = eig(M)
+        eig_vals = sol[0]
+        eig_vecs = sol[1].T
+        for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
+            if abs(eig_val) < 1e-12:
+                hvs[order].append(eig_vec)
+        hvs[order] = np.array(hvs[order])
+    tmp = []
+    for order in sorted(hvs):
+        tmp.append(hvs[order])
+    return block_diag(*(hvs[order] for order in sorted(hvs)))
+                
