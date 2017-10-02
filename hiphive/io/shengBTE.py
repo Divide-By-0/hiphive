@@ -7,8 +7,8 @@ files in shengBTE format.
 import numpy as np
 from itertools import product
 from ase.geometry import wrap_positions
-from hiphive.atoms import spos_to_atom
-from hiphive.utility.utility import find_pos_in_array
+from hiphive.core.atoms import spos_to_atom
+from hiphive.core.utilities import find_pos_in_array
 
 
 def read_shengBTE_fc3(filename, atoms_prim, atoms_super):

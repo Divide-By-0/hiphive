@@ -23,7 +23,8 @@ def get_clusters(prim, atom_list, cutoffs, multiplicity=True):
 
     Returns
     -------
-    list of tuples a list of clusters where each entry is a tuple of indices,
+    list of tuples
+        a list of clusters where each entry is a tuple of indices,
         which refer to the atoms in the input supercell
 
     Todo

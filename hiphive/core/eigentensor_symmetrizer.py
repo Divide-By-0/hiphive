@@ -4,6 +4,11 @@ from scipy.linalg import lu, eig
 
 
 def get_symmetry_matrix(cluster):
+    '''
+    Todo
+    ----
+    Document this method.
+    '''
     ms = np.unique(cluster, return_counts=True)[1].tolist()
     order = len(cluster)
     bcv = np.power(3, list(reversed(range(order))))
@@ -30,7 +35,11 @@ def symmetrize_tensor(rotations, permutations, cell, prototype):
     Function symmetrizes (generates) eigentensors given eigensymmetries and a
     prototype cluster
 
-    TODO: Fix the random rounds and make it consistents
+    Todo
+    ----
+    Document this method.
+
+    Fix the random rounds and make it consistents
     """
 
     order = len(prototype)
