@@ -3,7 +3,7 @@ import itertools as it
 import spglib as spg
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
-from hiphive.core.atoms import Atom, Atoms
+from hiphive.core.atoms import Atom, Atoms, atom_to_spos
 from hiphive.core.atom_list import AtomList
 from hiphive.core.get_clusters import get_clusters
 from hiphive.core.get_orbits import get_orbits
@@ -124,8 +124,11 @@ class ForceConstantPotential:
                 continue
             break
 
-        self.cluster_list = get_clusters(self.prim, self.atom_list,
-                                         self.cutoffs)
+        spos = [atom_to_spos(atom, self.prim.basis) for atom in self.atom_list]
+        atoms = Atoms(cell=self.prim.cell,
+                      scaled_positions=spos,
+                      pbc=False)
+        self.cluster_list = get_clusters(atoms, self.cutoffs)
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
         self.rotation_matrices = symmetries['rotations']
         self.translation_vectors = symmetries['translations'] % 1

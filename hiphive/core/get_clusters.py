@@ -5,7 +5,7 @@ from ase.neighborlist import NeighborList
 import itertools as it
 
 
-def get_clusters(prim, atom_list, cutoffs, multiplicity=True):
+def get_clusters(atoms, cutoffs, multiplicity=True):
     '''
     Generate the list of all clusters present in the input supercell up to the
     order and cutoffs specified.
@@ -33,9 +33,7 @@ def get_clusters(prim, atom_list, cutoffs, multiplicity=True):
     '''
 
     print('Creating neighbor matrices...', flush=True)
-    spos = [atom_to_spos(atom, prim.basis) for atom in atom_list]
-    atoms = Atoms(cell=prim.cell, scaled_positions=spos, pbc=False)
-    nAtoms = len(atom_list)
+    nAtoms = len(atoms)
     neighbor_matrices = {}
     neighbor_matrices[1] = np.eye(nAtoms, dtype=bool)
     for order, cutoff in cutoffs.items():
@@ -48,6 +46,10 @@ def get_clusters(prim, atom_list, cutoffs, multiplicity=True):
         neighbor_matrices[order] = neighbor_matrix
 
     print('Generating clusters...', flush=True)
+    nPrim = 0
+    for spos in atoms.get_scaled_positions():
+        if all((0.0 <= s < 1.0 for s in spos)):
+            nPrim += 1
     cluster_list = ClusterList()
     for order in cutoffs.keys():
         if multiplicity:
@@ -55,7 +57,7 @@ def get_clusters(prim, atom_list, cutoffs, multiplicity=True):
         else:
             iter_func = it.combinations
         for tup in iter_func(range(nAtoms), order):
-            if tup[0] >= len(prim):
+            if tup[0] >= nPrim:
                 break
             cutoff_order = len(set(tup))
             if np.all(neighbor_matrices[cutoff_order][tup, :][:, tup]):
