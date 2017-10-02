@@ -6,19 +6,33 @@ import spglib as spg
 
 class Atom(list):
     """
-    Atom struct
+    Class for storing information about the position of an atom in a supercell
+    relative to the origin of the underlying primitive cell. This class is used
+    for handling the relationship between a primitive cell and supercells
+    derived thereof.
 
-    An atom struct object collects the information about the position of an
-    atom in site/offset form. I.e. [site, offset_x, offset_y, offset_z]. This
-    is relative to some primitive cell object.
+    An :class:`Atom` object can be initialized by providing either
 
-    Checks that input is integers. Have no reference to e.g. AtomList.
+    * a list with four elements, which is interpreted as
+      [`site`, `offset_x`, `offset_y`, `offset_z`], or
+    * a list with two elements, which is interpreted as
+      [`site`, [`offset_x`, `offset_y`, `offset_z`]].
 
-    Example::
+    where all of the elements are integers. Here, `site` indicates the index of
+    a site in the primitive basis and `offset` describes the translation of the
+    atom position in the supercell relative to the origin in units of the
+    primitive cell vectors.
 
-        atom = Atom(1, 0, 0, 3)
-        atom = Atom(1, [0,0,3])
+    Examples
+    --------
+    The two following commands yield identical results
 
+    >>> atom = Atom(1, 0, 0, 3)
+    >>> atom = Atom(1, [0, 0, 3])
+
+    Todo
+    ----
+    Check that docstring description is correct.
     """
     def __init__(self, *args):
         if len(args) == 2:
@@ -43,24 +57,68 @@ class Atom(list):
 
     @property
     def site(self):
+        '''Index of corresponding site in the primitive basis.'''
         return self[0]
 
     @property
     def offset(self):
+        '''Translational offset of the supercell site relative to the origin of
+        the primitive cell in units of primitive lattice vectors.'''
         return self[1:]
 
 
 class Atoms(aseAtoms):
+    '''Minimally augmented version of the ASE Atoms class suitable for handling
+    primitive cell information.'''
     @property
     def basis(self):
+        '''Scaled coordinates of the sites in the primitive basis.'''
         return self.get_scaled_positions()
 
 
 def atom_to_spos(atom, basis):
+    '''Helper function for obtaining the position of a supercell atom in scaled
+    coordinates.
+
+    Parameters
+    ----------
+    atom : :class:`Atom` object
+        supercell atom
+    basis : list
+        positions of sites in the primitive basis
+
+    Returns
+    -------
+    list
+        scaled coordinates of an atom in a supercell
+
+    Todo
+    ----
+    Check that docstring description is correct.
+    '''
     return np.add(atom.offset, basis[atom.site])
 
 
 def spos_to_atom(spos, basis, tol=1e-4):
+    '''Helper function for transforming a supercell position to the primitive
+    basis.
+
+    Parameters
+    ----------
+    spos : list
+        scaled coordinates of an atom in a supercell
+    basis : list
+        positions of sites in the primitive basis
+
+    Returns
+    -------
+    :class:`Atom` object
+        supercell atom
+
+    Todo
+    ----
+    Check that docstring description is correct.
+    '''
     for i, base in enumerate(basis):
         offset = np.subtract(spos, base)
         diff = offset - np.round(offset, 0)
@@ -73,6 +131,30 @@ def spos_to_atom(spos, basis, tol=1e-4):
 
 
 def align_super_cell(sc, target, symprec=None):
+    '''
+    Rotate and translate a supercell configuration such that it is aligned with
+    the target primitive cell.
+
+    Parameters
+    ----------
+    sc : ASE Atoms object
+        supercell configuration
+    target : hiphive Atoms object
+        target primitive configuration
+    symprec : float
+        precision parameter forwarded to spglib
+
+    Returns
+    -------
+    ASE Atoms object, 3x3 numpy array, 3-dimensional vector
+        The method returns the aligned supercell configuration as well as the
+        rotation matrix and the translation vector that related the input to
+        the aligned supercell configuration.
+
+    Todo
+    ----
+    Check that docstring description is correct.
+    '''
 
     if symprec is None:
         spg_cell = spg.standardize_cell(sc, to_primitive=True,
