@@ -3,12 +3,12 @@ Force constant model
 """
 import numpy as np
 
-from hofcat.atom_list import AtomList
-from hofcat.atoms import Atom
-from hofcat.orbit import Orbit
-from hofcat.orientation_family import OrientationFamily
-from hofcat.atoms import atom_to_spos, spos_to_atom, Atoms, align_super_cell
-from hofcat.cluster_list import ClusterList
+from hiphive.core.atom_list import AtomList
+from hiphive.core.atoms import Atom
+from hiphive.core.orbit import Orbit
+from hiphive.core.orientation_family import OrientationFamily
+from hiphive.core.atoms import atom_to_spos, spos_to_atom, Atoms, align_super_cell
+from hiphive.core.cluster_list import ClusterList
 
 
 class ForceConstantModel:

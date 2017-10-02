@@ -1,18 +1,18 @@
-import hofcat
+import hiphive
 from ase.build import bulk
-from hofcat.calculators import FCMCalculator
+from hiphive.calculators import FCMCalculator
 import numpy as np
-from hofcat.fitting.fit_job import get_hyper_vectors
+from hiphive.fitting.fit_job import get_hyper_vectors
 
 # Create some super cell and a prototype primitive lattice
 atoms = bulk('Si', cubic=True).repeat(3)
 prim = bulk('Si')
 
 # Create the primitive potential by specifying cutoffs and prim lattice
-fcp = hofcat.ForceConstantPotential(prim, [5.3, 5.3])
+fcp = hiphive.ForceConstantPotential(prim, [5.3, 5.3])
 
 # Apply the prim potential to the supercell
-fcm = hofcat.ForceConstantModel(atoms, fcp)
+fcm = hiphive.ForceConstantModel(atoms, fcp)
 
 # Create an calculator from the force constant model
 calc = FCMCalculator(fcm)
@@ -43,4 +43,6 @@ data = fcm.get_data()
 print(data[1])
 fcs = fcm.get_all_fcs()
 print(fcs[(0,20)])
+
+
 

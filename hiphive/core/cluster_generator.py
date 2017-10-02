@@ -1,5 +1,5 @@
-from hofcat.cluster_list import ClusterList
-from hofcat.atoms import atom_to_spos, Atoms
+from hiphive.core.cluster_list import ClusterList
+from hiphive.core.atoms import atom_to_spos, Atoms
 import numpy as np
 from ase.neighborlist import NeighborList
 import itertools

@@ -1,7 +1,7 @@
-from hofcat.atom_list import AtomList
-from hofcat.atoms import Atom, atom_to_spos, spos_to_atom
-from hofcat.orbit import Orbit
-from hofcat.orientation_family import OrientationFamily
+from hiphive.core.atom_list import AtomList
+from hiphive.core.atoms import Atom, atom_to_spos, spos_to_atom
+from hiphive.core.orbit import Orbit
+from hiphive.core.orientation_family import OrientationFamily
 import numpy as np
 
 
