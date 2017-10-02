@@ -10,4 +10,6 @@ class ClusterList(list):
     assumptions regarding the structure of this list, which are neither
     described nor asserted.
     '''
-    pass
+
+    def append(self, iterable):
+        super().append(list(iterable))

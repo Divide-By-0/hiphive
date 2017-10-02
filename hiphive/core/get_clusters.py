@@ -2,10 +2,10 @@ from hiphive.core.cluster_list import ClusterList
 from hiphive.core.atoms import atom_to_spos, Atoms
 import numpy as np
 from ase.neighborlist import NeighborList
-import itertools
+import itertools as it
 
 
-def generate_clusters(prim, atom_list, cutoffs, multiplicity=True):
+def get_clusters(prim, atom_list, cutoffs, multiplicity=True):
     '''
     Generate the list of all clusters present in the input supercell up to the
     order and cutoffs specified.
@@ -48,17 +48,15 @@ def generate_clusters(prim, atom_list, cutoffs, multiplicity=True):
 
     print('Generating clusters...', flush=True)
     cluster_list = ClusterList()
-    nPrim = len(prim)
     for order in cutoffs.keys():
         if multiplicity:
-            iterator = itertools.combinations_with_replacement(range(nAtoms),
-                                                               order)
+            iter_func = it.combinations_with_replacement
         else:
-            iterator = itertools.combinations(range(nAtoms), order)
-        for tup in iterator:
-            if tup[0] >= nPrim:
+            iter_func = it.combinations
+        for tup in iter_func(range(nAtoms), order):
+            if tup[0] >= len(prim):
                 break
             cutoff_order = len(set(tup))
             if np.all(neighbor_matrices[cutoff_order][tup, :][:, tup]):
-                cluster_list.append(list(tup))
+                cluster_list.append(tup)
     return cluster_list
