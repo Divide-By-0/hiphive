@@ -31,6 +31,17 @@ class FitJob:
         self._hyperparameters = np.zeros((self._hyper_vectors.shape[0],))
         self._parameters = np.zeros((self._hyper_vectors.shape[1],))
 
+        self._set_norm_vector()
+
+    def _set_norm_vector(self):
+        norm_vector = []
+        for orbit in self._fcp.orbits:
+            order = orbit.order
+            norm_vector.extend([1.0/length_unit**(order-1)] * len(orbit.parameters))
+        
+        #assert len(norm_vector) == len(self._hyperparameters)
+        #self._norm_vector = np.array(norm_vector)
+
     def add_atoms(self, atoms):
         if 'displacements' not in atoms.arrays.keys():
             print('Warning: Skipping atoms object, no displacements found')
