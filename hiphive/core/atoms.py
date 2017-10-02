@@ -125,9 +125,10 @@ def spos_to_atom(spos, basis, tol=1e-4):
         if np.linalg.norm(diff) < tol:
             offset = np.round(offset, 0).astype(int).tolist()
             site = i
+            # Just to be sure
             assert np.linalg.norm(spos - np.add(offset, basis[site])) < tol
             return Atom(site, offset)
-    assert False, spos
+    raise Exception('{} not compatible with {} and tolerance {}'.format(spos, basis, tol))
 
 
 def align_super_cell(sc, target, symprec=None):
@@ -149,13 +150,15 @@ def align_super_cell(sc, target, symprec=None):
     ASE Atoms object, 3x3 numpy array, 3-dimensional vector
         The method returns the aligned supercell configuration as well as the
         rotation matrix and the translation vector that related the input to
-        the aligned supercell configuration.
-
+        the aligned supercell configuration. The translation vector is in the
+        target systems scaled coordinates.
     Todo
     ----
     Check that docstring description is correct.
     '''
 
+    sc = Atoms(sc)
+    target = Atoms(target)
     if symprec is None:
         spg_cell = spg.standardize_cell(sc, to_primitive=True,
                                         no_idealize=True)
