@@ -6,6 +6,30 @@ import itertools
 
 
 def generate_clusters(prim, atom_list, cutoffs, multiplicity=True):
+    '''
+    Generate the list of all clusters present in the input supercell up to the
+    order and cutoffs specified.
+
+    Parameters
+    ----------
+    prim : ASE Atoms object
+        primitive cell
+    atom_list : :class:`AtomList` object
+        supercell configuration
+    cutoffs : dict
+        the key specifies the order while the value specifies the cutoff radius
+    multiplicity : bool
+        include permutations of clusters
+
+    Returns
+    -------
+    list of tuples a list of clusters where each entry is a tuple of indices,
+        which refer to the atoms in the input supercell
+
+    Todo
+    ----
+    Check that docstring description is correct.
+    '''
 
     print('Creating neighbor matrices...', flush=True)
     spos = [atom_to_spos(atom, prim.basis) for atom in atom_list]

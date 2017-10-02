@@ -7,6 +7,45 @@ import numpy as np
 
 def categorize_clusters(cluster_list, atom_list, rotation_matrices,
                         translation_vectors, permutations, prim):
+    '''
+    Generate a list of the orbits for the clusters in a supercell
+    configuration.
+
+    This method requires as input a list of the clusters in a supercell
+    configuration as well as a set of symmetry operations (rotations and
+    translations). From this information it will generate a list of the orbits,
+    i.e. the set of symmetry inequivalent clusters each associated with its
+    respective set of equivalent clusters.
+
+    Parameters
+    ----------
+    cluster_list : ClusterList object
+        a list of clusters
+
+    atom_list : AtomList
+        a list of atoms in a supercell
+
+    rotation_matrices : list of 3x3 numpy arrays
+        rotational symmetry to be imposed (e.g., from spglib)
+
+    translation_vectors : list of 3-dimensional numpy arrays
+        translational symmetry to be imposed (e.g., from spglib)
+
+    permutations : list
+        permutations
+
+    prim : hiphive Atoms object
+        primitive atomic configuration
+
+    Returns
+    -------
+    list
+        the orbits associated with the input clusters
+
+    Todo
+    ----
+    Check that docstring description is correct and extend descriptions.
+    '''
     orbits = []
     ghosts = AtomList()
 
@@ -38,9 +77,9 @@ def categorize_clusters(cluster_list, atom_list, rotation_matrices,
         cluster_atoms = [atom_list[i] for i in cluster]
         size = 0
         for i in range(len(cluster_atoms)):
+            pi = np.dot(atom_to_spos(cluster_atoms[i], prim.basis),
+                        prim.cell)
             for j in range(i + 1, len(cluster_atoms)):
-                pi = np.dot(atom_to_spos(cluster_atoms[i], prim.basis),
-                            prim.cell)
                 pj = np.dot(atom_to_spos(cluster_atoms[j], prim.basis),
                             prim.cell)
                 size = max(np.linalg.norm(pi-pj), size)
