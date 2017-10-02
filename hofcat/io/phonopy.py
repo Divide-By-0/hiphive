@@ -50,28 +50,10 @@ def write_phonopy_fc2(filename, fc2_dict):
     ----------
     filename : str
         output file name
-    fc2 : dictionary/np.array
+    fc2 : dictionary/numpy array
         second order force constant matrix, which should comprise all
         permutations over all pairs
-    '''
-
-    Natoms = np.max(np.array(list(fc2_dict.keys()))) + 1
-    with open(filename, 'w') as f:
-        f.write('{:}\n'.format(Natoms))
-
-
-def write_phonopy_fc2(fc_file, fc2):
-    """ Writes second order force constants in phonopy FORCE_CONSTANT format.
-
-    Parameters
-    -----------
-    fc_file : str
-        filename
-    fc2 : dict/np.array
-        should all important permutations of force constants
-
-    """
-
+     '''
     if isinstance(fc2, dict):
         Natoms = np.max(np.array(list(fc2.keys()))) + 1
     elif isinstance(fc2, np.ndarray):
@@ -80,11 +62,11 @@ def write_phonopy_fc2(fc_file, fc2):
     else:
         raise ValueError('fc2 should be dict or np.ndarray')
 
-    with open(fc_file, 'w') as f:
-        f.write('%d\n' % Natoms)
+    with open(filename, 'w') as f:
+        f.write('{:}\n'.format(Natoms))
         for i, j in product(range(Natoms), range(Natoms)):
             try:
-                fc2_ij = fc2[(i, j)]
+                fc2_ij = fc2_dict[(i, j)]
                 assert fc2_ij.shape == (3, 3), fc2_ij.shape
             except KeyError:
                 fc2_ij = np.zeros((3, 3))
@@ -119,16 +101,18 @@ def write_phonopy_fc2_hdf5(filename, fc2_dict):
     ----------
     filename : str
         output file name
-    fc2 : dictionary/np.array
+    fc2 : dictionary/numpy array
         second order force constant matrix, which should comprise all
         permutations over all pairs
     '''
+
     if isinstance(fc2, dict):
         Natoms = np.max(np.array(list(fc2.keys()))) + 1
         fc2_padded = np.zeros((Natoms, Natoms, 3, 3))
         for pair, fc in fc2.items():
             fc2_padded[pair] = fc
         fc2 = fc2_padded
+
     with h5py.File(filename, 'w') as hf:
         hf.create_dataset('fc2', data=fc2)
         hf.flush()
