@@ -41,6 +41,3 @@ data = fcm.get_data()
 print(data[1])
 fcs = fcm.get_all_fcs()
 print(fcs[(0,20)])
-
-
-
