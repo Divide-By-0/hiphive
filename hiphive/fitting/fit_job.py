@@ -42,7 +42,7 @@ class FitJob:
         #assert len(norm_vector) == len(self._hyperparameters)
         #self._norm_vector = np.array(norm_vector)
 
-    def add_atoms(self, atoms):
+    def add_supercell(self, atoms):
         if 'displacements' not in atoms.arrays.keys():
             print('Warning: Skipping atoms object, no displacements found')
             return
