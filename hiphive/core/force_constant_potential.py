@@ -52,7 +52,7 @@ class ForceConstantPotential:
         self.prim = None
         self.orbits = []
         self.hyper_vectors = []
-        self.hyper_parameters = []
+        self.irreducible_parameters = []
         self.parameter_mapping = None
         self._build()
 
@@ -157,9 +157,9 @@ class ForceConstantPotential:
                     self.atom_list.append(atom)
 
         nl = NeighborList(
-                cutoffs=[(max(self.cutoffs.values()) + 0.1) / 2] \
-                * len(self.prim), skin=0, self_interaction=True,
-                bothways=True)
+            cutoffs=[(max(self.cutoffs.values()) + 0.1) / 2]
+            * len(self.prim), skin=0, self_interaction=True,
+            bothways=True)
         nl.build(self.prim)
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
@@ -189,7 +189,7 @@ class ForceConstantPotential:
         print('Finding eigentensors...', flush=True)
         orbits_to_drop = []
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
+            print(orbit_index+1, '/', len(self.orbits), end='\r', flush=True)
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
@@ -228,7 +228,7 @@ class ForceConstantPotential:
                                         np.linalg.inv(self.prim.cell.T))))
         lookup = {}
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
+            print(orbit_index+1, '/', len(self.orbits), end='\r', flush=True)
             for of in orbit.orientation_families:
                 R = R_cart[of.symmetry_index]
                 of.eigentensors = []
@@ -245,7 +245,7 @@ class ForceConstantPotential:
                     lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                               of.eigentensors], orbit_index
 
-        print('Finding hyper parameters...', flush=True)
+        print('Finding irreducible parameters...', flush=True)
         previous_order = 2
         for orbit in self.orbits:
             assert orbit.order >= previous_order
@@ -259,7 +259,7 @@ class ForceConstantPotential:
                 nParams = 0
             nParams_in_orbit = len(orbit.parameters)
             params[order][orbit_index] = \
-                    list(range(nParams, nParams + nParams_in_orbit))
+                list(range(nParams, nParams + nParams_in_orbit))
             nParams += nParams_in_orbit
 
         M = {}
@@ -274,7 +274,7 @@ class ForceConstantPotential:
                     continue
                 else:
                     old_cluster = cluster
-                print(cluster_index, '/', len(self.cluster_list), end='\r',
+                print(cluster_index+1, '/', len(self.cluster_list), end='\r',
                       flush=True)
                 M_tmp = np.zeros((3**order, nParams))
                 cluster = list(cluster)
