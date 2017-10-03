@@ -51,7 +51,7 @@ class FitJob:
             return
         self._atoms_list.append(atoms.copy())
 
-    def compute_fit_data(self, normalize=True):
+    def update_fit_data(self, normalize=True):
         for atoms in self._atoms_list:
             M = self._compute_single_cluster_matrix(atoms)
             self._M_list.append(M)
