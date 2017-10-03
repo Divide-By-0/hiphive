@@ -34,5 +34,5 @@ atoms_tmp.set_calculator(ase_calc)
 forces_fcm_calc = fcm_calc.calc_forces(displacements)
 forces_ase_calc = atoms_tmp.get_forces()
 
-diff = np.linalg.norm(forces_fcm_calc-forces_ase_calc)
-assert diff < 1e-10, 'Forces from FCM/ASE calc did not match: %5.15f' % diff
+diff = np.linalg.norm(forces_fcm_calc - forces_ase_calc)
+assert diff < 1e-10, 'Forces from FCM/ASE calc did not match: {}'.format(diff)
