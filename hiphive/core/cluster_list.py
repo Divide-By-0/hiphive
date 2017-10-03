@@ -2,17 +2,7 @@ import numbers
 
 
 class ClusterList:
-    '''
-    ClusterList
-
-    Should support fast indexing. Code depends on indices not being changed.
-
-    Todo
-    ----
-    Other parts of the code (e.g., cluster_categorizator) make certain
-    assumptions regarding the structure of this list, which are neither
-    described nor asserted.
-    '''
+    '''A collection for handling a set of clusters.'''
 
     def __init__(self, bi_dir=True):
         self._cluster_list = []
