@@ -5,7 +5,7 @@ Bibliography
 ************
 
 .. [AndSanAsp12]
-   | X. Andrade, J. N. Sanders, and A. Aspuru-Guzik1
+   | X. Andrade, J. N. Sanders, and A. Aspuru-Guzik
    | *Application of compressed sensing to the simulation of atomic systems*
    | Proceedings of the National Academy of Sciences **109**, 13928 (2012)
    | `doi: 10.1073/pnas.1209890109 <http://dx.doi.org/10.1073/pnas.1209890109>`_
