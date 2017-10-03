@@ -12,6 +12,8 @@ class FitJob:
     potentials. It provides functionality e.g., for maintaining a set of
     training structures and accessing parameter sets.
 
+
+
     Attributes
     -----------
     fcp : :class:`hiphive.ForceConstantPotential` object
@@ -76,7 +78,7 @@ class FitJob:
         self._atoms_list.append(atoms.copy())
 
     def update_fit_data(self, normalize=True):
-        '''Compile/update the sampling (cluster) matrices (`M`) as well as the
+        '''Update the sampling (cluster) matrices (`M`) as well as the
         target forces.
 
         Parameters
