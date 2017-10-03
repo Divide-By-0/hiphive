@@ -9,8 +9,8 @@ and analysis tools accessible in Python.
 
 ``hiPhive``, which requires in Python3, invokes functionality from
 several external libraries including the `atomic simulation
-environment (ASE) <https://wiki.fysik.dtu.dk/ase>`_ and `spglib
-<https://atztogo.github.io/spglib/>`_.
+environment` [ASE](https://wiki.fysik.dtu.dk/ase) and
+[spglib](https://atztogo.github.io/spglib/).
 
 Authors
 -------

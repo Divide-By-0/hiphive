@@ -15,12 +15,19 @@ class FitJob:
     Attributes
     -----------
     fcp : :class:`hiphive.ForceConstantPotential` object
-        force constant potential to train
+        force constant potential object which serves as the basis for
+        everything done in FitJob
     atoms_list : list of ASE Atoms object
         training set of structures; each structure should contain two
         supplementary per-atom array named 'forces' and 'displacements',
         respectively.
 
+    Todo
+    -----
+    * Fix normalization vector and apply it correctly to fit matrices
+    * Allow user to specify whether parameters or hyperparameters should be
+      used
+    * Allow user to specify normalization length
     '''
 
     def __init__(self, fcp, atoms_list=[]):
@@ -51,7 +58,7 @@ class FitJob:
         #assert len(norm_vector) == len(self._hyperparameters)
         #self._norm_vector = np.array(norm_vector)
 
-    def add_atoms(self, atoms):
+    def add_structure(self, atoms):
         '''Add a structure to the training set.
 
         Parameters
@@ -68,7 +75,7 @@ class FitJob:
             return
         self._atoms_list.append(atoms.copy())
 
-    def compute_fit_data(self, normalize=True):
+    def update_fit_data(self, normalize=True):
         '''Compile/update the sampling (cluster) matrices (`M`) as well as the
         target forces.
 
@@ -79,8 +86,10 @@ class FitJob:
 
         Todo
         ----
+        * Make this function smart and only update if needed, for instance do
+          not recompute all fit matrices only because one new structure was
+          added
         * the `normalize` parameter is unused.
-        * Consider renaming the method `update_fit_data` or `compile_fit_data`.
         * Check description and docstring.
         '''
         for atoms in self._atoms_list:
@@ -150,7 +159,8 @@ class FitJob:
 
         Todo
         ----
-        Check docstring.
+        * One could/should also (instead) expose the parameters via a getter
+          (without a getter) property
         '''
         return self._parameters.copy()
 

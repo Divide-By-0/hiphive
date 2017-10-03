@@ -205,7 +205,7 @@ class ForceConstantModel:
                     ets.append(fc)
                 of.eigentensors = ets
 
-    def get_all_fcs(self):
+    def get_forceconstants(self):
         '''Obtain the force constants in the form of a dictionary, which can be
         used to set up for example a :class:`calculator` object.
 
@@ -219,6 +219,7 @@ class ForceConstantModel:
         ----
         Rename the method to `get_forceconstants`.
         '''
+
         R_cart = []
         for R in self.rotation_matrices:
             R_cart.append(np.linalg.inv(
