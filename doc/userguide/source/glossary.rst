@@ -101,10 +101,13 @@ Fore constants
         corresponding to a supercell of the underlying primitive structure. A
         FCM can be used e.g., to carry out molecular dynamics simulations.
 
+   Fit job
+        xxxxxxxxxxxxxxxxxxxxx
+
+   Hyper parameters
+        xxxxxxxxxxxxxxxxxxxxx
+
    Sum rules
         In order for a force constant potential to fulfill translational
         invariance certain constraints are imposed on the force constants.
         These constraints are commonly referred to as sum rules.
-
-   Fit job
-        xxxxxxxxxxxxxxxxxxxxx
