@@ -10,8 +10,31 @@ length_unit = 0.15  # normalization constant
 class FitJob:
     """ Fitjob class
 
+
+
     Attributes
     -----------
+    fcp: ForceConstantPotential
+        Force constant potential object which serves as the basis for
+        everything done in fitjob
+    atoms_list: list
+        list of ASE-Atoms objects
+    M_list: list
+        List of fit matrices for each atoms in atoms_list
+    forces_list: list
+        List of forces for each atoms in atoms_list
+
+
+    TODO
+    -----
+    Fix normalization vector and apply it correctly to fit matrices
+
+    Allow user to specify whether parameters or hyperparameters should be used
+
+    Allow user to specify normalization length
+
+    Make update_fit_data smart and only update if needed, for instance dont
+    recompute all fit_matrices only because one new supercell was added
 
     """
 
