@@ -170,7 +170,7 @@ class ForceConstantModel:
                     ets.append(fc)
                 of.eigentensors = ets
 
-    def get_all_fcs(self):
+    def get_forceconstants(self):
         R_cart = []
         for R in self.rotation_matrices:
             R_cart.append(np.linalg.inv(
