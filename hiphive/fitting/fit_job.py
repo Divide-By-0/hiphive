@@ -4,16 +4,24 @@ from hiphive import ForceConstantModel as FCM
 from scipy.linalg import eig, block_diag
 
 
-length_unit = 0.15  # normalization constant
-
+length_unit = 0.15
+'''float : normalization constant'''
 
 class FitJob:
-    """ Fitjob class
+    '''This class serves as a high-level interface for training force constant
+    potentials. It provides functionality e.g., for maintaining a set of
+    training structures and accessing parameter sets.
 
     Attributes
     -----------
+    fcp : :class:`hiphive.ForceConstantPotential` object
+        force constant potential to train
+    atoms_list : list of ASE Atoms object
+        training set of structures; each structure should contain two
+        supplementary per-atom array named 'forces' and 'displacements',
+        respectively.
 
-    """
+    '''
 
     def __init__(self, fcp, atoms_list=[]):
         self._fcp = fcp
@@ -37,12 +45,21 @@ class FitJob:
         norm_vector = []
         for orbit in self._fcp.orbits:
             order = orbit.order
-            norm_vector.extend([1.0/length_unit**(order-1)] * len(orbit.parameters))
-        
+            norm_vector.extend([1.0/length_unit**(order-1)]
+                               * len(orbit.parameters))
+
         #assert len(norm_vector) == len(self._hyperparameters)
         #self._norm_vector = np.array(norm_vector)
 
     def add_atoms(self, atoms):
+        '''Add a structure to the training set.
+
+        Parameters
+        ----------
+        atoms : ASE Atoms object
+            the structure to be added; the Atoms object must contain
+            supplementary per-atom arrays with displacements and forces
+        '''
         if 'displacements' not in atoms.arrays.keys():
             print('Warning: Skipping atoms object, no displacements found')
             return
@@ -52,26 +69,89 @@ class FitJob:
         self._atoms_list.append(atoms.copy())
 
     def compute_fit_data(self, normalize=True):
+        '''Compile/update the sampling (cluster) matrices (`M`) as well as the
+        target forces.
+
+        Parameters
+        ----------
+        normalize : bool
+            xxxx (see todo)
+
+        Todo
+        ----
+        * the `normalize` parameter is unused.
+        * Consider renaming the method `update_fit_data` or `compile_fit_data`.
+        * Check description and docstring.
+        '''
         for atoms in self._atoms_list:
             M = self._compute_single_cluster_matrix(atoms)
             self._M_list.append(M)
             self._forces_list.append(atoms.get_array('forces').flatten())
 
     def get_single_fit_data(self, index):
-        """ Returns fit data for single structures with index """
+        '''Return sampling (cluster) matrix and target forces for a single
+        structure.
+
+        Parameters
+        ----------
+        index : int
+            index of the training set structure, for which to retrieve the
+            sampling matrix (`M`) and the target forces
+
+        Returns
+        -------
+        numpy array, list
+            sampling (cluster) matrix and target forces
+
+        Todo
+        ----
+        * Check description and docstring.
+        '''
         return self._M_list[index], self._forces_list[index]
 
     def get_all_fit_data(self):
-        """ Get all fit data stacked into np array  """
+        '''Return fit data for all structures. The sampling matrices (`M`) and
+        target forces for all structures are stacked into numpy arrays.
+
+
+        Returns
+        -------
+        numpy array, numpy array
+            sampling (cluster) matrices and target forces for all structures
+            stacked into single arrays, respectively
+        '''
         return np.vstack(self._M_list), np.hstack(self._forces_list)
 
     def set_hyperparameters(self, hyperparameters):
-        """ Updates hyperparameters aswell as parameters """
+        '''Update hyper parameters as well as parameters.
+
+        Parameters
+        ----------
+        hyperparameters : numpy array
+            set of hyper parameters
+
+        Todo
+        ----
+        * Should there also be a `get_hyperparameters` method or possibly
+          property getter/setters?
+        * Check description and docstring.
+        '''
         assert hyperparameters.shape == self._hyperparameters.shape
         self._hyperparameters = hyperparameters
         self._parameters = np.dot(self._hyperparameters, self._hyper_vectors)
 
     def get_parameters(self):
+        '''Return a copy of the parameters.
+
+        Returns
+        -------
+        numpy array
+            current set of parameters
+
+        Todo
+        ----
+        Check docstring.
+        '''
         return self._parameters.copy()
 
     def _compute_single_cluster_matrix(self, atoms):
@@ -91,6 +171,11 @@ class FitJob:
 
 
 def shuffle_data(M, forces):
+    '''
+    Todo
+    ----
+    Write a docstring.
+    '''
     row_inds = np.arange(M.shape[0])
     np.random.shuffle(row_inds)
     M = M[row_inds, :]
@@ -99,6 +184,11 @@ def shuffle_data(M, forces):
 
 
 def read_saved_cluster_matrix(fname):
+    '''
+    Todo
+    ----
+    Write a docstring.
+    '''
     import os
     if not os.path.isfile(fname):
         raise ValueError('File not found %s' % fname)
@@ -113,6 +203,11 @@ def read_saved_cluster_matrix(fname):
 
 
 def get_hyper_vectors(constraint_matrices):
+    '''
+    Todo
+    ----
+    Write a docstring.
+    '''
     hvs = {}
     for order, M in constraint_matrices.items():
         hvs[order] = []
