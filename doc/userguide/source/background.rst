@@ -4,75 +4,161 @@
 Background
 **********
 
-Lattice vibrations
-==================
+Force constants
+===============
 
-The atoms in a material undergo regular vibrational motion around their
-equilibrium positions, a phenomenon that is of fundamental importance for the
-overall behavior of the material. In crystalline solids in particular these
-vibrations are periodic in nature and can be described using quasi-particles
-named phonons that represent *collective excitations* of the crystal lattice.
+Commonly descriptions of the vibrational dynamics of a crystal start with a
+Taylor expansion of the potential energy of the system in terms of the ionic
+displacements :math:`u_i` away from a set of static equilibrium positions
+:math:`R_i`
 
-At the first level of approximation, phonons can be obtained within the so-
-called harmonic approximation, which implies non-interacting quasi-particles
-with (accordingly) infinite lifetimes. In principle, harmonic theory allows one
-to obtain a wealth of information including phonon dispersions and Helmholtz
-free energies. Using a slight extension, known as the quasi-harmonic
-approximation, it is even possible to predict e.g., thermal expansion. The
-approach has, however, various limitations related e.g., to the fact that real
-materials do always exhibit some degree of anharmonicity, which is most
-pronounced at elevated temperatures but even at low temperatures responsible
-for e.g., temperature dependent frequencies, finite phonon life times, or a
-finite thermal conductivity. In addition there are many materials, which are
-mechanically unstable at zero temperature but stabilized by vibrations at
-finite temperature (e.g., the group-IV transition metals in BCC structure,
-cubic ZrO\ :sub:`2`\ , various cubic perovskite structures such as BaTiO\
-:sub:`3`)\ . In all these cases one must explicitly account for the
-anharmonicity of the lattice vibrations, which leads to phonon-phonon coupling.
+.. math::
+    H = H_0
+    + \Phi_i^\alpha u^\alpha_i
+    + \frac{1}{2}\Phi_{ij}^{\alpha\beta} u^\alpha_i u^\beta_j
+    + \frac{1}{3!}\Phi_{ijk}^{\alpha\beta\gamma} u^\alpha_i u^\beta_j u^\gamma_k
+    + \dots
 
-Tools for obtaining FCMs
-========================
+Here, the Einstein summation convention applies for all repeated indices. Roman
+letters denote atom labels while Greek letters denote the Cartesian directions
+:math:`\alpha={x,y,z}`. The first term :math:`H_0` is a constant energy shift
+and can thus be chosen as the reference for a particular equilibrium lattice.
+The second term also vanishes since the expansion is carried around the static
+equilibrium positions, for which the forces vanish by definition.
 
-The most essential ingredient required for analyzing phonons in a material is
-the set of force constant matrices (FCM). Knowledge of the latter allows one to
-compute the forces on the atoms solely based on their displacements. Tools such
-as `phonopy <https://atztogo.github.io/phonopy/>`_ [TogTan15]_ exist for
-obtaining and analyzing the second order force constants, whereas third order
-FCMs can be extracted using e.g., `phono3py
-<https://atztogo.github.io/phono3py/>`_ [TogChaTan15]_ or `shengbte
-<http://www.shengbte.org/>`_ [LiCarKat14]_. There are even codes such as
-`alamode <http://alamode.readthedocs.io/en/latest/intro.html>`_ [TadGohTsu14]_
-that enable one to obtain the fourth order FCMs. While `phonopy
-<https://atztogo.github.io/phonopy/>`_ and `shengbte
-<http://www.shengbte.org/>`_ employ finite displacement schemes to construct
-FCMs and typically carry out a systematic enumeration of the possible
-displacements up to a certain cutoff, `alamode
-<http://alamode.readthedocs.io/en/latest/intro.html>`_ relies on forces from
-molecular dynamics (MD) simulations as input.
+The expansion coefficients :math:`\Phi` are the so-called force constants. They
+relate the displacements :math:`u_i` not only to the potential energy :math:`H`
+of the system but also the atomic forces :math:`F_i^\alpha` according to
 
-It is also possible to obtain FCMs from density functional perturbation theory
-(DFPT) calculations as implemented e.g., in the `abinit
-<https://www.abinit.org/>`_ and `quantum-espresso <http://www.quantum-
-espresso.org/>`_. In that case the FCMs are constructed by transformation of
-the dynamical matrices obtained on a regular **q**-point mesh.
+.. math::
+   F_i^\alpha
+   = \Phi_{ij}^{\alpha\beta} u^\beta_j
+   - \frac{1}{2}\Phi_{ijk}^{\alpha\beta\gamma} u^\beta_j u^\gamma_k
+   - \dots
 
-The ``hiPhive`` approach
-========================
+The force constants encode essential information about the vibrational
+properties of a system and form the basis for a systematic treatment of the
+lattice dynamics in terms of phonons. An extensive description of phonon theory
+can be found for example in the classic text books by Ziman [Zim60]_, Wallace
+[Wal98]_, or Born and Huang [BorHua98]_. A more recent review including
+applications has been provided by Fultz [Ful10]_.
 
-``hiPhive`` enables one to efficiently obtain high order FCMs (e.g., fourth or
-sixth order) including large and low-symmetry systems. It employs a supercell
-approach similar to `phonopy <https://atztogo.github.io/phonopy/>`_, `shengbte
-<http://www.shengbte.org/>`_, or `alamode
-<http://alamode.readthedocs.io/en/latest/intro.html>`_ but does not rely on a
-specific type of input configuration (i.e. enumerated displacements or
-configurations from MD simulations). Rather it employs advanced optimization
-techniques that are designed to find sparse solutions, which in the present
-case reflect the short-range nature of the FCMs. If the `input configurations
-are constructed *sensibly* <structure_generation>` this approach allows one to
-obtain FCMs using a much smaller number of input configurations and thus to
-reduce the computational effort, usually in the form of density functional
-theory (DFT) calculations, considerably. This approach becomes genuinely
-advantageous already for obtaining second order FCMs in large and/or low
-symmetry systems (defects, interfaces, surfaces, large unit cells etc).
-``hiPhive`` truly excels when it comes to higher order FCMs, for which a strict
-enumeration scheme quickly leads to an explosion of displacement calculations.
+
+Calculating force constants
+===========================
+
+The calculation of the force constants commonly represents the computationally
+most demanding task in a theoretical analysis of the lattice dynamics of a
+system. As indicated in the :ref:`background section <background>`, it is
+possible to obtain the force constants via a direct (real space) approach using
+simple finite differences. For example in the case of the second order force
+constant matrix (using for simplicity a forward difference)
+
+.. math::
+
+    \Phi_{ij}^{\alpha\beta}
+    = \frac{\partial^2 H}{\partial u_i^\alpha \partial u_j^\beta}
+    = - \frac{\partial F_i^\alpha}{\partial u_j^\beta}
+    \approx - \frac{\partial F_i^\alpha(h) - F_i^\alpha(0)}{h},
+
+where :math:`h` denotes a finite displacement of atom :math:`j` along the
+Cartesian direction :math:`\beta`. While this approach can be readily extended
+to higher order differences, the number of calculations needed quickly explodes
+even if the crystal symmetry and intrinsic symmetries of the force constant
+tensors are taken into account.
+
+.. todo::
+
+    Ideally we should include a figure here that shows for one or two cases the
+    increase in the number of terms with order.
+
+To circumvent this problem ``hiPhive`` takes a slightly different approach.
+Instead of *systematically* computing all terms (equivalent to an enumeration
+of the terms) it treats the elements of the force constant tensors as fit
+parameters and uses machine learning algorithms to obtain sparse solutions.
+This is in the spirit of the :term:`compressive sensing` approach [CanWak08]_
+previously advocated for lattice dynamics [AndSanAsp12]_, [ZhoNieXia14]_,
+[SanAndAsp15]_. The present approach is, however, not restricted to a specific
+optimization strategy. Rather ``hiPhive`` can be interfaced with various
+optimization packages available as Python libraries, including but not limited
+to `scipy <https://www.scipy.org/>`_, `scitkit-learn <http://scikit-
+learn.org/>`_, or `TensorFlow <https://www.tensorflow.org/>`_.
+
+``hiPhive`` exploits crystal symmetries (via `spglib
+<https://atztogo.github.io/spglib/>`_) to minimize the number of independent
+parameters and has been designed for flexibility and execution speed (although
+it is currently not fully optimized). The implementation focuses on the
+handling of the force constants and provides interfaces to other codes and
+libraries to carry out further analysis, including but not limited to
+
+* the `atomic simulation environment <https://wiki.fysik.dtu.dk/ase/index.html>`_ (e.g., for molecular dynamics simulations)
+* `dynasor <https://dynasor.gitlab.io/dynasor/.test/userguide>`_ (e.g., for obtaining temperature dependent phonon frequencies and life times)
+* `phonopy <https://atztogo.github.io/phonopy/>`_ (for analyzing harmonic phonons properties)
+* `phono3py <https://atztogo.github.io/phono3py/>`_ (for phonon lifetimes in the perturbative limit and Boltzmann transport theory)
+* `shengBTE <http://www.shengbte.org/>`_ (for phonon lifetimes in the perturbative limit and Boltzmann transport theory)
+
+
+Key concepts
+============
+
+From a user perspective the most important entities in ``hiPhive`` are
+
+* force constant potentials (FCP; :class:`ForceConstantPotential
+  <hiphive.ForceConstantPotential>`),
+* force constant models (FCM; :class:`ForceConstantModel
+  <hiphive.ForceConstantModel>`), and
+* fit jobs (:class:`FitJob <fit_job.FitJob>`)
+
+Force constant potentials
+-------------------------
+
+A force constant potential (FCP) comprises
+
+* a primitive structure,
+
+* a set of clusters, the order and range of which corresponds to the cutoff
+  radii specified during initialization, as well as
+
+* a set of irreducible parameters that correspond to elements of the force
+  constant matrices.
+
+It is represented by objects of the :class:`ForceConstantPotential
+<hiphive.ForceConstantPotential>` class. The parameters of a FCP are usually
+trained (fitted) using a set of training structures.
+
+Force constant models
+---------------------
+
+A force constant model (FCM), which is represented by objects of the
+:class:`ForceConstantModel <hiphive.ForceConstantModel>` class, can be regarded
+as a mapping of a FCP onto a supercell of the underlying primitive cell). It
+can be used to predict the forces for any displacement pattern imposed on the
+supercell. Accordingly, it is for example suitable for running molecular
+dynamics (MD) simulations via the :class:`ASE calculator
+<ase_calculator.ASECalculator>`.
+
+
+Workflow
+========
+
+The typical workflow involves the following steps
+
+#. initialize a :class:`ForceConstantPotential
+   <hiphive.ForceConstantPotential>` object by providing a primitive lattice as
+   well as cutoff radii
+#. initialize a :class:`FitJob <hiphive.FitJob>` object and add a set of
+   training set structures
+#. fit the parameters of the FCP
+
+At this point one take different avenues including for example
+
+* mapping the FCP onto a :class:`ForceConstantModel
+  <hiphive.ForceConstantModel>` object and running an MD simulation or
+* writing the force constant matrices to file and using other tools such as
+  `phonopy <https://atztogo.github.io/phonopy/>`_, `phono3py
+  <https://atztogo.github.io/phono3py/>`_ or `shengbte
+  <http://www.shengbte.org/>`_ for further analysis.
+
+The workflow is illustrated in detail including code snippets in the
+:ref:`tutorial section <tutorial>` while full examples can be found in the
+:ref:`examples section <examples>`.

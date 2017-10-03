@@ -20,8 +20,8 @@ select data files from `lammps <http://lammps.sandia.gov/>`_, `phonopy
    :maxdepth: 2
    :caption: Contents:
 
-   background
    overview
+   background
    tutorial/index
    examples/index
    algorithms
