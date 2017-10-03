@@ -36,7 +36,7 @@ class FitJob:
 
         self._atoms_list = []
         for atoms in atoms_list:
-            self.add_atoms(atoms)
+            self.add_structure(atoms)
 
         self._M_list = []
         self._forces_list = []
