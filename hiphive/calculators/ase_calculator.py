@@ -18,7 +18,8 @@ class ASECalculator(Calculator):
         ideal (reference) configuration (i.e. without displacements)
     fc_dict: dict
         force constants in the form of a dictionary where the keys are atomic
-        indices in a cluster and the values are the respecitive force constants
+        indices in a cluster and the values are the respecitive force
+        constants. The clusters must be sorted without duplets.
     '''
 
     implemented_properties = ['energy', 'forces']
@@ -26,7 +27,22 @@ class ASECalculator(Calculator):
     def __init__(self, ideal_atoms, fc_dict):
         Calculator.__init__(self)
         self.ideal_atoms = ideal_atoms.copy()
-        self.fc_dict = fc_dict
+
+        self.force_constants = []
+        self.unique_representation = []
+        self.multiplicities = []
+        self.clusters = []
+        self.clusters = []
+        for cluster, fc in fc_dict.items():
+            assert cluster == tuple(sorted(cluster))
+            assert cluster not in self.clusters
+            self.clusters.append(cluster)
+            assert fc.shape == (3,) * len(cluster)
+            self.force_constants.append(fc)
+            unique = np.unique(cluster, return_index=True, return_counts=True)
+            self.unique_representation.append(unique)
+            multiplicity = np.prod(list(map(math.factorial, unique[2])))
+            self.multiplicities.append(multiplicity)
 
     def calculate(self, atoms=None, properties=['energy'],
                   system_changes=all_changes):
@@ -68,20 +84,19 @@ class ASECalculator(Calculator):
 
         E = 0.0
         forces = np.zeros((len(self.atoms), 3))
-
-        for cluster, fc in self.fc_dict.items():
+        for unique_repr, fc, multiplicity, cluster in \
+                zip(self.unique_representation, self.force_constants,
+                    self.multiplicities, self.clusters):
             order = len(cluster)
-            force_prefac = 1.0 / math.factorial(order-1)
-            energy_prefac = force_prefac / order
-            # setup einsum
-            q = [fc, list(range(len(cluster)))]
-            for i, atom_index in enumerate(cluster[1:]):
-                q.append(self.displacements[atom_index])
-                q.append([i+1])
-
-            # compute einsum
-            contraction = np.einsum(*q)
-            forces[cluster[0]] -= force_prefac * contraction
-            E += energy_prefac * np.dot(contraction,
-                                        self.displacements[cluster[0]])
+            Q = [fc, list(range(order))]
+            for index, pos, count in zip(*unique_repr):
+                q = []
+                for i, a in enumerate(cluster):
+                    if i == pos:
+                        continue
+                    q.append(self.displacements[a])
+                    q.append((i,))
+                force = - count / multiplicity * np.einsum(*Q, *q)
+                E += - np.dot(self.displacements[index], force) / order
+                forces[index] += force
         return E, forces
