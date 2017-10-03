@@ -27,7 +27,7 @@ class FitJob:
     Todo
     -----
     * Fix normalization vector and apply it correctly to fit matrices
-    * Allow user to specify whether parameters or hyperparameters should be
+    * Allow user to specify whether parameters or irreducible_parameters should be
       used
     * Allow user to specify normalization length
     '''
@@ -45,7 +45,7 @@ class FitJob:
         # setup hyper parameters
         constraint_matrices = fcp.get_sum_rule_constraint_matrices()
         self._hyper_vectors = get_hyper_vectors(constraint_matrices)
-        self._hyperparameters = np.zeros((self._hyper_vectors.shape[0],))
+        self._irreducible_parameters = np.zeros((self._hyper_vectors.shape[0],))
         self._parameters = np.zeros((self._hyper_vectors.shape[1],))
 
         self._set_norm_vector()
@@ -57,7 +57,7 @@ class FitJob:
             norm_vector.extend([1.0/length_unit**(order-1)]
                                * len(orbit.parameters))
 
-        #assert len(norm_vector) == len(self._hyperparameters)
+        #assert len(norm_vector) == len(self._irreducible_parameters)
         #self._norm_vector = np.array(norm_vector)
 
     def add_structure(self, atoms):
@@ -133,23 +133,23 @@ class FitJob:
         '''
         return np.vstack(self._M_list), np.hstack(self._forces_list)
 
-    def set_hyperparameters(self, hyperparameters):
+    def set_irreducible_parameters(self, irreducible_parameters):
         '''Update hyper parameters as well as parameters.
 
         Parameters
         ----------
-        hyperparameters : numpy array
+        irreducible_parameters : numpy array
             set of hyper parameters
 
         Todo
         ----
-        * Should there also be a `get_hyperparameters` method or possibly
+        * Should there also be a `get_irreducible_parameters` method or possibly
           property getter/setters?
         * Check description and docstring.
         '''
-        assert hyperparameters.shape == self._hyperparameters.shape
-        self._hyperparameters = hyperparameters
-        self._parameters = np.dot(self._hyperparameters, self._hyper_vectors)
+        assert irreducible_parameters.shape == self._irreducible_parameters.shape
+        self._irreducible_parameters = irreducible_parameters
+        self._parameters = np.dot(self._irreducible_parameters, self._hyper_vectors)
 
     def get_parameters(self):
         '''Return a copy of the parameters.
@@ -171,11 +171,11 @@ class FitJob:
         fcm = FCM(atoms, self._fcp)
         fcm_calc = FCMCalculator(fcm)
 
-        M = np.zeros((displacements.shape[0] * 3, len(self._hyperparameters)))
-        for i in range(len(self._hyperparameters)):
-            hyperparameters = np.zeros((len(self._hyperparameters),))
-            hyperparameters[i] = 1.0
-            self.set_hyperparameters(hyperparameters)
+        M = np.zeros((displacements.shape[0] * 3, len(self._irreducible_parameters)))
+        for i in range(len(self._irreducible_parameters)):
+            irreducible_parameters = np.zeros((len(self._irreducible_parameters),))
+            irreducible_parameters[i] = 1.0
+            self.set_irreducible_parameters(irreducible_parameters)
             parameters = self.get_parameters()
             fcm_calc.set_parameters(parameters)
             M[:, i] = fcm_calc.calc_forces(displacements).flatten()
