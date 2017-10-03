@@ -21,8 +21,8 @@ General
         Au).
 
    DFT
-        The construction of force constants requires reference data from a
-        high-level source. `Density functional theory (DFT)
+        The construction of force constants requires accurate reference data.
+        `Density functional theory (DFT)
         <https://en.wikipedia.org/wiki/Density_functional_theory>`_
         calculations are one of the most common source for such data.
 
@@ -32,7 +32,7 @@ Optimization and machine learning
 .. glossary::
 
    Compressive sensing
-        The `compressive sensing (CS) technique
+        `Compressive sensing (CS)
         <https://en.wikipedia.org/wiki/Compressed_sensing>`_, also known as
         compressive sampling, is an efficient method for constructing sparse
         solutions for linear systems.
@@ -52,8 +52,8 @@ Optimization and machine learning
    Regularization
         `Regularization
         <https://en.wikipedia.org/wiki/Regularization_(mathematics)>`_,
-        commonly used in machine learning, is used to combat overfitting and
-        solve underdetermined systems.
+        is commonly used in machine learning to combat overfitting and
+        for solving underdetermined systems.
 
 
 Crystal symmetry and clusters
@@ -89,7 +89,7 @@ Fore constants
         <hiphive.ForceConstantPotential>` (FCP) is used to denote an object
         that comprises a primitive structure, a set of clusters, the order and
         range of which corresponds to the cutoff radii specified during
-        initialization, as well as a set of hyper parameters representing the
+        initialization, as well as a set of parameters representing the
         elements of the force constant matrices. The parameters of the FCP are
         trained (fitted) using a set of training structures during the
         construction phase.
