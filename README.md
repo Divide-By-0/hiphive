@@ -17,3 +17,8 @@ Authors
 * Fredrik Eriksson
 * Erik Fransson
 * Paul Erhart
+
+
+Tests
+-----
+Run tests via `python tests/__init__.py`
