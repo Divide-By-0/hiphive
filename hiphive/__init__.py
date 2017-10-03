@@ -5,7 +5,7 @@ from hiphive.fitting.fit_job import FitJob
 hiphive module
 """
 
-__authors__ = "Paul Erhart, Fredrik Eriksson, Erik Fransson"
+__authors__ = "Fredrik Eriksson, Erik Fransson, Paul Erhart"
 __copyright__ = ""
 __credits__ = ["Fredrik Eriksson", "Erik Fransson", "Paul Erhart"]
 __license__ = ""
