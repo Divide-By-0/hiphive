@@ -1,3 +1,4 @@
+.. _tutorial_setup:
 .. highlight:: python
 .. index::
    single: Tutorial; Constructing a force constant potential

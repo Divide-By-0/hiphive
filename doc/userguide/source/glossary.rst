@@ -102,10 +102,15 @@ Fore constants
         FCM can be used e.g., to carry out molecular dynamics simulations.
 
    Fit job
-        xxxxxxxxxxxxxxxxxxxxx
+        A fit job provides a container that combines a force constant potential
+        with a set of training data to simplify the fitting process as
+        demonstrated for e.g., in :ref:`this tutorial <tutorial_setup>`.
 
-   Hyper parameters
-        xxxxxxxxxxxxxxxxxxxxx
+   Irreducible parameters
+        Many elements of the force constant matrices are related to each other
+        by symmetry operations. The irreducible set up of parameters is
+        obtained by applying all symmetry operations allowed by the space group
+        of the ideal lattice.
 
    Sum rules
         In order for a force constant potential to fulfill translational
