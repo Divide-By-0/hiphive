@@ -40,7 +40,7 @@ M, f = fitjob.get_all_fit_data()
 
 # fit and get fcs
 a = np.linalg.lstsq(M, f)[0]
-fitjob.set_hyperparameters(a)
+fitjob.set_irreducible_parameters(a)
 parameters = fitjob.get_parameters()
 
 phonopy_atoms = bulk('Ta', 'bcc', a=3.3, cubic=True).repeat(5)

@@ -4,7 +4,7 @@
 Tutorial
 ********
 
-The following sections provide an introduction to ``hiPhive`` in the
+The following sections provide an introduction to :program:`hiPhive` in the
 form several tutorials.
 
 .. toctree::

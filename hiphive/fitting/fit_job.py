@@ -7,12 +7,11 @@ from scipy.linalg import eig, block_diag
 length_unit = 0.15
 '''float : normalization constant'''
 
+
 class FitJob:
     '''This class serves as a high-level interface for training force constant
     potentials. It provides functionality e.g., for maintaining a set of
     training structures and accessing parameter sets.
-
-
 
     Attributes
     -----------
@@ -27,8 +26,8 @@ class FitJob:
     Todo
     -----
     * Fix normalization vector and apply it correctly to fit matrices
-    * Allow user to specify whether parameters or irreducible_parameters should be
-      used
+    * Allow user to specify whether parameters or irreducible_parameters should
+      be used
     * Allow user to specify normalization length
     '''
 
@@ -37,7 +36,7 @@ class FitJob:
 
         self._atoms_list = []
         for atoms in atoms_list:
-            self.add_atoms(atoms)
+            self.add_structure(atoms)
 
         self._M_list = []
         self._forces_list = []
@@ -143,13 +142,14 @@ class FitJob:
 
         Todo
         ----
-        * Should there also be a `get_irreducible_parameters` method or possibly
-          property getter/setters?
+        * Should there also be a `get_irreducible_parameters` method or
+          possibly property getter/setters?
         * Check description and docstring.
         '''
         assert irreducible_parameters.shape == self._irreducible_parameters.shape
         self._irreducible_parameters = irreducible_parameters
-        self._parameters = np.dot(self._irreducible_parameters, self._hyper_vectors)
+        self._parameters = np.dot(self._irreducible_parameters,
+                                  self._hyper_vectors)
 
     def get_parameters(self):
         '''Return a copy of the parameters.
@@ -171,9 +171,11 @@ class FitJob:
         fcm = FCM(atoms, self._fcp)
         fcm_calc = FCMCalculator(fcm)
 
-        M = np.zeros((displacements.shape[0] * 3, len(self._irreducible_parameters)))
+        M = np.zeros((displacements.shape[0] * 3,
+                      len(self._irreducible_parameters)))
         for i in range(len(self._irreducible_parameters)):
-            irreducible_parameters = np.zeros((len(self._irreducible_parameters),))
+            irreducible_parameters = np.zeros(
+                (len(self._irreducible_parameters),))
             irreducible_parameters[i] = 1.0
             self.set_irreducible_parameters(irreducible_parameters)
             parameters = self.get_parameters()
@@ -195,7 +197,7 @@ def shuffle_data(M, forces):
     return M, forces
 
 
-def read_saved_cluster_matrix(fname):
+def read_cluster_matrix(fname):
     '''
     Todo
     ----
