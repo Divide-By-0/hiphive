@@ -3,6 +3,8 @@
 Glossary
 ********
 
+General
+=======
 .. glossary::
 
    BCC
@@ -25,6 +27,9 @@ Glossary
         calculations are one of the most common source for such data.
 
 
+Optimization and machine learning
+=================================
+.. glossary::
 
    Compressive sensing
         The `compressive sensing (CS) technique
@@ -51,6 +56,9 @@ Glossary
         solve underdetermined systems.
 
 
+Crystal symmetry and clusters
+=============================
+.. glossary::
 
    Crystal symmetry operation
         A crystal symmetry operation for a specific lattice means that the
@@ -72,22 +80,26 @@ Glossary
         clusters that are oriented identically in the lattice.
 
 
+Fore constants
+==============
+.. glossary::
 
    Force constant potential
-        In ``hiPhive` the term force constant potential (FCP) is used to denote
-        an object that comprises a primitive structure, a set of clusters, the
-        order and range of which corresponds to the cutoff radii specified
-        during initialization, as well as a set of hyper parameters
-        representing the elements of the force constant matrices. The
-        parameters of the FCP are trained (fitted) using a set of training
-        structures during the construction phase.
+        In ``hiPhive`` the term :class:`force constant potential
+        <hiphive.ForceConstantPotential>` (FCP) is used to denote an object
+        that comprises a primitive structure, a set of clusters, the order and
+        range of which corresponds to the cutoff radii specified during
+        initialization, as well as a set of hyper parameters representing the
+        elements of the force constant matrices. The parameters of the FCP are
+        trained (fitted) using a set of training structures during the
+        construction phase.
 
    Force constant model
-        In ``hiPhive`` the term force constant model (FCM) is used to denote
-        the mapping of a :term:`force constant potential` onto a particular
-        configuration corresponding to a supercell of the underlying primitive
-        structure. A FCM can be used e.g., to carry out molecular dynamics
-        simulations.
+        In ``hiPhive`` the term :class:`force constant model
+        <hiphive.ForceConstantModel>` (FCM) is used to denote the mapping of a
+        :term:`force constant potential` onto a particular configuration
+        corresponding to a supercell of the underlying primitive structure. A
+        FCM can be used e.g., to carry out molecular dynamics simulations.
 
    Sum rules
         In order for a force constant potential to fulfill translational
