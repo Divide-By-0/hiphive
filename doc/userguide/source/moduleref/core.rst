@@ -16,27 +16,27 @@ symmetry relations among them.
 
 .. automodule:: get_clusters
    :members:
+   :undoc-members:
 
 .. automodule:: get_orbits
    :members:
+   :undoc-members:
 
 .. automodule:: cluster_list
    :members:
+   :undoc-members:
 
-``orbit``
-^^^^^^^^^
 .. automodule:: orbit
    :members:
+   :undoc-members:
 
-``orientation_family``
-^^^^^^^^^^^^^^^^^^^^^^
 .. automodule:: orientation_family
    :members:
+   :undoc-members:
 
-``eigentensor_symmetrizer``
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
 .. automodule:: eigentensor_symmetrizer
    :members:
+   :undoc-members:
 
 
 Structures
@@ -47,21 +47,8 @@ cell and supercells that are derived thereof.
 
 .. automodule:: atoms
    :members:
+   :undoc-members:
 
 .. automodule:: atom_list
    :members:
-
-
-
-Force constants
----------------
-
-``force_constant_model``
-^^^^^^^^^^^^^^^^^^^^^^^^
-.. automodule:: force_constant_model
-   :members:
-
-``force_constant_potential``
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-.. automodule:: force_constant_potential
-   :members:
+   :undoc-members:

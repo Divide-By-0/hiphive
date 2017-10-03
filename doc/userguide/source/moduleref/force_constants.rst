@@ -7,3 +7,5 @@ Force constants
 
 .. automodule:: hiphive
    :members:
+   :undoc-members:
+   :exclude-members: FitJob
