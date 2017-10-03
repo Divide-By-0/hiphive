@@ -192,7 +192,7 @@ class ForceConstantModel:
                 for cluster_index, perm_index in zip(of.cluster_indices,
                                                      of.permutation_indices):
                     fc_tmp = fc.transpose(self.permutations[perm_index])
-                    tensors = [fc, list(range(order))]
+                    tensors = [fc_tmp, list(range(order))]
                     for i in range(order):
                         tensors.append(self.alignment_rotation)
                         tensors.append([i, i + order])
