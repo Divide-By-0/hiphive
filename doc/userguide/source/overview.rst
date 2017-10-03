@@ -55,23 +55,23 @@ It is also possible to obtain FCMs from density functional perturbation theory
 espresso.org/>`_. In that case the FCMs are constructed by transformation of
 the dynamical matrices obtained on a regular **q**-point mesh.
 
-The ``hiPhive`` approach
-========================
+The :program:`hiPhive` approach
+===============================
 
-``hiPhive`` enables one to efficiently obtain high order FCMs (e.g., fourth or
-sixth order) including large and low-symmetry systems. It employs a supercell
-approach similar to `phonopy <https://atztogo.github.io/phonopy/>`_, `shengbte
-<http://www.shengbte.org/>`_, or `alamode
+:program:`hiPhive` enables one to efficiently obtain high order FCMs (e.g.,
+fourth or sixth order) including large and low-symmetry systems. It employs a
+supercell approach similar to `phonopy <https://atztogo.github.io/phonopy/>`_,
+`shengbte <http://www.shengbte.org/>`_, or `alamode
 <http://alamode.readthedocs.io/en/latest/intro.html>`_ but does not rely on a
 specific type of input configuration (i.e. enumerated displacements or
 configurations from MD simulations). Rather it employs advanced optimization
 techniques that are designed to find sparse solutions, which in the present
-case reflect the short-range nature of the FCMs. If the `input configurations
-are constructed *sensibly* <structure_generation>` this approach allows one to
-obtain FCMs using a much smaller number of input configurations and thus to
-reduce the computational effort, usually in the form of density functional
-theory (DFT) calculations, considerably. This approach becomes genuinely
-advantageous already for obtaining second order FCMs in large and/or low
-symmetry systems (defects, interfaces, surfaces, large unit cells etc).
-``hiPhive`` truly excels when it comes to higher order FCMs, for which a strict
-enumeration scheme quickly leads to an explosion of displacement calculations.
+case reflect the short-range nature of the FCMs. If the input configurations
+are constructed *sensibly* this approach allows one to obtain FCMs using a much
+smaller number of input configurations and thus to reduce the computational
+effort, usually in the form of density functional theory (DFT) calculations,
+considerably. This approach becomes genuinely advantageous already for
+obtaining second order FCMs in large and/or low symmetry systems (defects,
+interfaces, surfaces, large unit cells etc). :program:`hiPhive` truly excels
+when it comes to higher order FCMs, for which a strict enumeration scheme
+quickly leads to an explosion of displacement calculations.

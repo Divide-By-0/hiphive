@@ -6,7 +6,7 @@ Constructing a force constant potential
 =======================================
 
 This tutorial illustrates how to set up and train a :term:`force constant
-potential` (FCP). Before we can start we need to import the ``hiPhive`` library
+potential` (FCP). Before we can start we need to import the :program:`hiPhive` library
 along with some functions from ASE as well as numpy.
 
 .. literalinclude:: ../../../../tutorial/setup_fcm.py
@@ -22,7 +22,7 @@ and third-order terms up to 3.0 (first nearest neighbors).
 In order to train the FCP we require reference data. In the present example we
 simply use the `effective medium theory (EMT) calculator
 <https://wiki.fysik.dtu.dk/ase/ase/calculators/emt.html>`_ contained in ASE.
-Note that the following code block does not involve any calls to ``hiPhive``
+Note that the following code block does not involve any calls to :program:`hiPhive`
 methods. In practical situations the reference data would usually be provided
 by :term:`DFT` calculations.
 

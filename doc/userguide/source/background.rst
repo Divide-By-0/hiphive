@@ -72,21 +72,21 @@ tensors are taken into account.
     Ideally we should include a figure here that shows for one or two cases the
     increase in the number of terms with order.
 
-To circumvent this problem ``hiPhive`` takes a slightly different approach.
+To circumvent this problem :program:`hiPhive` takes a slightly different approach.
 Instead of *systematically* computing all terms (equivalent to an enumeration
 of the terms) it treats the elements of the force constant tensors as fit
 parameters and uses machine learning algorithms to obtain sparse solutions.
 This is in the spirit of the :term:`compressive sensing` approach [CanWak08]_
 previously advocated for lattice dynamics [AndSanAsp12]_, [ZhoNieXia14]_,
 [SanAndAsp15]_. The present approach is, however, not restricted to a specific
-optimization strategy. Rather ``hiPhive`` can be interfaced with various
+optimization strategy. Rather :program:`hiPhive` can be interfaced with various
 optimization packages available as Python libraries, including but not limited
 to `scipy <https://www.scipy.org/>`_, `scitkit-learn <http://scikit-
 learn.org/>`_, or `TensorFlow <https://www.tensorflow.org/>`_. This includes
 for example :term:`kernel ridge regression`, :term:`compressive sensing`, or
 conventional :math:`\ell_2`-norm based local minimization techniques.
 
-``hiPhive`` exploits crystal symmetries (via `spglib
+:program:`hiPhive` exploits crystal symmetries (via `spglib
 <https://atztogo.github.io/spglib/>`_) to minimize the number of independent
 parameters and has been designed for flexibility and execution speed (although
 it is currently not fully optimized). The implementation focuses on the
@@ -103,7 +103,7 @@ libraries to carry out further analysis, including but not limited to
 Key concepts
 ============
 
-From a user perspective the most important entities in ``hiPhive`` are
+From a user perspective the most important entities in :program:`hiPhive` are
 
 * force constant potentials (FCP; :class:`ForceConstantPotential
   <hiphive.ForceConstantPotential>`),
