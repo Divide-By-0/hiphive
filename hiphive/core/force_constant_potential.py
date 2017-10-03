@@ -277,7 +277,7 @@ class ForceConstantPotential:
                 print(cluster_index, '/', len(self.cluster_list), end='\r',
                       flush=True)
                 M_tmp = np.zeros((3**order, nParams))
-                cluster = cluster.copy()
+                cluster = list(cluster)
                 for i in range(len(self.atom_list)):
                     cluster[-1] = i
                     try:
