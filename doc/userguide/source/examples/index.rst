@@ -11,6 +11,5 @@ employed to sample the vibrational dynamics of a system.
    :maxdepth: 2
    :caption: Contents:
 
-   fcm_setup
-   fcm_optimization
-   molecular_dynamics
+   second_order_fcs
+   third_order_fcs

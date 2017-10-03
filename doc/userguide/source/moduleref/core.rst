@@ -14,10 +14,10 @@ Clusters and orbits
 The methods described below provide functionality for handling clusters and the
 symmetry relations among them.
 
-.. automodule:: cluster_categorizator
+.. automodule:: get_clusters
    :members:
 
-.. automodule:: cluster_generator
+.. automodule:: get_orbits
    :members:
 
 .. automodule:: cluster_list
