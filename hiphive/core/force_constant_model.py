@@ -1,20 +1,26 @@
-"""
-Force constant model
-"""
 import numpy as np
-
 from hiphive.core.atom_list import AtomList
 from hiphive.core.atoms import Atom
 from hiphive.core.orbit import Orbit
 from hiphive.core.orientation_family import OrientationFamily
-from hiphive.core.atoms import atom_to_spos, spos_to_atom, Atoms, align_super_cell
+from hiphive.core.atoms import (atom_to_spos, spos_to_atom,
+                                Atoms, align_super_cell)
 from hiphive.core.cluster_list import ClusterList
 
 
 class ForceConstantModel:
-    """ForceConstantModel class """
+    '''This class provides functionality for instantiating force constant
+    model (FCM) objects.
+
+    Attributes
+    ----------
+    atoms : ASE atoms object
+        configuration to which the force constant potential is to be applied
+    fcp : :class:`ForceConstantPotential` object
+        a force constant potential
+    '''
     def __init__(self, atoms, fcp):
-        print('Creating fcm...', flush=True)
+        print('Creating force constant model...', flush=True)
         self.fcp = fcp
         self.cutoffs = fcp.cutoffs
         self.rotation_matrices = fcp.rotation_matrices
@@ -39,11 +45,27 @@ class ForceConstantModel:
         self._precompute_eigentensors()
 
     def get_data(self):
+        '''Retrieve detailed information about the force constant model.
+
+        Returns
+        -------
+        list
+            a list of dictionaries, each of which represents one orbit and
+            contains information concerning e.g.,
+
+            * the index of the orbit (`index`)
+            * the number of :term:`orientation families <orientation family>`
+              (`number of ofs`)
+            * the prototypical cluster (`prototype index`, `prototype`)
+            * the parameters (`parameters`)
+            * the order of the force constant (`order`)
+            * the geometric size of the cluster (`size`)
+        '''
         R_cart = []
         for R in self.rotation_matrices:
             R_cart.append(np.linalg.inv(
-                              np.dot(np.dot(self.fcp.prim.cell.T, R),
-                                     np.linalg.inv(self.fcp.prim.cell.T))))
+                          np.dot(np.dot(self.fcp.prim.cell.T, R),
+                                 np.linalg.inv(self.fcp.prim.cell.T))))
         data = []
         p = 0
         for orbit_index, orbit in enumerate(self.orbits):
@@ -60,7 +82,7 @@ class ForceConstantModel:
             d['order'] = order
             d['size'] = orbit.size
             d['geometrical order'] = len(set(d['prototype']))
-            n=0
+            n = 0
             for of in orbit.orientation_families:
                 n += len(of.cluster_indices)
             d['number of clusters'] = n
@@ -81,10 +103,9 @@ class ForceConstantModel:
             data.append(d)
         return data
 
-
-
     @property
     def parameters(self):
+        '''list : parameters of force constant model'''
         parameters = []
         for orbit in self.orbits:
             parameters.extend(orbit.parameters)
@@ -99,6 +120,14 @@ class ForceConstantModel:
                 i += 1
 
     def _brush(self):
+        '''
+        Todo
+        ----
+        As discussed, the term "brush" is at least questionable for the task
+        that is being carried out here. It could be renamed to e.g.,
+        `_populate` or `_fill` or `_expand` or `_expand_fcp_to_structure` or
+        similar. Also the method *must be documented/commented*.
+        '''
         atom_lookup = {}
 
         def get_atom_index(atom):
@@ -129,7 +158,7 @@ class ForceConstantModel:
             new_orbit.size = orbit.size
             for of in orbit.orientation_families:
                 new_orientation_family = OrientationFamily(
-                        symmetry_index=of.symmetry_index)
+                    symmetry_index=of.symmetry_index)
                 prototype_cluster = \
                     self.fcp.cluster_list[of.cluster_indices[0]]
                 perm = self.permutations[of.permutation_indices[0]]
@@ -154,6 +183,12 @@ class ForceConstantModel:
             self.orbits.append(new_orbit)
 
     def _precompute_eigentensors(self):
+        '''
+        Todo
+        ----
+        Describe purpose and comment code. Since this is an internal method it
+        need not have a docstring.
+        '''
         for orbit in self.orbits:
             order = orbit.order
             for of in orbit.orientation_families:
@@ -170,12 +205,26 @@ class ForceConstantModel:
                     ets.append(fc)
                 of.eigentensors = ets
 
-    def get_all_fcs(self):
+    def get_forceconstants(self):
+        '''Obtain the force constants in the form of a dictionary, which can be
+        used to set up for example a :class:`calculator` object.
+
+        Returns
+        -------
+        dict
+            the complete set of force constants; the key is a tuple of the atom
+            indices comprising a cluster
+
+        Todo
+        ----
+        Rename the method to `get_forceconstants`.
+        '''
+
         R_cart = []
         for R in self.rotation_matrices:
             R_cart.append(np.linalg.inv(
-                              np.dot(np.dot(self.fcp.prim.cell.T, R),
-                                     np.linalg.inv(self.fcp.prim.cell.T))))
+                          np.dot(np.dot(self.fcp.prim.cell.T, R),
+                                 np.linalg.inv(self.fcp.prim.cell.T))))
         fcs = {}
         for orbit in self.orbits:
             order = orbit.order

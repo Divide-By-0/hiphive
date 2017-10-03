@@ -20,6 +20,7 @@ ASE calculator
 .. index:: ASE calculator
 .. automodule:: ase_calculator
    :members:
+   :undoc-members:
 
 General FCM calculator
 ----------------------
@@ -27,3 +28,4 @@ General FCM calculator
 .. index:: FCM calculator
 .. automodule:: fcm_calculator
    :members:
+   :undoc-members:
