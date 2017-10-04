@@ -41,7 +41,7 @@ class ForceConstantModel:
         sc.cell = self.fcp.prim.cell
         for spos in sc.basis:
             self.atom_list.append(spos_to_atom(spos, self.fcp.prim.basis))
-        self._brush()
+        self._populate_orbits()
         self._precompute_eigentensors()
 
     def get_data(self):
@@ -119,7 +119,7 @@ class ForceConstantModel:
                 orbit.parameters[j] = parameters[i]
                 i += 1
 
-    def _brush(self):
+    def _populate_orbits(self):
         '''
         Todo
         ----
