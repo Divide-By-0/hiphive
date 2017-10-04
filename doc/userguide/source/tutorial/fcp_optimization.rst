@@ -5,6 +5,10 @@
    single: Tutorial; Fitting a force constant potential
    single: Tutorial; Training a force constant potential
 
+.. todo::
+    data and figures that illustrate the performance of the different
+    algorithms; a few words on LASSO and KKR?; write and read restart files
+
 Optimization methods
 ====================
 

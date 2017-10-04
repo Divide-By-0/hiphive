@@ -7,7 +7,11 @@ Setting up a FCP
 ================
 
 This tutorial illustrates how to set up and train a :term:`force constant
-potential` (FCP). Before we can start we need to import the :program:`hiPhive`
+potential` (FCP). To this end, we will employ both the
+:class:`ForceConstantPotential <hiphive.ForceConstantPotential>` and the
+:class:`FitJob <fit_job.FitJob>` classes.
+
+Before we can start we need to import the :program:`hiPhive`
 library along with some functions from `ASE <https://wiki.fysik.dtu.dk/ase>`_
 as well as NumPy.
 
