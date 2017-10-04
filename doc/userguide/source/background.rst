@@ -81,8 +81,9 @@ previously advocated for lattice dynamics [AndSanAsp12]_, [ZhoNieXia14]_,
 [SanAndAsp15]_. The present approach is, however, not restricted to a specific
 optimization strategy. Rather :program:`hiPhive` can be interfaced with various
 optimization packages available as Python libraries, including but not limited
-to `scipy <https://www.scipy.org/>`_, `scitkit-learn <http://scikit-
-learn.org/>`_, or `TensorFlow <https://www.tensorflow.org/>`_. This includes
+to `scipy <https://www.scipy.org/>`_,
+`scitkit-learn <http://scikit-learn.org/>`_, or
+`TensorFlow <https://www.tensorflow.org/>`_. This includes
 for example :term:`kernel ridge regression`, :term:`compressive sensing`, or
 conventional :math:`\ell_2`-norm based local minimization techniques.
 
