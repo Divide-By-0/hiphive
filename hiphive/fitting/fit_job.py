@@ -68,13 +68,19 @@ class FitJob:
             the structure to be added; the Atoms object must contain
             supplementary per-atom arrays with displacements and forces
         '''
-        if 'displacements' not in atoms.arrays.keys():
+        atoms_copy = atoms.copy()
+
+        if 'displacements' not in atoms_copy.arrays.keys():
             print('Warning: Skipping atoms object, no displacements found')
             return
-        if 'forces' not in atoms.arrays.keys():
-            print('Warning: Skipping atoms object, no forces found')
-            return
-        self._atoms_list.append(atoms.copy())
+        if 'forces' not in atoms_copy.arrays.keys():
+            if atoms.calc is None:
+                print('Warning: Skipping atoms object, no forces found')
+                return
+            else:
+                atoms_copy.new_array('forces', atoms.get_forces())
+
+        self._atoms_list.append(atoms_copy)
 
     def update_fit_data(self, normalize=True):
         '''Update the sampling (cluster) matrices (`M`) as well as the
