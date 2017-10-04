@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# hiphive documentation build configuration file, created by
+# hiPhive documentation build configuration file, created by
 # sphinx-quickstart on Sun Oct  1 07:46:44 2017.
 #
 # This file is execfile()d with the current directory set to its
@@ -59,9 +59,9 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 # General information about the project.
-project = 'hiphive'
-copyright = '2017, The hiphive developer team'
-author = 'The hiphive developer team'
+project = 'hiPhive'
+copyright = '2017, The hiPhive developer team'
+author = 'The hiPhive developer team'
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -121,7 +121,7 @@ html_static_path = ['_static']
 # -- Options for HTMLHelp output ------------------------------------------
 
 # Output file base name for HTML help builder.
-htmlhelp_basename = 'hiphivedoc'
+htmlhelp_basename = 'hiPhivedoc'
 
 
 # -- Options for LaTeX output ---------------------------------------------
@@ -148,8 +148,8 @@ latex_elements = {
 # (source start file, target name, title,
 #  author, documentclass [howto, manual, or own class]).
 latex_documents = [
-    (master_doc, 'hiphive.tex', 'hiphive Documentation',
-     'The hiphive developer team', 'manual'),
+    (master_doc, 'hiPhive.tex', 'hiPhive Documentation',
+     'The hiPhive developer team', 'manual'),
 ]
 
 
@@ -158,7 +158,7 @@ latex_documents = [
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    (master_doc, 'hiphive', 'hiphive Documentation',
+    (master_doc, 'hiPhive', 'hiPhive Documentation',
      [author], 1)
 ]
 
@@ -169,10 +169,9 @@ man_pages = [
 # (source start file, target name, title, author,
 #  dir menu entry, description, category)
 texinfo_documents = [
-    (master_doc, 'hiphive', 'hiphive Documentation',
-     author, 'hiphive', 'higher order force constants for everyone',
+    (master_doc, 'hiPhive', 'hiPhive Documentation',
+     author, 'hiPhive', 'higher order force constants for everyone',
      'Miscellaneous'),
 ]
-
 
 

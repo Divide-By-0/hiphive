@@ -6,15 +6,12 @@
 Function and class reference
 ****************************
 
-.. automodule:: hiphive
-   :members:
-
 .. toctree::
    :maxdepth: 2
    :caption: Contents:
 
+   force_constants
    fitting
-   io
    calculators
-
+   io
    core

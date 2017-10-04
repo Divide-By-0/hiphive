@@ -13,13 +13,16 @@ lammps data files
 -----------------
 .. automodule:: lammps
    :members:
+   :undoc-members:
 
 phonopy data files
 ------------------
 .. automodule:: phonopy
    :members:
+   :undoc-members:
 
 shengBTE data files
 -------------------
 .. automodule:: shengBTE
    :members:
+   :undoc-members:

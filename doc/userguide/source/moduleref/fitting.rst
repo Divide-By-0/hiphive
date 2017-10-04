@@ -5,12 +5,16 @@
 Fitting
 =======
 
-``fit_job``
-^^^^^^^^^^^
+Fit job
+-------
+
 .. automodule:: fit_job
    :members:
+   :undoc-members:
 
-``fit_methods``
-^^^^^^^^^^^^^^^
+Fit methods
+-----------
+
 .. automodule:: fit_methods
    :members:
+   :undoc-members:

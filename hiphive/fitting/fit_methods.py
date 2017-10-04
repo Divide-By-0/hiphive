@@ -14,11 +14,35 @@ from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
 from sklearn.model_selection import KFold
 
 
+def fit_L2(X, y):
+    """ Wrapper to numpys lstsq fit
+
+    Parameters
+    -----------
+    X : matrix
+        Fit matrix
+    y : array
+        Target array
+
+    Returns
+    ----------
+    a : array
+        L2 fitted parameters
+
+    """
+    return np.linalg.lstsq(X, y)[0]
+
+
 def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10, max_iter=500, verbose=False):
     """ Wrapper to sklearns lasso.
 
     Alpha parameter is optimized via grid search and test score is computed
     using kfold validation.
+
+    TODO
+    ----
+    Maybe this should be renamed to lasso_optimize_alpha
+    and we should add a fit_lasso for a single alpha method
 
     Parameters
     -----------
@@ -34,7 +58,7 @@ def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10, max_iter=500, ver
     Returns
     ----------
     a : array
-        Lasso parameters for optimal alpha
+        Lasso fitted parameters for optimal alpha
     alpha_min : float
         alpha value that minimizes mae for test set
     mae_path : array
@@ -84,7 +108,7 @@ def fit_bayesian_ridge(X, y):
     Returns
     ----------
     a : array
-        Bayesian Ridge optimal alpha
+        Bayesian Ridge fitted parameters
 
     """
     bayesian_ridge = BayesianRidge()
@@ -105,7 +129,7 @@ def fit_ardr(X, y):
     Returns
     ----------
     a : array
-        ARDR optimal alpha
+        ARDR fitted parameters
 
     """
     ardr = ARDRegression()

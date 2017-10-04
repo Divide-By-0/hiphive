@@ -11,8 +11,35 @@ from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 
 
 class ForceConstantPotential:
+    '''This class provides functionality for instantiating force constant
+    potential (FCP) objects.
+
+    Attributes
+    ----------
+    prototype_struture : ASE Atoms object
+        prototype structure; usually this is a primitive structure
+    cutoffs : list
+        cutoff radii for different orders starting with second order
+    symprec : float
+        numerical precision that will be used for analyzing the symmetry (this
+        parameter will be forwarded to
+        `spglib <https://atztogo.github.io/spglib/>`_)
+
+    Examples
+    --------
+    To instantiate a FCP object, one has to specify a prototype structure and
+    cutoff radii for each cluster order to be included. For example the
+    following snippet will set up a FCP object for a BCC structure including
+    second order terms up to a distance of 5.3 A and third order terms up to
+    a size of 3.5 A.
+
+    >>> from ase.build import bulk
+    >>> prim = bulk('W', a=3.2)
+    >>> fcp = ForceConstantPotential(prim, [5.3, 3.5])
+    '''
+
     def __init__(self, prototype_structure, cutoffs, symprec=1e-5):
-        print('Creating fcp...', flush=True)
+        print('Creating force constant potential...', flush=True)
         self.symprec = symprec
         self.prototype_structure = prototype_structure
         self.atom_list = AtomList()
@@ -25,11 +52,32 @@ class ForceConstantPotential:
         self.prim = None
         self.orbits = []
         self.hyper_vectors = []
-        self.hyper_parameters = []
+        self.irreducible_parameters = []
         self.parameter_mapping = None
         self._build()
 
     def get_eigentensors(self, cluster, return_orbit_index=False):
+        '''Return the eigentensors associated with a certain cluster.
+
+        Parameters
+        ----------
+        cluster : list
+            indices of atoms forming a cluster
+        return_orbit_index : bool
+            if True the method will return a tuple of two the second value of
+            which represents the index of the orbit the cluster belongs to
+
+        Returns
+        -------
+        list or list, int
+            eigentensors associated with cluster and optionally the orbit
+            index
+
+        Todo
+        ----
+        Document this method and describe (in the form of comments) in more
+        detail what it does.
+        '''
         order = len(cluster)
         argsort = np.argsort(cluster).tolist()
         inv_argsort = np.argsort(argsort).tolist()
@@ -74,7 +122,7 @@ class ForceConstantPotential:
 
     def _build(self):
 
-        print('Poulating permutation list...', flush=True)
+        print('Populating permutation list...', flush=True)
         for order in self.cutoffs.keys():
             for perm in it.permutations(range(order)):
                 self.permutations.append(list(perm))
@@ -99,8 +147,8 @@ class ForceConstantPotential:
 
         print('Finding neighbors...', flush=True)
         nl = NeighborList(
-                cutoffs=[max(self.cutoffs.values()) / 2] * len(self.prim),
-                skin=0, self_interaction=True, bothways=True)
+            cutoffs=[max(self.cutoffs.values()) / 2] * len(self.prim),
+            skin=0, self_interaction=True, bothways=True)
         nl.build(self.prim)
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
@@ -109,9 +157,9 @@ class ForceConstantPotential:
                     self.atom_list.append(atom)
 
         nl = NeighborList(
-                cutoffs=[(max(self.cutoffs.values()) + 0.1) / 2] \
-                * len(self.prim), skin=0, self_interaction=True,
-                bothways=True)
+            cutoffs=[(max(self.cutoffs.values()) + 0.1) / 2]
+            * len(self.prim), skin=0, self_interaction=True,
+            bothways=True)
         nl.build(self.prim)
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
@@ -141,7 +189,7 @@ class ForceConstantPotential:
         print('Finding eigentensors...', flush=True)
         orbits_to_drop = []
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
+            print(orbit_index+1, '/', len(self.orbits), end='\r', flush=True)
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
@@ -164,6 +212,15 @@ class ForceConstantPotential:
         self.orbits = reduced_orbits
 
     def get_sum_rule_constraint_matrices(self):
+        '''Return the constraint matrices needed for imposing the (acoustic)
+        sum rule.
+
+        Returns
+        -------
+        dict
+            dictionary of constraint matrices, where the key is the order of
+            the respective force constants objects
+        '''
         print('Precomputing eigentensors...', flush=True)
         R_cart = []
         for R in self.rotation_matrices:
@@ -171,7 +228,7 @@ class ForceConstantPotential:
                                         np.linalg.inv(self.prim.cell.T))))
         lookup = {}
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
+            print(orbit_index+1, '/', len(self.orbits), end='\r', flush=True)
             for of in orbit.orientation_families:
                 R = R_cart[of.symmetry_index]
                 of.eigentensors = []
@@ -188,7 +245,7 @@ class ForceConstantPotential:
                     lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                               of.eigentensors], orbit_index
 
-        print('Finding hyper parameters...', flush=True)
+        print('Finding irreducible parameters...', flush=True)
         previous_order = 2
         for orbit in self.orbits:
             assert orbit.order >= previous_order
@@ -202,7 +259,7 @@ class ForceConstantPotential:
                 nParams = 0
             nParams_in_orbit = len(orbit.parameters)
             params[order][orbit_index] = \
-                    list(range(nParams, nParams + nParams_in_orbit))
+                list(range(nParams, nParams + nParams_in_orbit))
             nParams += nParams_in_orbit
 
         M = {}
@@ -223,11 +280,11 @@ class ForceConstantPotential:
                     continue
                 else:
                     old_cluster = cluster
-                print(cluster_index, '/', len(self.cluster_list), end='\r',
+                print(cluster_index+1, '/', len(self.cluster_list), end='\r',
                       flush=True)
                 M_tmp = np.zeros((3**order, nParams))
                 M_tmp2 = np.zeros((3**order, nParams))
-                cluster = cluster.copy()
+                cluster = list(cluster)
                 for i in range(len(self.atom_list)):
                     cluster[-1] = i
                     try:

@@ -99,6 +99,12 @@ def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
     fc3_dict : dictionary
         third order force constant matrix; the dictionary should hold all
         permutations over all triplets
+
+    TODO
+    -----
+    Solve the issue that shengBTE doesnt not write all permutations.
+    For instance it writes (0, 0, 1) and (0, 1, 0) but not (1, 0, 0)
+    I think this depends on whether atom 1 is in primitive cell or not.
     '''
 
     prim_cell = atoms_prim.cell

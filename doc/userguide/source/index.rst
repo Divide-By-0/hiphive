@@ -1,19 +1,17 @@
-``hiPhive`` — high order force constants for the masses
-*******************************************************
+:program:`hiPhive` — high order force constants for the masses
+**************************************************************
 
-``hiPhive`` is a tool for efficiently extracting high order force constant
+:program:`hiPhive` is a tool for efficiently extracting high order force constant
 matrices (FCMs) from atomistic simulations, most commonly density functional
 theory calculations. It has been implemented in the form of a Python library,
 which allows it to be readily integrated with countless first-principles codes
 and analysis tools accessible in Python.
 
-``hiPhive`` has been implemented in Python3 (and *cannot* be run with Python2).
-It invokes functionality from several external libraries including the `atomic
-simulation environment (ASE) <https://wiki.fysik.dtu.dk/ase>`_ and `spglib
-<https://atztogo.github.io/spglib/>`_.
-
-It can furthermore handle select data files from `lammps
-<http://lammps.sandia.gov/>`_, `phonopy
+:program:`hiPhive`, which requires in Python3, invokes functionality from
+several external libraries including the `atomic simulation
+environment (ASE) <https://wiki.fysik.dtu.dk/ase>`_ and `spglib
+<https://atztogo.github.io/spglib/>`_.  It can furthermore handle
+select data files from `lammps <http://lammps.sandia.gov/>`_, `phonopy
 <https://atztogo.github.io/phonopy/>`_/`phono3py
 <https://atztogo.github.io/phono3py/>`_, and `shengbte
 <http://www.shengbte.org/>`_.
@@ -22,8 +20,9 @@ It can furthermore handle select data files from `lammps
    :maxdepth: 2
    :caption: Contents:
 
-   background
    overview
+   background
+   tutorial/index
    examples/index
    algorithms
    moduleref/index
