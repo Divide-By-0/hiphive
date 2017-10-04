@@ -295,7 +295,7 @@ class ForceConstantPotential:
                     ets = [et.transpose(inv_argsort) for et in ets]
                     for et, col in zip(ets, params[order][orbit_index]):
                         M_tmp[:, col] += et.flatten()
-                        M_tmp2[:, col] += np.einsum(lc,[0,1,2], pos[i],[1],et,list(range(2, order + 2))).flatten()
+                        M_tmp2[:, col] += np.einsum(lc,[0,1,order+1], pos[i],[1],et,list(range(2, order + 2))).flatten()
                 M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
                 M[order] = lu(M[order], permute_l=True)[1]
         self.sum_rule_constraint_matrices = M
