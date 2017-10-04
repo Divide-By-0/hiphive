@@ -1,6 +1,9 @@
 '''
 The ``io.phonopy`` module provides functions for reading and writing data files
 in phonopy format.
+
+
+TODO replace all padding with the utility functions
 '''
 
 
