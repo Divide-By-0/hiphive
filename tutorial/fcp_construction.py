@@ -34,38 +34,31 @@ for k in range(1):
 # End 1b
 
 # Start 1c
-print('\nInitialize fit job')
+print('\nPrepare fitting the force constant potential')
 fitjob = hp.FitJob(fcp, supercells)
-# End 1c
-
-# Start 1d
-print('\nFit force constant potential')
 fitjob.update_fit_data()
 M, f = fitjob.get_all_fit_data()
 print('Number of force components: {}'.format(f.shape))
 print('Dimensions of sampling matrix: {}'.format(M.shape))
+# End 1c
+
+# Start 1d
+print('\nFit parameters using least squares')
 a = np.linalg.lstsq(M, f)[0]
-fitjob.set_irreducible_parameters(a)
 # End 1d
 
 # Start 1e
-print('\nAnalyze the force constants')
-clusters = fcp.get_irreducible_clusters()
+fitjob.set_irreducible_parameters(a)
+atoms = bulk('Al', cubic=True).repeat(3)
+fcm = hp.ForceConstantModel(atoms, fcp)
+fcm.parameters = fitjob.get_parameters()
+clusters = fcm.get_data()
 for cluster in clusters:
-    print('order: {}'.format(cluster['order']), end='')
-    print('size: {}'.format(cluster['size']), end='')
-    print('trace: {}'.format(np.trace(cluster['parameters'])), end='')
+    print('  order: {}'.format(cluster['order']), end='')
+    print('  size: {:.3f}'.format(cluster['size']), end='')
+    print('  prototype: {:}'.format(cluster['prototype']), end='')
+    print('  parameters:', end='')
+    for p in cluster['parameters']:
+        print(' {:8.4f}'.format(p), end='')
     print('')
 # End 1e
-
-# Start 2a
-print('\nOptimize using LASSO')
-# End 2a
-
-# Start 2b
-print('\nOptimize using Kernel ridge regression')
-# End 2b
-
-# Start 2c
-print('\nInterfacing directly with scikit-learn')
-# End 2c
