@@ -104,7 +104,8 @@ Fore constants
    Fit job
         A fit job provides a container that combines a force constant potential
         with a set of training data to simplify the fitting process as
-        demonstrated for e.g., in :ref:`this tutorial <tutorial_setup>`.
+        demonstrated for e.g., in :ref:`this tutorial
+        <tutorial_fcp_construction>`.
 
    Irreducible parameters
         Many elements of the force constant matrices are related to each other

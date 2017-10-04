@@ -5,9 +5,15 @@
 Fitting
 =======
 
+Fit job
+-------
+
 .. automodule:: fit_job
    :members:
    :undoc-members:
+
+Fit methods
+-----------
 
 .. automodule:: fit_methods
    :members:
