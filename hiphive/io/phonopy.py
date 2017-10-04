@@ -93,11 +93,16 @@ def read_phonopy_fc2_hdf5(filename):
         shape (`N`, `N`, 3, 3) where `N` is the number of atoms
     '''
     with h5py.File(filename, 'r') as hf:
-        fc2 = hf['fc2'][:]
+        if 'force_constants' in hf.keys():
+            fc2 = hf['force_constants'][:]
+        elif 'fc2' in hf.keys():
+            fc2 = hf['fc2'][:]
+        else:
+            print('Could not find fc2 data in file %s' % filename)
     return fc2
 
 
-def write_phonopy_fc2_hdf5(filename, fc2_dict):
+def write_phonopy_fc2_hdf5(filename, fc2):
     '''Write second order force constant matrix in phonopy hdf5 format.
 
     Parameters
