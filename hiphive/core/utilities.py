@@ -1,5 +1,6 @@
 import numpy as np
 from string import ascii_lowercase, ascii_uppercase
+from itertools import permutations
 
 
 def get_geometrical_radius(positions):
@@ -47,7 +48,7 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
         return None
 
 
-def symmetrize_fc(fc, tol=1e-10):
+def symbolize_fc(fc, tol=1e-10):
     '''Carry out a symbolic symmetrization of a force constant object.'''
 
     fc_int = np.round(fc/tol).astype(int)
@@ -66,3 +67,60 @@ def symmetrize_fc(fc, tol=1e-10):
             lookup_chars[val] = all_chars[len(lookup_chars.keys())]
             fc_chars[i] = lookup_chars[val]
     return fc_chars.reshape(fc_int.shape)
+
+
+def fcdict_to_arrays(fc_dict):
+    ''' Converts sparse fc_dict to full arrays padded with zeros
+
+    Not recommended for higher order force constants and very large supercells
+
+    Parameters
+    ----------
+    fc_dict : dict
+        force constant dictionary
+
+    Returns
+    -------
+    dict
+        dict with keys corresponding to orders and values to full sized numpy
+        arrays with shapes (N, N, 3, 3) , (N, N, N, 3, 3, 3) and so on.
+    '''
+
+    Natoms = np.max([atom for cluster in fc_dict.keys() for atom in cluster])+1
+    fc_array_dict = {order: np.zeros((Natoms,)*order + (3,)*order) for order in np.unique([len(cluster) for cluster in fc_dict.keys()])}
+
+    for cluster, fc in fc_dict.items():
+        assert list(cluster) == sorted(cluster), 'Found unsorted cluster'
+        order = len(cluster)
+
+        for perm_cluster in set(permutations(cluster)):
+            inv_perm = np.argsort(np.argsort(perm_cluster))
+            fc_perm = fc.transpose(inv_perm)
+            fc_array_dict[order][perm_cluster] = fc_perm
+
+    return fc_array_dict
+
+
+def fcarray_to_dict(fc_array, cut_tol=1e-8):
+    ''' Converts a force constant in array format to dict format
+
+    Parameters
+    ----------
+    fc_array : array
+        force constant array for one order
+    cut_tol : float
+        tolerance for which force constants to keep in dict
+
+    Returns
+    -------
+    dict
+        dict with keys corresponding to clusters and values to the respective
+        force constant
+
+
+    TODO
+    ----
+    Implement
+    '''
+
+    print('Implement fcarray_to_dict')
