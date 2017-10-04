@@ -11,6 +11,6 @@ form several tutorials.
    :maxdepth: 2
    :caption: Contents:
 
-   fcp_construction
-   optimization
+   fcp_setup
+   fcp_optimization
    molecular_dynamics
