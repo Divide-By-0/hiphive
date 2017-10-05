@@ -5,9 +5,10 @@ from ase.neighborlist import NeighborList
 import itertools as it
 
 
-def get_clusters(atoms, cutoffs, multiplicity=True):
+def get_clusters(atoms, cutoffs, multiplicity=True,
+                 use_geometrical_order=False):
     '''
-    Generate a list of all clusters in the atoms object which includes the 
+    Generate a list of all clusters in the atoms object which includes the
     center atoms with positions within the cell metric. The cutoff determines
     up to what order and size the clusters should be generated.
 
@@ -19,6 +20,9 @@ def get_clusters(atoms, cutoffs, multiplicity=True):
         the key specifies the order while the value specifies the cutoff radius
     multiplicity : bool
         includes clusters where same atom appears more than once
+    geometrical_order : bool
+        specifies if the geometrical order should be used as cutoff_order,
+        otherwise the normal order of cluster is used
 
     Returns
     -------
@@ -58,7 +62,9 @@ def get_clusters(atoms, cutoffs, multiplicity=True):
         for tup in iter_func(range(nAtoms), order):
             if tup[0] >= nPrim:
                 break
-            cutoff_order = len(set(tup))
+            cutoff_order = len(tup)
+            if geometrical_order:
+                cutoff_order = len(set(tup))
             if np.all(neighbor_matrices[cutoff_order][tup, :][:, tup]):
                 cluster_list.append(tup)
     return cluster_list
