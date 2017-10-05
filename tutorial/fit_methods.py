@@ -12,7 +12,7 @@ def _get_orbits(self):
     fcm = hp.ForceConstantModel(atoms, fcp)
     fcm.parameters = self.get_parameters()
     return fcm.get_data()
-hp.FitJob.get_orbits = _get_orbits
+hp.HiPhive.get_orbits = _get_orbits
 
 
 def _summarize_orbits(self):
@@ -24,7 +24,7 @@ def _summarize_orbits(self):
         for p in orbit['parameters']:
             print(' {:9.5f}'.format(p), end='')
         print('')
-hp.FitJob.summarize_orbits = _summarize_orbits
+hp.HiPhive.summarize_orbits = _summarize_orbits
 # End functions
 
 
@@ -50,7 +50,7 @@ def prepare_data(seed=123, size=3):
 print('\nSet up force constant potential for fitting')
 prim = bulk('Al')
 fcp = hp.ForceConstantPotential(prim, [7.5, 5.5])
-fitjob = hp.FitJob(fcp)
+fitjob = hp.HiPhive(fcp)
 try:
     print('Reading M matrix and f vector from file...')
     M = np.load('M.npy')
@@ -61,7 +61,7 @@ except:
         conf = prepare_data(seed=np.random.randint(1, 1e8))
         fitjob.add_structure(conf)
     fitjob.update_fit_data()
-    M, f = fitjob.get_all_fit_data()
+    M, f = fitjob.get_fit_data()
     np.save('M.npy', M)
     np.save('f.npy', f)
 print('Number of force components: {}'.format(f.shape))
