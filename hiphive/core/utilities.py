@@ -1,6 +1,6 @@
 import numpy as np
 from string import ascii_lowercase, ascii_uppercase
-from itertools import permutations
+from itertools import permutations, product
 
 
 def get_geometrical_radius(positions):
@@ -119,10 +119,14 @@ def fcarray_to_dict(fc_array, cut_tol=1e-8):
         dictionary with keys corresponding to clusters and values to the
         respective force constant
 
-
-    Todo
-    ----
-    Implement
     '''
 
-    raise Exception('Implement fcarray_to_dict')
+    fc_dict = {}
+    Natoms = fc_array.shape[0]
+    assert fc_array.shape == (Natoms, Natoms, Natoms, 3, 3, 3)
+
+    for triplet in product(*[range(Natoms)]*3):
+        if np.linalg.norm(fc_array[triplet]) > cut_tol:
+            fc_dict[triplet] = fc_array[triplet]
+
+    return fc_dict
