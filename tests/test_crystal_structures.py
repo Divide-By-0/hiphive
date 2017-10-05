@@ -3,7 +3,7 @@ Tests building FCP FCM and fitjob for a few different crystal structures.
 """
 import numpy as np
 from ase.build import bulk
-from hiphive import ForceConstantPotential, ForceConstantModel, FitJob
+from hiphive import ForceConstantPotential, ForceConstantModel, HiPhive
 
 
 def generate_supercell(prim, repeat=(4, 4, 5)):
@@ -56,8 +56,8 @@ for crystal, (prim, supercell) in crystal_structures.items():
         break
 
     try:
-        fitjob = FitJob(fcp, [supercell])
-        fitjob.update_fit_data()
+        hp = HiPhive(fcp, [supercell])
+        hp.update_fit_data()
     except Exception as e:
-        assert False, 'Failed to build fitjob for %s : %s' % (crystal, e)
+        assert False, 'Failed to build HiPhive for %s : %s' % (crystal, e)
         break
