@@ -1,5 +1,5 @@
 """
-Tests building FCP FCM and fitjob for a few different crystal structures.
+Tests building FCP FCM and HiPhive for a few different crystal structures.
 """
 import numpy as np
 from ase.build import bulk
