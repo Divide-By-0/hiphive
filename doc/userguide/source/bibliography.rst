@@ -34,6 +34,12 @@ Bibliography
    | Progress in Materials Science **55**, 247 (2010)
    | `doi: 10.1016/j.pmatsci.2009.05.002 <http://dx.doi.org/10.1016/j.pmatsci.2009.05.002>`_
 
+.. [NelHarZho13]
+   | L. J. Nelson, G. L. W. Hart, F. Zhou, and V. Ozoliņš
+   | *Compressive sensing as a new paradigm for model building*
+   | Phys. Rev. B **87**, 035125 (2013)
+   | `doi: 10.1103/PhysRevB.87.035125 <http://dx.doi.org/10.1103/PhysRevB.87.035125>`_
+
 .. [SanAndAsp15]
    | J. N. Sanders, X. Andrade, and Alán Aspuru-Guzik
    | *Compressed Sensing for the Fast Computation of Matrices: Application to Molecular Vibrations*,

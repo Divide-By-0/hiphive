@@ -3,85 +3,93 @@ from hiphive.fitting import fit_methods
 from ase.build import bulk
 from ase.calculators.emt import EMT
 import numpy as np
-# End 0a
+# End imports
 
 
-# Start 0b
-def analyze_fcp(fitjob):
+# Start functions
+def _get_orbits(self):
     atoms = bulk('Al', cubic=True).repeat(3)
     fcm = hp.ForceConstantModel(atoms, fcp)
-    fcm.parameters = fitjob.get_parameters()
-    clusters = fcm.get_data()
-    for cluster in clusters:
-        print('  order: {}'.format(cluster['order']), end='')
-        print('  size: {:.3f}'.format(cluster['size']), end='')
-        print('  prototype: {:}'.format(cluster['prototype']), end='')
+    fcm.parameters = self.get_parameters()
+    return fcm.get_data()
+hp.FitJob.get_orbits = _get_orbits
+
+
+def _summarize_orbits(self):
+    for orbit in self.get_orbits():
+        print('  order: {}'.format(orbit['order']), end='')
+        print('  size: {:.3f}'.format(orbit['size']), end='')
+        print('  prototype: {:}'.format(orbit['prototype']), end='')
         print('  parameters:', end='')
-        for p in cluster['parameters']:
-            print(' {:8.4f}'.format(p), end='')
+        for p in orbit['parameters']:
+            print(' {:9.5f}'.format(p), end='')
         print('')
-# End 0b
+hp.FitJob.summarize_orbits = _summarize_orbits
+# End functions
 
 
-# Start 1a
-print('Set up force constant potential')
-prim = bulk('Al')
-fcp = hp.ForceConstantPotential(prim, [5.2, 3.0])
-# End 1a
+# Start prepare_data
+def prepare_data(seed=123, size=3):
+    calc = EMT()
 
-# Start 1b
-print('\nPrepare reference data')
-calc = EMT()
-supercells = []
-for k in range(1):
-    atoms = bulk('Al', cubic=True).repeat(2)
+    atoms = bulk('Al', cubic=True).repeat(size)
     ideal_positions = atoms.get_positions()
-    seed = np.random.randint(1, 1e8)
     atoms.rattle(0.05, seed=seed)
     displacements = atoms.positions - ideal_positions
 
     atoms.set_calculator(calc)
     forces = atoms.get_forces()
-    print('Structure #{}:'.format(k), end='')
-    print('  sdv= {:7.4f} eV/A'.format(np.std(forces)), end='')
-    print('  max= {:7.4f} eV/A'.format(np.max(forces)))
 
     atoms.new_array('forces', forces)
     atoms.new_array('displacements', displacements)
     atoms.positions = ideal_positions
-    supercells.append(atoms)
-# End 1b
+    return atoms
+# End prepare_data
 
-# Start 1c
-print('\nPrepare fitting the force constant potential')
-fitjob = hp.FitJob(fcp, supercells)
-fitjob.update_fit_data()
-M, f = fitjob.get_all_fit_data()
+# Start setup
+print('\nSet up force constant potential for fitting')
+prim = bulk('Al')
+fcp = hp.ForceConstantPotential(prim, [7.5, 5.5])
+fitjob = hp.FitJob(fcp)
+try:
+    print('Reading M matrix and f vector from file...')
+    M = np.load('M.npy')
+    f = np.load('f.npy')
+except:
+    print('Creating M matrix and f vector from scratch...')
+    for _ in range(10):
+        conf = prepare_data(seed=np.random.randint(1, 1e8))
+        fitjob.add_structure(conf)
+    fitjob.update_fit_data()
+    M, f = fitjob.get_all_fit_data()
+    np.save('M.npy', M)
+    np.save('f.npy', f)
 print('Number of force components: {}'.format(f.shape))
 print('Dimensions of sampling matrix: {}'.format(M.shape))
-# End 1c
+# End setup
 
-# Start 1d
+# Start least_squares
 print('\nFit parameters using least squares')
 a = np.linalg.lstsq(M, f)[0]
 fitjob.set_irreducible_parameters(a)
-analyze_fcp(fitjob)
-# End 1d
+fitjob.summarize_orbits()
+parameters = {'least-square': a.copy()}
+# End least_squares
 
-# Start 2a
+# Start lasso
 print('\nFit parameters using LASSO')
-a = fit_methods.fit_lasso(M, f)[0]
+M_red = M[:200]
+f_red = f[:200]
+a = fit_methods.fit_lasso(M_red, f_red)[0]
 fitjob.set_irreducible_parameters(a)
-analyze_fcp(fitjob)
-# End 2a
+fitjob.summarize_orbits()
+parameters['lasso'] = a.copy()
+# End lasso
 
-# Start 2b
+# Start brr
 print('\nFit parameters using Bayesian ridge regression')
-a = fit_methods.fit_bayesian_ridge(M, f)
+a = fit_methods.fit_bayesian_ridge(M_red, f_red)
 fitjob.set_irreducible_parameters(a)
-analyze_fcp(fitjob)
-# End 2b
-
-# Start 2c
-print('\nInterfacing directly with scikit-learn')
-# End 2c
+fitjob.summarize_orbits()
+parameters['brr'] = a.copy()
+# End brr

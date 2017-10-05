@@ -4,17 +4,17 @@ from ase.calculators.emt import EMT
 import numpy as np
 # End 0
 
-# Start 1a
+# Start 1
 print('Set up force constant potential')
 prim = bulk('Al')
 fcp = hp.ForceConstantPotential(prim, [5.2, 3.0])
-# End 1a
+# End 1
 
-# Start 1b
+# Start 2
 print('\nPrepare reference data')
 calc = EMT()
 supercells = []
-for k in range(1):
+for k in range(2):
     atoms = bulk('Al', cubic=True).repeat(2)
     ideal_positions = atoms.get_positions()
     seed = np.random.randint(1, 1e8)
@@ -30,24 +30,24 @@ for k in range(1):
     atoms.new_array('forces', forces)
     atoms.new_array('displacements', displacements)
     atoms.positions = ideal_positions
-    supercells.append(atoms)
-# End 1b
+    supercells.append(atoms.copy())
+# End 2
 
-# Start 1c
+# Start 3
 print('\nPrepare fitting the force constant potential')
 fitjob = hp.FitJob(fcp, supercells)
 fitjob.update_fit_data()
 M, f = fitjob.get_all_fit_data()
 print('Number of force components: {}'.format(f.shape))
 print('Dimensions of sampling matrix: {}'.format(M.shape))
-# End 1c
+# End 3
 
-# Start 1d
+# Start 4
 print('\nFit parameters using least squares')
 a = np.linalg.lstsq(M, f)[0]
-# End 1d
+# End 4
 
-# Start 1e
+# Start 5
 fitjob.set_irreducible_parameters(a)
 atoms = bulk('Al', cubic=True).repeat(3)
 fcm = hp.ForceConstantModel(atoms, fcp)
@@ -61,4 +61,4 @@ for cluster in clusters:
     for p in cluster['parameters']:
         print(' {:8.4f}'.format(p), end='')
     print('')
-# End 1e
+# End 5

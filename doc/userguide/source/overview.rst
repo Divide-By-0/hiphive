@@ -55,10 +55,10 @@ It is also possible to obtain FCMs from density functional perturbation theory
 espresso.org/>`_. In that case the FCMs are constructed by transformation of
 the dynamical matrices obtained on a regular **q**-point mesh.
 
-The :program:`hiPhive` approach
+The :program:`HiPhive` approach
 ===============================
 
-:program:`hiPhive` enables one to efficiently obtain high order FCMs (e.g.,
+:program:`HiPhive` enables one to efficiently obtain high order FCMs (e.g.,
 fourth or sixth order) including large and low-symmetry systems. It employs a
 supercell approach similar to `phonopy <https://atztogo.github.io/phonopy/>`_,
 `shengbte <http://www.shengbte.org/>`_, or `alamode
@@ -72,6 +72,6 @@ smaller number of input configurations and thus to reduce the computational
 effort, usually in the form of density functional theory (DFT) calculations,
 considerably. This approach becomes genuinely advantageous already for
 obtaining second order FCMs in large and/or low symmetry systems (defects,
-interfaces, surfaces, large unit cells etc). :program:`hiPhive` truly excels
+interfaces, surfaces, large unit cells etc). :program:`HiPhive` truly excels
 when it comes to higher order FCMs, for which a strict enumeration scheme
 quickly leads to an explosion of displacement calculations.

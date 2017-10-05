@@ -85,7 +85,7 @@ Fore constants
 .. glossary::
 
    Force constant potential
-        In :program:`hiPhive` the term :class:`force constant potential
+        In :program:`HiPhive` the term :class:`force constant potential
         <hiphive.ForceConstantPotential>` (FCP) is used to denote an object
         that comprises a primitive structure, a set of clusters, the order and
         range of which corresponds to the cutoff radii specified during
@@ -95,7 +95,7 @@ Fore constants
         construction phase.
 
    Force constant model
-        In :program:`hiPhive` the term :class:`force constant model
+        In :program:`HiPhive` the term :class:`force constant model
         <hiphive.ForceConstantModel>` (FCM) is used to denote the mapping of a
         :term:`force constant potential` onto a particular configuration
         corresponding to a supercell of the underlying primitive structure. A

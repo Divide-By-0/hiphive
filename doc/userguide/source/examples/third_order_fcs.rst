@@ -5,7 +5,7 @@
 Third order FCs
 ===============
 
-This example will illustrate how :program:`hiPhive` can be employed to
+This example will illustrate how :program:`HiPhive` can be employed to
 extract third order force constants (FC3s). This should include a
 comparison with the "direct" approach (i.e. via ``phono3py``) and a
 description of how the FC3s can be written to file in either

@@ -4,7 +4,7 @@
 Tutorial
 ********
 
-The following sections provide an introduction to :program:`hiPhive` in the
+The following sections provide an introduction to :program:`HiPhive` in the
 form of a tutorial.
 
 .. toctree::
@@ -13,6 +13,6 @@ form of a tutorial.
 
    fcp_construction
    fit_methods
-   convergence_tests
+   convergence_testing
    restart_feature
    molecular_dynamics
