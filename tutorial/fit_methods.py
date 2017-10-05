@@ -20,9 +20,7 @@ def _summarize_orbits(self):
         print('  order: {}'.format(orbit['order']), end='')
         print('  size: {:.3f}'.format(orbit['size']), end='')
         print('  prototype: {:}'.format(orbit['prototype']), end='')
-        print('  parameters:', end='')
-        for p in orbit['parameters']:
-            print(' {:9.5f}'.format(p), end='')
+        print('  det: {:}'.format(np.trace(orbit['fc'])), end='')
         print('')
 hp.HiPhive.summarize_orbits = _summarize_orbits
 # End functions
