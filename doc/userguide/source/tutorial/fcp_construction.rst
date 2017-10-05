@@ -19,7 +19,7 @@ library along with some functions from `ASE <https://wiki.fysik.dtu.dk/ase>`_
 as well as NumPy.
 
 .. literalinclude:: ../../../../tutorial/fcp_construction.py
-   :end-before: # End 0
+   :end-before: # End import
 
 In the first step we set up a FCP (:class:`ForceConstantPotential
 <hiphive.ForceConstantPotential>`) for aluminum including second-order
@@ -27,8 +27,8 @@ force constant (FC) terms up to a cutoff radius of 5.2 Å (third nearest
 neighbors) and third-order terms up to 3.0 Å (first nearest neighbors).
 
 .. literalinclude:: ../../../../tutorial/fcp_construction.py
-   :start-after: # Start 1
-   :end-before: # End 1
+   :start-after: # Start setup_fcp
+   :end-before: # End setup_fcp
 
 
 Reference data
@@ -43,8 +43,8 @@ not involve any calls to :program:`HiPhive` methods. In practical situations
 the reference data would usually be provided by :term:`DFT` calculations.
 
 .. literalinclude:: ../../../../tutorial/fcp_construction.py
-   :start-after: # Start 2
-   :end-before: # End 2
+   :start-after: # Start prepare_reference_data
+   :end-before: # End prepare_reference_data
 
 
 Fitting the FCP
@@ -61,8 +61,8 @@ retrieve both the fit matrix (`M`) and the corresponding vector of target
 forces (`f`).
 
 .. literalinclude:: ../../../../tutorial/fcp_construction.py
-   :start-after: # Start 3
-   :end-before: # End 3
+   :start-after: # Start prepare_fitting
+   :end-before: # End prepare_fitting
 
 .. _linear_problem:
 
@@ -107,8 +107,8 @@ relevance determination regression (ARDR; :func:`fit_ardr
 <fit_methods.fit_ardr>`).
 
 .. literalinclude:: ../../../../tutorial/fcp_construction.py
-   :start-after: # Start 4
-   :end-before: # End 4
+   :start-after: # Start fit_fcp
+   :end-before: # End fit_fcp
 
 To analyze the thus obtained parameters, we write the parameters back to the
 :class:`FitJob <fit_job.FitJob>` object using the
@@ -123,8 +123,8 @@ clusters associated with the respective parameters, which here are printed
 to standard out.
 
 .. literalinclude:: ../../../../tutorial/fcp_construction.py
-   :start-after: # Start 5
-   :end-before: # End 5
+   :start-after: # Start analyze_parameters
+   :end-before: # End analyze_parameters
 
 
 Source code
