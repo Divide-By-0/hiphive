@@ -2,14 +2,13 @@
 The ``io.phonopy`` module provides functions for reading and writing data files
 in phonopy format.
 
-
-TODO replace all padding with the utility functions
 '''
 
 
 import h5py
 import numpy as np
 from itertools import product
+from hiphive.core.utilities import fcdict_to_arrays
 
 
 def read_phonopy_fc2(filename):
@@ -45,7 +44,7 @@ def read_phonopy_fc2(filename):
     return fc2
 
 
-def write_phonopy_fc2(filename, fc2_dict):
+def write_phonopy_fc2(filename, fc2):
     '''Write second order force constant matrix in phonopy ``FORCE_CONSTANTS``
     format.
 
@@ -54,8 +53,8 @@ def write_phonopy_fc2(filename, fc2_dict):
     filename : str
         output file name
     fc2 : dictionary/numpy array
-        second order force constant matrix, which should comprise all
-        permutations over all pairs
+        second order force constant matrix; dict should only contain second
+        order force constants
      '''
     if isinstance(fc2, dict):
         Natoms = np.max(np.array(list(fc2.keys()))) + 1
@@ -69,13 +68,13 @@ def write_phonopy_fc2(filename, fc2_dict):
         f.write('{:}\n'.format(Natoms))
         for i, j in product(range(Natoms), range(Natoms)):
             try:
-                fc2_ij = fc2_dict[(i, j)]
+                fc2_ij = fc2[(i, j)]
                 assert fc2_ij.shape == (3, 3), fc2_ij.shape
             except KeyError:
                 fc2_ij = np.zeros((3, 3))
             f.write('{:-5d}{:5d}\n'.format(i + 1, j + 1))
             for row_ind in range(3):
-                f.write((3*'{:19.15f}'+'\n').format(tuple(fc2_ij[row_ind, :])))
+                f.write((3*'{:19.15f}'+'\n').format(*tuple(fc2_ij[row_ind, :])))
 
 
 def read_phonopy_fc2_hdf5(filename):
@@ -110,16 +109,12 @@ def write_phonopy_fc2_hdf5(filename, fc2):
     filename : str
         output file name
     fc2 : dictionary/numpy array
-        second order force constant matrix, which should comprise all
-        permutations over all pairs
+        second order force constant matrix, if dict it may contain other order
+        force constants aswell since these are filterd.
     '''
 
     if isinstance(fc2, dict):
-        Natoms = np.max(np.array(list(fc2.keys()))) + 1
-        fc2_padded = np.zeros((Natoms, Natoms, 3, 3))
-        for pair, fc in fc2.items():
-            fc2_padded[pair] = fc
-        fc2 = fc2_padded
+        fc2 = fcdict_to_arrays(fc2)[2]
 
     with h5py.File(filename, 'w') as hf:
         hf.create_dataset('fc2', data=fc2)
@@ -144,23 +139,21 @@ def read_phonopy_fc3_hdf5(filename):
     return fc3
 
 
-def write_phonopy_fc3_hdf5(filename, fc3_dict):
+def write_phonopy_fc3_hdf5(filename, fc3):
     '''Write third order force constant matrix in phonopy hdf5 format.
 
     Parameters
     ----------
     filename : str
         output file name
-    fc3_dict : dictionary
-        third order force constant matrix; the dictionary should hold all
-        permutations over all pairs
+    fc3 : dictionary/numpy array
+        third order force constant matrix; if dict it may contain other order
+        force constants aswell since these are filterd.
     '''
 
-    Natoms = np.max(np.array(list(fc3_dict.keys()))) + 1
-    fc3_padded = np.zeros((Natoms, Natoms, 3, 3))
-    for triplet, fc in fc3_dict.items():
-        fc3_padded[triplet] = fc
+    if isinstance(fc3, dict):
+        fc3 = fcdict_to_arrays(fc3)[3]
 
     with h5py.File(filename, 'w') as hf:
-        hf.create_dataset('fc3', data=fc3_padded)
+        hf.create_dataset('fc3', data=fc3)
         hf.flush()
