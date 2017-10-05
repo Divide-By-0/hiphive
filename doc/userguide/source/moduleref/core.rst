@@ -52,3 +52,11 @@ between a primitive cell and supercells that are derived thereof.
 .. automodule:: atom_list
    :members:
    :undoc-members:
+
+
+Utilities
+---------
+
+.. automodule:: utilities
+   :members:
+   :undoc-members:
