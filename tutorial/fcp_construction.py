@@ -14,7 +14,7 @@ fcp = hp.ForceConstantPotential(prim, [5.2, 3.0])
 print('\nPrepare reference data')
 calc = EMT()
 supercells = []
-for k in range(1):
+for k in range(2):
     atoms = bulk('Al', cubic=True).repeat(2)
     ideal_positions = atoms.get_positions()
     seed = np.random.randint(1, 1e8)
@@ -30,37 +30,35 @@ for k in range(1):
     atoms.new_array('forces', forces)
     atoms.new_array('displacements', displacements)
     atoms.positions = ideal_positions
-    supercells.append(atoms)
+    supercells.append(atoms.copy())
 # End 2
 
 # Start 3
-print('\nInitialize fit job')
+print('\nPrepare fitting the force constant potential')
 fitjob = hp.FitJob(fcp, supercells)
-# End 3
-
-# Start 4
-print('\nFit force constant potential')
 fitjob.update_fit_data()
 M, f = fitjob.get_all_fit_data()
 print('Number of force components: {}'.format(f.shape))
 print('Dimensions of sampling matrix: {}'.format(M.shape))
+# End 3
+
+# Start 4
+print('\nFit parameters using least squares')
 a = np.linalg.lstsq(M, f)[0]
-fitjob.set_irreducible_parameters(a)
 # End 4
 
-print(len(a), sorted(a))
-print(len(fitjob.get_parameters()),
-      sorted(fitjob.get_parameters()))
-
 # Start 5
-print('\nAnalyze the force constants')
-atoms = bulk('Al', cubic=True).repeat(2)
-seed = np.random.randint(1, 1e8)
-atoms.rattle(0.05, seed=seed)
+fitjob.set_irreducible_parameters(a)
+atoms = bulk('Al', cubic=True).repeat(3)
 fcm = hp.ForceConstantModel(atoms, fcp)
-print(fcm.get_data())
+fcm.parameters = fitjob.get_parameters()
+clusters = fcm.get_data()
+for cluster in clusters:
+    print('  order: {}'.format(cluster['order']), end='')
+    print('  size: {:.3f}'.format(cluster['size']), end='')
+    print('  prototype: {:}'.format(cluster['prototype']), end='')
+    print('  parameters:', end='')
+    for p in cluster['parameters']:
+        print(' {:8.4f}'.format(p), end='')
+    print('')
 # End 5
-
-#phonopy_atoms = bulk('Ta', 'bcc', a=3.3, cubic=True).repeat(5)
-#fcm.parameters = parameters
-#fcs = fcm.get_all_fcs()

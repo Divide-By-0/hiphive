@@ -34,23 +34,11 @@ Bibliography
    | Progress in Materials Science **55**, 247 (2010)
    | `doi: 10.1016/j.pmatsci.2009.05.002 <http://dx.doi.org/10.1016/j.pmatsci.2009.05.002>`_
 
-.. [HalYinZha08]
-   | E. T. Hale, W. Yin, and Y. Zhang
-   | *Fixed-Point Continuation for l1-Minimization: Methodology and Convergence*
-   | SIAM Journal of Optimization **19**, 1107 (2008)
-   | `doi: 10.1137/070698920 <http://dx.doi.org/10.1137/070698920>`_
-
 .. [NelHarZho13]
    | L. J. Nelson, G. L. W. Hart, F. Zhou, and V. Ozoliņš
    | *Compressive sensing as a new paradigm for model building*
-   | Physical Review B **87**, 035125 (2013)
+   | Phys. Rev. B **87**, 035125 (2013)
    | `doi: 10.1103/PhysRevB.87.035125 <http://dx.doi.org/10.1103/PhysRevB.87.035125>`_
-
-.. [NelOzoRee13]
-   | L. J. Nelson, V. Ozoliņš, C. S. Reese, F. Zhou, and G. L. W. Hart
-   | *Cluster expansion made easy with Bayesian compressive sensing*
-   | Physical Review B **88**, 155105 (2013)
-   | `doi: 10.1103/PhysRevB.88.155105 <http://dx.doi.org/10.1103/PhysRevB.88.155105>`_
 
 .. [SanAndAsp15]
    | J. N. Sanders, X. Andrade, and Alán Aspuru-Guzik

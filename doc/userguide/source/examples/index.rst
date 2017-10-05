@@ -4,7 +4,7 @@
 Examples
 ********
 
-The following sections illustrate typical ways in which :program:`hiPhive` can be
+The following sections illustrate typical ways in which :program:`HiPhive` can be
 employed to sample the vibrational dynamics of a system.
 
 .. toctree::

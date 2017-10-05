@@ -5,6 +5,10 @@
 Force constants
 ===============
 
+The methods and classes described below allow handling :term:`force constant
+potentials <force constant potential>` (FCP) and :term:`force constant models
+<force constant model>`.
+
 .. automodule:: hiphive
    :members:
    :undoc-members:

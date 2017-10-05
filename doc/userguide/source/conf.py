@@ -125,6 +125,12 @@ htmlhelp_basename = 'hiPhivedoc'
 
 
 # -- Options for LaTeX output ---------------------------------------------
+_PREAMBLE = r"""
+\usepackage{amsmath,amssymb}
+\renewcommand{\vec}[1]{\boldsymbol{#1}}
+\DeclareMathOperator*{\argmin}{\arg\!\min}
+\DeclareMathOperator{\argmin}{\arg\!\min}
+"""
 
 latex_elements = {
     # The paper size ('letterpaper' or 'a4paper').
@@ -137,7 +143,7 @@ latex_elements = {
 
     # Additional stuff for the LaTeX preamble.
     #
-    # 'preamble': '',
+    'preamble': _PREAMBLE,
 
     # Latex figure (float) alignment
     #
