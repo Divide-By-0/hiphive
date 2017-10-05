@@ -63,7 +63,7 @@ def get_clusters(atoms, cutoffs, multiplicity=True,
             if tup[0] >= nPrim:
                 break
             cutoff_order = len(tup)
-            if geometrical_order:
+            if use_geometrical_order:
                 cutoff_order = len(set(tup))
             if np.all(neighbor_matrices[cutoff_order][tup, :][:, tup]):
                 cluster_list.append(tup)
