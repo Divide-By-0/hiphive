@@ -52,13 +52,11 @@ fitjob.set_irreducible_parameters(a)
 atoms = bulk('Al', cubic=True).repeat(3)
 fcm = hp.ForceConstantModel(atoms, fcp)
 fcm.parameters = fitjob.get_parameters()
-clusters = fcm.get_data()
-for cluster in clusters:
-    print('  order: {}'.format(cluster['order']), end='')
-    print('  size: {:.3f}'.format(cluster['size']), end='')
-    print('  prototype: {:}'.format(cluster['prototype']), end='')
-    print('  parameters:', end='')
-    for p in cluster['parameters']:
-        print(' {:8.4f}'.format(p), end='')
+orbits = fcm.get_data()
+for orbit in orbits:
+    print('  order: {}'.format(orbit['order']), end='')
+    print('  size: {:.3f}'.format(orbit['size']), end='')
+    print('  prototype: {:}'.format(orbit['prototype']), end='')
+    print('  trace: {:}'.format(np.trace(orbit['fc'])), end='')
     print('')
 # End analyze_parameters

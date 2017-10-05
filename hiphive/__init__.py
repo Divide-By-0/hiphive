@@ -1,4 +1,4 @@
-from hiphive.core.hiphive import HiPhive
+from hiphive.core.fit_job import HiPhive
 from hiphive.core.force_constant_potential import ForceConstantPotential
 from hiphive.core.force_constant_model import ForceConstantModel
 
