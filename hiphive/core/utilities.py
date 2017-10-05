@@ -87,7 +87,9 @@ def fcdict_to_arrays(fc_dict):
     '''
 
     Natoms = np.max([atom for cluster in fc_dict.keys() for atom in cluster])+1
-    fc_array_dict = {order: np.zeros((Natoms,)*order + (3,)*order) for order in np.unique([len(cluster) for cluster in fc_dict.keys()])}
+    fc_array_dict = {order: np.zeros((Natoms,)*order + (3,)*order)
+                     for order in np.unique([len(cluster)
+                                             for cluster in fc_dict.keys()])}
 
     for cluster, fc in fc_dict.items():
         assert list(cluster) == sorted(cluster), 'Found unsorted cluster'
@@ -102,7 +104,7 @@ def fcdict_to_arrays(fc_dict):
 
 
 def fcarray_to_dict(fc_array, cut_tol=1e-8):
-    ''' Converts a force constant in array format to dict format
+    '''Convert a force constant in array format to dict format.
 
     Parameters
     ----------
@@ -114,13 +116,13 @@ def fcarray_to_dict(fc_array, cut_tol=1e-8):
     Returns
     -------
     dict
-        dict with keys corresponding to clusters and values to the respective
-        force constant
+        dictionary with keys corresponding to clusters and values to the
+        respective force constant
 
 
-    TODO
+    Todo
     ----
     Implement
     '''
 
-    print('Implement fcarray_to_dict')
+    raise Exception('Implement fcarray_to_dict')
