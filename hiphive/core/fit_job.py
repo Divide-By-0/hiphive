@@ -1,12 +1,10 @@
 """
-Core class
-
+Module that provides the HiPhive class, which serves as a high-level interface
+for training force constant potentials.
 """
-
 
 import numpy as np
 from scipy.linalg import eig, block_diag
-
 
 from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
@@ -54,10 +52,11 @@ class HiPhive:
         self._M_list = []
         self._forces_list = []
 
-        # setup hyper parameters
+        # setup irreducible parameters
         constraint_matrices = fcp.get_sum_rule_constraint_matrices()
         self._hyper_vectors = get_hyper_vectors(constraint_matrices)
-        self._irreducible_parameters = np.zeros((self._hyper_vectors.shape[0],))
+        self._irreducible_parameters = np.zeros((
+            self._hyper_vectors.shape[0],))
         self._parameters = np.zeros((self._hyper_vectors.shape[1],))
 
         # self._set_scale_vector()
@@ -87,15 +86,7 @@ class HiPhive:
         self._structure_list.append(structure)
 
     def update_fit_data(self):
-        '''Update the sampling (fit) matrices
-
-        Parameters
-        ----------
-
-        Todo
-        ----
-        * Check description and docstring.
-        '''
+        '''Update the fit (`M`) matrices'''
         for structure in self._structure_list:
             if not structure.fit_ready:
                 M = self._compute_single_cluster_matrix(structure.atoms)
@@ -105,7 +96,6 @@ class HiPhive:
         '''Return fit data for all structures. The sampling matrices (`M`) and
         target forces for all structures are stacked into numpy arrays.
 
-
         Returns
         -------
         numpy array, numpy array
@@ -113,7 +103,8 @@ class HiPhive:
             stacked into single arrays, respectively
         '''
         M_list = [s.fit_matrix for s in self._structure_list if s.fit_ready]
-        f_list = [s.forces.flatten() for s in self._structure_list if s.fit_ready]
+        f_list = [s.forces.flatten()
+                  for s in self._structure_list if s.fit_ready]
 
         if len(M_list) == 0:
             print('No fit data available')
@@ -121,27 +112,22 @@ class HiPhive:
         return np.vstack(M_list), np.hstack(f_list)
 
     def train(self, update_parameters=True):
-        ''' Train hyperparameters using available data '''
+        ''' Train irreducible parameters using available data '''
         irr_params = fit_L2(*self.get_fit_data())
 
         if update_parameters:
             self.set_irreducible_parameters(irr_params)
 
     def set_irreducible_parameters(self, irreducible_parameters):
-        '''Update hyper parameters as well as parameters.
+        '''Update irreducible parameters as well as parameters.
 
         Parameters
         ----------
         irreducible_parameters : numpy array
-            set of hyper parameters
-
-        Todo
-        ----
-        * Should there also be a `get_irreducible_parameters` method or
-          possibly property getter/setters?
-        * Check description and docstring.
+            set of irreducible parameters
         '''
-        assert irreducible_parameters.shape == self._irreducible_parameters.shape
+        assert irreducible_parameters.shape == \
+            self._irreducible_parameters.shape
         self._irreducible_parameters = irreducible_parameters
         self._parameters = np.dot(self._irreducible_parameters,
                                   self._hyper_vectors)
@@ -153,28 +139,23 @@ class HiPhive:
         -------
         numpy array
             current set of parameters
-
-        Todo
-        ----
-        * One could/should also (instead) expose the parameters via a getter
-          (without a getter) property
         '''
         return self._parameters.copy()
 
     def get_force_constants(self, atoms, format='dict'):
-        ''' Return forceconstants for atoms object in specified format
+        '''Return force constants for atoms object in different formats.
 
         Parameters
         ----------
         atoms : ASE-atoms
             atoms object
         format : str
-            Format for forceconstants (dict, arrays), default is dict
+            Format for force constants ('dict'|'arrays')
 
         Returns
         -------
-        fc_dict
-            fc_dict in either dict or arrays format
+        dict or arrays
+            force constants
         '''
         assert format in ['dict', 'arrays']
         fcm = FCM(atoms, self._fcp)
@@ -186,22 +167,22 @@ class HiPhive:
             return fcdict_to_arrays(fc_dict)
 
     def _set_scale_vector(self):
-        ''' Setup normalization vector used to normalize fit data '''
-        hyperparameter_orders = []
+        '''Set up normalization vector used to normalize fit data.'''
+        irreducible_parameter_orders = []
         data = self._fcp.get_data()
         for hv in self._hyper_vectors:
             non_zeros = np.nonzero(hv)
             i = non_zeros[0]
             for orb in data:
                 if i in orb['parameter_indices']:
-                    hyperparameter_orders.append(orb['order'])
+                    irreducible_parameter_orders.append(orb['order'])
                     break
 
         scale_vector = []
-        for order in hyperparameter_orders:
+        for order in irreducible_parameter_orders:
             scale_vector.extend([1.0/length_scale**(order-1)])
 
-        self._hyperparameter_orders = hyperparameter_orders
+        self._irreducible_parameter_orders = irreducible_parameter_orders
         self._scale_vector = scale_vector
 
     def _compute_single_cluster_matrix(self, atoms):
@@ -223,8 +204,8 @@ class HiPhive:
 
 
 class FitStructure:
-    ''' Structure class which holds a supercell with displacements and forces
-    aswell as the fit_matrix.
+    '''This class holds a supercell with displacements and forces as well as
+    the fit matrix.
 
     Attributes
     ----------
@@ -232,7 +213,6 @@ class FitStructure:
         ase atoms object
     fit_matrix : array
         numpy array with shape[0] = len(atoms)
-
     '''
     def __init__(self, atoms, fit_matrix=None):
         self._fit_ready = False

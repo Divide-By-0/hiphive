@@ -49,9 +49,17 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
 
 
 def symbolize_fc(fc, tol=1e-10):
-    '''Carry out a symbolic symmetrization of a force constant object.'''
+    '''Carry out a symbolic symmetrization of a force constant tensor.
 
-    fc_int = np.round(fc/tol).astype(int)
+    Parameters
+    ----------
+    fc : numpy array
+        force constant tensor
+    tol : float
+        tolerance used to decide whether two elements are identical
+    '''
+
+    fc_int = np.round(fc / tol).astype(int)
 
     fc_chars = np.empty(fc_int.shape, dtype=object).flatten()
     all_chars = ascii_lowercase + ascii_uppercase
@@ -70,20 +78,22 @@ def symbolize_fc(fc, tol=1e-10):
 
 
 def fcdict_to_arrays(fc_dict):
-    ''' Converts sparse fc_dict to full arrays padded with zeros
+    '''Convert sparse force constant dictionary to full arrays padded with
+    zeros.
 
-    Not recommended for higher order force constants and very large supercells
+    This method is *not* recommended for higher order force constants and very
+    large supercells
 
     Parameters
     ----------
     fc_dict : dict
-        force constant dictionary
+        force constants
 
     Returns
     -------
     dict
         dict with keys corresponding to orders and values to full sized numpy
-        arrays with shapes (N, N, 3, 3) , (N, N, N, 3, 3, 3) and so on.
+        arrays with shapes (N, N, 3, 3), (N, N, N, 3, 3, 3) and so on.
     '''
 
     Natoms = np.max([atom for cluster in fc_dict.keys() for atom in cluster])+1
@@ -104,7 +114,7 @@ def fcdict_to_arrays(fc_dict):
 
 
 def fcarray_to_dict(fc_array, cut_tol=1e-8):
-    '''Convert a force constant in array format to dict format.
+    '''Convert a force constant from array to dictionary format.
 
     Parameters
     ----------
@@ -118,7 +128,6 @@ def fcarray_to_dict(fc_array, cut_tol=1e-8):
     dict
         dictionary with keys corresponding to clusters and values to the
         respective force constant
-
     '''
 
     fc_dict = {}
