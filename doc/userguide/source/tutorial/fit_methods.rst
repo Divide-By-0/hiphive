@@ -1,4 +1,4 @@
-.. _tutorial_fcp_optimization:
+.. _tutorial_fit_methods:
 .. highlight:: python
 .. index::
    single: Tutorial; Optimization methods
@@ -26,7 +26,7 @@ We start with the preparation of the reference data
 
         *Code for preparing reference data*
 
-    .. literalinclude:: ../../../../tutorial/fit_methods.py
+    .. literalinclude:: ../../../../tutorial/3_fit_methods.py
        :end-before: # End prepare_data
 
 Setting up the FCP and preparing the training process proceeds in analoguous
@@ -41,7 +41,7 @@ them from file if available.
 
         *Code for setting up training process*
 
-    .. literalinclude:: ../../../../tutorial/fit_methods.py
+    .. literalinclude:: ../../../../tutorial/3_fit_methods.py
        :start-after: # Start setup
        :end-before: # End setup
 
@@ -85,7 +85,7 @@ After the fit has completed we need to copy the optimal set of parameters back
 into the fit job, after which we can obtain an overview of the parameter values
 for each orbit.
 
-.. literalinclude:: ../../../../tutorial/fit_methods.py
+.. literalinclude:: ../../../../tutorial/3_fit_methods.py
    :start-after: # Start least_squares
    :end-before: # End least_squares
 
@@ -134,7 +134,7 @@ truncate the :math:`\boldsymbol{M}` matrix and employ the `LASSO implementation 
 scitkit-learn
 <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_.
 
-.. literalinclude:: ../../../../tutorial/fit_methods.py
+.. literalinclude:: ../../../../tutorial/3_fit_methods.py
    :start-after: # Start lasso
    :end-before: # End lasso
 
@@ -155,7 +155,7 @@ The above excercise can be readily repeated using `Bayesian ridge regression
 as implemented in `scikit-learn
 <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.BayesianRidge.html>`_.
 
-.. literalinclude:: ../../../../tutorial/fit_methods.py
+.. literalinclude:: ../../../../tutorial/3_fit_methods.py
    :start-after: # Start brr
    :end-before: # End brr
 
@@ -169,7 +169,7 @@ or `TensorFlow <https://www.tensorflow.org/>`_ and can be combined with
 Source code
 -----------
 
-The complete source code is available in `tutorial/fit_methods.py`.
+The complete source code is available in `tutorial/3_fit_methods.py`.
 
 .. container:: toggle
 
@@ -177,4 +177,4 @@ The complete source code is available in `tutorial/fit_methods.py`.
 
        ..
 
-    .. literalinclude:: ../../../../tutorial/fit_methods.py
+    .. literalinclude:: ../../../../tutorial/3_fit_methods.py

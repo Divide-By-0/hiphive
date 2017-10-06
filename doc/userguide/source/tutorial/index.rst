@@ -4,14 +4,25 @@
 Tutorial
 ********
 
-The following sections provide an introduction to :program:`HiPhive` in the
-form of a tutorial.
+This tutorial serves as a hands-on introduction to :program:`HiPhive` and
+provides an overview of its key features.
+
+The construction of force constants requires input in the form of training
+structures. Also we will require some reference data for comparison. These data
+are generated in following "preamble" section, which does not involve
+:program:`HiPhive`.
+
+.. toctree::
+   :maxdepth: 1
+
+   prepare_reference_data
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents:
+   :caption: Contents
 
-   fcp_construction
+   fcp_basics
+   fcp_advanced
    fit_methods
    convergence_testing
    restart_feature
