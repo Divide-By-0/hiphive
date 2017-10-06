@@ -2,7 +2,7 @@
 *~
 
 # data files that should not be included
-reference-data.xyz
+reference-data/
 *.npy
 
 # Byte-compiled / optimized / DLL files
