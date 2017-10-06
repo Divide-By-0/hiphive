@@ -98,6 +98,7 @@ def read_phonopy_fc2_hdf5(filename):
             fc2 = hf['fc2'][:]
         else:
             print('Could not find fc2 data in file %s' % filename)
+            return
     return fc2
 
 
