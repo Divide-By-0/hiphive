@@ -1,8 +1,3 @@
-"""
-Module that provides the HiPhive class, which serves as a high-level interface
-for training force constant potentials.
-"""
-
 import numpy as np
 from scipy.linalg import eig, block_diag
 
@@ -10,7 +5,8 @@ from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
 
 from hiphive.core.utilities import fcdict_to_arrays
-from hiphive.fitting.fit_methods import fit_L2
+from hiphive.fitting.fit_methods import (fit_L2, fit_lasso,
+                                         fit_bayesian_ridge, fit_ardr)
 
 
 length_scale = 0.10
@@ -111,15 +107,36 @@ class HiPhive:
             return None, None
         return np.vstack(M_list), np.hstack(f_list)
 
-    def train(self, update_parameters=True):
-        ''' Train irreducible parameters using available data '''
-        irr_params = fit_L2(*self.get_fit_data())
+    def train(self, method='least-squares', update_parameters=True):
+        '''Train irreducible parameters using available data.
 
+        Parameters
+        ----------
+        method : string
+            method to be used for training; options include 'least-squares',
+            'brr' (Bayesian ridge regression), 'arr' (automatic relevance
+            determination regression), and 'lasso'
+        update_parameters : boolean
+            set this parameter to False in order to prevent overwriting the
+            parameters that are currently stored in the `HiPhive` object.
+        '''
+        if method == 'least-squares':
+            irr_params = fit_L2(*self.get_fit_data())
+        elif method == 'brr':
+            irr_params = fit_bayesian_ridge(*self.get_fit_data())
+        elif method == 'lasso':
+            irr_params = fit_lasso(*self.get_fit_data())
+        elif method == 'ardr':
+            irr_params = fit_ardr(*self.get_fit_data())
+        else:
+            raise Exception('Unknown optimization algorithm.')
         if update_parameters:
             self.set_irreducible_parameters(irr_params)
+        return irr_params
 
     def set_irreducible_parameters(self, irreducible_parameters):
-        '''Update irreducible parameters as well as parameters.
+        '''Update irreducible parameters (as well as the full set of
+        parameters).
 
         Parameters
         ----------
@@ -133,7 +150,7 @@ class HiPhive:
                                   self._hyper_vectors)
 
     def get_parameters(self):
-        '''Return a copy of the parameters.
+        '''Return a copy of the (full set of) parameters.
 
         Returns
         -------
@@ -209,10 +226,10 @@ class FitStructure:
 
     Attributes
     ----------
-    atoms : ASE-atoms
-        ase atoms object
-    fit_matrix : array
-        numpy array with shape[0] = len(atoms)
+    atoms : ASE Atoms object
+        supercell structure
+    fit_matrix : numpy array
+        fit matrix; numpy array with shape[0] = 3 * len(atoms)
     '''
     def __init__(self, atoms, fit_matrix=None):
         self._fit_ready = False
@@ -221,25 +238,39 @@ class FitStructure:
 
     @property
     def fit_matrix(self):
+        '''numpy array : the fit matrix'''
         return self._fit_matrix
 
     @property
     def atoms(self):
+        '''ASE Atoms object : supercell structure'''
         return self._atoms
 
     @property
     def forces(self):
+        '''numpy array : forces'''
         return self._atoms.get_array('forces')
 
     @property
     def displacements(self):
+        '''numpy array : atomic displacements'''
         return self._atoms.get_array('displacements')
 
     @property
     def fit_ready(self):
+        '''boolean : True if the structure is prepared for fitting, i.e. the
+        fit matrix is available'''
         return self._fit_ready
 
     def set_fit_matrix(self, fit_matrix):
+        '''Set the fit matrix.
+
+        Parameters
+        ----------
+        fit_matrix : numpy array
+            fit matrix for this structure; numpy array with shape[0] = 3 *
+            len(atoms)
+        '''
         if fit_matrix is not None:
             if fit_matrix.shape[0] == len(self._atoms) * 3:
                 self._fit_matrix = fit_matrix
@@ -252,10 +283,20 @@ class FitStructure:
 
 
 def shuffle_data(M, forces):
-    '''
-    Todo
-    ----
-    Write a docstring.
+    '''Shuffle fit matrix (`M`) and target force vector (`forces`).
+
+    Parameters
+    ----------
+    M : numpy array
+        fit matrix to be shuffled
+    forces : list / numpy vector
+        target forces
+
+    Returns
+    -------
+    tuple of two arrays
+        the first array corresponds to the fit matrix and the second to the
+        target forces
     '''
     row_inds = np.arange(M.shape[0])
     np.random.shuffle(row_inds)

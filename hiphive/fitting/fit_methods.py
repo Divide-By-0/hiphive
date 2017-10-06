@@ -1,13 +1,11 @@
-"""
-Linear model regression methods
+'''This module provides simplified interfaces for vaiours linear model
+regression methods.
 
-
-TODO:
-HuberRegression robust vs outliers
-ElasticNet
-
-"""
-
+Todo
+----
+* add HuberRegression robust vs outliers
+* add ElasticNet
+'''
 
 import numpy as np
 from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
@@ -15,65 +13,103 @@ from sklearn.model_selection import KFold
 
 
 def fit_L2(X, y):
-    """ Wrapper to numpys lstsq fit
+    '''Return the least-squares solution `a` to the linear problem `Xa=y`.
+
+    This function is a wrapper to the `linalg.lstsq` function in numpy.
 
     Parameters
     -----------
-    X : matrix
-        Fit matrix
+    X : matrix / array
+        fit matrix
     y : array
-        Target array
+        target array
 
     Returns
     ----------
     a : array
-        L2 fitted parameters
-
-    """
+        optimized parameters
+    '''
     return np.linalg.lstsq(X, y)[0]
 
 
-def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10, max_iter=500, verbose=False):
-    """ Wrapper to sklearns lasso.
+def fit_lasso(X, y, alpha=None, max_iter=500):
+    '''Return the solution `a` to the linear problem `Xa=y` obtained by using
+    the LASSO method as implemented in scitkit-learn.
 
-    Alpha parameter is optimized via grid search and test score is computed
-    using kfold validation.
+    LASSO optimizes the following problem::
 
-    TODO
-    ----
-    Maybe this should be renamed to lasso_optimize_alpha
-    and we should add a fit_lasso for a single alpha method
+        (1 / (2 * n_samples)) * ||y - Xw||^2_2 + alpha * ||w||_1
+
+    If `alpha is None` this function will conduct a grid search for an optimal
+    alpha value.
 
     Parameters
     -----------
-    X : matrix
-        Fit matrix
+    X : matrix / array
+        fit matrix
     y : array
-        Target array
-    alphas : array
-        values of alphas to evaluate
-    fold : int
-        Number of times to fold dataset when computing test score
+        target array
+    alpha : float
+        alpha value
+    max_iter : int
+        maximum number of iterations for each alpha value
 
     Returns
     ----------
     a : array
-        Lasso fitted parameters for optimal alpha
+        final parameters
+    '''
+    if alpha is None:
+        return fit_lasso_optimize_alpha(X, y, max_iter=max_iter)[0]
+    else:
+        lasso = Lasso(alpha=alpha, max_iter=max_iter, normalize=True)
+        lasso.fit(X, y)
+        return lasso.coef_
+
+
+def fit_lasso_optimize_alpha(X, y, alphas=np.logspace(-6, -0.3, 50),
+                             fold=10, max_iter=500, verbose=False):
+    '''Return the solution `a` to the linear problem `Xa=y` obtained by using
+    the LASSO method as implemented in scitkit-learn.
+
+    The `alpha` parameter is optimized via grid search and the test score is
+    computed using k-fold validation.
+
+    Parameters
+    -----------
+    X : matrix / array
+        fit matrix
+    y : array
+        target array
+    alphas : array
+        alpha values to evaluate
+    fold : int
+        Number of times to fold dataset when computing test score
+    max_iter : int
+        maximum number of iterations for each alpha value
+    verbose : boolean
+        if True additional information concerning the optimization process will
+        be printed to stdout
+
+    Returns
+    ----------
+    a : array
+        final parameters for optimal alpha
     alpha_min : float
-        alpha value that minimizes mae for test set
+        alpha value that minimizes the mean absolute error
     mae_path : array
         mean absolute error for each alpha value
-
-    """
+    '''
 
     # Alpha grid search
-    lasso = Lasso(max_iter=max_iter)
+    lasso = Lasso(max_iter=max_iter, normalize=True)
     kf = KFold(n_splits=fold, shuffle=False)
 
     MAE_path = []
     for i, alpha in enumerate(alphas):
         if verbose:
-            print('Alpha Search: %d / %d' % (i, len(alphas)), end='\r', flush=True)
+            print('Alpha Search: {} / {}'.format(i, len(alphas)),
+                  end='\r', flush=True)
         lasso.alpha = alpha
         cv_fold = []
         for train, test in kf.split(X):
@@ -96,42 +132,43 @@ def fit_lasso(X, y, alphas=np.logspace(-6, -0.3, 50), fold=10, max_iter=500, ver
 
 
 def fit_bayesian_ridge(X, y):
-    """ Wrapper to sklearns bayesian ridge
+    '''Return the solution `a` to the linear problem `Xa=y` obtained by using
+    Bayesian ridge regression as implemented in scitkit-learn.
 
     Parameters
     -----------
-    X : matrix
-        Fit matrix
+    X : matrix / array
+        fit matrix
     y : array
-        Target array
+        target array
 
     Returns
     ----------
     a : array
-        Bayesian Ridge fitted parameters
-
-    """
-    bayesian_ridge = BayesianRidge()
-    bayesian_ridge.fit(X, y)
-    return bayesian_ridge.coef_
+        optimized parameters
+    '''
+    brr = BayesianRidge()
+    brr.fit(X, y)
+    return brr.coef_
 
 
 def fit_ardr(X, y):
-    """ Wrapper to sklearns automatic relevance determination regression
+    '''Return the solution `a` to the linear problem `Xa=y` obtained by using
+    the automatic relevance determination regression (ARDR) method as
+    implemented in scitkit-learn.
 
     Parameters
     -----------
-    X : matrix
-        Fit matrix
+    X : matrix / array
+        fit matrix
     y : array
-        Target array
+        target array
 
     Returns
     ----------
     a : array
-        ARDR fitted parameters
-
-    """
+        optimized parameters
+    '''
     ardr = ARDRegression()
     ardr.fit(X, y)
     return ardr.coef_
