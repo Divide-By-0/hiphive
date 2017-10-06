@@ -1,6 +1,10 @@
 # temporary files
 *~
 
+# data files that should not be included
+reference-data.xyz
+*.npy
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
