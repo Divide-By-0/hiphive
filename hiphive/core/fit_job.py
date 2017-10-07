@@ -76,7 +76,7 @@ class HiPhive:
             return pickle.load(open(f, 'rb'))
         else:
             try:
-                pickle.load(f)
+                return pickle.load(f)
             except:
                 raise Exception('Failed loading from file.')
 
