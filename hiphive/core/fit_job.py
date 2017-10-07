@@ -1,4 +1,5 @@
 import numpy as np
+import pickle
 from scipy.linalg import eig, block_diag
 
 from hiphive.core.force_constant_model import ForceConstantModel as FCM
@@ -56,6 +57,45 @@ class HiPhive:
         self._parameters = np.zeros((self._hyper_vectors.shape[1],))
 
         # self._set_scale_vector()
+
+    @staticmethod
+    def load_from_file(f):
+        '''Load a HiPhive object from a pickle file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
+
+        Returns
+        -------
+        HiPhive object
+            the original object as stored in the file
+        '''
+        if isinstance(f, str):
+            return pickle.load(open(f, 'rb'))
+        else:
+            try:
+                pickle.load(f)
+            except:
+                raise Exception('Failed loading from file.')
+
+    def save_to_file(self, f):
+        '''Save a HiPhive instance to a pickle file, e.g., for restarting a job
+        at a later time.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
+        '''
+        if isinstance(f, str):
+            pickle.dump(self, open(f, 'wb'))
+        else:
+            try:
+                pickle.dump(self, f)
+            except:
+                raise Exception('Failed writing to file.')
 
     def add_structure(self, atoms):
         '''Add a structure to the training set.
