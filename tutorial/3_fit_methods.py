@@ -78,7 +78,7 @@ parameters = {'least-square': a.copy()}
 print('\nFit parameters using LASSO')
 M_red = M[:200]
 f_red = f[:200]
-a = fit_methods.fit_lasso(M_red, f_red)[0]
+a = fit_methods.fit_lasso(M_red, f_red)
 fitjob.set_irreducible_parameters(a)
 fitjob.summarize_orbits()
 parameters['lasso'] = a.copy()
