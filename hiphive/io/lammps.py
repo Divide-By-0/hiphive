@@ -1,6 +1,11 @@
 '''
 The ``io.lammps`` module provides functions for reading and writing data files
 in lammps dump format.
+
+Todo:
+Cubic cells
+Multiple snapshot
+Consider if these functions are really needed in HiPhive
 '''
 
 
@@ -8,6 +13,7 @@ import numpy as np
 from ase import Atoms
 from ase.data import chemical_symbols
 from ase.geometry import find_mic
+from hiphive.core.utilities import get_wrapped_displacements
 
 
 def read_forcedisp_dump(filename):
@@ -74,21 +80,20 @@ def read_forcedisp_dump(filename):
     return atoms
 
 
-def write_lammps_dump_with_disp_forces(atoms, filename, ideal_positions):
+def write_lammps_dump_with_disp_forces(filename, atoms):
     """ Write atomic configuration to output file in lammps format.
 
-    This method calls ``atoms.get_forces()`` to obtain the atomic forces. In
-    addition to the standard fields the output file will contain the atomic
+    This method assumes displacements are stored in atoms object as array. If
+    forces are not found in atoms.arrays then ``atoms.get_forces()`` is used.
+    In addition to the standard fields the output file will contain the atomic
     forces and displacements.
 
     Parameters
     ----------
-    atoms : ASE Atoms object
-        input configuration
     filename : str
         name of output file
-    ideal_positions : list of 3-dimensional vectors
-        ideal atomic positions (used for calculating atomic displacements)
+    atoms : ASE Atoms object
+        input configuration
 
     Todo
     ----
@@ -97,21 +102,19 @@ def write_lammps_dump_with_disp_forces(atoms, filename, ideal_positions):
     """
 
     # Only cubic cells allowed :(
-    if abs(np.prod(np.diag(atoms.cell)) - atoms.get_volume()) > 1e-3:
-        raise RuntimeError('Cell not cubic, please rewrite this function')
+    if abs(np.prod(np.diag(atoms.cell)) - atoms.get_volume()) > 1e-6:
+        raise ValueError('Cell not cubic, please rewrite this function')
 
     positions = atoms.positions
-    forces = atoms.get_forces()
-    symbols = atoms.get_chemical_symbols()
-    atom_types = sorted(set(symbols))
+    numbers = atoms.numbers
+    displacements = atoms.get_array('displacements')
 
-    displacements = []
-    for pos, ideal_pos in zip(atoms.positions, ideal_positions):
-        v_ij = np.array([pos - ideal_pos])
-        displacements.append(find_mic(v_ij, atoms.cell, pbc=True)[0][0])
-    displacements = np.array(displacements)
-
-    positions = ideal_positions
+    if 'forces' in atoms.arrays.keys():
+        forces = atoms.get_array('forces')
+    elif atoms.calc is not None:
+        forces = atoms.get_forces()
+    else:
+        raise ValueError('No forces found in atoms object')
 
     f = open(filename, 'w')
     f.write('ITEM: TIMSTEP\n0\n')
@@ -122,11 +125,11 @@ def write_lammps_dump_with_disp_forces(atoms, filename, ideal_positions):
     f.write('0.0  {:16.11f}\n'.format(atoms.cell[2][2]))
 
     f.write('ITEM: ATOMS id type xu yu zu dx dy dz fx fy fz\n')
-    for k, (sym, pos, disp, force) in enumerate(zip(symbols,
+    for k, (num, pos, disp, force) in enumerate(zip(numbers,
                                                     positions,
                                                     displacements,
                                                     forces), start=1):
-        f.write('{:5d}  {:5d}'.format(k, atom_types.index(sym) + 1))
+        f.write('{:5d}  {:5d}'.format(k, num))
         f.write((' ' + 3*' {:16.11f}').format(*pos))
         f.write((' ' + 3*' {:16.11f}').format(*disp))
         f.write((' ' + 3*' {:16.11f}').format(*force))
