@@ -1,6 +1,6 @@
-"""
+'''
 Tests that all calculators using the same parameters return the same forces
-"""
+'''
 
 from hiphive import ForceConstantPotential, ForceConstantModel
 import numpy as np

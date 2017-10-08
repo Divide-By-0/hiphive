@@ -1,6 +1,6 @@
-"""
+'''
 Tests write and read lammps-dump with forces and displacements
-"""
+'''
 import tempfile
 import os
 import numpy as np

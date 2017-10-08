@@ -1,7 +1,7 @@
-"""
+'''
 Unit test main file
 
-"""
+'''
 
 from __future__ import print_function
 import os
@@ -38,9 +38,9 @@ class ScriptTestCase(unittest.TestCase):
 
 
 def run_test(verbosity=2, files=None):
-    """
+    '''
     Run test
-    """
+    '''
 
     test_dir = os.path.dirname(os.path.realpath(__file__))
     testSuite = unittest.TestSuite()

@@ -1,6 +1,6 @@
-"""
+'''
 Tests shengBTE write and read third order force constants
-"""
+'''
 import tempfile
 import os
 import numpy as np
