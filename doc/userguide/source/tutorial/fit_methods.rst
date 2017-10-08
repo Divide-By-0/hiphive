@@ -1,50 +1,97 @@
 .. _tutorial_fit_methods:
 .. highlight:: python
 .. index::
+   single: Tutorial; Training methods
    single: Tutorial; Optimization methods
-   single: Tutorial; Fitting a force constant potential
-   single: Tutorial; Training a force constant potential
+
+Training methods
+================
+
+This tutorial illustrates how to use different optimization techniques to train
+the parameters of a :term:`force constant potential`.
+
+The first part of the script is very similar to the previous examples.
+
+.. container:: toggle
+
+    .. container:: header
+
+       Show source code
+
+    .. literalinclude:: ../../../../tutorial/fit_methods.py
+       :end-before: # End preparations
+
+
+Handling fit matrices
+---------------------
+
+We continue by setting a  :class:`ForceConstantPotential
+<hiphive.ForceConstantPotential>` object for Al including second-order terms up
+to 6.0 Å that is subsequently used to initialize a :class:`HiPhive
+<hiphive.HiPhive>` object. We then add the first (`phonopy` style) training
+structure from the input database and as in the previous examples call the
+:func:`update_fit_data <hiphive.fitjob.update_fit_data>` function to set up the
+training. While in the previous sections we now used the :func:`train
+<hiphive.HiPhive.train>` function to obtain optimized FCP parameters, this time
+we rather call the :func:`get_fit_data <hiphive.fitjob.get_fit_data>` method to
+retrieve both the fit matrix (`M`) and the corresponding vector of target
+forces (`f`).
+
+.. _linear_problem:
+
+The tasks carried out by the :func:`update_fit_data
+<hiphive.fitjob.update_fit_data>` function are usually the computationally most
+demanding ones and :ref:`should hence not be needlessly repeated
+<tutorial_restart>`. In this step the :ref:`displacement vectors
+<displacement_vector>` :math:`\boldsymbol{u}` of each input structure are
+convoluted with the cluster basis to obtain a representation in the form of a
+matrix, in which each row corresponds to one force component. More
+specifically, each structure :math:`k` is represented by a matrix
+:math:`\boldsymbol{M}^{(k)} \in \mathbb{R}^{3N\times n_p}` where :math:`N` is
+the number of atoms and :math:`n_p` is the number of irreducible parameters,
+i.e.
+
+.. math::
+
+   \boldsymbol{f}^{(k)} = \boldsymbol{M}^{(k)} \boldsymbol{a}
+
+where :math:`\boldsymbol{f}^{(k)}` is the vector composed of the force
+components for structure :math:`k` and :math:`\boldsymbol{a}` is the vector of
+the irreducible parameters. Finding optimal parameters is thus equivalent to
+solving a linear problem. The :func:`get_fit_data
+<hiphive.HiPhive.get_fit_data>` function simply returns the fit matrices
+:math:`\boldsymbol{M}^{(k)}` for all structures included in the fit job
+vertically stacked on top of each other to obtain a "super" fit matrix
+:math:`\boldsymbol{M}` as well as the associated "super" force vector
+:math:`\boldsymbol{f}`.
 
 .. todo::
-    data and figures that illustrate the performance of the different
-    algorithms; a few words on LASSO and KKR?; write and read restart files
 
-Optimization methods
-====================
+   A schematic figure here would be ideal that shows the matrix vector
+   multiplication by rectangles.
 
-This tutorial will illustrate how to use different optimization techniques to
-train the parameters of a :term:`force constant potential`. As in the previous
-section of the tutorial we will consider aluminum. This time, however, we will
-be more ambitious and inspect more carefully the accuracy of the :term:`force
-constant potential` (FCP).
+Once the (super) fit matrix :math:`\boldsymbol{M}` is available we can resort
+to a number of different algorithms to optimize the FCP parameters. Here we
+employ the least square minimization function from NumPy. Many other
+optimization algorithms can be accessed by directly interfacing to `scitkit-
+learn <http://scikit-learn.org/>`_ or `TensorFlow
+<https://www.tensorflow.org/>`_. For convenience several common methods from
+scikit-learn are accessible via simplified interfaces including Bayesian ridge
+regression (:func:`fit_bayesian_ridge <fit_methods.fit_bayesian_ridge>`),
+:term:`LASSO` (:func:`fit_lasso <fit_methods.fit_lasso>`), and automatic
+relevance determination regression (ARDR; :func:`fit_ardr
+<fit_methods.fit_ardr>`).
 
-We start with the preparation of the reference data
+.. literalinclude:: ../../../../tutorial/fit_methods.py
+   :start-after: # Start fit_fcp
+   :end-before: # End fit_fcp
 
-.. container:: toggle
-
-    .. container:: header
-
-        *Code for preparing reference data*
-
-    .. literalinclude:: ../../../../tutorial/3_fit_methods.py
-       :end-before: # End prepare_data
-
-Setting up the FCP and preparing the training process proceeds in analoguous
-fashion to the first section of the tutorial. This time, however, we will
-employ a larger training set as well as larger cells. As a result the
-preparation of the fit matrices takes more time, whence we attempt to reload
-them from file if available.
-
-.. container:: toggle
-
-    .. container:: header
-
-        *Code for setting up training process*
-
-    .. literalinclude:: ../../../../tutorial/3_fit_methods.py
-       :start-after: # Start setup
-       :end-before: # End setup
-
+To analyze the thus obtained parameters, we need to write the parameters back
+to the :class:`HiPhive <hiphive.HiPhive>` object using the
+:func:`set_irreducible_parameters <hiphive.HiPhive.set_irreducible_parameters>`
+function. Afterwards we can for example print information concerning the orbits
+along with their associated parameters to stdout or carry out other analysis
+tasks.
 
 Optimization using least squares
 --------------------------------
@@ -85,7 +132,7 @@ After the fit has completed we need to copy the optimal set of parameters back
 into the fit job, after which we can obtain an overview of the parameter values
 for each orbit.
 
-.. literalinclude:: ../../../../tutorial/3_fit_methods.py
+.. literalinclude:: ../../../../tutorial/fit_methods.py
    :start-after: # Start least_squares
    :end-before: # End least_squares
 
@@ -107,42 +154,57 @@ structure are actually rather strongly correlated. More advanced optimization
 techniques are therefore in order and will accordingly be considered in the
 following.
 
-:term:`LASSO`
--------------
+LASSO
+-----
 
 The `least absolute shrinkage and selection operator (LASSO)
 <https://en.wikipedia.org/wiki/Lasso_(statistics)>`_ is a method for performing
 variable selection and regularization in problems in statistics and machine
 learning. Here, we will employ it in the context of :term:`compressive sensing`
 to find physically sound solutions to *underdetermined* problems [NelHarZho13]_
-[ZhoNieXia14]_. Specifically, we will find solutions to the following problem
+[ZhoNieXia14]_. The objective of the LASSO method is to find solutions to the
+following problem
 
 .. math::
 
    \boldsymbol{a}_\text{opt}
    = \arg\!\min_{\boldsymbol{a}} \left\{
-   ||\boldsymbol{a}||_1 | ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||_2 < \varepsilon
+   ||\boldsymbol{a}||_1
+   | ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||_2 < \varepsilon
    \right\}.
 
-That is we will identify parameter vectors :math:`\boldsymbol{a}`, for which the
-:math:`\ell_1`-norm is as small as possible while still solving the original
-linear equation within a certain target precision :math:`\varepsilon`. Now we
-require :math:`3Nn_s \ll n_p` and thus a (markedly) underdetermined system.
+That is we will identify parameter vectors :math:`\boldsymbol{a}`, for which
+the :math:`\ell_1`-norm is as small as possible while still solving the
+original linear equation within a certain target precision. Now we require
+:math:`3Nn_s \ll n_p` and thus a (markedly) underdetermined system. In practice
+the above equation is inconvenient to solve due to the inequality condition
+whence one commonly adopts the followin unconstrained approach
+
+.. math::
+
+   \boldsymbol{a}_\text{opt}
+   = \arg\!\min_{\boldsymbol{a}} \left\{
+   \alpha ||\boldsymbol{a}||_1
+   + \frac{1}{2} ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||^2
+   \right\},
+
+where the :math:`\alpha` parameter balances the accuracy of the fit versus the
+sparseness of the solution.
 
 To demonstrate this approach in the present example, we will artificially
-truncate the :math:`\boldsymbol{M}` matrix and employ the `LASSO implementation from
-scitkit-learn
+truncate the :math:`\boldsymbol{M}` matrix and employ the `LASSO implementation
+from scitkit-learn
 <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_.
 
-.. literalinclude:: ../../../../tutorial/3_fit_methods.py
+.. literalinclude:: ../../../../tutorial/fit_methods.py
    :start-after: # Start lasso
    :end-before: # End lasso
 
 Inspection of the final parameters shows that this approach yields values that
 are close to the results from the least-squares fit. Yet only 200 rows of
-:math:`\boldsymbol{M}` were employed compared to 3240 in the case of the least-squares
-fit. It is furthermore apparent that as expected LASSO yields *sparse*
-solutions as many parameters are exactly zero. While the least-squares
+:math:`\boldsymbol{M}` were employed compared to 3240 in the case of the
+least-squares fit. It is furthermore apparent that as expected LASSO yields
+*sparse* solutions as many parameters are exactly zero. While the least-squares
 optimization yields 89 parameters with an absolute value over 0.001, in the
 case of LASSO one obtains merely 31.
 
@@ -155,21 +217,21 @@ The above excercise can be readily repeated using `Bayesian ridge regression
 as implemented in `scikit-learn
 <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.BayesianRidge.html>`_.
 
-.. literalinclude:: ../../../../tutorial/3_fit_methods.py
+.. literalinclude:: ../../../../tutorial/fit_methods.py
    :start-after: # Start brr
    :end-before: # End brr
 
 While explicit interface functions are available in :program:`HiPhive` for
-Bayesian ridge regression and LASSO, various other algorithms are available in
-`scipy <https://www.scipy.org/>`_, `scitkit-learn <http://scikit-learn.org/>`_,
-or `TensorFlow <https://www.tensorflow.org/>`_ and can be combined with
-:program:`HiPhive` with little effort.
+e.g., Bayesian ridge regression and LASSO, various other algorithms are
+available in `scipy <https://www.scipy.org/>`_, `scitkit-learn <http://scikit-
+learn.org/>`_, or `TensorFlow <https://www.tensorflow.org/>`_ and can be
+combined with :program:`HiPhive` with little effort.
 
 
 Source code
 -----------
 
-The complete source code is available in `tutorial/3_fit_methods.py`.
+The complete source code is available in `tutorial/fit_methods.py`.
 
 .. container:: toggle
 
@@ -177,4 +239,4 @@ The complete source code is available in `tutorial/3_fit_methods.py`.
 
        ..
 
-    .. literalinclude:: ../../../../tutorial/3_fit_methods.py
+    .. literalinclude:: ../../../../tutorial/fit_methods.py
