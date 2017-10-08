@@ -189,6 +189,16 @@ class HiPhive:
         self._parameters = np.dot(self._irreducible_parameters,
                                   self._hyper_vectors)
 
+    def get_irreducible_parameters(self):
+        '''Return a copy of the irreducible parameters.
+
+        Returns
+        -------
+        numpy array
+            current set of irreducible parameters
+        '''
+        return self._irreducible_parameters.copy()
+
     def get_parameters(self):
         '''Return a copy of the (full set of) parameters.
 
