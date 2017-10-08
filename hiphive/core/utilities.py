@@ -1,6 +1,33 @@
 import numpy as np
+from ase.geometry import find_mic
 from string import ascii_lowercase, ascii_uppercase
 from itertools import permutations, product
+
+
+def get_wrapped_displacements(positions, ideal_positions, cell):
+    ''' Computes smallest possible displacements from positions and
+    ideal_positions given cell. Uses find_mic from ASE, assumes pbc=[1,1,1].
+
+    Parameters
+    ----------
+    positions : array
+        positions array
+    ideal_positions : array
+        ideal positions from which displacements are computed
+    cell : array
+        cell with shape (3,3)
+
+    Returns
+    -------
+    array
+        array with wrapped displacements
+    '''
+
+    displacements = []
+    for pos, ideal_pos in zip(positions, ideal_positions):
+        v_ij = np.array([pos - ideal_pos])
+        displacements.append(find_mic(v_ij, cell, pbc=True)[0][0])
+    return np.array(displacements)
 
 
 def get_geometrical_radius(positions):
@@ -77,6 +104,31 @@ def symbolize_fc(fc, tol=1e-10):
     return fc_chars.reshape(fc_int.shape)
 
 
+def get_permuted_fcs(cluster, fc):
+    ''' Generates all permutations of cluster and their force constant given a
+    single cluster and its force constant.
+
+    Parameters
+    ----------
+    cluster : tuple
+        tuple of ints
+    fc : numpy array
+        force constant for cluster
+
+    Returns
+    -------
+    dict
+        dict with keys corresponding to clusters and values to their force
+        constant
+    '''
+    fc_dict = {}
+    for perm_cluster in set(permutations(cluster)):
+        inv_perm = np.argsort(np.argsort(perm_cluster))
+        fc_perm = fc.transpose(inv_perm)
+        fc_dict[perm_cluster] = fc_perm
+    return fc_dict
+
+
 def fcdict_to_arrays(fc_dict):
     '''Convert sparse force constant dictionary to full arrays padded with
     zeros.
@@ -102,13 +154,11 @@ def fcdict_to_arrays(fc_dict):
                                              for cluster in fc_dict.keys()])}
 
     for cluster, fc in fc_dict.items():
-        assert list(cluster) == sorted(cluster), 'Found unsorted cluster'
+        if list(cluster) != sorted(cluster):
+            raise ValueError('Found unsorted cluster {}'.format(cluster))
         order = len(cluster)
-
-        for perm_cluster in set(permutations(cluster)):
-            inv_perm = np.argsort(np.argsort(perm_cluster))
-            fc_perm = fc.transpose(inv_perm)
-            fc_array_dict[order][perm_cluster] = fc_perm
+        for cluster_perm, fc_perm in get_permuted_fcs(cluster, fc).items():
+            fc_array_dict[order][cluster_perm] = fc_perm
 
     return fc_array_dict
 
@@ -126,16 +176,17 @@ def fcarray_to_dict(fc_array, cut_tol=1e-8):
     Returns
     -------
     dict
-        dictionary with keys corresponding to clusters and values to the
+        sparse dictionary with keys corresponding to clusters and values to the
         respective force constant
     '''
 
     fc_dict = {}
     Natoms = fc_array.shape[0]
-    assert fc_array.shape == (Natoms, Natoms, Natoms, 3, 3, 3)
+    order = len(fc_array.shape) // 2
+    assert fc_array.shape == (Natoms,)*order + (3,)*order
 
-    for triplet in product(*[range(Natoms)]*3):
-        if np.linalg.norm(fc_array[triplet]) > cut_tol:
-            fc_dict[triplet] = fc_array[triplet]
-
+    for cluster in product(*[range(Natoms)]*order):
+        if np.linalg.norm(fc_array[cluster]) > cut_tol:
+            if cluster == tuple(sorted(cluster)):
+                fc_dict[cluster] = fc_array[cluster]
     return fc_dict

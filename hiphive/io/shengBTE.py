@@ -1,6 +1,11 @@
 '''
 The ``io.shengBTE`` module provides functions for reading and writing data
 files in shengBTE format.
+
+Todo:
+These functions have not really been tested, i.e. write a fc3 with
+write_shengBTE_fc3 and pass the file to shengBTE
+
 '''
 
 
@@ -8,7 +13,7 @@ import numpy as np
 from itertools import product
 from ase.geometry import wrap_positions
 from hiphive.core.atoms import spos_to_atom
-from hiphive.core.utilities import find_pos_in_array
+from hiphive.core.utilities import find_pos_in_array, get_permuted_fcs
 
 
 def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
@@ -30,7 +35,7 @@ def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
     dict
         dictionary with keys corresponding to triplets in `atoms_super` and
         values corresponding to their force constants as a numpy array with
-        shape (3,3,3)
+        shape (3,3,3). Dictionary is sparse in permutations.
     '''
 
     basis = atoms_prim.positions.copy()
@@ -67,16 +72,20 @@ def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
             ind1 = find_pos_in_array(spos1, atoms_super.positions)
             ind2 = find_pos_in_array(spos2, atoms_super.positions)
 
-            if (ind0, ind1, ind2) in fc3_dict.keys():
-                raise ValueError('Triplet found twice')
+            triplet = (ind0, ind1, ind2)
+            if triplet in fc3_dict.keys():
+                raise ValueError('Triplet found twice', ind0, ind1, ind2)
 
-            # parse fc_ijk
-            fc3_ijk = np.zeros((3, 3, 3))
-            for n in range(27):
-                x, y, z = [int(fld) - 1
-                           for fld in lines[line_index+4+n].split()[:3]]
-                fc3_ijk[x, y, z] = float(lines[line_index+4+n].split()[-1])
-            fc3_dict[(ind0, ind1, ind2)] = fc3_ijk
+            # parse only sorted clusters, potentially dangerous if shengBTE
+            # does not enforce permutation symmetry
+            if triplet == tuple(sorted(triplet)):
+                # parse fc_ijk
+                fc3_ijk = np.zeros((3, 3, 3))
+                for n in range(27):
+                    x, y, z = [int(fld) - 1
+                               for fld in lines[line_index+4+n].split()[:3]]
+                    fc3_ijk[x, y, z] = float(lines[line_index+4+n].split()[-1])
+                fc3_dict[triplet] = fc3_ijk
 
             line_index += 32
 
@@ -97,14 +106,9 @@ def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
         supercell configuration (equivalent to ``SPOSCAR`` file used in the
         shengBTE calculation)
     fc3_dict : dictionary
-        third order force constant matrix; the dictionary should hold all
-        permutations over all triplets
+        third order force constant matrix; the dictionary be sparse in
+        permutations
 
-    TODO
-    -----
-    Solve the issue that shengBTE doesnt not write all permutations.
-    For instance it writes (0, 0, 1) and (0, 1, 0) but not (1, 0, 0)
-    I think this depends on whether atom 1 is in primitive cell or not.
     '''
 
     prim_cell = atoms_prim.cell
@@ -116,18 +120,23 @@ def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
     cell_positions = [np.dot(atom.offset, prim_cell) for atom in index_offsets]
     basis_indices = [atom.site+1 for atom in index_offsets]
 
-    with open(filename, 'w') as f:
-        f.write('{}\n\n'.format(len(fc3_dict)))
+    # Make sparse dict which contains only fcs where atom 0 is in primitive
+    fc3_dict_sheng = {}
+    for triplet, fc in fc3_dict.items():
+        for triplet_perm, fc_perm in get_permuted_fcs(triplet, fc).items():
+            if np.linalg.norm(cell_positions[triplet_perm[0]]) > 1e-10:
+                continue
+            fc3_dict_sheng[triplet_perm] = fc_perm
 
-        for index, ((i, j, k), fc_ijk) in enumerate(fc3_dict.items()):
+    with open(filename, 'w') as f:
+        f.write('{}\n\n'.format(len(fc3_dict_sheng)))
+
+        for index, ((i, j, k), fc_ijk) in enumerate(fc3_dict_sheng.items()):
+
             f.write('{:5d}\n'.format(index + 1))
 
-            # sanity check
-            assert np.linalg.norm(cell_positions[i]) < 1e-6, \
-                'Atom 0 should be inside prim cell'
-
-            f.write((3*'{:14.10f}'+'\n').format(tuple(cell_positions[j])))
-            f.write((3*'{:14.10f}'+'\n').format(tuple(cell_positions[k])))
+            f.write((3*'{:14.10f}'+'\n').format(*tuple(cell_positions[j])))
+            f.write((3*'{:14.10f}'+'\n').format(*tuple(cell_positions[k])))
             f.write((3*'{:5d}'+'\n').format(basis_indices[i],
                                             basis_indices[j],
                                             basis_indices[k]))
