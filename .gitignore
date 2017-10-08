@@ -1,5 +1,7 @@
 # temporary files
 *~
+local/
+tmp*
 
 # data files that should not be included
 reference-data/
