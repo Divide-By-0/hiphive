@@ -22,6 +22,7 @@ select data files from `lammps <http://lammps.sandia.gov/>`_, `phonopy
 
    overview
    background
+   installation
    tutorial/index
    examples/index
    algorithms

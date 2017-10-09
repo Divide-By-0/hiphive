@@ -158,12 +158,10 @@ combined with :program:`HiPhive` with little effort.
 Source code
 -----------
 
-The complete source code is available in `tutorial/fit_methods.py`.
-
 .. container:: toggle
 
     .. container:: header
 
-       ..
+        The complete source code is available in `tutorial/fit_methods.py`.
 
     .. literalinclude:: ../../../../tutorial/fit_methods.py
