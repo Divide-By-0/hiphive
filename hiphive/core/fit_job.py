@@ -213,7 +213,7 @@ class HiPhive:
         '''
         return self._parameters.copy()
 
-    def get_force_constants(self, atoms, format='dict'):
+    def get_force_constants(self, atoms, format='dict', order=None):
         '''Return force constants for atoms object in different formats.
 
         Parameters
@@ -222,6 +222,9 @@ class HiPhive:
             atoms object
         format : str
             Format for force constants ('dict'|'arrays')
+        order : int
+            if format is arrays then only force constants of this order is
+            returned. Returns all if order is None.
 
         Returns
         -------
@@ -233,9 +236,18 @@ class HiPhive:
         fcm.parameters = self._parameters
         fc_dict = fcm.get_forceconstants()
         if format == 'dict':
+            if order is not None:
+                print('keyword order ignored for format dict')
             return fc_dict
         elif format == 'arrays':
-            return fcdict_to_arrays(fc_dict)
+            if order is None:
+                return fcdict_to_arrays(fc_dict)
+            else:
+                fc_order = {}
+                for cluster, fc in fc_dict.items():
+                    if len(cluster) == order:
+                        fc_order[cluster] = fc
+                return fcdict_to_arrays(fc_order)[order]
 
     def _set_scale_vector(self):
         '''Set up normalization vector used to normalize fit data.'''
