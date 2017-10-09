@@ -164,18 +164,35 @@ def align_super_cell(sc, target, symprec=None):
 
     sc = Atoms(sc)
     target = Atoms(target)
-    if symprec is None:
-        spg_cell = spg.standardize_cell(sc, to_primitive=True,
-                                        no_idealize=True)
-    else:
-        spg_cell = spg.standardize_cell(sc, to_primitive=True,
-                                        no_idealize=True, symprec=symprec)
+
+    sc_std = spg.standardize_cell(sc, to_primitive=False, no_idealize=True)
+    P_sc = spg.get_symmetry_dataset(sc_std)['transformation_matrix']
+    P_sc_cart = np.dot(np.dot(sc_std[0].T,P_sc),np.linalg.inv(sc_std[0].T))
+    assert abs(abs(np.linalg.det(P_sc_cart)) - 1) < 0.001
+
+    target_std = spg.standardize_cell(target, to_primitive=False, no_idealize=True)
+    P_target = spg.get_symmetry_dataset(target_std)['transformation_matrix']
+    P_target_cart = np.dot(np.dot(target_std[0].T,P_target),np.linalg.inv(target_std[0].T))
+    assert abs(abs(np.linalg.det(P_target_cart)) - 1) < 0.001
+
+    R = np.dot(P_sc_cart,np.linalg.inv(P_target_cart))
+
+    assert abs(abs(np.linalg.det(R)) - 1) < 0.001
+
+
+    spg_cell = spg.standardize_cell(sc, to_primitive=True, no_idealize=True)
+    
     sc_prim = Atoms(cell=spg_cell[0],
                     scaled_positions=spg_cell[1].round(8) % 1,
                     numbers=spg_cell[2], pbc=True)
-    R = np.dot(target.cell.T, np.linalg.inv(sc_prim.cell.T))
-    assert abs(abs(np.linalg.det(R)) - 1) < 0.001
+
     sc_spos_0 = sc_prim.basis[0]
+    print('Target:', flush=True)
+    print(target.basis, flush=True)
+    print(target.numbers, flush=True)
+    print('sc_prim', flush=True)
+    print(sc_prim.basis, flush=True)
+    print(sc_prim.numbers, flush=True)
     for target_spos in target.basis:
         T = np.subtract(target_spos, sc_spos_0)
         for i, sc_prim_spos in enumerate(sc_prim.basis):
