@@ -25,7 +25,7 @@ hp.train()
 # compare fcs
 atoms_phonopy = read('examples/Ta_compare_phonopy/SPOSCAR_phonopy')
 fc2_phonopy = read_phonopy_fc2_hdf5('examples/Ta_compare_phonopy/fc2_phonopy.hdf5')
-fc2_hiphive = hp.get_force_constants(atoms_phonopy, format='arrays')[2]
+fc2_hiphive = hp.get_force_constants(atoms_phonopy, format='arrays', order=2)
 
 rel_error = np.linalg.norm(fc2_hiphive-fc2_phonopy)/np.linalg.norm(fc2_phonopy)
 print('Relative error {}'.format(rel_error))
