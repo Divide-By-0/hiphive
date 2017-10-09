@@ -1,4 +1,5 @@
 import numpy as np
+import os
 
 from ase import Atoms
 from ase.build import bulk
@@ -39,6 +40,10 @@ for k in range(number_of_structures):
     structures.append(atoms.copy())
 
 # write reference data to file
+try:
+    os.makedirs('reference-data')
+except:
+    pass
 write('reference-data/training-configurations.xyz', structures)
 # End reference_forces
 
