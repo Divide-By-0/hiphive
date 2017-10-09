@@ -336,48 +336,6 @@ class FitStructure:
         return len(self._atoms)
 
 
-def shuffle_data(M, forces):
-    '''Shuffle fit matrix (`M`) and target force vector (`forces`).
-
-    Parameters
-    ----------
-    M : numpy array
-        fit matrix to be shuffled
-    forces : list / numpy vector
-        target forces
-
-    Returns
-    -------
-    tuple of two arrays
-        the first array corresponds to the fit matrix and the second to the
-        target forces
-    '''
-    row_inds = np.arange(M.shape[0])
-    np.random.shuffle(row_inds)
-    M = M[row_inds, :]
-    forces = forces[row_inds]
-    return M, forces
-
-
-def read_cluster_matrix(fname):
-    '''
-    Todo
-    ----
-    Write a docstring.
-    '''
-    import os
-    if not os.path.isfile(fname):
-        raise ValueError('File not found %s' % fname)
-
-    data_items = np.load(fname).items()
-    for dat in data_items:
-        if dat[0] == 'M':
-            M = dat[1]
-        elif dat[0] == 'forces':
-            forces = dat[1]
-    return M, forces
-
-
 def get_hyper_vectors(constraint_matrices):
     '''
     Todo
