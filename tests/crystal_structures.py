@@ -1,13 +1,13 @@
-"""
+'''
 Tests building FCP FCM and HiPhive for a few different crystal structures.
-"""
+'''
 import numpy as np
 from ase.build import bulk
 from hiphive import ForceConstantPotential, ForceConstantModel, HiPhive
 
 
 def generate_supercell(prim, repeat=(4, 4, 5)):
-    """ Generates supercell given a primitive object """
+    ''' Generates supercell given a primitive object '''
     supercell = prim.repeat(repeat)
 
     displacements = np.random.random((supercell.positions.shape))

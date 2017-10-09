@@ -54,7 +54,7 @@ def write_phonopy_fc2(filename, fc2):
         output file name
     fc2 : dictionary/numpy array
         second order force constant matrix; dict should only contain second
-        order force constants
+        order force constants and be sparse in permutations
      '''
     if isinstance(fc2, dict):
         Natoms = np.max(np.array(list(fc2.keys()))) + 1
@@ -110,8 +110,9 @@ def write_phonopy_fc2_hdf5(filename, fc2):
     filename : str
         output file name
     fc2 : dictionary/numpy array
-        second order force constant matrix, if dict it may contain other order
-        force constants aswell since these are filterd.
+        second order force constant matrix; If dict it may contain other order
+        force constants aswell since these are filterd, however should be
+        sparse in permutations
     '''
 
     if isinstance(fc2, dict):
@@ -149,7 +150,8 @@ def write_phonopy_fc3_hdf5(filename, fc3):
         output file name
     fc3 : dictionary/numpy array
         third order force constant matrix; if dict it may contain other order
-        force constants aswell since these are filterd.
+        force constants aswell since these are filterd, however should be
+        sparse in permutations
     '''
 
     if isinstance(fc3, dict):

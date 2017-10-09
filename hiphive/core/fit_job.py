@@ -190,7 +190,7 @@ class HiPhive:
                                   self._hyper_vectors)
 
     def get_irreducible_parameters(self):
-        '''Return a copy of the irreducible parameters.
+        '''Return a copy of the irreducible_parameters.
 
         Returns
         -------
@@ -206,6 +206,10 @@ class HiPhive:
         -------
         numpy array
             current set of parameters
+
+        Todo
+        ----
+        Evaluate if this really is needed?
         '''
         return self._parameters.copy()
 
