@@ -51,9 +51,6 @@ class ForceConstantPotential:
         self.permutations = []
         self.prim = None
         self.orbits = []
-        self.hyper_vectors = []
-        self.irreducible_parameters = []
-        self.parameter_mapping = None
         self._build()
 
     def get_eigentensors(self, cluster, return_orbit_index=False):
