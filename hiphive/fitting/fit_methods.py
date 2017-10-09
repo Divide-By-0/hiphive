@@ -67,8 +67,8 @@ def fit_lasso(X, y, alpha=None, max_iter=500):
         return lasso.coef_
 
 
-def fit_lasso_optimize_alpha(X, y, alphas=np.logspace(-6, -0.3, 50),
-                             fold=10, max_iter=500, verbose=False):
+def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
+                             verbose=False):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     the LASSO method as implemented in scitkit-learn.
 
@@ -101,6 +101,9 @@ def fit_lasso_optimize_alpha(X, y, alphas=np.logspace(-6, -0.3, 50),
         mean absolute error for each alpha value
     '''
 
+    if alphas is None:
+        alphas = np.logspace(-6, -0.3, 50)
+
     # Alpha grid search
     lasso = Lasso(max_iter=max_iter, normalize=True)
     kf = KFold(n_splits=fold, shuffle=False)
@@ -119,11 +122,14 @@ def fit_lasso_optimize_alpha(X, y, alphas=np.logspace(-6, -0.3, 50),
             MAE = np.mean(np.abs(y_test - np.dot(X_test, lasso.coef_)))
             cv_fold.append(MAE)
         MAE_path.append(np.mean(cv_fold))
-    MAE_path = np.array(MAE_path)
-    alpha_min = alphas[np.argmin(MAE_path)]
 
     if verbose:
         print('')
+
+    if np.argmin(MAE_path) == 0 or np.argmin(MAE_path) == len(alphas)-1:
+        print('Warning: alpha_min found at edge of grid search')
+    MAE_path = np.array(MAE_path)
+    alpha_min = alphas[np.argmin(MAE_path)]
 
     # Make final fit
     lasso.alpha = alpha_min
