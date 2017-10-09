@@ -179,7 +179,7 @@ def align_super_cell(sc, target, symprec=None):
     for target_spos in target.basis:
         T = np.subtract(target_spos, sc_spos_0)
         for i, sc_prim_spos in enumerate(sc_prim.basis):
-            new_sc_prim_spos = np.add(target_spos, T)
+            new_sc_prim_spos = np.add(sc_prim_spos, T)
             new_sc_prim_spos = np.round(new_sc_prim_spos, decimals=8) % 1
             for target_spos, target_number in zip(target.basis,
                                                   target.numbers):
