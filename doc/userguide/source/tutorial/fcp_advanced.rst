@@ -3,6 +3,8 @@
 .. index::
    single: Tutorial; Advanced FCP construction
 
+.. _linear_problem:
+
 Advanced FCP construction
 =========================
 
@@ -37,8 +39,6 @@ target forces (`f`).
 .. literalinclude:: ../../../../tutorial/fcp_advanced.py
    :start-after: # Start training
    :end-before: # End training
-
-.. _linear_problem:
 
 The tasks carried out by the :func:`update_fit_data
 <hiphive.fitjob.update_fit_data>` function are usually the computationally most
