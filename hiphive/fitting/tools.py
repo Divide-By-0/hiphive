@@ -3,6 +3,8 @@ Collection of tools for managing and analysisng linear models
 
 Todo:
 Rename this file
+Consider what we actually want here, some functions are fairly basic and maybe
+unncessary.
 '''
 import numpy as np
 
@@ -15,7 +17,7 @@ def shuffle_data(M, f, seed=42):
     M : numpy array
         fit matrix to be shuffled
     f : list / numpy vector
-        target vector
+        target vector to be shuffled
 
     Returns
     -------
@@ -40,9 +42,9 @@ def split_data(M, f, fraction=0.7):
     Parameters
     -----------
     M : numpy array
-        fit matrix to be shuffled
+        fit matrix to be split
     f : list / numpy vector
-        target vector
+        target vector to be split
     fraction : float
         fraction of M.shape[0] goes into set 1
 
@@ -57,3 +59,30 @@ def split_data(M, f, fraction=0.7):
     f1, f2 = f[:Nsplit], f[Nsplit:]
 
     return M1, f1, M2, f2
+
+
+def compute_errors(M, a, f_target):
+    ''' Computes mean absolute error and root mean squared error for a linear
+     model.
+
+    Computes error between f_predicted and f_target, where
+    f_predicted = dot(M, a).
+
+    M : numpy array
+        fit matrix
+    a : list / numpy vector
+        parameters
+    f : list / numpy vector
+        target vector
+
+    Returns
+    -------
+    tuple of floats
+        Mean absolute error, Root mean squared error
+
+    '''
+
+    delta_f = np.dot(M, a) - f_target
+    MAE = np.mean(np.abs(delta_f))
+    RMSE = np.sqrt(np.mean(delta_f**2))
+    return MAE, RMSE
