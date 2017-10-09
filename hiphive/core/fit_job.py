@@ -245,7 +245,8 @@ class HiPhive:
             else:
                 fc_order = {}
                 for cluster, fc in fc_dict.items():
-                    fc_order[cluster] = fc
+                    if len(cluster) == order:
+                        fc_order[cluster] = fc
                 return fcdict_to_arrays(fc_order)[order]
 
     def _set_scale_vector(self):
