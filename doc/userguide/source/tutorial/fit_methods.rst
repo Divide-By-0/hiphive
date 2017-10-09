@@ -10,7 +10,10 @@ Training methods
 This tutorial illustrates how to use different optimization techniques to train
 the parameters of a :term:`force constant potential`.
 
-The first part of the script is very similar to the previous examples.
+The first part of the script is very similar to the previous examples and
+includes setting up a FCP (fourth order), initializing a fit job, adding a
+structure, and loading a reference second-order force constant matrix obtained
+via `phonopy`.
 
 .. container:: toggle
 
@@ -19,82 +22,10 @@ The first part of the script is very similar to the previous examples.
        Show source code
 
     .. literalinclude:: ../../../../tutorial/fit_methods.py
-       :end-before: # End preparations
+       :end-before: # End setup
 
-
-Handling fit matrices
----------------------
-
-We continue by setting a  :class:`ForceConstantPotential
-<hiphive.ForceConstantPotential>` object for Al including second-order terms up
-to 6.0 Å that is subsequently used to initialize a :class:`HiPhive
-<hiphive.HiPhive>` object. We then add the first (`phonopy` style) training
-structure from the input database and as in the previous examples call the
-:func:`update_fit_data <hiphive.fitjob.update_fit_data>` function to set up the
-training. While in the previous sections we now used the :func:`train
-<hiphive.HiPhive.train>` function to obtain optimized FCP parameters, this time
-we rather call the :func:`get_fit_data <hiphive.fitjob.get_fit_data>` method to
-retrieve both the fit matrix (`M`) and the corresponding vector of target
-forces (`f`).
-
-.. _linear_problem:
-
-The tasks carried out by the :func:`update_fit_data
-<hiphive.fitjob.update_fit_data>` function are usually the computationally most
-demanding ones and :ref:`should hence not be needlessly repeated
-<tutorial_restart>`. In this step the :ref:`displacement vectors
-<displacement_vector>` :math:`\boldsymbol{u}` of each input structure are
-convoluted with the cluster basis to obtain a representation in the form of a
-matrix, in which each row corresponds to one force component. More
-specifically, each structure :math:`k` is represented by a matrix
-:math:`\boldsymbol{M}^{(k)} \in \mathbb{R}^{3N\times n_p}` where :math:`N` is
-the number of atoms and :math:`n_p` is the number of irreducible parameters,
-i.e.
-
-.. math::
-
-   \boldsymbol{f}^{(k)} = \boldsymbol{M}^{(k)} \boldsymbol{a}
-
-where :math:`\boldsymbol{f}^{(k)}` is the vector composed of the force
-components for structure :math:`k` and :math:`\boldsymbol{a}` is the vector of
-the irreducible parameters. Finding optimal parameters is thus equivalent to
-solving a linear problem. The :func:`get_fit_data
-<hiphive.HiPhive.get_fit_data>` function simply returns the fit matrices
-:math:`\boldsymbol{M}^{(k)}` for all structures included in the fit job
-vertically stacked on top of each other to obtain a "super" fit matrix
-:math:`\boldsymbol{M}` as well as the associated "super" force vector
-:math:`\boldsymbol{f}`.
-
-.. todo::
-
-   A schematic figure here would be ideal that shows the matrix vector
-   multiplication by rectangles.
-
-Once the (super) fit matrix :math:`\boldsymbol{M}` is available we can resort
-to a number of different algorithms to optimize the FCP parameters. Here we
-employ the least square minimization function from NumPy. Many other
-optimization algorithms can be accessed by directly interfacing to `scitkit-
-learn <http://scikit-learn.org/>`_ or `TensorFlow
-<https://www.tensorflow.org/>`_. For convenience several common methods from
-scikit-learn are accessible via simplified interfaces including Bayesian ridge
-regression (:func:`fit_bayesian_ridge <fit_methods.fit_bayesian_ridge>`),
-:term:`LASSO` (:func:`fit_lasso <fit_methods.fit_lasso>`), and automatic
-relevance determination regression (ARDR; :func:`fit_ardr
-<fit_methods.fit_ardr>`).
-
-.. literalinclude:: ../../../../tutorial/fit_methods.py
-   :start-after: # Start fit_fcp
-   :end-before: # End fit_fcp
-
-To analyze the thus obtained parameters, we need to write the parameters back
-to the :class:`HiPhive <hiphive.HiPhive>` object using the
-:func:`set_irreducible_parameters <hiphive.HiPhive.set_irreducible_parameters>`
-function. Afterwards we can for example print information concerning the orbits
-along with their associated parameters to stdout or carry out other analysis
-tasks.
-
-Optimization using least squares
---------------------------------
+Least squares
+-------------
 
 Having executed the first parts we are now in a position to train the FCP. As
 discussed in the :ref:`first section of this tutorial <linear_problem>` finding
@@ -125,34 +56,30 @@ where we require :math:`3Nn_s > n_p`, i.e. the number of rows in
 :math:`\boldsymbol{M}` must be larger than the number of parameters, or in
 other words the problem must be *overdetermined*.
 
-To achieve this in practice we can resort to the :func:`linalg.lstsq`
+To achieve this in practice we resort to the :func:`linalg.lstsq`
 function in `NumPy
-<https://docs.scipy.org/doc/numpy-1.13.0/reference/generated/numpy.linalg.lstsq.html>`_.
-After the fit has completed we need to copy the optimal set of parameters back
-into the fit job, after which we can obtain an overview of the parameter values
-for each orbit.
+<https://docs.scipy.org/doc/numpy-1.13.0/reference/generated/numpy.linalg.lstsq.html>`_,
+to which the :func:`train` function provides a simplified interface. Afterwards
+we print overview of the parameter values for each orbit to stdout.
 
 .. literalinclude:: ../../../../tutorial/fit_methods.py
    :start-after: # Start least_squares
    :end-before: # End least_squares
 
-Note that :func:`linalg.lstsq` returns a data tuple, the first item of which
-are the final parameters. The other data is discarded here.
-
-An inspection of the parameters immediately reveals that, as expected, the
+An inspection of the parameters immediately reveals that, as expected, that the
 interactions decay very quickly with distance (i.e., the size of the cluster).
 
-In general having to solve an overdetermined problem is not desirable as it
+In general, having to solve an overdetermined problem is not desirable as it
 requires more data. While this appears to be of little concern in the case of
 high symmetry strutures (such as FCC Al) and FCP with a relatively low order
-(such as second and third-order terms within a short cutoff range), it quickly
-becomes important when dealing with larger systems, systems of lower symmetry
+(such as second and third-order terms within a short cutoff range), it becomes
+more important when dealing with larger systems, systems of lower symmetry
 and/or higher expansion orders.
 
 Furthermore, one should consider that the rows of the fit matrix for a given
 structure are actually rather strongly correlated. More advanced optimization
-techniques are therefore in order and will accordingly be considered in the
-following.
+techniques can therefore be advantageious and will accordingly be considered in
+the following.
 
 LASSO
 -----

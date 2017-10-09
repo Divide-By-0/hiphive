@@ -26,21 +26,20 @@ def _summarize_orbits(self):
 HiPhive.summarize_orbits = _summarize_orbits
 # End functions
 
-# Start prepare_comparison_phonopy
+# Start prepare_comparison
 atoms_phonopy = read('reference-data/SPOSCAR.phonopy')
 fc2_phonopy = read_phonopy_fc2_hdf5('reference-data/fc2_phonopy.hdf5')
-# End prepare_comparison_phonopy
+# End prepare_comparison
 
 # Start setup
 print('\nSet up force constant potential for fitting')
 prim = bulk('Al')
 fcp = ForceConstantPotential(prim, [6.0, 4.1, 4.1])
 hp = HiPhive(fcp)
-atoms = read('reference-data/training-configurations.xyz', 0)
+atoms = read('reference-data/training-configurations.xyz', 1)
 hp.add_structure(atoms)
 hp.update_fit_data()
 # End setup
-
 
 # Start least_squares
 print('\nFit parameters using least squares')
