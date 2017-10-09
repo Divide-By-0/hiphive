@@ -36,7 +36,7 @@ def shuffle_data(M, f, seed=42):
     return M, f
 
 
-def split_data(M, f, fraction=0.7):
+def split_data(M, f, fraction):
     ''' Splits fit matrix and target vector into two sets.
 
     Parameters
@@ -54,7 +54,7 @@ def split_data(M, f, fraction=0.7):
         M1, f1, M2, f2
 
     '''
-    Nsplit = int(0.7 * M.shape[0])
+    Nsplit = int(fraction * M.shape[0])
     M1, M2 = M[:Nsplit, :], M[Nsplit:, :]
     f1, f2 = f[:Nsplit], f[Nsplit:]
 
