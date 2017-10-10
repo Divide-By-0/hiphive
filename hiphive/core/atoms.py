@@ -162,53 +162,44 @@ def align_super_cell(sc, target, symprec=None):
     Check that docstring description is correct.
     '''
 
-    sc = Atoms(sc)
-    target = Atoms(target)
+    sc_prim = spg.standardize_cell(sc, to_primitive=True, no_idealize=True)
+    sc_prim_cell = sc_prim[0]
 
-    sc_std = spg.standardize_cell(sc, to_primitive=False, no_idealize=True)
-    P_sc = spg.get_symmetry_dataset(sc_std)['transformation_matrix']
-    P_sc_cart = np.dot(np.dot(sc_std[0].T,P_sc),np.linalg.inv(sc_std[0].T))
-    assert abs(abs(np.linalg.det(P_sc_cart)) - 1) < 0.001
+    target_cell = target.cell
 
-    target_std = spg.standardize_cell(target, to_primitive=False, no_idealize=True)
-    P_target = spg.get_symmetry_dataset(target_std)['transformation_matrix']
-    P_target_cart = np.dot(np.dot(target_std[0].T,P_target),np.linalg.inv(target_std[0].T))
-    assert abs(abs(np.linalg.det(P_target_cart)) - 1) < 0.001
+    possible_rotations = []
+    import itertools
+    for perm in itertools.permutations([0,1,2]):
+        R = np.dot(target_cell.T, np.linalg.inv(sc_prim_cell[perm,:].T))
+        for perm2 in itertools.product([1,-1], repeat=3):
+            R = np.dot(R, np.diag(perm2))
+            if abs(abs(np.linalg.det(R)) - 1) < 0.001:
+                possible_rotations.append(R)
 
-    R = np.dot(P_sc_cart,np.linalg.inv(P_target_cart))
-
-    assert abs(abs(np.linalg.det(R)) - 1) < 0.001
-
-
-    spg_cell = spg.standardize_cell(sc, to_primitive=True, no_idealize=True)
-    
-    sc_prim = Atoms(cell=spg_cell[0],
-                    scaled_positions=spg_cell[1].round(8) % 1,
-                    numbers=spg_cell[2], pbc=True)
-
-    sc_spos_0 = sc_prim.basis[0]
-    print('Target:', flush=True)
-    print(target.basis, flush=True)
-    print(target.numbers, flush=True)
-    print('sc_prim', flush=True)
-    print(sc_prim.basis, flush=True)
-    print(sc_prim.numbers, flush=True)
-    for target_spos in target.basis:
-        T = np.subtract(target_spos, sc_spos_0)
-        for i, sc_prim_spos in enumerate(sc_prim.basis):
-            new_sc_prim_spos = np.add(sc_prim_spos, T)
-            new_sc_prim_spos = np.round(new_sc_prim_spos, decimals=8) % 1
-            for target_spos, target_number in zip(target.basis,
-                                                  target.numbers):
-                if (sc_prim.numbers[i] == target_number) and \
-                        np.linalg.norm(new_sc_prim_spos - target_spos) < 0.001:
-                    break
+    for R in possible_rotations:
+        new_sc_prim_basis = []
+        S = np.dot(np.linalg.inv(target.cell.T), np.dot(R, sc_prim_cell.T))
+        for base in sc_prim[1]:
+            new_base = np.dot(S, base)
+            new_sc_prim_basis.append(new_base)
+        for target_spos in target.basis:
+            T = np.subtract(target_spos, new_sc_prim_basis[0])
+            for i, sc_prim_spos in enumerate(new_sc_prim_basis):
+                new_sc_prim_spos = np.add(sc_prim_spos, T)
+                new_sc_prim_spos = np.round(new_sc_prim_spos, decimals=8) % 1
+                for target_spos, target_number in zip(target.basis, target.numbers):
+                    if (sc_prim[2][i] == target_number) and np.linalg.norm(new_sc_prim_spos - target_spos) < 0.001:
+                        break # Found match!
+                else:
+                    break # Found no match
             else:
-                break
+                break # Found match for all
         else:
-            break
+            continue
+        break
     else:
         raise Exception('Found no translation')
+
     aligned_sc = Atoms(sc.copy())
     aligned_sc.pbc = False
     aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T
