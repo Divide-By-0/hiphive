@@ -162,36 +162,44 @@ def align_super_cell(sc, target, symprec=None):
     Check that docstring description is correct.
     '''
 
-    sc = Atoms(sc)
-    target = Atoms(target)
-    if symprec is None:
-        spg_cell = spg.standardize_cell(sc, to_primitive=True,
-                                        no_idealize=True)
-    else:
-        spg_cell = spg.standardize_cell(sc, to_primitive=True,
-                                        no_idealize=True, symprec=symprec)
-    sc_prim = Atoms(cell=spg_cell[0],
-                    scaled_positions=spg_cell[1].round(8) % 1,
-                    numbers=spg_cell[2], pbc=True)
-    R = np.dot(target.cell.T, np.linalg.inv(sc_prim.cell.T))
-    assert abs(abs(np.linalg.det(R)) - 1) < 0.001
-    sc_spos_0 = sc_prim.basis[0]
-    for target_spos in target.basis:
-        T = np.subtract(target_spos, sc_spos_0)
-        for i, sc_prim_spos in enumerate(sc_prim.basis):
-            new_sc_prim_spos = np.add(sc_prim_spos, T)
-            new_sc_prim_spos = np.round(new_sc_prim_spos, decimals=8) % 1
-            for target_spos, target_number in zip(target.basis,
-                                                  target.numbers):
-                if (sc_prim.numbers[i] == target_number) and \
-                        np.linalg.norm(new_sc_prim_spos - target_spos) < 0.001:
-                    break
+    sc_prim = spg.standardize_cell(sc, to_primitive=True, no_idealize=True)
+    sc_prim_cell = sc_prim[0]
+
+    target_cell = target.cell
+
+    possible_rotations = []
+    import itertools
+    for perm in itertools.permutations([0,1,2]):
+        R = np.dot(target_cell.T, np.linalg.inv(sc_prim_cell[perm,:].T))
+        for perm2 in itertools.product([1,-1], repeat=3):
+            R = np.dot(R, np.diag(perm2))
+            if abs(abs(np.linalg.det(R)) - 1) < 0.001:
+                possible_rotations.append(R)
+
+    for R in possible_rotations:
+        new_sc_prim_basis = []
+        S = np.dot(np.linalg.inv(target.cell.T), np.dot(R, sc_prim_cell.T))
+        for base in sc_prim[1]:
+            new_base = np.dot(S, base)
+            new_sc_prim_basis.append(new_base)
+        for target_spos in target.basis:
+            T = np.subtract(target_spos, new_sc_prim_basis[0])
+            for i, sc_prim_spos in enumerate(new_sc_prim_basis):
+                new_sc_prim_spos = np.add(sc_prim_spos, T)
+                new_sc_prim_spos = np.round(new_sc_prim_spos, decimals=8) % 1
+                for target_spos, target_number in zip(target.basis, target.numbers):
+                    if (sc_prim[2][i] == target_number) and np.linalg.norm(new_sc_prim_spos - target_spos) < 0.001:
+                        break # Found match!
+                else:
+                    break # Found no match
             else:
-                break
+                break # Found match for all
         else:
-            break
+            continue
+        break
     else:
         raise Exception('Found no translation')
+
     aligned_sc = Atoms(sc.copy())
     aligned_sc.pbc = False
     aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T
