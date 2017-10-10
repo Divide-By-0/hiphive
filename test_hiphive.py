@@ -12,15 +12,20 @@ cutoffs = [4.9]
 
 # Read supercells
 atoms = read('examples/structures/Ta_rattled_0.01.extxyz')
+atoms2 = atoms.copy()
+atoms2.new_array('forces', 1.05 * atoms.get_forces())
 
 # Setup HiPhive
 fcp = ForceConstantPotential(atoms, cutoffs)
 hp = HiPhive(fcp)
 
-# train model
 hp.add_structure(atoms)
+hp.add_structure(atoms2)
 hp.update_fit_data()
-hp.train()
+hp.add_structure(atoms)
+
+# train model
+info = hp.train(fit_structures=[0, 1], test_structures=[])
 
 # compare fcs
 atoms_phonopy = read('examples/Ta_compare_phonopy/SPOSCAR_phonopy')

@@ -81,6 +81,9 @@ def compute_errors(M, a, f_target):
         Mean absolute error, Root mean squared error
 
     '''
+    assert M.shape[0] == f_target.shape[0]
+    if M.shape[0] == 0:
+        return np.nan, np.nan
 
     delta_f = np.dot(M, a) - f_target
     MAE = np.mean(np.abs(delta_f))

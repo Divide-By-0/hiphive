@@ -8,6 +8,7 @@ from hiphive.calculators import FCMCalculator
 from hiphive.core.utilities import fcdict_to_arrays
 from hiphive.fitting.fit_methods import (fit_L2, fit_lasso,
                                          fit_bayesian_ridge, fit_ardr)
+from hiphive.fitting.tools import compute_errors
 
 
 length_scale = 0.10
@@ -128,9 +129,15 @@ class HiPhive:
                 M = self._compute_single_cluster_matrix(structure.atoms)
                 structure.set_fit_matrix(M)
 
-    def get_fit_data(self):
+    def get_fit_data(self, structures=None):
         '''Return fit data for all structures. The sampling matrices (`M`) and
         target forces for all structures are stacked into numpy arrays.
+
+        Parameters
+        ----------
+        structures: list, tuple, int
+            list of integers corresponding to structure indicies. Defaults to
+            None and in that case returns all fit data available.
 
         Returns
         -------
@@ -138,16 +145,25 @@ class HiPhive:
             sampling (cluster) matrices and target forces for all structures
             stacked into single arrays, respectively
         '''
-        M_list = [s.fit_matrix for s in self._structure_list if s.fit_ready]
-        f_list = [s.forces.flatten()
-                  for s in self._structure_list if s.fit_ready]
+        if structures is None:
+            M_list = [s.fit_matrix for s in self._structure_list if s.fit_ready]
+            f_list = [s.forces.flatten()
+                      for s in self._structure_list if s.fit_ready]
+        else:
+            M_list, f_list = [], []
+            for i in structures:
+                if not self._structure_list[i].fit_ready:
+                    raise ValueError('Structure {} is not fit ready'.format(i))
+                M_list.append(self._structure_list[i].fit_matrix)
+                f_list.append(self._structure_list[i].forces.flatten())
 
         if len(M_list) == 0:
-            print('No fit data available')
-            return None, None
+            print('Warning: No available fit data for {}'.format(structures))
+            return np.array([]), np.array([])
         return np.vstack(M_list), np.hstack(f_list)
 
-    def train(self, method='least-squares', update_parameters=True):
+    def train(self, method='least-squares', fit_structures=None,
+              test_structures=None, update_parameters=True):
         '''Train irreducible parameters using available data.
 
         Parameters
@@ -156,23 +172,74 @@ class HiPhive:
             method to be used for training; options include 'least-squares',
             'brr' (Bayesian ridge regression), 'arr' (automatic relevance
             determination regression), and 'lasso'
+        fit_structures : list, tuple, array
+            structure indices for those structures to be included in fit
+        test_structures : list, tuple, array
+            structure indices for those structures to be included in test
         update_parameters : boolean
             set this parameter to False in order to prevent overwriting the
             parameters that are currently stored in the `HiPhive` object.
+
+        Returns
+        -------
+        dict
+            info dictionary with all fit info
+
+        Todo
+        ----
+        Do we really want the update_parameters? should always be True
         '''
+
+        info = {}
+
+        # Split training and test sets
+        avaiable_structures = np.array([i for i, s in enumerate(self._structure_list) if s.fit_ready])
+        N = len(avaiable_structures)
+
+        if fit_structures is None and test_structures is None:
+            Nsplit = np.round(0.7 * N).astype(int)
+            fit_structures = avaiable_structures[range(Nsplit)]
+            test_structures = avaiable_structures[range(Nsplit, N)]
+        elif fit_structures is None:
+            fit_structures = [i for i in range(N) if i not in test_structures]
+        elif test_structures is None:
+            test_structures = [i for i in range(N) if i not in fit_structures]
+
+        M_train, f_train = self.get_fit_data(fit_structures)
+        M_test, f_test = self.get_fit_data(test_structures)
+        info['fit_structures'] = fit_structures
+        info['test_structures'] = test_structures
+
+        # perform fit
         if method == 'least-squares':
-            irr_params = fit_L2(*self.get_fit_data())
+            irr_params = fit_L2(M_train, f_train)
         elif method == 'brr':
-            irr_params = fit_bayesian_ridge(*self.get_fit_data())
+            irr_params = fit_bayesian_ridge(M_train, f_train)
         elif method == 'lasso':
-            irr_params = fit_lasso(*self.get_fit_data())
+            irr_params = fit_lasso(M_train, f_train)
         elif method == 'ardr':
-            irr_params = fit_ardr(*self.get_fit_data())
+            irr_params = fit_ardr(M_train, f_train)
         else:
             raise Exception('Unknown optimization algorithm.')
+        info['fit-method'] = method
+        info['params'] = irr_params
+
+        # compute and print errors
+        info['train-MAE'], info['train-RMSE'] = compute_errors(M_train, irr_params, f_train)
+        info['test-MAE'], info['test-RMSE'] = compute_errors(M_test, irr_params, f_test)
+
+        # Todo, add this to  logger
+        print('----------Fitting------------')
+        print('Fitting structures    {}'.format(fit_structures))
+        print('Validation structures {}'.format(test_structures))
+        print('Fitting with {}'.format(method))
+        print('Training   | MAE {:7.4} eV/Å'.format(info['train-MAE']))
+        print('Validation | MAE {:7.4} eV/Å'.format(info['test-MAE']))
+        print('-----------Done------------')
+
         if update_parameters:
             self.set_irreducible_parameters(irr_params)
-        return irr_params
+        return info
 
     def set_irreducible_parameters(self, irreducible_parameters):
         '''Update irreducible parameters (as well as the full set of
