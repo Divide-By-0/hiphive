@@ -195,6 +195,8 @@ class HiPhive:
         # Split training and test sets
         avaiable_structures = np.array([i for i, s in enumerate(self._structure_list) if s.fit_ready])
         N = len(avaiable_structures)
+        if N == 0:
+            raise ValueError('No available fit data')
 
         if fit_structures is None and test_structures is None:
             Nsplit = np.round(0.7 * N).astype(int)
