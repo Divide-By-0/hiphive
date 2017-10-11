@@ -263,7 +263,9 @@ class ForceConstantPotential:
 #        lc = np.zeros((3, 3, 3))
 #        lc[0, 1, 2] = lc[1, 2, 0] = lc[2, 0, 1] = 1
 #        lc[0, 2, 1] = lc[2, 1, 0] = lc[1, 0, 2] = -1
-#        pos = [np.dot(spos, self.prim.cell) for spos in (atom_to_spos(atom, self.prim.basis) for atom in self.atom_list)]
+#        pos = [np.dot(spos, self.prim.cell)
+#               for spos in (atom_to_spos(atom, self.prim.basis)
+#                            for atom in self.atom_list)]
 
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
@@ -291,7 +293,9 @@ class ForceConstantPotential:
                     ets = [et.transpose(inv_argsort) for et in ets]
                     for et, col in zip(ets, params[order][orbit_index]):
                         M_tmp[:, col] += et.flatten()
-#                        M_tmp2[:, col] += np.einsum(lc,[0,1,order+1], pos[i],[1],et,list(range(2, order + 2))).flatten()
+#                        M_tmp2[:, col] += np.einsum(lc, [0, 1, order+1],
+#                            pos[i], [1], et,
+#                            list(range(2, order + 2))).flatten()
 #                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
                 M[order] = np.vstack((M[order], M_tmp)).round(12)
                 M[order] = lu(M[order], permute_l=True)[1]

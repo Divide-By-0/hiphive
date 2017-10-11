@@ -8,7 +8,6 @@ import numpy as np
 from ase.build import bulk
 from itertools import product
 
-from hiphive.core.utilities import fcarray_to_dict, fcdict_to_arrays
 from hiphive.io.shengBTE import read_shengBTE_fc3, write_shengBTE_fc3
 
 

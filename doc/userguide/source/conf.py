@@ -179,5 +179,3 @@ texinfo_documents = [
      author, 'HiPhive', 'higher order force constants for everyone',
      'Miscellaneous'),
 ]
-
-

@@ -29,7 +29,8 @@ info = hp.train(fit_structures=[0, 1], test_structures=[])
 
 # compare fcs
 atoms_phonopy = read('examples/Ta_compare_phonopy/SPOSCAR_phonopy')
-fc2_phonopy = read_phonopy_fc2_hdf5('examples/Ta_compare_phonopy/fc2_phonopy.hdf5')
+fname = 'examples/Ta_compare_phonopy/fc2_phonopy.hdf5'
+fc2_phonopy = read_phonopy_fc2_hdf5(fname)
 fc2_hiphive = hp.get_force_constants(atoms_phonopy, format='arrays', order=2)
 
 rel_error = np.linalg.norm(fc2_hiphive-fc2_phonopy)/np.linalg.norm(fc2_phonopy)
@@ -39,5 +40,6 @@ print('Relative error {}'.format(rel_error))
 for pair in product(range(len(atoms_phonopy)), range(len(atoms_phonopy))):
     fc_hiphive_symbolic = symbolize_fc(fc2_hiphive[pair])
     fc_phonopy_symbolic = symbolize_fc(fc2_phonopy[pair])
-    assert np.all(fc_hiphive_symbolic == fc_phonopy_symbolic), 'FC sym error in pair ' + str(pair)
+    assert np.all(fc_hiphive_symbolic == fc_phonopy_symbolic), \
+        'FC sym error in pair ' + str(pair)
 print('No symmetry error found')
