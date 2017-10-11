@@ -133,7 +133,8 @@ def spos_to_atom(spos, basis, tol=1e-4):
             # Just to be sure
             assert np.linalg.norm(spos - np.add(offset, basis[site])) < tol
             return Atom(site, offset)
-    raise Exception('{} not compatible with {} and tolerance {}'.format(spos, basis, tol))
+    s = '{} not compatible with {} and tolerance {}'.format(spos, basis, tol)
+    raise Exception(s)
 
 
 def align_super_cell(sc, target, symprec=None):
@@ -169,9 +170,9 @@ def align_super_cell(sc, target, symprec=None):
 
     possible_rotations = []
     import itertools
-    for perm in itertools.permutations([0,1,2]):
-        R = np.dot(target_cell.T, np.linalg.inv(sc_prim_cell[perm,:].T))
-        for perm2 in itertools.product([1,-1], repeat=3):
+    for perm in itertools.permutations([0, 1, 2]):
+        R = np.dot(target_cell.T, np.linalg.inv(sc_prim_cell[perm, :].T))
+        for perm2 in itertools.product([1, -1], repeat=3):
             R = np.dot(R, np.diag(perm2))
             if abs(abs(np.linalg.det(R)) - 1) < 0.001:
                 possible_rotations.append(R)
@@ -187,13 +188,16 @@ def align_super_cell(sc, target, symprec=None):
             for i, sc_prim_spos in enumerate(new_sc_prim_basis):
                 new_sc_prim_spos = np.add(sc_prim_spos, T)
                 new_sc_prim_spos = np.round(new_sc_prim_spos, decimals=8) % 1
-                for target_spos, target_number in zip(target.basis, target.numbers):
-                    if (sc_prim[2][i] == target_number) and np.linalg.norm(new_sc_prim_spos - target_spos) < 0.001:
-                        break # Found match!
+                for target_spos, target_number in zip(target.basis,
+                                                      target.numbers):
+                    if (sc_prim[2][i] == target_number and
+                            np.linalg.norm(new_sc_prim_spos
+                                           - target_spos) < 0.001):
+                        break  # Found match!
                 else:
-                    break # Found no match
+                    break  # Found no match
             else:
-                break # Found match for all
+                break  # Found match for all
         else:
             continue
         break

@@ -73,8 +73,8 @@ def write_phonopy_fc2(filename, fc2):
             except KeyError:
                 fc2_ij = np.zeros((3, 3))
             f.write('{:-5d}{:5d}\n'.format(i + 1, j + 1))
-            for row_ind in range(3):
-                f.write((3*'{:19.15f}'+'\n').format(*tuple(fc2_ij[row_ind, :])))
+            for row in fc2_ij:
+                f.write((3*'{:19.15f}'+'\n').format(*tuple(row)))
 
 
 def read_phonopy_fc2_hdf5(filename):

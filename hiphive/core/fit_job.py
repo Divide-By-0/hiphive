@@ -146,7 +146,8 @@ class HiPhive:
             stacked into single arrays, respectively
         '''
         if structures is None:
-            M_list = [s.fit_matrix for s in self._structure_list if s.fit_ready]
+            M_list = [s.fit_matrix
+                      for s in self._structure_list if s.fit_ready]
             f_list = [s.forces.flatten()
                       for s in self._structure_list if s.fit_ready]
         else:
@@ -193,15 +194,17 @@ class HiPhive:
         info = {}
 
         # Split training and test sets
-        avaiable_structures = np.array([i for i, s in enumerate(self._structure_list) if s.fit_ready])
-        N = len(avaiable_structures)
+        available_structures = np.array([i for i,
+                                        s in enumerate(self._structure_list)
+                                        if s.fit_ready])
+        N = len(available_structures)
         if N == 0:
             raise ValueError('No available fit data')
 
         if fit_structures is None and test_structures is None:
             Nsplit = np.round(0.7 * N).astype(int)
-            fit_structures = avaiable_structures[range(Nsplit)]
-            test_structures = avaiable_structures[range(Nsplit, N)]
+            fit_structures = available_structures[range(Nsplit)]
+            test_structures = available_structures[range(Nsplit, N)]
         elif fit_structures is None:
             fit_structures = [i for i in range(N) if i not in test_structures]
         elif test_structures is None:
@@ -227,17 +230,21 @@ class HiPhive:
         info['params'] = irr_params
 
         # compute and print errors
-        info['train-MAE'], info['train-RMSE'] = compute_errors(M_train, irr_params, f_train)
-        info['test-MAE'], info['test-RMSE'] = compute_errors(M_test, irr_params, f_test)
+        info['train-MAE'], info['train-RMSE'] = compute_errors(M_train,
+                                                               irr_params,
+                                                               f_train)
+        info['test-MAE'], info['test-RMSE'] = compute_errors(M_test,
+                                                             irr_params,
+                                                             f_test)
 
-        # Todo, add this to  logger
-        print('----------Fitting------------')
+        # Todo, add this to logger
+        print('------------Fitting--------------')
         print('Fitting structures    {}'.format(fit_structures))
         print('Validation structures {}'.format(test_structures))
         print('Fitting with {}'.format(method))
         print('Training   | MAE {:7.4} eV/Å'.format(info['train-MAE']))
         print('Validation | MAE {:7.4} eV/Å'.format(info['test-MAE']))
-        print('-----------Done------------')
+        print('-------------Done--------------')
 
         if update_parameters:
             self.set_irreducible_parameters(irr_params)
