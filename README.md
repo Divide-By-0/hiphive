@@ -8,11 +8,9 @@ which allows it to be readily integrated with countless first-principles codes
 and analysis tools accessible in Python. **HiPhive** features a simple and
 intuitive user interface:
 ```
-# initialize
 fcp = ForceConstantPotential(primitive_cell, cutoffs)
-# load training structures
-hp = HiPhive(fcp, training_structures)
-# obtain force constants
+hp = HiPhive(fcp)
+hp.add_structure(training_structure)
 hp.update_fit_data()
 hp.train()
 ```
