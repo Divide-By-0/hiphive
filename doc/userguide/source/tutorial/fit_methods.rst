@@ -31,7 +31,7 @@ In the following we will use four different optimization methods
 
 * least-squares via :func:`fit_L2 <hiphive.fit_methods.fit_L2>`
 * :term:`LASSO` via :func:`fit_lasso <hiphive.fit_methods.fit_lasso>`
-* :term:`Bayesian ridge regression` via :func:`fit_bayesian_regression <hiphive.fit_methods.fit_bayesian_regression>`
+* Bayesian ridge regression via :func:`fit_bayesian_regression <hiphive.fit_methods.fit_bayesian_regression>`
 * :term:`Automatic relevance determination regression` via :func:`fit_ardr <hiphive.fit_methods.fit_ardr>`
 
 As discussed in the :ref:`first section of this tutorial <linear_problem>`
