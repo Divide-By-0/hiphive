@@ -98,7 +98,7 @@ class HiPhive:
             except:
                 raise Exception('Failed writing to file.')
 
-    def add_structure(self, atoms):
+    def add_structure(self, atoms, compute_fit_matrix=True):
         '''Add a structure to the training set.
 
         Parameters
@@ -118,8 +118,12 @@ class HiPhive:
                 return
             else:
                 atoms_copy.new_array('forces', atoms.get_forces())
-
         structure = FitStructure(atoms_copy)
+
+        if compute_fit_matrix:
+            M = self._compute_single_cluster_matrix(structure.atoms)
+            structure.set_fit_matrix(M)
+
         self._structure_list.append(structure)
 
     def update_fit_data(self):
