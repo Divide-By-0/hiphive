@@ -1,11 +1,16 @@
+image: ubuntu:latest
+
 python_3_tests:
+  stage: build
+  tags:
+      - linux
   script:
     - apt-get update -qy
     - apt-get install -qy python3-pip
       	      	      	  python3-numpy
-			  python3-scipy
-			  pyflakes
-			  python-scikit-learn
+                          python3-scipy
+                          pyflakes
+                          python-scikit-learn
     - pip3 install --upgrade setuptools
     - pip3 install --user ase
     # script path when installing with --user
