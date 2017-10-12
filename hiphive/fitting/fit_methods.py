@@ -158,7 +158,7 @@ def fit_bayesian_ridge(X, y):
     return brr.coef_
 
 
-def fit_ardr(X, y):
+def fit_ardr(X, y, threshold_lambda=1e5):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     the automatic relevance determination regression (ARDR) method as
     implemented in scitkit-learn.
@@ -175,6 +175,6 @@ def fit_ardr(X, y):
     a : array
         optimized parameters
     '''
-    ardr = ARDRegression()
+    ardr = ARDRegression(threshold_lambda=threshold_lambda)
     ardr.fit(X, y)
     return ardr.coef_
