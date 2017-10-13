@@ -34,7 +34,7 @@ pages:
     - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
     - unzip master.zip
     - mv cayman-theme-master public/.test/
-    - cp homepage/index.html public/.test/index.html
+    - cp doc/homepage/index.html public/.test/index.html
     - export PYTHONPATH=$PWD/opt/lib/python2.7/site-packages
     - sphinx-build doc/userguide/source/ public/.test/userguide/
   artifacts:
