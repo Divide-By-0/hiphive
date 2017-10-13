@@ -29,20 +29,20 @@ to 6.0 Å that is subsequently used to initialize a :class:`HiPhive
 <hiphive.HiPhive>` object. We then add the first training structure (single
 displacement, "`phonopy` style") from the input database and, as in the
 previous examples, call the :func:`update_fit_data
-<hiphive.fitjob.update_fit_data>` function to set up the training process.
+<hiphive.HiPhive.update_fit_data>` function to set up the training process.
 While in the previous sections we used the :func:`train
 <hiphive.HiPhive.train>` function to obtain optimized FCP parameters, this time
-we rather call the :func:`get_fit_data <hiphive.fitjob.get_fit_data>` method to
-explicitly retrieve both the fit matrix (`M`) and the corresponding vector of
-target forces (`f`).
+we rather call the :func:`get_fit_data <hiphive.HiPhive.get_fit_data>` method
+to explicitly retrieve both the fit matrix (`M`) and the corresponding vector
+of target forces (`f`).
 
 .. literalinclude:: ../../../../tutorial/fcp_advanced.py
    :start-after: # Start training
    :end-before: # End training
 
 The tasks carried out by the :func:`update_fit_data
-<hiphive.fitjob.update_fit_data>` function are usually the computationally most
-demanding ones and :ref:`should hence not be needlessly repeated
+<hiphive.HiPhive.update_fit_data>` function are usually the computationally
+most demanding ones and :ref:`should hence not be needlessly repeated
 <tutorial_restart>`. In this step the :ref:`displacement vectors
 <displacement_vector>` :math:`\boldsymbol{u}` of each input structure are
 convoluted with the cluster basis to obtain a representation in the form of a

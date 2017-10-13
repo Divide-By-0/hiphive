@@ -112,7 +112,8 @@ From a user perspective the most important entities in :program:`HiPhive` are
   <hiphive.ForceConstantPotential>`),
 * force constant models (FCM; :class:`ForceConstantModel
   <hiphive.ForceConstantModel>`), and
-* fit jobs (:class:`FitJob <fit_job.FitJob>`)
+* fit jobs (:class:`HiPhive <hiphive.HiPhive>`)
+
 
 Force constant potentials
 -------------------------
@@ -151,7 +152,7 @@ The typical workflow involves the following steps
 #. initialize a :class:`ForceConstantPotential
    <hiphive.ForceConstantPotential>` object by providing a primitive lattice as
    well as cutoff radii
-#. initialize a :class:`FitJob <hiphive.FitJob>` object and add a set of
+#. initialize a :class:`HiPhive <hiphive.HiPhive>` object and add a set of
    training set structures
 #. fit the parameters of the FCP
 
