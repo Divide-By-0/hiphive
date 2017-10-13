@@ -31,7 +31,9 @@ run_pyflakes_pep8:
   tags:
     - linux
   script:
+    - pwd
     - cd tests
+    - ls -al
     - python3 check_pep8_pyflakes__.py
   allow_failure: true
 
