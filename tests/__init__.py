@@ -7,6 +7,7 @@ from __future__ import print_function
 import os
 import unittest
 from glob import glob
+import subprocess
 
 
 class ScriptTestCase(unittest.TestCase):
