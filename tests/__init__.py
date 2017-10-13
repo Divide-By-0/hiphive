@@ -75,3 +75,23 @@ if __name__ == '__main__':
     results = run_test()
     assert len(results.failures) == 0, "ERROR: all tests did not succeed: "
     assert len(results.errors) == 0, "ERROR: all tests did not succeed "
+
+    # Run pyflakes3
+    try:
+        output = subprocess.check_output(['pyflakes3', 'hiphive', 'tests',
+                                          'doc', 'tutorial', 'examples'])
+    except subprocess.CalledProcessError as ex:
+        output = ex.output.decode()
+
+    # Filter output
+    lines = []
+    for line in output.splitlines():
+        # Ignore these:
+        for txt in ['popopo']:
+            if txt in line:
+                break
+        else:
+            lines.append(line)
+    if lines:
+        print('\n'.join(lines))
+        sys.exit(1)

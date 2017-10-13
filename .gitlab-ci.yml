@@ -35,10 +35,21 @@ run_tests:
     - cd tests
     - python3 __init__.py
 
+run_pyflakes_pep8:
+  stage: test
+  tags:
+    - linux
+  dependencies:
+    - build_linux
+  script:
+    - pyflakes3 `find . -name '*.py'`
+    - pep8 `find . -name '*.py'`
+  allow_failure: true
+
 pages:
   stage: deploy
   dependencies:
-    - python3_tests
+    - run_tests
   script:
     - mkdir -p public/
     - cp doc/homepage/robots.txt public/

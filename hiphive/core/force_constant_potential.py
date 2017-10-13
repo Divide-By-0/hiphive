@@ -75,7 +75,6 @@ class ForceConstantPotential:
             d['order'] = order
             d['size'] = orbit.size
             d['geometrical order'] = len(set(d['prototype']))
-            n = 0
             d['eigentensors'] = []
             fc = np.zeros((3,) * order)
             for et, a in zip(orbit.eigentensors, orbit.parameters):
@@ -84,7 +83,6 @@ class ForceConstantPotential:
             d['fc'] = fc
             data.append(d)
         return data
-
 
     def get_eigentensors(self, cluster, return_orbit_index=False):
         '''Return the eigentensors associated with a certain cluster.
