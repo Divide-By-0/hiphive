@@ -1,4 +1,4 @@
-image: hiphive:latest
+image: registry.gitlab.com/erhart/hiphive:latest
 
 build_linux:
   stage: build
