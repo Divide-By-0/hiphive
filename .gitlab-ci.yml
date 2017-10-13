@@ -1,4 +1,4 @@
-image: erhart/hiphive
+image: erhart/hiphive:latest
 
 build_linux:
   stage: build
