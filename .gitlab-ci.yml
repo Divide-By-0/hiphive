@@ -27,7 +27,7 @@ python3_tests:
 pages:
   stage: deploy
   dependencies:
-    - build_linux
+    - python3_tests
   script:
     - mkdir -p public/
     - cp doc/homepage/robots.txt public/
