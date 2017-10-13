@@ -43,6 +43,8 @@ pages:
     - build_linux
     - run_tests
   script:
+    - INSTDIR=$PWD/opt/lib/python
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     - mkdir -p public/
     - cp doc/homepage/robots.txt public/
     - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
