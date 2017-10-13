@@ -7,6 +7,8 @@ build_linux:
   script:
     - python3 ./setup.py install --user
     - ls -al
+    - pwd
+    - ls -al /root/.local/
   artifacts:
     paths:
       - .local
