@@ -22,6 +22,7 @@ are generated in following "preamble" section, which does not involve
    :caption: Contents
 
    fcp_basics
+   role_of_training_set
    fcp_advanced
    fit_methods
    convergence_testing

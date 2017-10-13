@@ -1,4 +1,4 @@
-.. _tutorial_restart_feature:
+.. _tutorial_restart:
 .. highlight:: python
 .. index::
    single: Tutorial; Restart feature

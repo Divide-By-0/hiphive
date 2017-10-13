@@ -6,14 +6,8 @@ Input/output
 ============
 
 The modules described below provide functionality for reading and writing force
-constant matrices in different formats, including lammps, phonopy/phono3py, and
-shengBTE.
-
-lammps data files
------------------
-.. automodule:: lammps
-   :members:
-   :undoc-members:
+constant matrices in different formats, including `phonopy`/`phono3py` and
+`shengBTE`.
 
 phonopy data files
 ------------------
