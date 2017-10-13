@@ -5,8 +5,8 @@ build_linux:
   tags:
     - linux
   script:
-    - export PYTHONPATH=$PWD/opt:$PYTHONPATH
-    - python3 ./setup.py install --install-base=./opt
+    - export PYTHONPATH=$PWD/opt/lib/python:$PYTHONPATH
+    - python3 ./setup.py install --home=$PWD/opt
     - ls -al
     - pwd
     - ls -al /root/.local/lib/
