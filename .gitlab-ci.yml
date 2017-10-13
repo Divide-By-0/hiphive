@@ -22,7 +22,6 @@ run_tests:
   script:
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
-    - pwd
     - cd tests
     - python3 __init__.py
 
@@ -31,9 +30,7 @@ run_pyflakes_pep8:
   tags:
     - linux
   script:
-    - pwd
     - cd tests
-    - ls -al
     - python3 check_pep8_pyflakes__.py
   allow_failure: true
 
