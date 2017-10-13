@@ -8,8 +8,12 @@ Todo
 '''
 
 import numpy as np
-from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
-from sklearn.model_selection import KFold
+try:
+    from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
+    from sklearn.model_selection import KFold
+except:
+    print('Warning: failed to import scitkit-learn;'
+          ' several optimizers will fail')
 
 
 def fit_L2(X, y):
