@@ -53,6 +53,39 @@ class ForceConstantPotential:
         self.orbits = []
         self._build()
 
+    def get_data(self):
+        R_cart = []
+        for R in self.rotation_matrices:
+            R_cart.append(np.linalg.inv(
+                          np.dot(np.dot(self.prim.cell.T, R),
+                                 np.linalg.inv(self.prim.cell.T))))
+        data = []
+        p = 0
+        for orbit_index, orbit in enumerate(self.orbits):
+            order = orbit.order
+            d = {}
+            d['index'] = orbit_index
+            d['number of ofs'] = len(orbit.orientation_families)
+            d['prototype index'] = orbit.prototype_index
+            d['prototype'] = self.cluster_list[orbit.prototype_index]
+            d['parameter indices'] = np.arange(p, p + len(orbit.parameters))\
+                                       .tolist()
+            p += len(orbit.parameters)
+            d['parameters'] = orbit.parameters
+            d['order'] = order
+            d['size'] = orbit.size
+            d['geometrical order'] = len(set(d['prototype']))
+            n = 0
+            d['eigentensors'] = []
+            fc = np.zeros((3,) * order)
+            for et, a in zip(orbit.eigentensors, orbit.parameters):
+                fc += et*a
+                d['eigentensors'].append(et)
+            d['fc'] = fc
+            data.append(d)
+        return data
+
+
     def get_eigentensors(self, cluster, return_orbit_index=False):
         '''Return the eigentensors associated with a certain cluster.
 

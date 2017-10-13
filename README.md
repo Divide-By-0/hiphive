@@ -22,6 +22,15 @@ several external libraries including the [atomic simulation environment
 ASE](https://wiki.fysik.dtu.dk/ase) and
 [spglib](https://atztogo.github.io/spglib/).
 
+Installation
+------------
+**HiPhive** can be installed by running
+```
+python3 setup.py install --user
+```
+Please note that the dependency on scikit-learn is not enforced during
+installation and must be handled manually.
+
 
 Authors
 -------

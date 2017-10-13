@@ -43,10 +43,6 @@ class HiPhive:
     def __init__(self, fcp, atoms_list=[]):
         self._fcp = fcp
 
-        self._structure_list = []
-        for atoms in atoms_list:
-            self.add_structure(atoms)
-
         self._M_list = []
         self._forces_list = []
 
@@ -56,6 +52,11 @@ class HiPhive:
         self._irreducible_parameters = np.zeros((
             self._hyper_vectors.shape[0],))
         self._parameters = np.zeros((self._hyper_vectors.shape[1],))
+
+        # Add atomic structures
+        self._structure_list = []
+        for atoms in atoms_list:
+            self.add_structure(atoms)
 
         # self._set_scale_vector()
 
