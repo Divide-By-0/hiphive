@@ -8,6 +8,7 @@ before_script:
                         python3-h5py
                         python3-sphinx
                         pyflakes
+                        pep8
                         wget
                         unzip
   - python3 --version
