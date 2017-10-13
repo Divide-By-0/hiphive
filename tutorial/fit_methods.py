@@ -15,6 +15,8 @@ def _get_orbits(self):
     fcm = ForceConstantModel(atoms, fcp)
     fcm.parameters = self.get_parameters()
     return fcm.get_data()
+
+
 HiPhive.get_orbits = _get_orbits
 
 
@@ -25,6 +27,8 @@ def _summarize_orbits(self):
         print('  prototype: {:}'.format(orbit['prototype']), end='')
         print('  det: {:}'.format(np.trace(orbit['fc'])), end='')
         print('')
+
+
 HiPhive.summarize_orbits = _summarize_orbits
 # End functions
 
