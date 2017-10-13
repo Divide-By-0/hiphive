@@ -53,25 +53,24 @@ def write_phonopy_fc2(filename, fc2):
     filename : str
         output file name
     fc2 : dictionary/numpy array
-        second order force constant matrix; dict should only contain second
-        order force constants and be sparse in permutations
+        second order force constant matrix; dict should contain second order
+        force constants (others will be ignored) and be sparse in permutations
      '''
     if isinstance(fc2, dict):
-        Natoms = np.max(np.array(list(fc2.keys()))) + 1
+        fc2 = fcdict_to_arrays(fc2)[2]
     elif isinstance(fc2, np.ndarray):
-        Natoms = fc2.shape[0]
-        assert fc2.shape == (Natoms, Natoms, 3, 3)
+        pass
     else:
         raise ValueError('fc2 should be dict or np.ndarray')
+
+    Natoms = fc2.shape[0]
+    assert fc2.shape == (Natoms, Natoms, 3, 3)
 
     with open(filename, 'w') as f:
         f.write('{:}\n'.format(Natoms))
         for i, j in product(range(Natoms), range(Natoms)):
-            try:
-                fc2_ij = fc2[(i, j)]
-                assert fc2_ij.shape == (3, 3), fc2_ij.shape
-            except KeyError:
-                fc2_ij = np.zeros((3, 3))
+            fc2_ij = fc2[(i, j)]
+            assert fc2_ij.shape == (3, 3), fc2_ij.shape
             f.write('{:-5d}{:5d}\n'.format(i + 1, j + 1))
             for row in fc2_ij:
                 f.write((3*'{:19.15f}'+'\n').format(*tuple(row)))
