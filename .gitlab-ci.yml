@@ -9,9 +9,6 @@ build_linux:
     - mkdir -p $INSTDIR
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     - python3 ./setup.py install --home=$PWD/opt
-    - ls -al
-    - pwd
-    - ls -al /root/.local/lib/
   artifacts:
     paths:
       - opt/
@@ -23,10 +20,9 @@ run_tests:
   tags:
     - linux
   script:
-    - export PYTHONPATH=$PWD/opt:$PYTHONPATH
-    - ls -al
+    - INSTDIR=$PWD/opt/lib/python
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     - pwd
-    - ls -al /root/.local/
     - cd tests
     - python3 __init__.py
 
