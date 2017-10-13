@@ -11,9 +11,8 @@ and analysis tools accessible in Python.
 several external libraries including the `atomic simulation
 environment (ASE) <https://wiki.fysik.dtu.dk/ase>`_ and `spglib
 <https://atztogo.github.io/spglib/>`_.  It can furthermore handle
-select data files from `lammps <http://lammps.sandia.gov/>`_, `phonopy
-<https://atztogo.github.io/phonopy/>`_/`phono3py
-<https://atztogo.github.io/phono3py/>`_, and `shengbte
+select data files from `phonopy <https://atztogo.github.io/phonopy/>`_,
+`phono3py <https://atztogo.github.io/phono3py/>`_, and `shengbte
 <http://www.shengbte.org/>`_.
 
 .. toctree::
