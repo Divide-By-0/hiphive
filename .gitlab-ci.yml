@@ -14,24 +14,12 @@ before_script:
   - pip3 install --upgrade setuptools
   - pip3 install --user ase
 
-build_linux:
-  stage: build
-  tags:
-    - linux
-  script:
-    - python3 ./setup.py install --prefix=./opt
-  artifacts:
-      paths:
-        - opt
-
 run_tests:
   stage: test
   tags:
     - linux
-  dependencies:
-    - build_linux
   script:
-    - export PYTHONPATH=$PWD/opt
+    - python3 ./setup.py install --user
     - cd tests
     - python3 __init__.py
 
@@ -39,8 +27,6 @@ run_pyflakes_pep8:
   stage: test
   tags:
     - linux
-  dependencies:
-    - build_linux
   script:
     - pyflakes3 `find . -name '*.py'`
     - pep8 `find . -name '*.py'`
