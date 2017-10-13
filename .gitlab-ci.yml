@@ -1,21 +1,37 @@
 image: ubuntu:latest
 
-python3_tests:
+before_script:
+  - apt-get update -qy
+  - apt-get install -qy python3-pip
+                        python3-numpy
+                        python3-scipy
+                        python3-h5py
+                        python3-sphinx
+                        pyflakes
+                        wget
+                        unzip
+  - python3 --version
+  - pip3 install --upgrade setuptools
+  - pip3 install --user ase
+
+build_linux:
   stage: build
   tags:
     - linux
   script:
-    - apt-get update -qy
-    - apt-get install -qy python3-pip
-      	      	      	  python3-numpy
-                          python3-scipy
-                          python3-h5py
-                          pyflakes
-    - pip3 install --upgrade setuptools
-    - pip3 install --user ase
-    - python3 setup.py install --user
-    - python3 --version
-    - cd $CI_PROJECT_DIR
+    - python3 ./setup.py install --prefix=./opt
+  artifacts:
+      paths:
+        - opt
+
+run_tests:
+  stage: test
+  tags:
+    - linux
+  dependencies:
+    - build_linux
+  script:
+    - export PYTHONPATH=$PWD/opt
     - cd tests
     - python3 __init__.py
 
@@ -24,18 +40,12 @@ pages:
   dependencies:
     - python3_tests
   script:
-    - apt-get update -qy
-    - apt-get install -qy python
-                          python-sphinx
-                          wget
-                          unzip
     - mkdir -p public/
     - cp doc/homepage/robots.txt public/
     - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
     - unzip master.zip
     - mv cayman-theme-master public/.test/
     - cp doc/homepage/index.html public/.test/index.html
-    - export PYTHONPATH=$PWD/opt/lib/python2.7/site-packages
     - sphinx-build doc/userguide/source/ public/.test/userguide/
   artifacts:
       paths:
