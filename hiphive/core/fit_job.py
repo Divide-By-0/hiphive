@@ -43,10 +43,6 @@ class HiPhive:
     def __init__(self, fcp, atoms_list=[]):
         self._fcp = fcp
 
-        self._structure_list = []
-        for atoms in atoms_list:
-            self.add_structure(atoms)
-
         self._M_list = []
         self._forces_list = []
 
@@ -56,6 +52,11 @@ class HiPhive:
         self._irreducible_parameters = np.zeros((
             self._hyper_vectors.shape[0],))
         self._parameters = np.zeros((self._hyper_vectors.shape[1],))
+
+        # Add atomic structures
+        self._structure_list = []
+        for atoms in atoms_list:
+            self.add_structure(atoms)
 
         # self._set_scale_vector()
 
@@ -98,7 +99,7 @@ class HiPhive:
             except:
                 raise Exception('Failed writing to file.')
 
-    def add_structure(self, atoms):
+    def add_structure(self, atoms, compute_fit_matrix=True):
         '''Add a structure to the training set.
 
         Parameters
@@ -118,8 +119,12 @@ class HiPhive:
                 return
             else:
                 atoms_copy.new_array('forces', atoms.get_forces())
-
         structure = FitStructure(atoms_copy)
+
+        if compute_fit_matrix:
+            M = self._compute_single_cluster_matrix(structure.atoms)
+            structure.set_fit_matrix(M)
+
         self._structure_list.append(structure)
 
     def update_fit_data(self):
@@ -242,8 +247,8 @@ class HiPhive:
         print('Fitting structures    {}'.format(fit_structures))
         print('Validation structures {}'.format(test_structures))
         print('Fitting with {}'.format(method))
-        print('Training   | MAE {:7.4} eV/Å'.format(info['train-MAE']))
-        print('Validation | MAE {:7.4} eV/Å'.format(info['test-MAE']))
+        print('Training   | MAE {:7.4} eV/A'.format(info['train-MAE']))
+        print('Validation | MAE {:7.4} eV/A'.format(info['test-MAE']))
         print('-------------Done--------------')
 
         if update_parameters:

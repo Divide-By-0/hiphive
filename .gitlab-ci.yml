@@ -1,0 +1,56 @@
+image: registry.gitlab.com/hiphive/hiphive:latest
+
+build_linux:
+  stage: build
+  tags:
+    - linux
+  script:
+    - INSTDIR=$PWD/opt/lib/python
+    - mkdir -p $INSTDIR
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    - python3 ./setup.py install --home=$PWD/opt
+  artifacts:
+    paths:
+      - opt/
+
+run_tests:
+  stage: test
+  dependencies:
+    - build_linux
+  tags:
+    - linux
+  script:
+    - INSTDIR=$PWD/opt/lib/python
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    - cd tests
+    - python3 __init__.py
+
+run_pyflakes_pep8:
+  stage: test
+  tags:
+    - linux
+  script:
+    - cd tests
+    - python3 check_pep8_pyflakes__.py
+  allow_failure: true
+
+pages:
+  stage: deploy
+  dependencies:
+    - build_linux
+    - run_tests
+  script:
+    - INSTDIR=$PWD/opt/lib/python
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    - mkdir -p public/
+    - cp doc/homepage/robots.txt public/
+    - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
+    - unzip master.zip
+    - mv cayman-theme-master public/.test/
+    - cp doc/homepage/index.html public/.test/index.html
+    - sphinx-build doc/userguide/source/ public/.test/userguide/
+  artifacts:
+    paths:
+      - public
+  only:
+    - master
