@@ -1,7 +1,7 @@
-image: hiphive
+image: erhart:hiphive
 
 build_linux:
-  stage: test
+  stage: build
   tags:
     - linux
   script:
@@ -12,6 +12,8 @@ build_linux:
 
 run_tests:
   stage: test
+  dependencies:
+    - build_linux
   tags:
     - linux
   script:
@@ -30,6 +32,7 @@ run_pyflakes_pep8:
 pages:
   stage: deploy
   dependencies:
+    - build_linux
     - run_tests
   script:
     - mkdir -p public/
