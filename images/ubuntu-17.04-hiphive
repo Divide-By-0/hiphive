@@ -17,6 +17,6 @@ RUN apt-get install -qy python3-pip \
 RUN pip3 install --upgrade pip
 RUN pip3 install --upgrade setuptools
 RUN pip3 install --user ase \
-                        spglib
+                        spglib \
                         scikit-learn \
                         sphinx-rtd-theme
