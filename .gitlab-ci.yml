@@ -6,7 +6,7 @@ build_linux:
     - linux
   script:
     - export PYTHONPATH=$PWD/opt:$PYTHONPATH
-    - python3 ./setup.py install --prefix=./opt
+    - python3 ./setup.py install --install-dir=./opt
     - ls -al
     - pwd
     - ls -al /root/.local/lib/
