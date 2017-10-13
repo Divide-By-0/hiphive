@@ -5,13 +5,13 @@ build_linux:
   tags:
     - linux
   script:
-    - python3 ./setup.py install --user
+    - python3 ./setup.py install --prefix=./opt
     - ls -al
     - pwd
-    - ls -al /root/.local/
+    - ls -al /root/.local/lib/
   artifacts:
     paths:
-      - /root/.local
+      - opt/
 
 run_tests:
   stage: test
@@ -20,6 +20,7 @@ run_tests:
   tags:
     - linux
   script:
+    - export PYTHONPATH=$PWD/opt:$PYTHONPATH
     - ls -al
     - pwd
     - ls -al /root/.local/
@@ -31,8 +32,8 @@ run_pyflakes_pep8:
   tags:
     - linux
   script:
-    - pyflakes3 `find . -name '*.py'`
-    - pep8 `find . -name '*.py'`
+    - cd tests
+    - python3 check_pep8_pyflakes__.py
   allow_failure: true
 
 pages:
