@@ -19,6 +19,8 @@ run_tests:
     - linux
   script:
     - ls -al
+    - pwd
+    - ls -al /root/.local/
     - cd tests
     - python3 __init__.py
 
