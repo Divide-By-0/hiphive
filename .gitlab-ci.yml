@@ -6,6 +6,7 @@ build_linux:
     - linux
   script:
     - python3 ./setup.py install --user
+    - ls -al
   artifacts:
     paths:
       - .local
@@ -17,6 +18,7 @@ run_tests:
   tags:
     - linux
   script:
+    - ls -al
     - cd tests
     - python3 __init__.py
 
