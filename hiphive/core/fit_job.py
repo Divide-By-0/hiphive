@@ -247,8 +247,8 @@ class HiPhive:
         print('Fitting structures    {}'.format(fit_structures))
         print('Validation structures {}'.format(test_structures))
         print('Fitting with {}'.format(method))
-        print('Training   | MAE {:7.4} eV/Å'.format(info['train-MAE']))
-        print('Validation | MAE {:7.4} eV/Å'.format(info['test-MAE']))
+        print('Training   | MAE {:7.4} eV/A'.format(info['train-MAE']))
+        print('Validation | MAE {:7.4} eV/A'.format(info['test-MAE']))
         print('-------------Done--------------')
 
         if update_parameters:
