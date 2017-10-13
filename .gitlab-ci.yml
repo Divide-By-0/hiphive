@@ -11,7 +11,7 @@ build_linux:
     - ls -al /root/.local/
   artifacts:
     paths:
-      - .local
+      - /root/.local
 
 run_tests:
   stage: test
