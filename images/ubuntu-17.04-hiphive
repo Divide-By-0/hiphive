@@ -1,0 +1,22 @@
+# Base image
+FROM ubuntu:17.04
+
+# Install required packages
+RUN apt-get update -qy
+RUN apt-get install -qy python3-pip \
+                        python3-h5py \
+                        python3-sphinx \
+                        python3-numpy \
+                        python3-scipy \
+                        pyflakes \
+                        pep8 \
+                        wget \
+                        unzip
+
+# Set up some Python3 packages via pip
+RUN pip3 install --upgrade pip
+RUN pip3 install --upgrade setuptools
+RUN pip3 install --user ase \
+                        spglib
+                        scikit-learn \
+                        sphinx-rtd-theme

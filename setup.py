@@ -5,23 +5,18 @@ import sys
 from setuptools import setup, find_packages
 
 
-if sys.version_info < (3, 0, 0, 'final', 0):
-    raise SystemExit('Python 3.0 or later is required!')
+if sys.version_info < (3, 5, 0, 'final', 0):
+    raise SystemExit('Python 3.5 or later is required!')
 
 with open('README.md') as fd:
     long_description = fd.read()
 
 with open('hiphive/__init__.py') as fd:
-    version = re.search("__version__ = '(.*)'", fd.read()).group(1)
-
-with open('hiphive/__init__.py') as fd:
-    maintainer = re.search("__maintainer__ = '(.*)'", fd.read()).group(1)
-
-with open('hiphive/__init__.py') as fd:
-    url = re.search("__url__ = '(.*)'", fd.read()).group(1)
-
-with open('hiphive/__init__.py') as fd:
-    description = re.search("__description__ = '(.*)'", fd.read()).group(1)
+    lines = '\n'.join(fd.readlines())
+version = re.search("__version__ = '(.*)'", lines).group(1)
+maintainer = re.search("__maintainer__ = '(.*)'", lines).group(1)
+url = re.search("__url__ = '(.*)'", lines).group(1)
+description = re.search("__description__ = '(.*)'", lines).group(1)
 
 name = 'hiphive'  # PyPI name
 
@@ -43,7 +38,6 @@ setup(name=name,
           'Operating System :: OS Independent',
           'Programming Language :: Python :: 3 :: Only',
           'Programming Language :: Python :: 3',
-          'Programming Language :: Python :: 3.4',
           'Programming Language :: Python :: 3.5',
           'Programming Language :: Python :: 3.6',
           'Programming Language :: Python :: 3.7',

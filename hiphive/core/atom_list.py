@@ -19,7 +19,7 @@ class AtomList:
             atom = atom[0]
         site = atom.site
         offset = atom.offset
-        representation = [site, *offset]
+        representation = [site] + offset
         self._atom_list.append(representation)
         if self._bi_dir is not None:
             self._atom_dict[tuple(representation)] = len(self) - 1
@@ -31,7 +31,7 @@ class AtomList:
             atom = atom[0]
         site = atom.site
         offset = atom.offset
-        representation = [site, *offset]
+        representation = [site] + offset
         if self._bi_dir:
             return tuple(representation) in self._atom_dict
         else:
@@ -47,7 +47,7 @@ class AtomList:
             atom = atom[0]
         site = atom.site
         offset = atom.offset
-        representation = [site, *offset]
+        representation = [site] + offset
         if self._bi_dir:
             try:
                 return self._atom_dict[tuple(representation)]
