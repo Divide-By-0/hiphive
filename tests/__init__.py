@@ -8,6 +8,7 @@ import os
 import unittest
 from glob import glob
 import subprocess
+import sys
 
 
 class ScriptTestCase(unittest.TestCase):
