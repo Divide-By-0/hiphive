@@ -3,7 +3,7 @@ image: ubuntu:latest
 python3_tests:
   stage: build
   tags:
-      - linux
+    - linux
   script:
     - apt-get update -qy
     - apt-get install -qy python3-pip
@@ -14,13 +14,7 @@ python3_tests:
     - pip3 install --upgrade setuptools
     - pip3 install --user ase
     - python3 setup.py install --user
-    # script path when installing with --user
-    #- export PATH=$HOME/.local/bin:$PATH
-    # Running from a temporary directory to avoid import errors
-    - mkdir -p /tmp/test/ && cd /tmp/test && echo $PWD
-    # Run tests
     - python3 --version
-    # pyflakes code check
     - cd $CI_PROJECT_DIR
     - cd tests
     - python3 __init__.py
@@ -30,6 +24,11 @@ pages:
   dependencies:
     - python3_tests
   script:
+    - apt-get update -qy
+    - apt-get install -qy python
+                          python-sphinx
+                          wget
+                          unzip
     - mkdir -p public/
     - cp doc/homepage/robots.txt public/
     - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
@@ -37,8 +36,7 @@ pages:
     - mv cayman-theme-master public/.test/
     - cp homepage/index.html public/.test/index.html
     - export PYTHONPATH=$PWD/opt/lib/python2.7/site-packages
-    - sphinx-apidoc -e -o doc/ dsf/
-    - sphinx-build doc/ public/.test/userguide
+    - sphinx-build doc/userguide/source/ public/.test/userguide/
   artifacts:
       paths:
         - public
