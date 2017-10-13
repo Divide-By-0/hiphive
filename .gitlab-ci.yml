@@ -1,4 +1,6 @@
-python_3_tests:
+image: ubuntu:latest
+
+python3_tests:
   stage: build
   tags:
       - linux
@@ -21,3 +23,23 @@ python_3_tests:
     - cd $CI_PROJECT_DIR
     - cd tests
     - python3 __init__.py
+
+pages:
+  stage: deploy
+  dependencies:
+    - build_linux
+  script:
+    - mkdir -p public/
+    - cp doc/homepage/robots.txt public/
+    - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
+    - unzip master.zip
+    - mv cayman-theme-master public/.test/
+    - cp homepage/index.html public/.test/index.html
+    - export PYTHONPATH=$PWD/opt/lib/python2.7/site-packages
+    - sphinx-apidoc -e -o doc/ dsf/
+    - sphinx-build doc/ public/.test/userguide
+  artifacts:
+      paths:
+        - public
+  only:
+    - master
