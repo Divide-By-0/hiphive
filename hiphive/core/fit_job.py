@@ -128,6 +128,17 @@ class HiPhive:
                 M = self._compute_single_cluster_matrix(structure.atoms)
                 structure.set_fit_matrix(M)
 
+    def get_orbit_data(self):
+        ''' Get useful data for each orbit
+
+        Returns
+        -------
+        list
+            a list of dictionaries, each of which represents one orbit and
+            contains compact information about the orbit
+        '''
+        return self._fcp.get_data()
+
     def get_fit_data(self, structures=None):
         '''Return fit data for all structures. The sampling matrices (`M`) and
         target forces for all structures are stacked into numpy arrays.
@@ -315,6 +326,16 @@ class HiPhive:
                     if len(cluster) == order:
                         fc_order[cluster] = fc
                 return fcdict_to_arrays(fc_order)[order]
+
+    def print_orbit_data(self):
+        ''' Print orbit data '''
+        orbit_data = self.get_orbit_data()
+        for orbit in sorted(orbit_data, key=lambda k: (k['order'], k['size'])):
+            print('  order: {}'.format(orbit['order']), end='')
+            print('  size: {:.3f}'.format(orbit['size']), end='')
+            print('  prototype: {:}'.format(orbit['prototype']), end='')
+            print('  fc_norm: {:}'.format(np.linalg.norm(orbit['fc'])), end='')
+            print('')
 
     def _set_scale_vector(self):
         '''Set up normalization vector used to normalize fit data.'''

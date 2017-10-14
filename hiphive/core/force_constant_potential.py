@@ -54,6 +54,26 @@ class ForceConstantPotential:
         self._build()
 
     def get_data(self):
+        '''Retrieve detailed information about the force constant potential.
+
+        Returns
+        -------
+        list
+            a list of dictionaries, each of which represents one orbit and
+            contains information concerning e.g.,
+
+            * the index of the orbit (`index`)
+            * the number of :term:`orientation families <orientation family>`
+              (`number of ofs`)
+            * the prototypical cluster (`prototype index`, `prototype`)
+            * the parameters (`parameters`)
+            * the order of the force constant (`order`)
+            * the geometric size of the cluster (`size`)
+
+        Todo
+        ----
+        Include atomic types in orbit
+        '''
         R_cart = []
         for R in self.rotation_matrices:
             R_cart.append(np.linalg.inv(
