@@ -6,22 +6,21 @@ import itertools as it
 
 def get_clusters(atoms, cutoffs, multiplicity=True,
                  use_geometrical_order=False):
-    '''
-    Generate a list of all clusters in the atoms object which includes the
+    '''Generate a list of all clusters in the atoms object which includes the
     center atoms with positions within the cell metric. The cutoff determines
-    up to what order and size the clusters should be generated.
+    up to which order and range clusters should be generated.
 
     Parameters
     ----------
     atoms : ASE Atoms object
         can be a general atoms object but must have pbc=False.
     cutoffs : dict
-        the key specifies the order while the value specifies the cutoff radius
+        the keys specify the order while the values specify the cutoff radii
     multiplicity : bool
         includes clusters where same atom appears more than once
     geometrical_order : bool
         specifies if the geometrical order should be used as cutoff_order,
-        otherwise the normal order of cluster is used
+        otherwise the normal order of the cluster is used
 
     Returns
     -------
@@ -31,7 +30,9 @@ def get_clusters(atoms, cutoffs, multiplicity=True,
 
     Todo
     ----
-    Check that docstring description is correct.
+    * Check description of `multiplicty`, seems fishy.
+    * The term "normal order" is not helpful.
+    * The code *must* be commented.
     '''
 
     print('Creating neighbor matrices...', flush=True)

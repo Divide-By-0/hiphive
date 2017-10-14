@@ -13,6 +13,13 @@ class ClusterList:
             self._cluster_dict = None
 
     def append(self, cluster):
+        '''Append a cluster.
+
+        Parameters
+        ----------
+        cluster : list of ints
+            cluster to be added
+        '''
         for i in cluster:
             assert isinstance(i, numbers.Integral)
         cluster = tuple(cluster)
@@ -33,6 +40,18 @@ class ClusterList:
         return len(self._cluster_list)
 
     def index(self, cluster):
+        '''Return index of given cluster.
+
+        Parameters
+        ----------
+        cluster : list of ints
+            cluster of interest
+
+        Returns
+        -------
+        int
+            index of given cluster
+        '''
         for i in cluster:
             assert isinstance(i, numbers.Integral)
         cluster = tuple(cluster)

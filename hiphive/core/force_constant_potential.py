@@ -103,8 +103,8 @@ class ForceConstantPotential:
 
         Todo
         ----
-        Document this method and describe (in the form of comments) in more
-        detail what it does.
+        * Describe what this method does in the docstring.
+        * The code *must* be commented.
         '''
         order = len(cluster)
         argsort = np.argsort(cluster).tolist()
@@ -149,6 +149,11 @@ class ForceConstantPotential:
             return np.zeros((3,) * order)
 
     def _build(self):
+        '''Todo
+        ----
+        * Describe what this method does (docstring).
+        * The code *must* be commented.
+        '''
 
         print('Populating permutation list...', flush=True)
         for order in self.cutoffs.keys():
@@ -240,14 +245,19 @@ class ForceConstantPotential:
         self.orbits = reduced_orbits
 
     def get_sum_rule_constraint_matrices(self):
-        '''Return the constraint matrices needed for imposing the (acoustic)
-        sum rule.
+        '''Return the constraint matrices needed for imposing the
+        (acoustic=translational) sum rule.
 
         Returns
         -------
         dict
             dictionary of constraint matrices, where the key is the order of
             the respective force constants objects
+
+        Todo
+        ----
+        * Clean up the code.
+        * The code *must* be commented.
         '''
         print('Precomputing eigentensors...', flush=True)
         R_cart = []

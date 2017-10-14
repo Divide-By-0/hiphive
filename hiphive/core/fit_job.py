@@ -33,11 +33,7 @@ class HiPhive:
     Todo
     -----
     * Fix normalization vector and apply it correctly to fit matrices
-    * Allow user to specify whether parameters or irreducible_parameters should
-      be used
     * Allow user to specify normalization length
-    * Consider getters/setters for parameters
-    * Add user friendly functionality
     '''
 
     def __init__(self, fcp, atoms_list=[]):
@@ -57,8 +53,6 @@ class HiPhive:
         self._structure_list = []
         for atoms in atoms_list:
             self.add_structure(atoms)
-
-        # self._set_scale_vector()
 
     @staticmethod
     def load_from_file(f):
@@ -190,10 +184,6 @@ class HiPhive:
         -------
         dict
             info dictionary with all fit info
-
-        Todo
-        ----
-        Do we really want the update_parameters? should always be True
         '''
 
         info = {}
@@ -287,10 +277,6 @@ class HiPhive:
         -------
         numpy array
             current set of parameters
-
-        Todo
-        ----
-        Evaluate if this really is needed?
         '''
         return self._parameters.copy()
 
@@ -376,7 +362,7 @@ class FitStructure:
     atoms : ASE Atoms object
         supercell structure
     fit_matrix : numpy array
-        fit matrix; numpy array with shape[0] = 3 * len(atoms)
+        fit matrix; numpy array with `shape[0] = 3 * len(atoms)`
     '''
     def __init__(self, atoms, fit_matrix=None):
         self._fit_ready = False
@@ -415,8 +401,8 @@ class FitStructure:
         Parameters
         ----------
         fit_matrix : numpy array
-            fit matrix for this structure; numpy array with shape[0] = 3 *
-            len(atoms)
+            fit matrix for this structure; numpy array with `shape[0] = 3 *
+            len(atoms)`
         '''
         if fit_matrix is not None:
             if fit_matrix.shape[0] == len(self._atoms) * 3:
@@ -433,7 +419,7 @@ def get_hyper_vectors(constraint_matrices):
     '''
     Todo
     ----
-    Write a docstring.
+    Add docstring.
     '''
     hvs = {}
     for order, M in constraint_matrices.items():

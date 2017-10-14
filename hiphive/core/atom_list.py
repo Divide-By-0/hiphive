@@ -13,6 +13,13 @@ class AtomList:
             self._atom_dict = None
 
     def append(self, *atom):
+        '''Append an atom.
+
+        Parameters
+        ----------
+        atom : HiPhive Atom object
+            atom to be added
+        '''
         if type(atom[0]) is not Atom:
             atom = Atom(*atom)
         else:
@@ -41,6 +48,18 @@ class AtomList:
         return len(self._atom_list)
 
     def index(self, atom):
+        '''Return index of given atom.
+
+        Parameters
+        ----------
+        atom : HiPhive Atom object
+            atom of interest
+
+        Returns
+        -------
+        int
+            index of given atom
+        '''
         if type(atom[0]) is not Atom:
             atom = Atom(*atom)
         else:

@@ -1,4 +1,9 @@
 class OrientationFamily:
+    '''A container for storing information for a "family of orientations".
+    Todo
+    ----
+    Explain the term "orientation family".
+    '''
     def __init__(self, symmetry_index):
         self.symmetry_index = symmetry_index
         self.cluster_indices = []

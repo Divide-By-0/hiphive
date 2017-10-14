@@ -8,8 +8,7 @@ import numpy as np
 
 def get_orbits(cluster_list, atom_list, rotation_matrices,
                translation_vectors, permutations, prim):
-    '''
-    Generate a list of the orbits for the clusters in a supercell
+    '''Generate a list of the orbits for the clusters in a supercell
     configuration.
 
     This method requires as input a list of the clusters in a supercell
@@ -22,21 +21,16 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
     ----------
     cluster_list : ClusterList object
         a list of clusters
-
-    atom_list : AtomList
+    atom_list : AtomList object
         a list of atoms in a supercell
-
     rotation_matrices : list of 3x3 numpy arrays
-        rotational symmetry to be imposed (e.g., from spglib)
-
+        rotational symmetries to be imposed (e.g., from spglib)
     translation_vectors : list of 3-dimensional numpy arrays
-        translational symmetry to be imposed (e.g., from spglib)
-
+        translational symmetries to be imposed (e.g., from spglib)
     permutations : list
         permutations
-
-    prim : hiphive Atoms object
-        primitive atomic configuration
+    prim : HiPhive Atoms object
+        primitive structure
 
     Returns
     -------
@@ -45,7 +39,8 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
 
     Todo
     ----
-    Check that docstring description is correct and extend descriptions.
+    * Extend description of parameters, specifically for `permutations`.
+    * The code *must* be commented.
     '''
     orbits = []
     ghosts = AtomList()

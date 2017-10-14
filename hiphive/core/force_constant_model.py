@@ -120,13 +120,12 @@ class ForceConstantModel:
                 i += 1
 
     def _populate_orbits(self):
-        '''
+        '''Map the orbits from the underlying force constant potential onto the
+        supercell structure associated with this force constant model.
+
         Todo
         ----
-        As discussed, the term "brush" is at least questionable for the task
-        that is being carried out here. It could be renamed to e.g.,
-        `_populate` or `_fill` or `_expand` or `_expand_fcp_to_structure` or
-        similar. Also the method *must be documented/commented*.
+        This function *must* be commented.
         '''
         atom_lookup = {}
 
@@ -187,7 +186,7 @@ class ForceConstantModel:
         Todo
         ----
         Describe purpose and comment code. Since this is an internal method it
-        need not have a docstring.
+        need not have a docstring but it *must* be documented.
         '''
         for orbit in self.orbits:
             order = orbit.order
@@ -214,10 +213,6 @@ class ForceConstantModel:
         dict
             the complete set of force constants; the key is a tuple of the atom
             indices comprising a cluster
-
-        Todo
-        ----
-        Rename the method to `get_forceconstants`.
         '''
 
         R_cart = []

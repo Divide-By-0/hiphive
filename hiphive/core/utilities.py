@@ -5,8 +5,9 @@ from itertools import permutations, product
 
 
 def get_wrapped_displacements(positions, ideal_positions, cell):
-    ''' Computes smallest possible displacements from positions and
-    ideal_positions given cell. Uses find_mic from ASE, assumes pbc=[1,1,1].
+    '''Compute smallest possible displacements from positions and
+    ideal_positions given cell. Uses `find_mic` from ASE, assumes
+    `pbc=[True, True, True]`.
 
     Parameters
     ----------
@@ -105,7 +106,7 @@ def symbolize_fc(fc, tol=1e-10):
 
 
 def get_permuted_fcs(cluster, fc):
-    ''' Generates all permutations of cluster and their force constant given a
+    '''Generate all permutations of cluster and their force constant given a
     single cluster and its force constant.
 
     Parameters
