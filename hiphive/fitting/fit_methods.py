@@ -16,7 +16,7 @@ except:
           ' several optimizers will fail')
 
 
-def fit_L2(X, y):
+def fit_least_squares(X, y):
     '''Return the least-squares solution `a` to the linear problem `Xa=y`.
 
     This function is a wrapper to the `linalg.lstsq` function in numpy.

@@ -6,7 +6,7 @@ from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
 
 from hiphive.core.utilities import fcdict_to_arrays
-from hiphive.fitting.fit_methods import (fit_L2, fit_lasso,
+from hiphive.fitting.fit_methods import (fit_least_squares, fit_lasso,
                                          fit_bayesian_ridge, fit_ardr)
 from hiphive.fitting.tools import compute_errors
 
@@ -223,7 +223,7 @@ class HiPhive:
 
         # perform fit
         if method == 'least-squares':
-            irr_params = fit_L2(M_train, f_train)
+            irr_params = fit_least_squares(M_train, f_train)
         elif method == 'brr':
             irr_params = fit_bayesian_ridge(M_train, f_train)
         elif method == 'lasso':
