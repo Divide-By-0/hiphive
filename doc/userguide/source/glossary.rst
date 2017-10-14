@@ -73,9 +73,13 @@ Crystal symmetry and clusters
    Cluster
         A cluster is defined as a set of points on a lattice.
 
-   Cutoff radii
-        Cutoff radii define the longest allowed distance between two atoms in
-        a cluster for each order.
+   Cluster size
+        The size of a cluster (commonly refered to as the cluster radii) is
+        defined as the average distance to the geometrical center of the cluster.
+
+   Cutoff
+        Cutoff define the longest allowed distance between two atoms in a
+        cluster for each order.
 
    Orbit
         An orbit is defined as a group of symmetry equivalent clusters
