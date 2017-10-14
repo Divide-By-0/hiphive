@@ -17,7 +17,7 @@ select data files from `phonopy <https://atztogo.github.io/phonopy/>`_,
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents:
+   :caption: Contents
 
    overview
    background
