@@ -24,7 +24,7 @@ run_tests:
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     - cd tests
-    - coverage run --source ../hiphive __init__.py
+    - coverage run __init__.py
     - coverage report -m
     - coverage html
   coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
