@@ -2,7 +2,7 @@ HiPhive
 =======
 
 [![Build status](https://gitlab.com/hiphive/hiphive/badges/master/build.svg)](https://gitlab.com/hiphive/hiphive/commits/master)
-[![Overall test coverage](https://gitlab.com/hiphive/hiphive/badges/master/coverage.svg)](https://gitlab.com/hiphive/hiphive/pipelines)
+[![Overall test coverage](https://gitlab.com/hiphive/hiphive/badges/master/coverage.svg)](https://hiphive.gitlab.io/hiphive/.test/coverage)
 
 **HiPhive** is a tool for efficiently extracting high order force constants
 from atomistic simulations, most commonly density functional theory
