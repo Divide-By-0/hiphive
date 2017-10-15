@@ -328,7 +328,8 @@ class HiPhive:
                 return fcdict_to_arrays(fc_order)[order]
 
     def print_orbit_data(self):
-        ''' Print orbit data '''
+        '''Print basic information concerning the orbits of the force constant
+        potential.'''
         orbit_data = self.get_orbit_data()
         for orbit in sorted(orbit_data, key=lambda k: (k['order'], k['size'])):
             print('  order: {}'.format(orbit['order']), end='')
