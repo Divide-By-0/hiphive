@@ -11,7 +11,7 @@ High-level user interface
 
 This section summarizes the functions and classes that constitute the high-level user interface (HLI) of :program:`HiPhive`. This includes functionality for handling
 
-* fit jobs (:class:`HiPhive <hiphive.HiPhive>`),
+* :term:`fit jobs <fit job>` (:class:`HiPhive <hiphive.HiPhive>`),
 
 * :term:`force constant potentials <force constant potential>`
   (:class:`ForceConstantPotential <hiphive.ForceConstantPotential>`), and

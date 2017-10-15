@@ -25,6 +25,5 @@ are generated in following "preamble" section, which does not involve
    role_of_training_set
    fcp_advanced
    fit_methods
-   convergence_testing
    restart_feature
    molecular_dynamics
