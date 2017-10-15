@@ -79,6 +79,6 @@ Source code
     .. container:: header
 
        The complete source code is available in
-       `tutorial/prepare_reference_data.py`.
+       `tutorial/prepare_reference_data.py`
 
     .. literalinclude:: ../../../../tutorial/prepare_reference_data.py

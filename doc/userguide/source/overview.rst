@@ -38,11 +38,11 @@ compute the forces on the atoms solely based on their displacements. Tools such
 as `phonopy <https://atztogo.github.io/phonopy/>`_ [TogTan15]_ exist for
 obtaining and analyzing the second order force constants, whereas third order
 FCMs can be extracted using e.g., `phono3py
-<https://atztogo.github.io/phono3py/>`_ [TogChaTan15]_ or `shengbte
+<https://atztogo.github.io/phono3py/>`_ [TogChaTan15]_ or `shengBTE
 <http://www.shengbte.org/>`_ [LiCarKat14]_. There are even codes such as
 `alamode <http://alamode.readthedocs.io/en/latest/intro.html>`_ [TadGohTsu14]_
 that enable one to obtain the fourth order FCMs. While `phonopy
-<https://atztogo.github.io/phonopy/>`_ and `shengbte
+<https://atztogo.github.io/phonopy/>`_ and `shengBTE
 <http://www.shengbte.org/>`_ employ finite displacement schemes to construct
 FCMs and typically carry out a systematic enumeration of the possible
 displacements up to a certain cutoff, `alamode
@@ -61,7 +61,7 @@ The :program:`HiPhive` approach
 :program:`HiPhive` enables one to efficiently obtain high order FCMs (e.g.,
 fourth or sixth order) including large and low-symmetry systems. It employs a
 supercell approach similar to `phonopy <https://atztogo.github.io/phonopy/>`_,
-`shengbte <http://www.shengbte.org/>`_, or `alamode
+`shengBTE <http://www.shengbte.org/>`_, or `alamode
 <http://alamode.readthedocs.io/en/latest/intro.html>`_ but does not rely on a
 specific type of input configuration (i.e. enumerated displacements or
 configurations from MD simulations). Rather it employs advanced optimization

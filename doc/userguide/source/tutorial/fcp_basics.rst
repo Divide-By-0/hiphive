@@ -113,6 +113,6 @@ Source code
 
     .. container:: header
 
-       The complete source code is available in `tutorial/fcp_basics.py`.
+       The complete source code is available in `tutorial/fcp_basics.py`
 
     .. literalinclude:: ../../../../tutorial/fcp_basics.py

@@ -3,42 +3,39 @@
 .. index::
    single: Tutorial; Advanced FCP construction
 
-.. _linear_problem:
-
 Advanced FCP construction
 =========================
+
+Getting started
+---------------
 
 This tutorial provides a more detailed view of the training process and
 illustrates how to use different optimization techniques to train the
 parameters of a :term:`force constant potential`.
 
-The first part of the script is very similar to the previous examples.
+.. literalinclude:: ../../../../tutorial/fcp_advanced.py
+   :end-before: # End preparations
 
-.. container:: toggle
-
-    .. container:: header
-
-       Code for preparations and setup
-
-    .. literalinclude:: ../../../../tutorial/fcp_advanced.py
-       :end-before: # End preparations
-
-We continue by creating a :class:`ForceConstantPotential
-<hiphive.ForceConstantPotential>` object for Al including second-order terms up
-to 6.0 Å that is subsequently used to initialize a :class:`HiPhive
-<hiphive.HiPhive>` object. We then add the first training structure (single
-displacement, "`phonopy` style") from the input database and, as in the
-previous examples, call the :func:`update_fit_data
-<hiphive.HiPhive.update_fit_data>` function to set up the training process.
-While in the previous sections we used the :func:`train
-<hiphive.HiPhive.train>` function to obtain optimized FCP parameters, this time
-we rather call the :func:`get_fit_data <hiphive.HiPhive.get_fit_data>` method
-to explicitly retrieve both the fit matrix (`M`) and the corresponding vector
-of target forces (`f`).
+Following the usual initialization, we start by creating a
+:class:`ForceConstantPotential <hiphive.ForceConstantPotential>` object for Al
+including second-order terms up to 6.0 Å as well as third and fourth-order
+terms up 4.1 Å. The FCP object is subsequently used to initialize a
+:class:`HiPhive <hiphive.HiPhive>` object. We then add the first rattled
+training structure from the input database.
 
 .. literalinclude:: ../../../../tutorial/fcp_advanced.py
-   :start-after: # Start training
-   :end-before: # End training
+   :start-after: # Start basic training
+   :end-before: # Separator basic training
+
+First, we will use *all* the data to train a FCP. To this end, we call the
+:func:`update_fit_data <hiphive.HiPhive.update_fit_data>` function to set up
+the training process.
+
+.. _fit_matrix:
+.. _linear_problem:
+
+The fit matrix
+--------------
 
 The tasks carried out by the :func:`update_fit_data
 <hiphive.HiPhive.update_fit_data>` function are usually the computationally
@@ -58,43 +55,91 @@ i.e.
 
 where :math:`\boldsymbol{f}^{(k)}` is the vector composed of the force
 components for structure :math:`k` and :math:`\boldsymbol{a}` is the vector of
-the irreducible parameters. Finding optimal parameters is thus equivalent to
-solving a linear problem. The :func:`get_fit_data
-<hiphive.HiPhive.get_fit_data>` function simply returns the fit matrices
-:math:`\boldsymbol{M}^{(k)}` for all structures included in the fit job
-vertically stacked on top of each other to obtain a "super" fit matrix
-:math:`\boldsymbol{M}` as well as the associated "super" force vector
+the irreducible parameters. Finding a set of optimal parameters is thus
+equivalent to solving a linear problem.
+
+The fit matrices :math:`\boldsymbol{M}^{(k)}` for all structures included in
+the fit job can be retrieved using the :func:`get_fit_data
+<hiphive.HiPhive.get_fit_data>` function. It returns the fit matrices for all
+structures vertically stacked on top of each other to obtain a "super" fit
+matrix :math:`\boldsymbol{M}` as well as the associated "super" force vector
 :math:`\boldsymbol{f}`.
 
-.. todo::
+Least squares optimization
+--------------------------
 
-   A schematic figure here would be ideal that shows the matrix vector
-   multiplication by rectangles.
+The most common approach to solving the linear problem described above is to
+use the least-squares optimization approach, i.e. one solves
 
-Once the (super) fit matrix :math:`\boldsymbol{M}` is available we can resort
-to a number of different algorithms to optimize the FCP parameters. Here we
-employ the least square minimization function from NumPy. Many other
-optimization algorithms can be accessed by directly interfacing with `scitkit-
-learn <http://scikit-learn.org/>`_ or `TensorFlow
-<https://www.tensorflow.org/>`_. For convenience several common methods from
-scikit-learn have been made accessible via simplified interfaces, including
-Bayesian ridge regression (:func:`fit_bayesian_ridge
-<fit_methods.fit_bayesian_ridge>`), :term:`LASSO` (:func:`fit_lasso
-<fit_methods.fit_lasso>`), and automatic relevance determination regression
-(ARDR; :func:`fit_ardr <fit_methods.fit_ardr>`).
+.. math::
 
-To analyze the thus obtained parameters, we need to write the parameters back
-to the :class:`HiPhive <hiphive.HiPhive>` object using the
-:func:`set_irreducible_parameters <hiphive.HiPhive.set_irreducible_parameters>`
-function. Afterwards we can for example print information concerning the orbits
-along with their associated parameters to stdout or carry out other analysis
-tasks.
+   \boldsymbol{a}_\text{opt}
+   = \arg\!\min_{\boldsymbol{a}} \left\{
+   ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||_2
+   \right\},
 
-Using the approach described above one can also interface :program:`HiPhive`
-with optimization techniques available via external libraries. As indicated
-above, simplified interfaces to several such methods are already included in
-:program:`HiPhive` and will be illustrated in the :ref:`following section
-<tutorial_fit_methods>`.
+which is the default behavior for the :func:`train <hiphive.HiPhive.train>`
+function.
+
+If one requires a finer level of control, one can retrieve the :math:`M` fit
+matrix via the :func:`get_fit_data <hiphive.HiPhive.get_fit_data>` function and
+use optimization methods provided by external libraries such as `scipy
+<https://www.scipy.org/>`_, `scitkit-learn <http://scikit-learn.org/>`_, or
+`TensorFlow <https://www.tensorflow.org/>`_. For convenience several common
+methods from `scitkit-learn <http://scikit-learn.org/>`_ have been made
+accessible via simplified interfaces, including Bayesian ridge regression
+(:func:`fit_bayesian_ridge <fit_methods.fit_bayesian_ridge>`), :term:`LASSO`
+(:func:`fit_lasso <fit_methods.fit_lasso>`), and automatic relevance
+determination regression (ARDR; :func:`fit_ardr <fit_methods.fit_ardr>`).
+Here, we employ the :func:`fit_least_squares
+<fit_methods.fit_least_squares>` function to carry out a least-squares
+optimization one can employ
+
+.. literalinclude:: ../../../../tutorial/fcp_advanced.py
+   :start-after: # Separator basic training
+   :end-before: # End basic training
+
+Here, we first carry out the training via :func:`fit_least_squares
+<fit_methods.fit_least_squares>`. Afterwards, the optimal set of
+parameters has to be copied back in the fit job via
+:func:`set_irreducible_parameters
+<hiphive.HiPhive.set_irreducible_parameters>`.
+
+Convergence study
+-----------------
+
+So far nothing has been gained (except for a few extra lines of code) compared
+to the previous example. Having explicit access to the :math:`\boldsymbol{M}`
+matrix, however, provides much more control over the training process as will
+be demonstrated now.
+
+Instead of using all available for training at once, we will now consider the
+convergence of the prediction error with the size of the training set. To this
+end, we first add another rattled structure to the fit job, which will be used
+for validation. A randomly chosen subset of :math:`n_t` rows from the fit
+matrix of the first (training) structure will be employed to train the FCP,
+which is subsequently used to predict the forces for the second (validation)
+structure. The :math:`l_2`-norm of the difference between prediction and target
+forces (equivalent to the root mean square error, RMSE) for the validation
+structures serves as a measure for the level of convergence. This procedure is
+repeated repeated ten times for a range of values for :math:`n_t`.
+
+.. literalinclude:: ../../../../tutorial/fcp_advanced.py
+   :start-after: # Start convergence study
+   :end-before: # End convergence study
+
+The error decreases monotonically with :math:`n_t` up to about 130, which is
+comparable to the number of parameters in the fit (119) and thus coincides with
+the transition from an underdetermined to an overdetermined problem. After
+passing through an intermediate maximum the error then drops to about 16 meV/A.
+This behavior is common for least-squares in the present application. In the
+next section of this tutorial it will be compared to more advanced optimization
+strategies, which avoid for example the intermediate maximum in the RMSE.
+
+.. figure:: ../_static/fcp_advanced.svg
+
+  Convergence of root mean square error (RMSE) over the validation set as a
+  function of training set size.
 
 
 Source code
@@ -104,6 +149,6 @@ Source code
 
     .. container:: header
 
-       The complete source code is available in `tutorial/fcp_advanced.py`.
+       The complete source code is available in `tutorial/fcp_advanced.py`
 
     .. literalinclude:: ../../../../tutorial/fcp_advanced.py

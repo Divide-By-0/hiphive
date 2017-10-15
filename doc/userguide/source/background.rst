@@ -69,25 +69,24 @@ to higher order differences, the number of calculations needed quickly explodes
 even if the crystal symmetry and intrinsic symmetries of the force constant
 tensors are taken into account.
 
-.. todo::
+.. figure:: _static/background.svg
 
-    Ideally we should include a figure here that shows for one or two cases the
-    increase in the number of terms with order.
+  Number of irreducible parameters as a function of cutoff radius for FCC Al.
 
-To circumvent this problem :program:`HiPhive` takes a slightly different approach.
-Instead of *systematically* computing all terms (equivalent to an enumeration
-of the terms) it treats the elements of the force constant tensors as fit
-parameters and uses machine learning algorithms to obtain sparse solutions.
-This is in the spirit of the :term:`compressive sensing` approach [CanWak08]_
-previously advocated for lattice dynamics [AndSanAsp12]_, [ZhoNieXia14]_,
-[SanAndAsp15]_. The present approach is, however, not restricted to a specific
-optimization strategy. Rather :program:`HiPhive` can be interfaced with various
-optimization packages available as Python libraries, including but not limited
-to `scipy <https://www.scipy.org/>`_,
-`scitkit-learn <http://scikit-learn.org/>`_, or
-`TensorFlow <https://www.tensorflow.org/>`_. This includes
-for example :term:`kernel ridge regression`, :term:`compressive sensing`, or
-conventional :math:`\ell_2`-norm based local minimization techniques.
+To circumvent this problem :program:`HiPhive` takes a slightly different
+approach. Instead of *systematically* computing all terms (equivalent to an
+enumeration of the terms) it treats the elements of the force constant tensors
+as fit parameters and uses machine learning algorithms to obtain sparse
+solutions. This is in the spirit of the :term:`compressive sensing` approach
+[CanWak08]_ previously advocated for lattice dynamics [AndSanAsp12]_,
+[ZhoNieXia14]_, [SanAndAsp15]_. The present approach is, however, not
+restricted to a specific optimization strategy. Rather :program:`HiPhive` can
+be interfaced with various optimization packages available as Python libraries,
+including but not limited to `scipy <https://www.scipy.org/>`_, `scitkit-learn
+<http://scikit-learn.org/>`_, or `TensorFlow <https://www.tensorflow.org/>`_.
+This includes for example :term:`kernel ridge regression`, :term:`compressive
+sensing`, or conventional :math:`\ell_2`-norm based local minimization
+techniques.
 
 :program:`HiPhive` exploits crystal symmetries (via `spglib
 <https://atztogo.github.io/spglib/>`_) to minimize the number of independent
@@ -96,11 +95,17 @@ it is currently not fully optimized). The implementation focuses on the
 handling of the force constants and provides interfaces to other codes and
 libraries to carry out further analysis, including but not limited to
 
-* the `atomic simulation environment <https://wiki.fysik.dtu.dk/ase/index.html>`_ (e.g., for molecular dynamics simulations)
-* `dynasor <https://dynasor.gitlab.io/dynasor/.test/userguide>`_ (e.g., for obtaining temperature dependent phonon frequencies and life times)
-* `phonopy <https://atztogo.github.io/phonopy/>`_ (for analyzing harmonic phonons properties)
-* `phono3py <https://atztogo.github.io/phono3py/>`_ (for phonon lifetimes in the perturbative limit and Boltzmann transport theory)
-* `shengBTE <http://www.shengbte.org/>`_ (for phonon lifetimes in the perturbative limit and Boltzmann transport theory)
+* the
+  `atomic simulation environment <https://wiki.fysik.dtu.dk/ase/index.html>`_
+  (e.g., for molecular dynamics simulations)
+* `dynasor <https://dynasor.gitlab.io/dynasor/.test/userguide>`_ (e.g., for
+  obtaining temperature dependent phonon frequencies and life times)
+* `phonopy <https://atztogo.github.io/phonopy/>`_ (for analyzing harmonic
+  phonons properties)
+* `phono3py <https://atztogo.github.io/phono3py/>`_ (for phonon lifetimes in
+  the perturbative limit and Boltzmann transport theory)
+* `shengBTE <http://www.shengbte.org/>`_ (for phonon lifetimes in the
+  perturbative limit and Boltzmann transport theory)
 
 
 Key concepts
@@ -143,6 +148,15 @@ supercell. Accordingly, it is for example suitable for running molecular
 dynamics (MD) simulations via the :class:`ASE calculator
 <ase_calculator.ASECalculator>`.
 
+Fit job
+-------
+
+A fit job serves as a container that collects the elements needed for training
+a force constant potential. It comprises a set of structures and handles the
+calculation of their :ref:`fit matrices <fit_matrix>`. Furthermore, it provides
+a number of functions for that simplify training and analysis of the force
+constant potential.
+
 
 Workflow
 ========
@@ -162,7 +176,7 @@ At this point one take different avenues including for example
   <hiphive.ForceConstantModel>` object and running an MD simulation or
 * writing the force constant matrices to file and using other tools such as
   `phonopy <https://atztogo.github.io/phonopy/>`_, `phono3py
-  <https://atztogo.github.io/phono3py/>`_ or `shengbte
+  <https://atztogo.github.io/phono3py/>`_ or `shengBTE
   <http://www.shengbte.org/>`_ for further analysis.
 
 The workflow is illustrated in detail including code snippets in the

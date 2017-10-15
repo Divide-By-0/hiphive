@@ -6,7 +6,7 @@ from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
 
 from hiphive.core.utilities import fcdict_to_arrays
-from hiphive.fitting.fit_methods import (fit_L2, fit_lasso,
+from hiphive.fitting.fit_methods import (fit_least_squares, fit_lasso,
                                          fit_bayesian_ridge, fit_ardr)
 from hiphive.fitting.tools import compute_errors
 
@@ -223,7 +223,7 @@ class HiPhive:
 
         # perform fit
         if method == 'least-squares':
-            irr_params = fit_L2(M_train, f_train)
+            irr_params = fit_least_squares(M_train, f_train)
         elif method == 'brr':
             irr_params = fit_bayesian_ridge(M_train, f_train)
         elif method == 'lasso':
@@ -329,7 +329,8 @@ class HiPhive:
                 return fcdict_to_arrays(fc_order)[order]
 
     def print_orbit_data(self):
-        ''' Print orbit data '''
+        '''Print basic information concerning the orbits of the force constant
+        potential.'''
         orbit_data = self.get_orbit_data()
         for orbit in sorted(orbit_data, key=lambda k: (k['order'], k['size'])):
             print('  order: {}'.format(orbit['order']), end='')

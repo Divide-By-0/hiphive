@@ -7,7 +7,7 @@ Consider what we actually want here, some functions are fairly basic and maybe
 unncessary.
 '''
 import numpy as np
-from hiphive.fitting.fit_methods import fit_L2
+from hiphive.fitting.fit_methods import fit_least_squares
 
 
 def serial_linear_model_fit(M2, M3, f2, f3, split):
@@ -22,10 +22,10 @@ def serial_linear_model_fit(M2, M3, f2, f3, split):
     Unclear what á user would actually like to input into this function
     '''
     assert M2.shape[1] == M3.shape[1]
-    a2 = fit_L2(M2[:, :split], f2)
+    a2 = fit_least_squares(M2[:, :split], f2)
 
     f3_diff = f3 - np.dot(M3[:, :split], a2)
-    a3 = fit_L2(M3[:, split:], f3_diff)
+    a3 = fit_least_squares(M3[:, split:], f3_diff)
 
     a = np.hstack((a2, a3))
     return a

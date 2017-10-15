@@ -101,6 +101,6 @@ Source code
 
     .. container:: header
 
-       The complete source code is available in `tutorial/training_set.py`.
+       The complete source code is available in `tutorial/training_set.py`
 
     .. literalinclude:: ../../../../tutorial/training_set.py
