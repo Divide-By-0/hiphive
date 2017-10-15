@@ -2,7 +2,8 @@ from hiphive.core.atom_list import AtomList
 from hiphive.core.atoms import Atom, atom_to_spos, spos_to_atom
 from hiphive.core.orbit import Orbit
 from hiphive.core.orientation_family import OrientationFamily
-from hiphive.core.utilities import get_geometrical_radius
+from hiphive.core.utilities import (get_geometrical_radius,
+                                    get_maximum_distance)
 import numpy as np
 
 
@@ -34,8 +35,8 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
 
     Returns
     -------
-    list
-        the orbits associated with the input clusters
+    list of dictionaries
+        orbits associated with the list of input clusters
 
     Todo
     ----
@@ -80,6 +81,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
         new_orbit.max_distance = max([np.linalg.norm(pi-pj) for pi in positions
                                      for pj in positions])
         new_orbit.size = get_geometrical_radius(positions)
+        new_orbit.maximum_distance = get_maximum_distance(positions)
         new_orbit.order = len(cluster)
 
         for sym_index in range(len(rotation_matrices)):

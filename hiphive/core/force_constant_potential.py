@@ -94,6 +94,7 @@ class ForceConstantPotential:
             d['parameters'] = orbit.parameters
             d['order'] = order
             d['size'] = orbit.size
+            d['maximum distance'] = orbit.maximum_distance
             d['geometrical order'] = len(set(d['prototype']))
             d['eigentensors'] = []
             fc = np.zeros((3,) * order)
