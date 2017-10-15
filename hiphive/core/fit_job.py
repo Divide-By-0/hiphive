@@ -39,15 +39,15 @@ class HiPhive:
     def __init__(self, fcp, atoms_list=[]):
         self._fcp = fcp
 
-        self._M_list = []
-        self._forces_list = []
-
         # setup irreducible parameters
         constraint_matrices = fcp.get_sum_rule_constraint_matrices()
         self._hyper_vectors = get_hyper_vectors(constraint_matrices)
         self._irreducible_parameters = np.zeros((
             self._hyper_vectors.shape[0],))
         self._parameters = np.zeros((self._hyper_vectors.shape[1],))
+
+        # Setup normalization
+        self._set_scale_vector()
 
         # Add atomic structures
         self._structure_list = []
@@ -267,7 +267,8 @@ class HiPhive:
         '''
         assert irreducible_parameters.shape == \
             self._irreducible_parameters.shape
-        self._irreducible_parameters = irreducible_parameters
+        self._irreducible_parameters = np.multiply(irreducible_parameters,
+                                                   self._scale_vector)
         self._parameters = np.dot(self._irreducible_parameters,
                                   self._hyper_vectors)
 
@@ -343,9 +344,9 @@ class HiPhive:
         data = self._fcp.get_data()
         for hv in self._hyper_vectors:
             non_zeros = np.nonzero(hv)
-            i = non_zeros[0]
+            i = non_zeros[0][0]
             for orb in data:
-                if i in orb['parameter_indices']:
+                if i in orb['parameter indices']:
                     irreducible_parameter_orders.append(orb['order'])
                     break
 
@@ -354,7 +355,7 @@ class HiPhive:
             scale_vector.extend([1.0/length_scale**(order-1)])
 
         self._irreducible_parameter_orders = irreducible_parameter_orders
-        self._scale_vector = scale_vector
+        self._scale_vector = np.array(scale_vector)
 
     def _compute_single_cluster_matrix(self, atoms):
         displacements = atoms.get_array('displacements')
