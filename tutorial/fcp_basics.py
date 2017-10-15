@@ -1,34 +1,9 @@
-from hiphive import HiPhive, ForceConstantPotential, ForceConstantModel
+from hiphive import HiPhive, ForceConstantPotential
 from hiphive.io.phonopy import read_phonopy_fc2_hdf5
 from ase.build import bulk
 from ase.io import read
 import numpy as np
 # End import
-
-
-# Start functions
-def _get_orbits(self):
-    atoms = bulk('Al', cubic=True).repeat(3)
-    fcm = ForceConstantModel(atoms, fcp)
-    fcm.parameters = self.get_parameters()
-    return fcm.get_data()
-
-
-HiPhive.get_orbits = _get_orbits
-
-
-def _show_orbits(self, verbosity=1):
-    import numpy as np
-    for orbit in sorted(self.get_orbits(), key=lambda k: k['size']):
-        print('  order: {}'.format(orbit['order']), end='')
-        print('  size: {:.3f}'.format(orbit['size']), end='')
-        print('  prototype: {:}'.format(orbit['prototype']), end='')
-        print('  trace: {:}'.format(np.trace(orbit['fc'])), end='')
-        print('')
-
-
-HiPhive.show_orbits = _show_orbits
-# End functions
 
 # Start setup
 print('Set up force constant potential')
@@ -54,7 +29,7 @@ hp.train()
 
 # Start show_fcs
 print('\nShow force constant tensors')
-hp.show_orbits(verbosity=2)
+hp.print_orbit_data()
 # End show_fcs
 
 # Start comparison_phonopy
