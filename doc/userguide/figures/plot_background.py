@@ -48,8 +48,6 @@ colors = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red']
 plt.figure()
 fig, ax = plt.subplots()
 fig.set_size_inches(wdt, ratio*wdt)
-dt = np.dtype({'names': ['radius', 'count'],
-               'formats': [float, int]})
 for lab, sym, col in zip(data, symbols, colors):
     series = []
     for key, val in sorted(data[lab].items()):
