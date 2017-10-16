@@ -57,7 +57,6 @@ for crystal, (prim, supercell) in crystal_structures.items():
 
     try:
         hp = HiPhive(fcp, [supercell])
-        hp.update_fit_data()
     except Exception as e:
         assert False, 'Failed to build HiPhive for %s : %s' % (crystal, e)
         break
