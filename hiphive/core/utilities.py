@@ -4,6 +4,33 @@ from string import ascii_lowercase, ascii_uppercase
 from itertools import permutations, product
 
 
+def kabsch(P,Q):
+    """Kabsch algorithm for structure alignment
+
+    As described in the wikipedia article.
+    """
+    A = np.dot(P.T,Q)
+    V, S, W_T = np.linalg.svd(A)
+    d = np.linalg.det(np.dot(W_T.T, V.T))
+    det_mat = np.diag((1, 1, d))
+    U = np.linalg.multidot((W_T.T, det_mat, V.T))
+    return U
+
+def wahba(w, v, a=None):
+    """Wahba's algorithm for structure alignment
+
+    As described in the wikipedia article.
+    """
+    if a is None:
+        a = np.zeros(len(v))
+    B = np.einsum(a,[0], w, [0, 1], v, [0, 2])
+    U, S, V_T = np.linalg.svd(B)
+    M_33 = np.linalg.det(U) * np.linalg.det(V_T.T)
+    M = np.diag([1, 1, M_33])
+    R = np.linalg.multidot((U, M, V_T))
+    return R
+
+
 def get_wrapped_displacements(positions, ideal_positions, cell):
     ''' Computes smallest possible displacements from positions and
     ideal_positions given cell. Uses find_mic from ASE, assumes pbc=[1,1,1].
