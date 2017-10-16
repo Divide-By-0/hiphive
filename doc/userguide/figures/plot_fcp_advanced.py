@@ -43,7 +43,7 @@ for lab, sym, col in zip(sizes, symbols, colors):
     ax.plot(series[0], series[1],
             color=col, marker=sym, linestyle='None', label=lab, markersize=2.5)
 plt.axis('equal')
-m = 2
+m = 1.3
 ax.set_xlim([-m, m])
 ax.set_ylim([-m, m])
 ax.set_xlabel(r'Target force component (eV/Å)')
