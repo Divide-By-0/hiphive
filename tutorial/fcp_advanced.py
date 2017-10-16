@@ -20,7 +20,6 @@ hp.add_structure(atoms)
 
 # Start basic training
 print('\nTraining with everything')
-hp.update_fit_data()
 M, f = hp.get_fit_data()
 print('Number of force components: {}'.format(f.shape))
 print('Dimensions of sampling matrix: {}'.format(M.shape))
@@ -37,7 +36,6 @@ hp.print_orbit_data()
 atoms = read('reference-data/training-configurations.xyz', 7)
 hp.add_structure(atoms)
 # update fit matrix
-hp.update_fit_data()
 M, f = hp.get_fit_data()
 print('Number of force components: {}'.format(f.shape))
 print('Dimensions of sampling matrix: {}'.format(M.shape))
