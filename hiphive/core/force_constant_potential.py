@@ -230,7 +230,7 @@ class ForceConstantPotential:
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
-        self.cluster_list = get_clusters(atoms, self.cutoffs)
+        self.cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
         self.rotation_matrices = symmetries['rotations']
         self.translation_vectors = symmetries['translations'] % 1
