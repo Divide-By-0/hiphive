@@ -44,65 +44,6 @@ class ForceConstantModel:
         self._populate_orbits()
         self._precompute_eigentensors()
 
-    def get_data(self):
-        '''Retrieve detailed information about the force constant model.
-
-        Returns
-        -------
-        list
-            a list of dictionaries, each of which represents one orbit and
-            contains information concerning e.g.,
-
-            * the index of the orbit (`index`)
-            * the number of :term:`orientation families <orientation family>`
-              (`number of ofs`)
-            * the prototypical cluster (`prototype index`, `prototype`)
-            * the parameters (`parameters`)
-            * the order of the force constant (`order`)
-            * the geometric size of the cluster (`size`)
-        '''
-        R_cart = []
-        for R in self.rotation_matrices:
-            R_cart.append(np.linalg.inv(
-                          np.dot(np.dot(self.fcp.prim.cell.T, R),
-                                 np.linalg.inv(self.fcp.prim.cell.T))))
-        data = []
-        p = 0
-        for orbit_index, orbit in enumerate(self.orbits):
-            order = orbit.order
-            d = {}
-            d['index'] = orbit_index
-            d['number of ofs'] = len(orbit.orientation_families)
-            d['prototype index'] = orbit.prototype_index
-            d['prototype'] = self.cluster_list[orbit.prototype_index]
-            d['parameter indices'] = np.arange(p, p + len(orbit.parameters))\
-                                       .tolist()
-            p += len(orbit.parameters)
-            d['parameters'] = orbit.parameters
-            d['order'] = order
-            d['size'] = orbit.size
-            d['geometrical order'] = len(set(d['prototype']))
-            n = 0
-            for of in orbit.orientation_families:
-                n += len(of.cluster_indices)
-            d['number of clusters'] = n
-            d['eigentensors'] = []
-            fc = np.zeros((3,) * order)
-            for et, a in zip(orbit.eigentensors, orbit.parameters):
-                tensors = [et, list(range(order))]
-                for i in range(order):
-                    tensors.append(self.alignment_rotation)
-                    tensors.append([i, i + order])
-                et_tmp = np.einsum(*tensors)
-                perm = self.permutations[orbit.orientation_families[0].
-                                         permutation_indices[0]]
-                et_tmp = et_tmp.transpose(perm)
-                d['eigentensors'].append(et_tmp)
-                fc += et_tmp * a
-            d['fc'] = fc
-            data.append(d)
-        return data
-
     @property
     def parameters(self):
         '''list : parameters of force constant model'''
@@ -120,13 +61,12 @@ class ForceConstantModel:
                 i += 1
 
     def _populate_orbits(self):
-        '''
+        '''Map the orbits from the underlying force constant potential onto the
+        supercell structure associated with this force constant model.
+
         Todo
         ----
-        As discussed, the term "brush" is at least questionable for the task
-        that is being carried out here. It could be renamed to e.g.,
-        `_populate` or `_fill` or `_expand` or `_expand_fcp_to_structure` or
-        similar. Also the method *must be documented/commented*.
+        This function *must* be commented.
         '''
         atom_lookup = {}
 
@@ -187,7 +127,7 @@ class ForceConstantModel:
         Todo
         ----
         Describe purpose and comment code. Since this is an internal method it
-        need not have a docstring.
+        need not have a docstring but it *must* be documented.
         '''
         for orbit in self.orbits:
             order = orbit.order
@@ -214,10 +154,6 @@ class ForceConstantModel:
         dict
             the complete set of force constants; the key is a tuple of the atom
             indices comprising a cluster
-
-        Todo
-        ----
-        Rename the method to `get_forceconstants`.
         '''
 
         R_cart = []

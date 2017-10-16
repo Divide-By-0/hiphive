@@ -14,7 +14,7 @@ for FCC Al and compare the results with data obtained using `phonopy
 Before we can start we need to import the :program:`HiPhive`
 module along with some functions from `ASE <https://wiki.fysik.dtu.dk/ase>`_.
 
-.. literalinclude:: ../../../../tutorial/1_fcp_basics.py
+.. literalinclude:: ../../../../tutorial/fcp_basics.py
    :end-before: # End import
 
 
@@ -28,7 +28,7 @@ neighbor shell. Then we use the FCP to initialize a :class:`HiPhive
 <hiphive.HiPhive>` object, which will serve as a container for our fit data
 and a simplified interface for training the FCP.
 
-.. literalinclude:: ../../../../tutorial/1_fcp_basics.py
+.. literalinclude:: ../../../../tutorial/fcp_basics.py
    :start-after: # Start setup
    :end-before: # End setup
 
@@ -43,7 +43,7 @@ structure from our reference database using the :func:`add_structure
 the computation of the fit matrices. Finally, we can train the FCP by calling
 the :func:`train <hiphive.HiPhive.train>` function.
 
-.. literalinclude:: ../../../../tutorial/1_fcp_basics.py
+.. literalinclude:: ../../../../tutorial/fcp_basics.py
    :start-after: # Start training
    :end-before: # End training
 
@@ -60,7 +60,7 @@ We can now inspect the FCP. To obtain a simple overview of the clusters/orbits
 included and the associated force constant tensors we can use the
 :func:`show_orbits <hiphive.HiPhive.show_orbits>` function.
 
-.. literalinclude:: ../../../../tutorial/1_fcp_basics.py
+.. literalinclude:: ../../../../tutorial/fcp_basics.py
    :start-after: # Start show_fcs
    :end-before: # End show_fcs
 
@@ -82,7 +82,7 @@ from e.g., `phonopy <https://atztogo.github.io/phonopy/>`_. To this end, we
 resort to the reference data for the second-order force constant matrices
 :ref:`generated previously <tutorial_prepare_reference_data>`.
 
-.. literalinclude:: ../../../../tutorial/1_fcp_basics.py
+.. literalinclude:: ../../../../tutorial/fcp_basics.py
    :start-after: # Start comparison_phonopy
    :end-before: # End comparison_phonopy
 
@@ -113,6 +113,6 @@ Source code
 
     .. container:: header
 
-       The complete source code is available in `tutorial/1_fcp_basics.py`.
+       The complete source code is available in `tutorial/fcp_basics.py`
 
-    .. literalinclude:: ../../../../tutorial/1_fcp_basics.py
+    .. literalinclude:: ../../../../tutorial/fcp_basics.py

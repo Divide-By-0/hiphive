@@ -54,6 +54,26 @@ class ForceConstantPotential:
         self._build()
 
     def get_data(self):
+        '''Retrieve detailed information about the force constant potential.
+
+        Returns
+        -------
+        list
+            a list of dictionaries, each of which represents one orbit and
+            contains information concerning e.g.,
+
+            * the index of the orbit (`index`)
+            * the number of :term:`orientation families <orientation family>`
+              (`number of ofs`)
+            * the prototypical cluster (`prototype index`, `prototype`)
+            * the parameters (`parameters`)
+            * the order of the force constant (`order`)
+            * the geometric size of the cluster (`size`)
+
+        Todo
+        ----
+        Include atomic types in orbit
+        '''
         R_cart = []
         for R in self.rotation_matrices:
             R_cart.append(np.linalg.inv(
@@ -74,8 +94,8 @@ class ForceConstantPotential:
             d['parameters'] = orbit.parameters
             d['order'] = order
             d['size'] = orbit.size
+            d['maximum distance'] = orbit.maximum_distance
             d['geometrical order'] = len(set(d['prototype']))
-            n = 0
             d['eigentensors'] = []
             fc = np.zeros((3,) * order)
             for et, a in zip(orbit.eigentensors, orbit.parameters):
@@ -84,7 +104,6 @@ class ForceConstantPotential:
             d['fc'] = fc
             data.append(d)
         return data
-
 
     def get_eigentensors(self, cluster, return_orbit_index=False):
         '''Return the eigentensors associated with a certain cluster.
@@ -105,8 +124,8 @@ class ForceConstantPotential:
 
         Todo
         ----
-        Document this method and describe (in the form of comments) in more
-        detail what it does.
+        * Describe what this method does in the docstring.
+        * The code *must* be commented.
         '''
         order = len(cluster)
         argsort = np.argsort(cluster).tolist()
@@ -151,6 +170,11 @@ class ForceConstantPotential:
             return np.zeros((3,) * order)
 
     def _build(self):
+        '''Todo
+        ----
+        * Describe what this method does (docstring).
+        * The code *must* be commented.
+        '''
 
         print('Populating permutation list...', flush=True)
         for order in self.cutoffs.keys():
@@ -242,14 +266,19 @@ class ForceConstantPotential:
         self.orbits = reduced_orbits
 
     def get_sum_rule_constraint_matrices(self):
-        '''Return the constraint matrices needed for imposing the (acoustic)
-        sum rule.
+        '''Return the constraint matrices needed for imposing the
+        (acoustic=translational) sum rule.
 
         Returns
         -------
         dict
             dictionary of constraint matrices, where the key is the order of
             the respective force constants objects
+
+        Todo
+        ----
+        * Clean up the code.
+        * The code *must* be commented.
         '''
         print('Precomputing eigentensors...', flush=True)
         R_cart = []

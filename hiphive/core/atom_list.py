@@ -13,13 +13,20 @@ class AtomList:
             self._atom_dict = None
 
     def append(self, *atom):
+        '''Append an atom.
+
+        Parameters
+        ----------
+        atom : HiPhive Atom object
+            atom to be added
+        '''
         if type(atom[0]) is not Atom:
             atom = Atom(*atom)
         else:
             atom = atom[0]
         site = atom.site
         offset = atom.offset
-        representation = [site, *offset]
+        representation = [site] + offset
         self._atom_list.append(representation)
         if self._bi_dir is not None:
             self._atom_dict[tuple(representation)] = len(self) - 1
@@ -31,7 +38,7 @@ class AtomList:
             atom = atom[0]
         site = atom.site
         offset = atom.offset
-        representation = [site, *offset]
+        representation = [site] + offset
         if self._bi_dir:
             return tuple(representation) in self._atom_dict
         else:
@@ -41,13 +48,25 @@ class AtomList:
         return len(self._atom_list)
 
     def index(self, atom):
+        '''Return index of given atom.
+
+        Parameters
+        ----------
+        atom : HiPhive Atom object
+            atom of interest
+
+        Returns
+        -------
+        int
+            index of given atom
+        '''
         if type(atom[0]) is not Atom:
             atom = Atom(*atom)
         else:
             atom = atom[0]
         site = atom.site
         offset = atom.offset
-        representation = [site, *offset]
+        representation = [site] + offset
         if self._bi_dir:
             try:
                 return self._atom_dict[tuple(representation)]

@@ -2,13 +2,14 @@ from hiphive.core.atom_list import AtomList
 from hiphive.core.atoms import Atom, atom_to_spos, spos_to_atom
 from hiphive.core.orbit import Orbit
 from hiphive.core.orientation_family import OrientationFamily
+from hiphive.core.utilities import (get_geometrical_radius,
+                                    get_maximum_distance)
 import numpy as np
 
 
 def get_orbits(cluster_list, atom_list, rotation_matrices,
                translation_vectors, permutations, prim):
-    '''
-    Generate a list of the orbits for the clusters in a supercell
+    '''Generate a list of the orbits for the clusters in a supercell
     configuration.
 
     This method requires as input a list of the clusters in a supercell
@@ -21,30 +22,26 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
     ----------
     cluster_list : ClusterList object
         a list of clusters
-
-    atom_list : AtomList
+    atom_list : AtomList object
         a list of atoms in a supercell
-
     rotation_matrices : list of 3x3 numpy arrays
-        rotational symmetry to be imposed (e.g., from spglib)
-
+        rotational symmetries to be imposed (e.g., from spglib)
     translation_vectors : list of 3-dimensional numpy arrays
-        translational symmetry to be imposed (e.g., from spglib)
-
+        translational symmetries to be imposed (e.g., from spglib)
     permutations : list
         permutations
-
-    prim : hiphive Atoms object
-        primitive atomic configuration
+    prim : HiPhive Atoms object
+        primitive structure
 
     Returns
     -------
-    list
-        the orbits associated with the input clusters
+    list of dictionaries
+        orbits associated with the list of input clusters
 
     Todo
     ----
-    Check that docstring description is correct and extend descriptions.
+    * Extend description of parameters, specifically for `permutations`.
+    * The code *must* be commented.
     '''
     orbits = []
     ghosts = AtomList()
@@ -75,15 +72,16 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
         new_orbit = Orbit()
 
         cluster_atoms = [atom_list[i] for i in cluster]
-        size = 0
+
+        positions = []
         for i in range(len(cluster_atoms)):
             pi = np.dot(atom_to_spos(cluster_atoms[i], prim.basis),
                         prim.cell)
-            for j in range(i + 1, len(cluster_atoms)):
-                pj = np.dot(atom_to_spos(cluster_atoms[j], prim.basis),
-                            prim.cell)
-                size = max(np.linalg.norm(pi-pj), size)
-        new_orbit.size = size
+            positions.append(pi)
+        new_orbit.max_distance = max([np.linalg.norm(pi-pj) for pi in positions
+                                     for pj in positions])
+        new_orbit.size = get_geometrical_radius(positions)
+        new_orbit.maximum_distance = get_maximum_distance(positions)
         new_orbit.order = len(cluster)
 
         for sym_index in range(len(rotation_matrices)):

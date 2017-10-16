@@ -8,11 +8,15 @@ Todo
 '''
 
 import numpy as np
-from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
-from sklearn.model_selection import KFold
+try:
+    from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
+    from sklearn.model_selection import KFold
+except:
+    print('Warning: failed to import scitkit-learn;'
+          ' several optimizers will fail')
 
 
-def fit_L2(X, y):
+def fit_least_squares(X, y):
     '''Return the least-squares solution `a` to the linear problem `Xa=y`.
 
     This function is a wrapper to the `linalg.lstsq` function in numpy.
@@ -158,7 +162,7 @@ def fit_bayesian_ridge(X, y):
     return brr.coef_
 
 
-def fit_ardr(X, y):
+def fit_ardr(X, y, threshold_lambda=1e5):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     the automatic relevance determination regression (ARDR) method as
     implemented in scitkit-learn.
@@ -175,6 +179,6 @@ def fit_ardr(X, y):
     a : array
         optimized parameters
     '''
-    ardr = ARDRegression()
+    ardr = ARDRegression(threshold_lambda=threshold_lambda)
     ardr.fit(X, y)
     return ardr.coef_

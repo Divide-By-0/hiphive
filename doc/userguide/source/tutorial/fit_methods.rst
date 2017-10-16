@@ -1,58 +1,55 @@
 .. _tutorial_fit_methods:
 .. highlight:: python
 .. index::
+   single: Tutorial; Training methods
    single: Tutorial; Optimization methods
-   single: Tutorial; Fitting a force constant potential
-   single: Tutorial; Training a force constant potential
 
-.. todo::
-    data and figures that illustrate the performance of the different
-    algorithms; a few words on LASSO and KKR?; write and read restart files
+Training methods
+================
 
-Optimization methods
-====================
+In this tutorial we will compare different optimization techniques to train
+the parameters of a :term:`force constant potential`.
 
-This tutorial will illustrate how to use different optimization techniques to
-train the parameters of a :term:`force constant potential`. As in the previous
-section of the tutorial we will consider aluminum. This time, however, we will
-be more ambitious and inspect more carefully the accuracy of the :term:`force
-constant potential` (FCP).
-
-We start with the preparation of the reference data
+The first part of the script is very similar to the previous examples and
+includes setting up a fourth order FCP for Al, initializing a fit job, and
+adding training structures obtained using the `rattle` function.
 
 .. container:: toggle
 
     .. container:: header
 
-        *Code for preparing reference data*
+       Show source code for initialization and set up
 
-    .. literalinclude:: ../../../../tutorial/3_fit_methods.py
-       :end-before: # End prepare_data
-
-Setting up the FCP and preparing the training process proceeds in analoguous
-fashion to the first section of the tutorial. This time, however, we will
-employ a larger training set as well as larger cells. As a result the
-preparation of the fit matrices takes more time, whence we attempt to reload
-them from file if available.
-
-.. container:: toggle
-
-    .. container:: header
-
-        *Code for setting up training process*
-
-    .. literalinclude:: ../../../../tutorial/3_fit_methods.py
-       :start-after: # Start setup
+    .. literalinclude:: ../../../../tutorial/fit_methods.py
        :end-before: # End setup
 
 
-Optimization using least squares
---------------------------------
+Methods to be compared
+----------------------
 
-Having executed the first parts we are now in a position to train the FCP. As
-discussed in the :ref:`first section of this tutorial <linear_problem>` finding
-an optimal set of parameters :math:`\boldsymbol{a}` is equivalent to finding a
-solution to the linear problem
+In the following we will compare four different optimization methods
+
+* `least-squares <http://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares>`_
+  via :func:`fit_L2 <hiphive.fit_methods.fit_L2>`
+* `LASSO <http://scikit-learn.org/stable/modules/linear_model.html#lasso>`_
+  via :func:`fit_lasso <hiphive.fit_methods.fit_lasso>`
+* `Bayesian ridge regression <http://scikit-learn.org/stable/modules/linear_model.html#bayesian-ridge-regression>`_
+  via :func:`fit_bayesian_regression <hiphive.fit_methods.fit_bayesian_regression>`
+* `Automatic relevance determination regression <http://scikit-learn.org/stable/modules/linear_model.html#automatic-relevance-determination-ard>`_
+  via :func:`fit_ardr <hiphive.fit_methods.fit_ardr>`
+
+These methods will be applied to the task, which was already considered in the
+preceding tutorial section, of training a fourth-order potential for FCC Al.
+Specifically, we will compare the convergence behavior of these optimization
+techniques with the number of rows in the fit matrix, i.e. the size of the
+training set.
+
+Notes on optimization
+---------------------
+
+As discussed in the :ref:`previous section of this tutorial <linear_problem>`
+finding an optimal set of parameters :math:`\boldsymbol{a}` is equivalent to
+solving the linear problem
 
 .. math::
 
@@ -64,8 +61,8 @@ the vectors of all target force components, and :math:`\boldsymbol{M}` is the
 "super" fit matrix obtained by vertically stacking the fit (sampling) matrices
 of all :math:`n_s` structures included in the training set.
 
-First we consider a standard least square optimization approach, i.e. we seek
-to solve
+As discussed in the :ref:`previous section <linear_problem>`, least-squares
+optimization means approaching this task as follows
 
 .. math::
 
@@ -74,107 +71,122 @@ to solve
    ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||_2
    \right\},
 
-where we require :math:`3Nn_s > n_p`, i.e. the number of rows in
-:math:`\boldsymbol{M}` must be larger than the number of parameters, or in
-other words the problem must be *overdetermined*.
+While this approach is very stable if the problem is overdetermined
+(:math:`3Nn_s > n_p`, where :math:`n_p` is the number of parameters), it can
+yield unphysical and/or unreliable results in underdetermined situations. This
+is for example illustrated by the non-monotonic decrease of the RMSE with
+training set size observed in the previous section.
 
-To achieve this in practice we can resort to the :func:`linalg.lstsq`
-function in `NumPy
-<https://docs.scipy.org/doc/numpy-1.13.0/reference/generated/numpy.linalg.lstsq.html>`_.
-After the fit has completed we need to copy the optimal set of parameters back
-into the fit job, after which we can obtain an overview of the parameter values
-for each orbit.
+One of the objectives of the more advanced training techniques that will be
+considered now, is therefore to provide more stable and reliable results, and
+possibly a faster convergence with training set size.
 
-.. literalinclude:: ../../../../tutorial/3_fit_methods.py
-   :start-after: # Start least_squares
-   :end-before: # End least_squares
+LASSO
+-----
 
-Note that :func:`linalg.lstsq` returns a data tuple, the first item of which
-are the final parameters. The other data is discarded here.
-
-An inspection of the parameters immediately reveals that, as expected, the
-interactions decay very quickly with distance (i.e., the size of the cluster).
-
-In general having to solve an overdetermined problem is not desirable as it
-requires more data. While this appears to be of little concern in the case of
-high symmetry strutures (such as FCC Al) and FCP with a relatively low order
-(such as second and third-order terms within a short cutoff range), it quickly
-becomes important when dealing with larger systems, systems of lower symmetry
-and/or higher expansion orders.
-
-Furthermore, one should consider that the rows of the fit matrix for a given
-structure are actually rather strongly correlated. More advanced optimization
-techniques are therefore in order and will accordingly be considered in the
-following.
-
-:term:`LASSO`
--------------
-
-The `least absolute shrinkage and selection operator (LASSO)
-<https://en.wikipedia.org/wiki/Lasso_(statistics)>`_ is a method for performing
-variable selection and regularization in problems in statistics and machine
-learning. Here, we will employ it in the context of :term:`compressive sensing`
-to find physically sound solutions to *underdetermined* problems [NelHarZho13]_
-[ZhoNieXia14]_. Specifically, we will find solutions to the following problem
+It is worthwhile to consider in particular the `least absolute shrinkage and
+selection operator (LASSO) <https://en.wikipedia.org/wiki/Lasso_(statistics)>`_
+approach, which is a method for performing variable selection and
+regularization in problems in statistics and machine learning. Here, we will
+employ it in the context of :term:`compressive sensing` as it has been
+suggested as particular efficient way to find physically sound solutions to
+*underdetermined* problems [NelHarZho13]_ [ZhoNieXia14]_. The objective of the
+LASSO method is to find solutions to the following problem
 
 .. math::
 
    \boldsymbol{a}_\text{opt}
    = \arg\!\min_{\boldsymbol{a}} \left\{
-   ||\boldsymbol{a}||_1 | ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||_2 < \varepsilon
+   ||\boldsymbol{a}||_1
+   | ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||_2 < \varepsilon
    \right\}.
 
-That is we will identify parameter vectors :math:`\boldsymbol{a}`, for which the
-:math:`\ell_1`-norm is as small as possible while still solving the original
-linear equation within a certain target precision :math:`\varepsilon`. Now we
-require :math:`3Nn_s \ll n_p` and thus a (markedly) underdetermined system.
+That is we will identify parameter vectors :math:`\boldsymbol{a}`, for which
+the :math:`\ell_1`-norm is as small as possible while still solving the
+original linear equation within a certain target precision. Now we require
+:math:`3Nn_s \ll n_p` and thus a (markedly) underdetermined system. In practice
+the above equation is inconvenient to solve due to the inequality condition
+whence one commonly adopts the following unconstrained approach
 
-To demonstrate this approach in the present example, we will artificially
-truncate the :math:`\boldsymbol{M}` matrix and employ the `LASSO implementation from
-scitkit-learn
-<http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_.
+.. math::
 
-.. literalinclude:: ../../../../tutorial/3_fit_methods.py
-   :start-after: # Start lasso
-   :end-before: # End lasso
+   \boldsymbol{a}_\text{opt}
+   = \arg\!\min_{\boldsymbol{a}} \left\{
+   \alpha ||\boldsymbol{a}||_1
+   + \frac{1}{2} ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||^2
+   \right\},
 
-Inspection of the final parameters shows that this approach yields values that
-are close to the results from the least-squares fit. Yet only 200 rows of
-:math:`\boldsymbol{M}` were employed compared to 3240 in the case of the least-squares
-fit. It is furthermore apparent that as expected LASSO yields *sparse*
-solutions as many parameters are exactly zero. While the least-squares
-optimization yields 89 parameters with an absolute value over 0.001, in the
-case of LASSO one obtains merely 31.
+where the :math:`\alpha` parameter balances the accuracy of the fit versus the
+sparseness of the solution.
+
+Implementation
+--------------
+
+The general approach is very similar to the previous example, which is merely
+extended to several different training techniques. In order to test the
+performance of the different methods listed above, we construct the
+:math:`\boldsymbol{M}^{(k)}` matrix for two structures. Then we randomly pick
+:math:`n_t` rows from one of these :math:`\boldsymbol{M}^{(k)}` matrices, and
+use *only* these data to train a FCP. The performance of this model is measured
+(validated) by computing the root mean square error (RMSE) for the second
+structure. This procedure is repeated for a range of :math:`n_t` values:
+
+.. literalinclude:: ../../../../tutorial/fit_methods.py
+   :start-after: # Start training
+   :end-before: # End training
 
 
-Bayesian ridge regression
--------------------------
+Results and conclusions
+-----------------------
 
-The above excercise can be readily repeated using `Bayesian ridge regression
-<http://scikit-learn.org/stable/auto_examples/linear_model/plot_bayesian_ridge.html>`_
-as implemented in `scikit-learn
-<http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.BayesianRidge.html>`_.
+.. figure:: ../_static/fit_methods1.svg
 
-.. literalinclude:: ../../../../tutorial/3_fit_methods.py
-   :start-after: # Start brr
-   :end-before: # End brr
+  Convergence of root mean square error (RMSE) over the validation set as a
+  function of training set size for different optimization techniques.
 
-While explicit interface functions are available in :program:`HiPhive` for
-Bayesian ridge regression and LASSO, various other algorithms are available in
-`scipy <https://www.scipy.org/>`_, `scitkit-learn <http://scikit-learn.org/>`_,
-or `TensorFlow <https://www.tensorflow.org/>`_ and can be combined with
-:program:`HiPhive` with little effort.
+.. figure:: ../_static/fit_methods2.svg
 
+  Number of parameters with an absolute value larger than :math:`10^{-5}` as a
+  function of training set size for different optimization techniques.
+
+The results show that Bayesian ridge regression yields a very stable behavior,
+which is closely follows the least-squares results *except* for the non-
+monotonic behavior around :math:`n_t\approx n_p`.
+
+The RMSE also decays monotonically in the case of LASSO albeit for
+:math:`n_t<n_p` with a somewhat larger error. Here, the :math:`\alpha` value
+has been optimized for each training set (see :func:`fit_lasso
+<hiphive.fit_methods.fit_lasso>`). It is, however, noteworthy that while the
+errors are larger the number of non-zero parameters is, systematically smaller.
+This can be computationally advantageous if the force constant potential is to
+be sampled for example by molecular dynamics simulations.
+
+The ARDR approach, finally, clearly outperforms all other methods for
+:math:`n_t\lesssim n_p`, reaching RMSE values below 25 meV/Å, although the
+error bars, i.e. the scatter between different training sets is also larger.
+For larger training sets, however, the error increases markedly and the results
+from the algorithm become unreliable.
+
+This comparison provides some clues as to which algorithm can be expected to
+perform best in different limits. Bayesian ridge regression is very stable and,
+quite importantly, yields a systematic improvement with training set size.
+LASSO yields somewhat larger errors but can yield parameters that provide a
+compromise between accuracy and computational efficiency. The ARDR method,
+finally, appears to perform better than any other approach in the
+underdetermined limit (at least for the present application).
+
+In either case, the present example demonstrates how for a given set of
+training data, one can easily and efficiently compare different training
+methods to obtain the best possible force constant potential given the
+available data.
 
 Source code
 -----------
-
-The complete source code is available in `tutorial/3_fit_methods.py`.
 
 .. container:: toggle
 
     .. container:: header
 
-       ..
+        The complete source code is available in `tutorial/fit_methods.py`
 
-    .. literalinclude:: ../../../../tutorial/3_fit_methods.py
+    .. literalinclude:: ../../../../tutorial/fit_methods.py

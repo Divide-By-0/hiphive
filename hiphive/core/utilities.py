@@ -32,8 +32,9 @@ def wahba(w, v, a=None):
 
 
 def get_wrapped_displacements(positions, ideal_positions, cell):
-    ''' Computes smallest possible displacements from positions and
-    ideal_positions given cell. Uses find_mic from ASE, assumes pbc=[1,1,1].
+    '''Compute smallest possible displacements from positions and
+    ideal_positions given cell. Uses `find_mic` from ASE, assumes
+    `pbc=[True, True, True]`.
 
     Parameters
     ----------
@@ -71,8 +72,31 @@ def get_geometrical_radius(positions):
     float
         geometric size of point cloud
     '''
-    geometric_center = np.array([np.mean(positions[:, i]) for i in range(3)])
+    geometric_center = np.mean(positions, axis=0)
     return np.mean(np.sqrt(np.sum((positions - geometric_center)**2, axis=1)))
+
+
+def get_maximum_distance(positions):
+    '''Compute the maximum distance between any two points in a 3-dimensional
+    point cloud. This is equivalent to the "size" criterion used when imposing
+    a certain (pair) cutoff criterion during construction of a set of clusters.
+
+    Parameters
+    ----------
+    positions : list of 3-dimensional vectors
+
+    Returns
+    -------
+    float
+        geometric size of point cloud
+    '''
+    if len(positions) == 0:
+        return 0.0
+    size = 0.0
+    for pt1 in positions[:-1]:
+        for pt2 in positions[1:]:
+            size = max(size, np.linalg.norm(pt1 - pt2))
+    return size
 
 
 def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
@@ -132,7 +156,7 @@ def symbolize_fc(fc, tol=1e-10):
 
 
 def get_permuted_fcs(cluster, fc):
-    ''' Generates all permutations of cluster and their force constant given a
+    '''Generate all permutations of cluster and their force constant given a
     single cluster and its force constant.
 
     Parameters

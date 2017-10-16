@@ -6,7 +6,7 @@ from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
 
 from hiphive.core.utilities import fcdict_to_arrays
-from hiphive.fitting.fit_methods import (fit_L2, fit_lasso,
+from hiphive.fitting.fit_methods import (fit_least_squares, fit_lasso,
                                          fit_bayesian_ridge, fit_ardr)
 from hiphive.fitting.tools import compute_errors
 
@@ -33,22 +33,11 @@ class HiPhive:
     Todo
     -----
     * Fix normalization vector and apply it correctly to fit matrices
-    * Allow user to specify whether parameters or irreducible_parameters should
-      be used
     * Allow user to specify normalization length
-    * Consider getters/setters for parameters
-    * Add user friendly functionality
     '''
 
     def __init__(self, fcp, atoms_list=[]):
         self._fcp = fcp
-
-        self._structure_list = []
-        for atoms in atoms_list:
-            self.add_structure(atoms)
-
-        self._M_list = []
-        self._forces_list = []
 
         # setup irreducible parameters
         constraint_matrices = fcp.get_sum_rule_constraint_matrices()
@@ -57,7 +46,13 @@ class HiPhive:
             self._hyper_vectors.shape[0],))
         self._parameters = np.zeros((self._hyper_vectors.shape[1],))
 
-        # self._set_scale_vector()
+        # Setup normalization
+        self._set_scale_vector()
+
+        # Add atomic structures
+        self._structure_list = []
+        for atoms in atoms_list:
+            self.add_structure(atoms)
 
     @staticmethod
     def load_from_file(f):
@@ -133,6 +128,17 @@ class HiPhive:
                 M = self._compute_single_cluster_matrix(structure.atoms)
                 structure.set_fit_matrix(M)
 
+    def get_orbit_data(self):
+        ''' Get useful data for each orbit
+
+        Returns
+        -------
+        list
+            a list of dictionaries, each of which represents one orbit and
+            contains compact information about the orbit
+        '''
+        return self._fcp.get_data()
+
     def get_fit_data(self, structures=None):
         '''Return fit data for all structures. The sampling matrices (`M`) and
         target forces for all structures are stacked into numpy arrays.
@@ -189,10 +195,6 @@ class HiPhive:
         -------
         dict
             info dictionary with all fit info
-
-        Todo
-        ----
-        Do we really want the update_parameters? should always be True
         '''
 
         info = {}
@@ -221,7 +223,7 @@ class HiPhive:
 
         # perform fit
         if method == 'least-squares':
-            irr_params = fit_L2(M_train, f_train)
+            irr_params = fit_least_squares(M_train, f_train)
         elif method == 'brr':
             irr_params = fit_bayesian_ridge(M_train, f_train)
         elif method == 'lasso':
@@ -246,8 +248,8 @@ class HiPhive:
         print('Fitting structures    {}'.format(fit_structures))
         print('Validation structures {}'.format(test_structures))
         print('Fitting with {}'.format(method))
-        print('Training   | MAE {:7.4} eV/Å'.format(info['train-MAE']))
-        print('Validation | MAE {:7.4} eV/Å'.format(info['test-MAE']))
+        print('Training   | MAE {:7.4} eV/A'.format(info['train-MAE']))
+        print('Validation | MAE {:7.4} eV/A'.format(info['test-MAE']))
         print('-------------Done--------------')
 
         if update_parameters:
@@ -265,7 +267,8 @@ class HiPhive:
         '''
         assert irreducible_parameters.shape == \
             self._irreducible_parameters.shape
-        self._irreducible_parameters = irreducible_parameters
+        self._irreducible_parameters = np.multiply(irreducible_parameters,
+                                                   self._scale_vector)
         self._parameters = np.dot(self._irreducible_parameters,
                                   self._hyper_vectors)
 
@@ -286,10 +289,6 @@ class HiPhive:
         -------
         numpy array
             current set of parameters
-
-        Todo
-        ----
-        Evaluate if this really is needed?
         '''
         return self._parameters.copy()
 
@@ -329,15 +328,26 @@ class HiPhive:
                         fc_order[cluster] = fc
                 return fcdict_to_arrays(fc_order)[order]
 
+    def print_orbit_data(self):
+        '''Print basic information concerning the orbits of the force constant
+        potential.'''
+        orbit_data = self.get_orbit_data()
+        for orbit in sorted(orbit_data, key=lambda k: (k['order'], k['size'])):
+            print('  order: {}'.format(orbit['order']), end='')
+            print('  size: {:.3f}'.format(orbit['size']), end='')
+            print('  prototype: {:}'.format(orbit['prototype']), end='')
+            print('  fc_norm: {:}'.format(np.linalg.norm(orbit['fc'])), end='')
+            print('')
+
     def _set_scale_vector(self):
         '''Set up normalization vector used to normalize fit data.'''
         irreducible_parameter_orders = []
         data = self._fcp.get_data()
         for hv in self._hyper_vectors:
             non_zeros = np.nonzero(hv)
-            i = non_zeros[0]
+            i = non_zeros[0][0]
             for orb in data:
-                if i in orb['parameter_indices']:
+                if i in orb['parameter indices']:
                     irreducible_parameter_orders.append(orb['order'])
                     break
 
@@ -346,7 +356,7 @@ class HiPhive:
             scale_vector.extend([1.0/length_scale**(order-1)])
 
         self._irreducible_parameter_orders = irreducible_parameter_orders
-        self._scale_vector = scale_vector
+        self._scale_vector = np.array(scale_vector)
 
     def _compute_single_cluster_matrix(self, atoms):
         displacements = atoms.get_array('displacements')
@@ -375,7 +385,7 @@ class FitStructure:
     atoms : ASE Atoms object
         supercell structure
     fit_matrix : numpy array
-        fit matrix; numpy array with shape[0] = 3 * len(atoms)
+        fit matrix; numpy array with `shape[0] = 3 * len(atoms)`
     '''
     def __init__(self, atoms, fit_matrix=None):
         self._fit_ready = False
@@ -414,8 +424,8 @@ class FitStructure:
         Parameters
         ----------
         fit_matrix : numpy array
-            fit matrix for this structure; numpy array with shape[0] = 3 *
-            len(atoms)
+            fit matrix for this structure; numpy array with `shape[0] = 3 *
+            len(atoms)`
         '''
         if fit_matrix is not None:
             if fit_matrix.shape[0] == len(self._atoms) * 3:
@@ -432,7 +442,7 @@ def get_hyper_vectors(constraint_matrices):
     '''
     Todo
     ----
-    Write a docstring.
+    Add docstring.
     '''
     hvs = {}
     for order, M in constraint_matrices.items():

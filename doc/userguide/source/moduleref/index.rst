@@ -10,8 +10,8 @@ Function reference
    :maxdepth: 2
    :caption: Contents:
 
-   force_constants
-   fitting
+   main
+   training
    calculators
    io
    core

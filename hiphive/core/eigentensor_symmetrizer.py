@@ -37,9 +37,8 @@ def symmetrize_tensor(rotations, permutations, cell, prototype):
 
     Todo
     ----
-    Document this method.
-
-    Fix the random rounds and make it consistents
+    * Document this method.
+    * Fix the random rounds and make them consistent.
     """
 
     order = len(prototype)

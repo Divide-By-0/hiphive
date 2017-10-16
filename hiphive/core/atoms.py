@@ -5,7 +5,7 @@ import spglib as spg
 
 
 class Atom(list):
-    """
+    '''
     Class for storing information about the position of an atom in a supercell
     relative to the origin of the underlying primitive cell. This class is used
     for handling the relationship between a primitive cell and supercells
@@ -29,11 +29,7 @@ class Atom(list):
 
     >>> atom = Atom(1, 0, 0, 3)
     >>> atom = Atom(1, [0, 0, 3])
-
-    Todo
-    ----
-    Check that docstring description is correct.
-    """
+    '''
     def __init__(self, *args):
         if len(args) == 1:
             site = args[0][0]
@@ -62,13 +58,14 @@ class Atom(list):
 
     @property
     def site(self):
-        '''Index of corresponding site in the primitive basis.'''
+        '''int : index of corresponding site in the primitive basis'''
         return self[0]
 
     @property
     def offset(self):
-        '''Translational offset of the supercell site relative to the origin of
-        the primitive cell in units of primitive lattice vectors.'''
+        '''list of floats : translational offset of the supercell site relative
+        to the origin of the primitive cell in units of primitive lattice
+        vectors'''
         return self[1:]
 
 
@@ -77,7 +74,8 @@ class Atoms(aseAtoms):
     primitive cell information.'''
     @property
     def basis(self):
-        '''Scaled coordinates of the sites in the primitive basis.'''
+        '''list of tuples of floats : scaled coordinates of the sites in the
+        primitive basis'''
         return self.get_scaled_positions()
 
 
@@ -87,7 +85,7 @@ def atom_to_spos(atom, basis):
 
     Parameters
     ----------
-    atom : :class:`Atom` object
+    atom : HiPhive Atom object
         supercell atom
     basis : list
         positions of sites in the primitive basis
@@ -96,10 +94,6 @@ def atom_to_spos(atom, basis):
     -------
     list
         scaled coordinates of an atom in a supercell
-
-    Todo
-    ----
-    Check that docstring description is correct.
     '''
     return np.add(atom.offset, basis[atom.site])
 
@@ -117,12 +111,8 @@ def spos_to_atom(spos, basis, tol=1e-4):
 
     Returns
     -------
-    :class:`Atom` object
+    HiPhive Atom object
         supercell atom
-
-    Todo
-    ----
-    Check that docstring description is correct.
     '''
     for i, base in enumerate(basis):
         offset = np.subtract(spos, base)
@@ -138,9 +128,8 @@ def spos_to_atom(spos, basis, tol=1e-4):
 
 
 def align_super_cell(sc, target, symprec=None):
-    '''
-    Rotate and translate a supercell configuration such that it is aligned with
-    the target primitive cell.
+    '''Rotate and translate a supercell configuration such that it is aligned
+    with the target primitive cell.
 
     Parameters
     ----------
@@ -153,14 +142,11 @@ def align_super_cell(sc, target, symprec=None):
 
     Returns
     -------
-    ASE Atoms object, 3x3 numpy array, 3-dimensional vector
+    tuple of ASE Atoms object, 3x3 numpy array, 3-dimensional vector
         The method returns the aligned supercell configuration as well as the
         rotation matrix and the translation vector that related the input to
         the aligned supercell configuration. The translation vector is in the
         target systems scaled coordinates.
-    Todo
-    ----
-    Check that docstring description is correct.
     '''
 
     sc_prim = spg.standardize_cell(sc, to_primitive=True, no_idealize=True)

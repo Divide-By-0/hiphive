@@ -1,0 +1,73 @@
+image: registry.gitlab.com/hiphive/hiphive:latest
+
+build_linux:
+  stage: build
+  tags:
+    - linux
+  script:
+    - INSTDIR=$PWD/opt/lib/python
+    - mkdir -p $INSTDIR
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    - python3 ./setup.py install --home=$PWD/opt
+  artifacts:
+    paths:
+      - opt/
+
+run_tests:
+  stage: test
+  dependencies:
+    - build_linux
+  tags:
+    - linux
+  script:
+    # install coverage.py; this should be moved to the docker image
+    - pip3 install coverage
+    # Python path used throughout
+    - INSTDIR=$PWD/opt/lib/python
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    - cd tests
+    # run tests via coverage
+    - coverage run --source $INSTDIR __init__.py
+    - coverage report -m
+    # generate html version of detailed coverage report
+    - coverage html
+  coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
+  artifacts:
+    paths:
+      - tests/htmlcov
+    expire_in: 14 days
+
+run_pyflakes_pep8:
+  stage: test
+  tags:
+    - linux
+  script:
+    - cd tests
+    - python3 check_pep8_pyflakes__.py
+  allow_failure: true
+
+pages:
+  stage: deploy
+  dependencies:
+    - build_linux
+    - run_tests
+  script:
+    - INSTDIR=$PWD/opt/lib/python
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    # prepare public directory
+    - mkdir -p public/
+    - cp doc/homepage/robots.txt public/
+    # prepare main homepage
+    - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
+    - unzip master.zip
+    - mv cayman-theme-master public/.test/
+    - cp doc/homepage/index.html public/.test/index.html
+    # build user guide
+    - sphinx-build doc/userguide/source/ public/.test/userguide/
+    # code coverage report
+    - cp -dr tests/htmlcov/ public/.test/coverage/
+  artifacts:
+    paths:
+      - public
+  only:
+    - master
