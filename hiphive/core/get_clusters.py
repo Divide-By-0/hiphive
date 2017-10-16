@@ -4,7 +4,7 @@ from ase.neighborlist import NeighborList
 import itertools as it
 
 
-def get_clusters(atoms, cutoffs, multiplicity=True,
+def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
                  use_geometrical_order=False):
     '''Generate a list of all clusters in the atoms object which includes the
     center atoms with positions within the cell metric. The cutoff determines
@@ -49,10 +49,6 @@ def get_clusters(atoms, cutoffs, multiplicity=True,
         neighbor_matrices[order] = neighbor_matrix
 
     print('Generating clusters...', flush=True)
-    nPrim = 0
-    for spos in atoms.get_scaled_positions():
-        if all((0.0 <= s < 1.0 for s in spos)):
-            nPrim += 1
     cluster_list = ClusterList()
     for order in cutoffs.keys():
         if multiplicity:

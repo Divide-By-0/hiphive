@@ -21,7 +21,6 @@ hp = HiPhive(fcp)
 
 hp.add_structure(atoms, compute_fit_matrix=False)
 hp.add_structure(atoms2)
-hp.update_fit_data()
 hp.add_structure(atoms)
 
 # train model

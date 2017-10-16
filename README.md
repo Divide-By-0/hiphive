@@ -17,7 +17,6 @@ accessible in Python, and allows for a simple and intuitive user interface:
 fcp = ForceConstantPotential(primitive_cell, cutoffs)
 hp = HiPhive(fcp)
 hp.add_structure(training_structure)
-hp.update_fit_data()
 hp.train()
 ```
 
