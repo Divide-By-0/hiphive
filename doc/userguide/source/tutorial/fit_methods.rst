@@ -18,7 +18,7 @@ adding training structures obtained using the `rattle` function.
 
     .. container:: header
 
-       Show source code for initialization and set up
+       Show source code for initialization and setup
 
     .. literalinclude:: ../../../../tutorial/fit_methods.py
        :end-before: # End setup
@@ -30,13 +30,13 @@ Methods to be compared
 In the following we will compare four different optimization methods
 
 * `least-squares <http://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares>`_
-  via :func:`fit_L2 <hiphive.fit_methods.fit_L2>`
+  via :func:`fit_least_squares <fit_methods.fit_least_squares>`
 * `LASSO <http://scikit-learn.org/stable/modules/linear_model.html#lasso>`_
-  via :func:`fit_lasso <hiphive.fit_methods.fit_lasso>`
+  via :func:`fit_lasso <fit_methods.fit_lasso>`
 * `Bayesian ridge regression <http://scikit-learn.org/stable/modules/linear_model.html#bayesian-ridge-regression>`_
-  via :func:`fit_bayesian_regression <hiphive.fit_methods.fit_bayesian_regression>`
+  via :func:`fit_bayesian_ridge <fit_methods.fit_bayesian_ridge>`
 * `Automatic relevance determination regression <http://scikit-learn.org/stable/modules/linear_model.html#automatic-relevance-determination-ard>`_
-  via :func:`fit_ardr <hiphive.fit_methods.fit_ardr>`
+  via :func:`fit_ardr <fit_methods.fit_ardr>`
 
 These methods will be applied to the task, which was already considered in the
 preceding tutorial section, of training a fourth-order potential for FCC Al.
@@ -58,8 +58,8 @@ solving the linear problem
 where :math:`\boldsymbol{a}` is the vector of irreducible
 parameters, :math:`\boldsymbol{f}` is a vector obtained by vertically stacking
 the vectors of all target force components, and :math:`\boldsymbol{M}` is the
-"super" fit matrix obtained by vertically stacking the fit (sampling) matrices
-of all :math:`n_s` structures included in the training set.
+"super" fit matrix obtained by vertically stacking the fit matrices of all
+:math:`n_s` structures included in the training set.
 
 As discussed in the :ref:`previous section <linear_problem>`, least-squares
 optimization means approaching this task as follows
@@ -68,7 +68,7 @@ optimization means approaching this task as follows
 
    \boldsymbol{a}_\text{opt}
    = \arg\!\min_{\boldsymbol{a}} \left\{
-   ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||_2
+   \lVert\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}\Vert_2
    \right\},
 
 While this approach is very stable if the problem is overdetermined
@@ -97,23 +97,24 @@ LASSO method is to find solutions to the following problem
 
    \boldsymbol{a}_\text{opt}
    = \arg\!\min_{\boldsymbol{a}} \left\{
-   ||\boldsymbol{a}||_1
-   | ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||_2 < \varepsilon
+   \lVert\boldsymbol{a}\rVert_1
+   | \lVert\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}\rVert_2 < \varepsilon
    \right\}.
 
 That is we will identify parameter vectors :math:`\boldsymbol{a}`, for which
 the :math:`\ell_1`-norm is as small as possible while still solving the
-original linear equation within a certain target precision. Now we require
-:math:`3Nn_s \ll n_p` and thus a (markedly) underdetermined system. In practice
-the above equation is inconvenient to solve due to the inequality condition
-whence one commonly adopts the following unconstrained approach
+original linear equation within a certain target precision specified by
+:math:`\varepsilon`. Now we require :math:`3Nn_s \ll n_p` and thus a (markedly)
+underdetermined system. In practice the above equation is inconvenient to solve
+due to the inequality condition whence one commonly adopts the following
+unconstrained approach
 
 .. math::
 
    \boldsymbol{a}_\text{opt}
    = \arg\!\min_{\boldsymbol{a}} \left\{
-   \alpha ||\boldsymbol{a}||_1
-   + \frac{1}{2} ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||^2
+   \alpha \lVert\boldsymbol{a}\rVert_1
+   + \frac{1}{2} \lVert\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}\rVert^2
    \right\},
 
 where the :math:`\alpha` parameter balances the accuracy of the fit versus the
@@ -157,7 +158,7 @@ In contrast to least-squares and Bayesian ridge regression, LASSO yields very
 good RMSE values already in the strongly underdetermined limit reaching values
 below 20 meV/A already for :math:`n_t\gtrsim 70 \approx 0.6 n_p`. Here, the
 :math:`\alpha` value has been optimized for each training set (see
-:func:`fit_lasso <hiphive.fit_methods.fit_lasso>`). At least in the present
+:func:`fit_lasso <fit_methods.fit_lasso>`). At least in the present
 case, LASSO also yields the best RMSE in the overdetermined limit
 (:math:`n_t>n_p`) reaching 12 meV/A for :math:`n_t=320`. Furthermore, the
 sparseness of the LASSO solution is apparent from the number of non-zero

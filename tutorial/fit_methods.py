@@ -16,7 +16,6 @@ hp = HiPhive(fcp)
 for k in range(6, 8):
     atoms = read('reference-data/training-configurations.xyz', k)
     hp.add_structure(atoms)
-hp.update_fit_data()
 M, f = hp.get_fit_data()
 print('Number of force components: {}'.format(f.shape))
 print('Dimensions of sampling matrix: {}'.format(M.shape))

@@ -48,7 +48,6 @@ for k, atoms in enumerate(training_structures[:5], start=1):
     fcp = ForceConstantPotential(prim, [6.0])
     hp = HiPhive(fcp)
     hp.add_structure(atoms)  # Add reference data for fitting
-    hp.update_fit_data()     # Generate fit matrices
     hp.train()               # Carry out the training
     hp.show_orbits()         # Show FCs
     fc2 = hp.get_force_constants(atoms_phonopy, format='arrays')[2]
@@ -67,7 +66,6 @@ for k, atoms in enumerate(training_structures[:5], start=1):
     fcp = ForceConstantPotential(prim, [6.0, 4.1])
     hp = HiPhive(fcp)
     hp.add_structure(atoms)  # Add reference data for fitting
-    hp.update_fit_data()     # Generate fit matrices
     hp.train()               # Carry out the training
     hp.show_orbits()         # Show FCs
     fc2 = hp.get_force_constants(atoms_phonopy, format='arrays')[2]
@@ -86,7 +84,6 @@ for k, atoms in enumerate(training_structures[:5], start=1):
     fcp = ForceConstantPotential(prim, [6.0, 4.1, 4.1])
     hp = HiPhive(fcp)
     hp.add_structure(atoms)  # Add reference data for fitting
-    hp.update_fit_data()     # Generate fit matrices
     hp.train()               # Carry out the training
     hp.show_orbits()         # Show FCs
     fc2 = hp.get_force_constants(atoms_phonopy, format='arrays')[2]

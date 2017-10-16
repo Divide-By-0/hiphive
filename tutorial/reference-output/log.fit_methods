@@ -1,1307 +1,0 @@
-
-Set up force constant potential for fitting
-Creating force constant potential...
-Populating permutation list...
-Finding primitive cell...
-Finding neighbors...
-Creating neighbor matrices...
-Generating clusters...
-Creating permutation map...
-Categorizing clusters...
-1 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4551 / 4553 / 4553 / 4555 / 4555 / 4557 / 4557 / 4559 / 4559 / 4559 / 4559 / 4559 / 4559 / 4559 / 4559 / 4559 / 4559 / 45511 / 45511 / 45511 / 45511 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45513 / 45515 / 45515 / 45517 / 45517 / 45519 / 45519 / 45521 / 45521 / 45521 / 45521 / 45521 / 45521 / 45521 / 45521 / 45521 / 45521 / 45523 / 45523 / 45523 / 45523 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45525 / 45527 / 45527 / 45529 / 45529 / 45531 / 45531 / 45533 / 45533 / 45533 / 45533 / 45533 / 45533 / 45533 / 45533 / 45533 / 45533 / 45535 / 45535 / 45537 / 45537 / 45539 / 45539 / 45541 / 45541 / 45541 / 45541 / 45541 / 45541 / 45541 / 45541 / 45541 / 45541 / 45543 / 45543 / 45545 / 45545 / 45547 / 45547 / 45549 / 45549 / 45549 / 45549 / 45549 / 45549 / 45549 / 45549 / 45549 / 45549 / 45551 / 45551 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45553 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45555 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45556 / 45558 / 45560 / 45562 / 45564 / 45566 / 45568 / 45570 / 45572 / 45572 / 45572 / 45572 / 45572 / 45572 / 45572 / 45572 / 45572 / 45574 / 45576 / 45576 / 45576 / 45578 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45580 / 45582 / 45584 / 45586 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45588 / 45590 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45592 / 45595 / 45598 / 455101 / 455104 / 455107 / 455110 / 455113 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455116 / 455119 / 455122 / 455125 / 455128 / 455128 / 455128 / 455128 / 455128 / 455128 / 455128 / 455128 / 455128 / 455128 / 455128 / 455128 / 455128 / 455131 / 455134 / 455137 / 455140 / 455140 / 455140 / 455140 / 455140 / 455140 / 455140 / 455140 / 455140 / 455140 / 455140 / 455140 / 455140 / 455143 / 455146 / 455149 / 455152 / 455152 / 455152 / 455152 / 455152 / 455152 / 455152 / 455152 / 455152 / 455152 / 455152 / 455152 / 455152 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455153 / 455155 / 455157 / 455159 / 455161 / 455163 / 455165 / 455167 / 455169 / 455169 / 455169 / 455169 / 455169 / 455169 / 455169 / 455169 / 455169 / 455171 / 455173 / 455173 / 455173 / 455175 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455177 / 455179 / 455181 / 455183 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455185 / 455187 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455189 / 455191 / 455191 / 455193 / 455193 / 455195 / 455195 / 455197 / 455197 / 455197 / 455197 / 455197 / 455197 / 455197 / 455197 / 455197 / 455197 / 455199 / 455199 / 455199 / 455199 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455201 / 455204 / 455207 / 455210 / 455213 / 455216 / 455219 / 455222 / 455225 / 455228 / 455231 / 455234 / 455237 / 455240 / 455243 / 455246 / 455249 / 455249 / 455249 / 455252 / 455255 / 455255 / 455255 / 455258 / 455261 / 455261 / 455261 / 455264 / 455267 / 455267 / 455267 / 455270 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455273 / 455276 / 455279 / 455282 / 455285 / 455285 / 455285 / 455285 / 455285 / 455285 / 455285 / 455285 / 455285 / 455285 / 455285 / 455285 / 455285 / 455288 / 455291 / 455294 / 455297 / 455297 / 455297 / 455297 / 455297 / 455297 / 455297 / 455297 / 455297 / 455297 / 455297 / 455297 / 455297 / 455300 / 455303 / 455306 / 455309 / 455309 / 455309 / 455309 / 455309 / 455309 / 455309 / 455309 / 455309 / 455309 / 455309 / 455309 / 455309 / 455312 / 455315 / 455318 / 455321 / 455324 / 455327 / 455330 / 455333 / 455333 / 455333 / 455333 / 455333 / 455333 / 455333 / 455333 / 455333 / 455336 / 455339 / 455342 / 455345 / 455348 / 455351 / 455354 / 455357 / 455357 / 455357 / 455357 / 455357 / 455357 / 455357 / 455357 / 455357 / 455360 / 455363 / 455366 / 455369 / 455372 / 455375 / 455378 / 455381 / 455381 / 455381 / 455381 / 455381 / 455381 / 455381 / 455381 / 455381 / 455383 / 455383 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455385 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455387 / 455391 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455395 / 455399 / 455403 / 455407 / 455411 / 455415 / 455419 / 455423 / 455427 / 455427 / 455427 / 455427 / 455427 / 455427 / 455427 / 455427 / 455427 / 455427 / 455427 / 455431 / 455435 / 455435 / 455435 / 455439 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455443 / 455447 / 455447 / 455451 / 455451 / 455451 / 455451 / 455451 / 455451 / 455451 / 455451 / 455451 / 455451 / 455451 / 455451 / 455451 / 455451 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455455 / 455Finding eigentensors...
-1 / 212 / 213 / 214 / 215 / 216 / 217 / 218 / 219 / 2110 / 2111 / 2112 / 2113 / 2114 / 2115 / 2116 / 2117 / 2118 / 2119 / 2120 / 2121 / 21Dropping orbit 5 (0, 0, 0) keeping clusters in list
-Precomputing eigentensors...
-1 / 202 / 203 / 204 / 205 / 206 / 207 / 208 / 209 / 2010 / 2011 / 2012 / 2013 / 2014 / 2015 / 2016 / 2017 / 2018 / 2019 / 2020 / 20Finding irreducible parameters...
-1 / 45556 / 45575 / 45584 / 45593 / 455100 / 455105 / 455112 / 455115 / 455120 / 455123 / 455124 / 455129 / 455134 / 455138 / 455141 / 455145 / 455147 / 455150 / 455152 / 455153 / 455172 / 455181 / 455190 / 455197 / 455202 / 455209 / 455212 / 455217 / 455220 / 455221 / 455226 / 455231 / 455235 / 455238 / 455242 / 455244 / 455247 / 455249 / 455250 / 455259 / 455264 / 455268 / 455271 / 455273 / 455275 / 455278 / 455280 / 455281 / 455290 / 455295 / 455299 / 455301 / 455302 / 455306 / 455309 / 455311 / 455312 / 455319 / 455322 / 455324 / 455325 / 455328 / 455330 / 455331 / 455336 / 455340 / 455343 / 455345 / 455346 / 455353 / 455356 / 455360 / 455362 / 455364 / 455366 / 455367 / 455370 / 455372 / 455373 / 455378 / 455380 / 455381 / 455383 / 455384 / 455387 / 455388 / 455389 / 455390 / 455395 / 455397 / 455400 / 455402 / 455403 / 455408 / 455412 / 455415 / 455417 / 455418 / 455422 / 455425 / 455427 / 455428 / 455431 / 455433 / 455434 / 455438 / 455440 / 455442 / 455443 / 455445 / 455446 / 455449 / 455451 / 455452 / 455454 / 455455 / 455Creating force constant model...
-Creating force constant model...
-Number of force components: (648,)
-Dimensions of sampling matrix: (648, 119)
-
-Train parameters using least-squares
-method/ntrain/delta/npar: least-squares 10 0.37063494927385576 119
-method/ntrain/delta/npar: least-squares 10 0.45715535467409074 119
-method/ntrain/delta/npar: least-squares 10 0.379127405489123 119
-method/ntrain/delta/npar: least-squares 10 0.4114243010582481 119
-method/ntrain/delta/npar: least-squares 10 0.3997546108221461 119
-method/ntrain/delta/npar: least-squares 10 0.45288928287804203 119
-method/ntrain/delta/npar: least-squares 10 0.3259991224319075 118
-method/ntrain/delta/npar: least-squares 10 0.37858726704884926 119
-method/ntrain/delta/npar: least-squares 10 0.472416251845313 119
-method/ntrain/delta/npar: least-squares 10 0.3979410632063968 119
-method/ntrain/delta/npar: least-squares 20 0.3631745796031362 119
-method/ntrain/delta/npar: least-squares 20 0.3563125376442124 119
-method/ntrain/delta/npar: least-squares 20 0.36261185381099836 119
-method/ntrain/delta/npar: least-squares 20 0.34484390829780825 119
-method/ntrain/delta/npar: least-squares 20 0.36395453996887034 119
-method/ntrain/delta/npar: least-squares 20 0.3714349881772278 119
-method/ntrain/delta/npar: least-squares 20 0.3590502735726661 119
-method/ntrain/delta/npar: least-squares 20 0.36418348635387054 118
-method/ntrain/delta/npar: least-squares 20 0.45406857164062897 119
-method/ntrain/delta/npar: least-squares 20 0.4312279633411956 119
-method/ntrain/delta/npar: least-squares 30 0.2926707453331823 119
-method/ntrain/delta/npar: least-squares 30 0.34887215790379544 119
-method/ntrain/delta/npar: least-squares 30 0.2965417267322482 119
-method/ntrain/delta/npar: least-squares 30 0.4064864419737297 119
-method/ntrain/delta/npar: least-squares 30 0.32106956853844454 118
-method/ntrain/delta/npar: least-squares 30 0.33443995610329763 119
-method/ntrain/delta/npar: least-squares 30 0.3974837893684328 119
-method/ntrain/delta/npar: least-squares 30 0.3629831596343606 119
-method/ntrain/delta/npar: least-squares 30 0.3964739070552527 119
-method/ntrain/delta/npar: least-squares 30 0.2741994025234467 119
-method/ntrain/delta/npar: least-squares 40 0.3363948300314664 119
-method/ntrain/delta/npar: least-squares 40 0.31947260254831295 119
-method/ntrain/delta/npar: least-squares 40 0.2850876388910429 119
-method/ntrain/delta/npar: least-squares 40 0.3427194563540082 119
-method/ntrain/delta/npar: least-squares 40 0.33360002249970844 119
-method/ntrain/delta/npar: least-squares 40 0.3318060887900965 119
-method/ntrain/delta/npar: least-squares 40 0.41315138074032487 119
-method/ntrain/delta/npar: least-squares 40 0.3129646983433124 119
-method/ntrain/delta/npar: least-squares 40 0.2269868180027917 119
-method/ntrain/delta/npar: least-squares 40 0.30834505523904526 119
-method/ntrain/delta/npar: least-squares 50 0.3271718369280681 119
-method/ntrain/delta/npar: least-squares 50 0.3327327458101455 119
-method/ntrain/delta/npar: least-squares 50 0.2927397036267384 119
-method/ntrain/delta/npar: least-squares 50 0.2979830181078938 119
-method/ntrain/delta/npar: least-squares 50 0.2401927526491112 119
-method/ntrain/delta/npar: least-squares 50 0.24313399408498 119
-method/ntrain/delta/npar: least-squares 50 0.2730058713055518 119
-method/ntrain/delta/npar: least-squares 50 0.28372012418412457 119
-method/ntrain/delta/npar: least-squares 50 0.2666471541490538 119
-method/ntrain/delta/npar: least-squares 50 0.3002824571202608 119
-method/ntrain/delta/npar: least-squares 60 0.1788770329361478 119
-method/ntrain/delta/npar: least-squares 60 0.1921083868259391 118
-method/ntrain/delta/npar: least-squares 60 0.21770516395895426 119
-method/ntrain/delta/npar: least-squares 60 0.2630813051414913 119
-method/ntrain/delta/npar: least-squares 60 0.19581800183012832 119
-method/ntrain/delta/npar: least-squares 60 0.24695056789066136 119
-method/ntrain/delta/npar: least-squares 60 0.31122461070901386 119
-method/ntrain/delta/npar: least-squares 60 0.24300174387016657 119
-method/ntrain/delta/npar: least-squares 60 0.23924340266944985 119
-method/ntrain/delta/npar: least-squares 60 0.21102362744018657 119
-method/ntrain/delta/npar: least-squares 70 0.16467583415728607 119
-method/ntrain/delta/npar: least-squares 70 0.18282158953628527 119
-method/ntrain/delta/npar: least-squares 70 0.17677493677910336 119
-method/ntrain/delta/npar: least-squares 70 0.29137924919227653 119
-method/ntrain/delta/npar: least-squares 70 0.2478461574917041 119
-method/ntrain/delta/npar: least-squares 70 0.18599746395564046 118
-method/ntrain/delta/npar: least-squares 70 0.26256101913289953 119
-method/ntrain/delta/npar: least-squares 70 0.16201061853813664 119
-method/ntrain/delta/npar: least-squares 70 0.23716158900882497 119
-method/ntrain/delta/npar: least-squares 70 0.1845491763541635 119
-method/ntrain/delta/npar: least-squares 80 0.19174025585887391 119
-method/ntrain/delta/npar: least-squares 80 0.23877300176752153 119
-method/ntrain/delta/npar: least-squares 80 0.21628436364758608 119
-method/ntrain/delta/npar: least-squares 80 0.1786703229325369 119
-method/ntrain/delta/npar: least-squares 80 0.18715714806833375 119
-method/ntrain/delta/npar: least-squares 80 0.1890558655578001 119
-method/ntrain/delta/npar: least-squares 80 0.21189659836725852 119
-method/ntrain/delta/npar: least-squares 80 0.23078014488597243 119
-method/ntrain/delta/npar: least-squares 80 0.1600780580157479 119
-method/ntrain/delta/npar: least-squares 80 0.17643134393177332 119
-method/ntrain/delta/npar: least-squares 90 0.158654795443412 119
-method/ntrain/delta/npar: least-squares 90 0.17071861699061247 119
-method/ntrain/delta/npar: least-squares 90 0.1958387105877354 119
-method/ntrain/delta/npar: least-squares 90 0.18526044359611887 119
-method/ntrain/delta/npar: least-squares 90 0.16970659487473097 119
-method/ntrain/delta/npar: least-squares 90 0.15957827595529214 119
-method/ntrain/delta/npar: least-squares 90 0.15722689682010246 119
-method/ntrain/delta/npar: least-squares 90 0.17405977099896391 119
-method/ntrain/delta/npar: least-squares 90 0.20303103117361757 119
-method/ntrain/delta/npar: least-squares 90 0.18139306242589356 119
-method/ntrain/delta/npar: least-squares 100 0.11037939620327462 118
-method/ntrain/delta/npar: least-squares 100 0.1556695862347312 119
-method/ntrain/delta/npar: least-squares 100 0.13239055249248607 119
-method/ntrain/delta/npar: least-squares 100 0.09907362767240693 119
-method/ntrain/delta/npar: least-squares 100 0.11745034232704978 119
-method/ntrain/delta/npar: least-squares 100 0.10522524381990923 119
-method/ntrain/delta/npar: least-squares 100 0.15290998714209234 119
-method/ntrain/delta/npar: least-squares 100 0.09160988469037458 119
-method/ntrain/delta/npar: least-squares 100 0.13979258187468327 119
-method/ntrain/delta/npar: least-squares 100 0.15486754840012884 119
-method/ntrain/delta/npar: least-squares 110 0.0875836102513001 119
-method/ntrain/delta/npar: least-squares 110 0.07873942495882565 119
-method/ntrain/delta/npar: least-squares 110 0.07952866069888764 119
-method/ntrain/delta/npar: least-squares 110 0.09709491404115753 119
-method/ntrain/delta/npar: least-squares 110 0.062486106121339015 119
-method/ntrain/delta/npar: least-squares 110 0.08570685535580515 118
-method/ntrain/delta/npar: least-squares 110 0.10905529834596801 118
-method/ntrain/delta/npar: least-squares 110 0.06340218662812921 119
-method/ntrain/delta/npar: least-squares 110 0.10458190223928555 119
-method/ntrain/delta/npar: least-squares 110 0.08303860666744516 119
-method/ntrain/delta/npar: least-squares 120 0.07474069164884643 119
-method/ntrain/delta/npar: least-squares 120 0.10031746568658897 119
-method/ntrain/delta/npar: least-squares 120 0.10977712039978006 119
-method/ntrain/delta/npar: least-squares 120 0.051169840894609804 119
-method/ntrain/delta/npar: least-squares 120 0.13145991748271424 119
-method/ntrain/delta/npar: least-squares 120 0.1238775942989147 119
-method/ntrain/delta/npar: least-squares 120 0.07505767368650562 119
-method/ntrain/delta/npar: least-squares 120 0.05648852855828113 119
-method/ntrain/delta/npar: least-squares 120 0.09543408806769624 119
-method/ntrain/delta/npar: least-squares 120 0.07526930282292267 119
-method/ntrain/delta/npar: least-squares 130 0.04420002602166528 119
-method/ntrain/delta/npar: least-squares 130 0.030049749234078618 118
-method/ntrain/delta/npar: least-squares 130 0.03313969943481225 119
-method/ntrain/delta/npar: least-squares 130 0.041942188115582535 119
-method/ntrain/delta/npar: least-squares 130 0.05540148069146085 119
-method/ntrain/delta/npar: least-squares 130 0.022381188318305312 119
-method/ntrain/delta/npar: least-squares 130 0.027798383594417986 119
-method/ntrain/delta/npar: least-squares 130 0.027133086337335292 119
-method/ntrain/delta/npar: least-squares 130 0.020706956426649107 119
-method/ntrain/delta/npar: least-squares 130 0.027320489111494244 119
-method/ntrain/delta/npar: least-squares 140 0.022534332157115918 119
-method/ntrain/delta/npar: least-squares 140 0.031064530856553266 118
-method/ntrain/delta/npar: least-squares 140 0.021126029389808502 119
-method/ntrain/delta/npar: least-squares 140 0.026640296502029363 119
-method/ntrain/delta/npar: least-squares 140 0.02211786781887545 119
-method/ntrain/delta/npar: least-squares 140 0.027830167188941404 119
-method/ntrain/delta/npar: least-squares 140 0.02937958540571532 117
-method/ntrain/delta/npar: least-squares 140 0.025173884400211316 119
-method/ntrain/delta/npar: least-squares 140 0.023952693021188576 118
-method/ntrain/delta/npar: least-squares 140 0.024532345381439485 118
-method/ntrain/delta/npar: least-squares 150 0.02622771985741694 119
-method/ntrain/delta/npar: least-squares 150 0.01898125455304744 118
-method/ntrain/delta/npar: least-squares 150 0.02859827868562719 119
-method/ntrain/delta/npar: least-squares 150 0.022624751656754184 119
-method/ntrain/delta/npar: least-squares 150 0.02269884408259647 119
-method/ntrain/delta/npar: least-squares 150 0.01874247989991222 119
-method/ntrain/delta/npar: least-squares 150 0.023696195037007765 119
-method/ntrain/delta/npar: least-squares 150 0.02405196794879057 119
-method/ntrain/delta/npar: least-squares 150 0.022206461611599823 119
-method/ntrain/delta/npar: least-squares 150 0.021919974160373137 118
-method/ntrain/delta/npar: least-squares 160 0.021017029519050084 118
-method/ntrain/delta/npar: least-squares 160 0.016984345998124324 118
-method/ntrain/delta/npar: least-squares 160 0.0176376022077483 117
-method/ntrain/delta/npar: least-squares 160 0.019990814589893647 119
-method/ntrain/delta/npar: least-squares 160 0.018260355270934853 119
-method/ntrain/delta/npar: least-squares 160 0.019847967362947052 118
-method/ntrain/delta/npar: least-squares 160 0.02071926626261554 117
-method/ntrain/delta/npar: least-squares 160 0.02321564324395538 119
-method/ntrain/delta/npar: least-squares 160 0.022152663203711287 119
-method/ntrain/delta/npar: least-squares 160 0.023225114078610193 118
-method/ntrain/delta/npar: least-squares 170 0.017281987942244066 119
-method/ntrain/delta/npar: least-squares 170 0.01863039833797703 119
-method/ntrain/delta/npar: least-squares 170 0.019923432209548557 119
-method/ntrain/delta/npar: least-squares 170 0.020101726081552376 119
-method/ntrain/delta/npar: least-squares 170 0.019186749399294167 118
-method/ntrain/delta/npar: least-squares 170 0.020671466592598407 119
-method/ntrain/delta/npar: least-squares 170 0.021258397527403616 118
-method/ntrain/delta/npar: least-squares 170 0.022028137705425943 119
-method/ntrain/delta/npar: least-squares 170 0.021058214449061446 118
-method/ntrain/delta/npar: least-squares 170 0.018295778908002713 118
-method/ntrain/delta/npar: least-squares 180 0.020451890823517407 118
-method/ntrain/delta/npar: least-squares 180 0.018166820110111163 119
-method/ntrain/delta/npar: least-squares 180 0.018517354541223705 119
-method/ntrain/delta/npar: least-squares 180 0.017021932777674623 117
-method/ntrain/delta/npar: least-squares 180 0.016178218314293096 118
-method/ntrain/delta/npar: least-squares 180 0.018662650017207145 116
-method/ntrain/delta/npar: least-squares 180 0.023071299183366818 119
-method/ntrain/delta/npar: least-squares 180 0.018952294906020916 117
-method/ntrain/delta/npar: least-squares 180 0.016993405430816066 119
-method/ntrain/delta/npar: least-squares 180 0.017327816981301366 119
-method/ntrain/delta/npar: least-squares 190 0.01729720921261325 119
-method/ntrain/delta/npar: least-squares 190 0.020605637131869317 119
-method/ntrain/delta/npar: least-squares 190 0.02064703413982351 118
-method/ntrain/delta/npar: least-squares 190 0.017301347523184515 119
-method/ntrain/delta/npar: least-squares 190 0.017717553968389702 119
-method/ntrain/delta/npar: least-squares 190 0.016371135110673438 119
-method/ntrain/delta/npar: least-squares 190 0.016026336008224343 118
-method/ntrain/delta/npar: least-squares 190 0.015501163168286761 119
-method/ntrain/delta/npar: least-squares 190 0.020319646962941376 119
-method/ntrain/delta/npar: least-squares 190 0.017160938564709894 118
-method/ntrain/delta/npar: least-squares 200 0.017218902284623576 118
-method/ntrain/delta/npar: least-squares 200 0.01590271570876185 119
-method/ntrain/delta/npar: least-squares 200 0.01702744040443102 118
-method/ntrain/delta/npar: least-squares 200 0.017930625500882338 119
-method/ntrain/delta/npar: least-squares 200 0.01697915517536758 118
-method/ntrain/delta/npar: least-squares 200 0.017850913569537056 118
-method/ntrain/delta/npar: least-squares 200 0.01903903876186607 119
-method/ntrain/delta/npar: least-squares 200 0.01897369116314818 115
-method/ntrain/delta/npar: least-squares 200 0.015492124961493967 119
-method/ntrain/delta/npar: least-squares 200 0.019651091200257445 116
-method/ntrain/delta/npar: least-squares 210 0.016898398303753715 117
-method/ntrain/delta/npar: least-squares 210 0.01578837313443824 118
-method/ntrain/delta/npar: least-squares 210 0.014991891951253758 117
-method/ntrain/delta/npar: least-squares 210 0.01380525161153803 119
-method/ntrain/delta/npar: least-squares 210 0.014315523721380854 119
-method/ntrain/delta/npar: least-squares 210 0.016087130175886276 118
-method/ntrain/delta/npar: least-squares 210 0.018364798898358906 119
-method/ntrain/delta/npar: least-squares 210 0.01767714781615017 119
-method/ntrain/delta/npar: least-squares 210 0.014604123126146378 119
-method/ntrain/delta/npar: least-squares 210 0.01827183897340009 119
-method/ntrain/delta/npar: least-squares 220 0.014892974668365184 117
-method/ntrain/delta/npar: least-squares 220 0.015565631325790495 119
-method/ntrain/delta/npar: least-squares 220 0.02019130305377675 117
-method/ntrain/delta/npar: least-squares 220 0.01663225275940264 119
-method/ntrain/delta/npar: least-squares 220 0.013967848667830731 118
-method/ntrain/delta/npar: least-squares 220 0.018335997154179245 118
-method/ntrain/delta/npar: least-squares 220 0.016409929828048734 118
-method/ntrain/delta/npar: least-squares 220 0.015718091366230834 116
-method/ntrain/delta/npar: least-squares 220 0.01990908755911124 118
-method/ntrain/delta/npar: least-squares 220 0.01893228945715006 117
-method/ntrain/delta/npar: least-squares 230 0.016683454249531087 119
-method/ntrain/delta/npar: least-squares 230 0.017420235256371694 118
-method/ntrain/delta/npar: least-squares 230 0.01737466761751584 118
-method/ntrain/delta/npar: least-squares 230 0.017310595285447573 119
-method/ntrain/delta/npar: least-squares 230 0.01863781623576429 119
-method/ntrain/delta/npar: least-squares 230 0.018707277606327923 119
-method/ntrain/delta/npar: least-squares 230 0.01704425172513603 119
-method/ntrain/delta/npar: least-squares 230 0.018498485318731765 118
-method/ntrain/delta/npar: least-squares 230 0.015881085189198646 119
-method/ntrain/delta/npar: least-squares 230 0.01565732318811111 119
-method/ntrain/delta/npar: least-squares 240 0.013656733522491828 117
-method/ntrain/delta/npar: least-squares 240 0.018009290519032734 119
-method/ntrain/delta/npar: least-squares 240 0.016879782061613478 118
-method/ntrain/delta/npar: least-squares 240 0.016775530299811627 119
-method/ntrain/delta/npar: least-squares 240 0.01658268620708133 118
-method/ntrain/delta/npar: least-squares 240 0.0170365454282277 118
-method/ntrain/delta/npar: least-squares 240 0.017365149435212845 117
-method/ntrain/delta/npar: least-squares 240 0.01610637629190686 119
-method/ntrain/delta/npar: least-squares 240 0.017823742123341646 119
-method/ntrain/delta/npar: least-squares 240 0.016410251760275815 117
-method/ntrain/delta/npar: least-squares 250 0.01467630921051319 119
-method/ntrain/delta/npar: least-squares 250 0.015101087586710485 118
-method/ntrain/delta/npar: least-squares 250 0.01697792822161155 119
-method/ntrain/delta/npar: least-squares 250 0.015268598392023054 118
-method/ntrain/delta/npar: least-squares 250 0.017011553683330946 119
-method/ntrain/delta/npar: least-squares 250 0.015561507462167092 118
-method/ntrain/delta/npar: least-squares 250 0.01802270980448862 118
-method/ntrain/delta/npar: least-squares 250 0.015133761497290503 116
-method/ntrain/delta/npar: least-squares 250 0.014206631259813416 118
-method/ntrain/delta/npar: least-squares 250 0.01745005183110389 118
-method/ntrain/delta/npar: least-squares 260 0.016626876610610304 119
-method/ntrain/delta/npar: least-squares 260 0.01677545252077214 119
-method/ntrain/delta/npar: least-squares 260 0.0154212544216938 119
-method/ntrain/delta/npar: least-squares 260 0.018111113231871093 118
-method/ntrain/delta/npar: least-squares 260 0.016904882796840524 117
-method/ntrain/delta/npar: least-squares 260 0.015064676024009295 118
-method/ntrain/delta/npar: least-squares 260 0.015517582369353546 117
-method/ntrain/delta/npar: least-squares 260 0.01589527438480925 119
-method/ntrain/delta/npar: least-squares 260 0.014568373733342811 117
-method/ntrain/delta/npar: least-squares 260 0.016131508447374366 119
-method/ntrain/delta/npar: least-squares 270 0.016499271688127704 118
-method/ntrain/delta/npar: least-squares 270 0.014675013122409928 119
-method/ntrain/delta/npar: least-squares 270 0.016757246352142492 119
-method/ntrain/delta/npar: least-squares 270 0.014725381936994342 116
-method/ntrain/delta/npar: least-squares 270 0.015968938017726503 119
-method/ntrain/delta/npar: least-squares 270 0.015436565726350346 118
-method/ntrain/delta/npar: least-squares 270 0.01563216911558876 117
-method/ntrain/delta/npar: least-squares 270 0.01511103487488085 119
-method/ntrain/delta/npar: least-squares 270 0.016015633178792114 118
-method/ntrain/delta/npar: least-squares 270 0.015834559062056063 119
-method/ntrain/delta/npar: least-squares 280 0.015815159757609405 119
-method/ntrain/delta/npar: least-squares 280 0.016496274164833093 119
-method/ntrain/delta/npar: least-squares 280 0.01631002438817561 118
-method/ntrain/delta/npar: least-squares 280 0.01589835102359444 119
-method/ntrain/delta/npar: least-squares 280 0.016261246562055062 118
-method/ntrain/delta/npar: least-squares 280 0.015098185729962537 117
-method/ntrain/delta/npar: least-squares 280 0.01643728470365689 119
-method/ntrain/delta/npar: least-squares 280 0.016213972794591094 118
-method/ntrain/delta/npar: least-squares 280 0.01591302821073626 118
-method/ntrain/delta/npar: least-squares 280 0.015106790932186177 116
-method/ntrain/delta/npar: least-squares 290 0.015321083430871761 119
-method/ntrain/delta/npar: least-squares 290 0.014443121888056892 118
-method/ntrain/delta/npar: least-squares 290 0.015542391097260341 118
-method/ntrain/delta/npar: least-squares 290 0.016240703837853428 119
-method/ntrain/delta/npar: least-squares 290 0.014880194494106715 118
-method/ntrain/delta/npar: least-squares 290 0.014847197504802338 118
-method/ntrain/delta/npar: least-squares 290 0.016079301800263842 119
-method/ntrain/delta/npar: least-squares 290 0.015727986153284305 116
-method/ntrain/delta/npar: least-squares 290 0.01577690141398922 117
-method/ntrain/delta/npar: least-squares 290 0.015473220005994168 119
-method/ntrain/delta/npar: least-squares 300 0.015640465782171396 115
-method/ntrain/delta/npar: least-squares 300 0.016187431492406867 118
-method/ntrain/delta/npar: least-squares 300 0.01571917980054595 117
-method/ntrain/delta/npar: least-squares 300 0.015993692065987736 118
-method/ntrain/delta/npar: least-squares 300 0.014774094118585851 119
-method/ntrain/delta/npar: least-squares 300 0.015911542018220266 119
-method/ntrain/delta/npar: least-squares 300 0.015128113653622382 117
-method/ntrain/delta/npar: least-squares 300 0.015697077475938265 118
-method/ntrain/delta/npar: least-squares 300 0.015668881115640448 119
-method/ntrain/delta/npar: least-squares 300 0.016491586542648665 119
-method/ntrain/delta/npar: least-squares 310 0.015998083088156256 119
-method/ntrain/delta/npar: least-squares 310 0.015652632161151925 119
-method/ntrain/delta/npar: least-squares 310 0.015670872729619173 118
-method/ntrain/delta/npar: least-squares 310 0.014998508012811182 117
-method/ntrain/delta/npar: least-squares 310 0.015790108362448953 119
-method/ntrain/delta/npar: least-squares 310 0.015287358830583336 118
-method/ntrain/delta/npar: least-squares 310 0.015151989796141487 118
-method/ntrain/delta/npar: least-squares 310 0.01562241908141289 119
-method/ntrain/delta/npar: least-squares 310 0.015629485852384883 117
-method/ntrain/delta/npar: least-squares 310 0.01559867730975686 118
-method/ntrain/delta/npar: least-squares 320 0.015550334284754063 116
-method/ntrain/delta/npar: least-squares 320 0.015452362177690871 118
-method/ntrain/delta/npar: least-squares 320 0.015548619041645785 119
-method/ntrain/delta/npar: least-squares 320 0.01584787837029289 116
-method/ntrain/delta/npar: least-squares 320 0.015426672241378447 116
-method/ntrain/delta/npar: least-squares 320 0.01565482878793241 119
-method/ntrain/delta/npar: least-squares 320 0.015511347449138287 118
-method/ntrain/delta/npar: least-squares 320 0.015522028119477428 118
-method/ntrain/delta/npar: least-squares 320 0.015425012430533827 118
-method/ntrain/delta/npar: least-squares 320 0.015518468211648309 117
-
-Train parameters using Bayesian ridge regression
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.3761243806366546 119
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.46898424645925973 119
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.3861356053186845 119
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.41240372528337116 119
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.3915081205937612 119
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.4582807913467563 118
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.3237823748433666 119
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.3786227273102218 118
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.46987063454429806 119
-method/ntrain/delta/npar: Bayesian ridge regression 10 0.3975882540313086 119
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.3647678962530287 119
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.3605831865334532 119
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.3860146629809071 118
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.34204914539149006 119
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.3552337812495737 118
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.380396520907332 119
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.35162764545311215 119
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.36055719786611345 119
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.4538890005750563 118
-method/ntrain/delta/npar: Bayesian ridge regression 20 0.4319961737744602 119
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.29799282671849797 119
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.3883220351239366 119
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.30172408185232913 119
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.41068137907359487 119
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.33143136488586683 119
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.3351738584066838 119
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.40022519455813715 119
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.3638368726819918 118
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.3953233196886219 119
-method/ntrain/delta/npar: Bayesian ridge regression 30 0.2787162899545407 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.346997412066034 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.318277147675305 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.287260272215082 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.34253870083499527 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.3425273416742209 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.33637953333197607 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.4172047638958446 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.31405846407684024 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.23575475891789113 119
-method/ntrain/delta/npar: Bayesian ridge regression 40 0.3046478036299349 119
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.3261453004898953 119
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.3337616719473087 119
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.2958053147511114 119
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.28583015625083513 119
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.23713027036240106 119
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.24461641520915267 118
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.26293749136909333 118
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.283922451060473 119
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.2824419705237538 119
-method/ntrain/delta/npar: Bayesian ridge regression 50 0.28128645901906346 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.17963685475093474 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.19472109886065136 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.2211039273284166 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.26543502440861594 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.22793801034591735 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.26324229742628386 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.3016351425527897 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.24195170768158106 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.23203050017681792 119
-method/ntrain/delta/npar: Bayesian ridge regression 60 0.21141883336870562 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.18735524023440317 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.19607891629708235 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.1799189182102662 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.2982967895286758 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.2471183562926948 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.19119260817070546 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.21532879694343537 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.16361975107288945 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.25669544719568194 119
-method/ntrain/delta/npar: Bayesian ridge regression 70 0.18299303179569906 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.22050227167504396 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.18342863015260163 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.1463726589667538 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.13969473538139937 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.17941753838489166 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.19166204117902155 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.1401970378656299 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.21715161163532204 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.16349004600297912 119
-method/ntrain/delta/npar: Bayesian ridge regression 80 0.13374375808838765 119
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.1155420581074809 119
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.11408619662690685 119
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.12078018274970352 119
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.1138958180795033 119
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.1356672495038339 119
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.11833242160042634 119
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.11134488218420961 119
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.1508297519330269 118
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.17507092230274038 119
-method/ntrain/delta/npar: Bayesian ridge regression 90 0.14893713813327875 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.1206353699998914 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.12238292097579857 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.09602742762155721 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.14170693786179941 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.1390001036465035 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.11483737455675515 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.13709279011008751 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.1265206227715449 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.1238488494539127 119
-method/ntrain/delta/npar: Bayesian ridge regression 100 0.15844734782941647 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.0961585553836937 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.11866661393888053 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.10804827045829798 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.1086601868074175 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.11380006979336985 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.12044874065018576 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.10765435442462165 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.11482559793998459 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.11473831124187119 119
-method/ntrain/delta/npar: Bayesian ridge regression 110 0.1156223694686699 119
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.1018610722372362 119
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.0940179382025299 118
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.10776400201658537 118
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.11279393380196388 119
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.09433549579299945 119
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.08582303463783894 119
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.08438581667134762 119
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.10137893018303452 119
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.1017713328636896 119
-method/ntrain/delta/npar: Bayesian ridge regression 120 0.1030011781393729 119
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.07767780578685951 119
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.09898500439985937 119
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.09480748434297291 119
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.09220327748566087 119
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.09467948384435405 119
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.0979805117144287 119
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.09443675500505937 118
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.07269218513815548 119
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.0853907539911464 119
-method/ntrain/delta/npar: Bayesian ridge regression 130 0.09695372775908534 119
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.07756125180450651 119
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.07485607559835727 119
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.08925657330729012 119
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.09179802957323459 118
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.08355114575931834 119
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.0815537294788103 119
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.09063402987495127 119
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.07972667382595358 119
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.07480489095980473 119
-method/ntrain/delta/npar: Bayesian ridge regression 140 0.06735563421071218 119
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.06985990937941178 118
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.08088889080961094 119
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.08549318403966084 119
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.07487403381297188 119
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.0705085922259405 119
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.08244899583833626 119
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.07883821728955949 119
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.0728829186856585 119
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.08927321130751374 119
-method/ntrain/delta/npar: Bayesian ridge regression 150 0.08432549876353576 119
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.024239123014336377 118
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.017849914223226602 119
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.019041672241384946 118
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.021104075413758045 118
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.056603803140000936 119
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.02218745704496875 119
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.023488718521454937 117
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.022577632458786214 118
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.02439047069534203 119
-method/ntrain/delta/npar: Bayesian ridge regression 160 0.07378413307692805 119
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.01741701187277423 119
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.020103717460318637 117
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.02005773767257267 119
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.021440063395862494 118
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.022051199464649528 119
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.022051335613326124 119
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.021151043192791673 119
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.022353986468637912 119
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.023429280592432038 119
-method/ntrain/delta/npar: Bayesian ridge regression 170 0.018857687598000893 119
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.02233672794752864 119
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.018008193318479346 118
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.019544009615010603 117
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.020249511867679468 118
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.01826286151726098 119
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.020809961560824406 119
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.023720058953697856 119
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.019427619286086148 119
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.01632158259403332 119
-method/ntrain/delta/npar: Bayesian ridge regression 180 0.017359990413891146 118
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.017954334094985064 116
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.02080140027202392 119
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.02000840513014689 118
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.01737657455446612 119
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.019044206172167923 119
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.01730302144101118 118
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.016109987819674553 119
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.015498485817691272 118
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.022358919048140184 118
-method/ntrain/delta/npar: Bayesian ridge regression 190 0.019964750177911012 118
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.017601987531389068 119
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.0165257428965323 117
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.018078123705547972 118
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.017856510322225943 117
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.01749023482655687 118
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.01826987594237146 118
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.020543697500594857 119
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.019243481248874393 118
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.01618151934624484 119
-method/ntrain/delta/npar: Bayesian ridge regression 200 0.01914711620221425 118
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.01726056734934042 118
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.015583983904466588 118
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.015756410144782067 119
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.014192862214960848 119
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.01562386523903297 119
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.016392463860227757 118
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.02021217759091028 118
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.019125621069925384 118
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.015304136544114395 118
-method/ntrain/delta/npar: Bayesian ridge regression 210 0.019891683092827503 119
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.01572565554164825 117
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.015252824525810085 117
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.020867779741317063 118
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.016453337967840122 117
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.014009597624349977 119
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.018617581698664554 119
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.016987072881934594 119
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.015754739989366655 119
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.019693550743385115 118
-method/ntrain/delta/npar: Bayesian ridge regression 220 0.01945015108427754 117
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.01719544776766026 119
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.01814611268741222 119
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.017684429588872716 119
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.017742829646297063 118
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.01882148840855722 118
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.019607786231244245 118
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.01718934021895339 118
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.018502677442522486 119
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.01608804330804843 117
-method/ntrain/delta/npar: Bayesian ridge regression 230 0.01583516720039387 118
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.013549632111163203 118
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.01813504754331776 118
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.016841811846577546 118
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.016753942460967168 118
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.016841491295731325 119
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.01717624594894311 119
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.0175170980152111 118
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.0163687018963428 119
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.01820743979454145 119
-method/ntrain/delta/npar: Bayesian ridge regression 240 0.01708932279919033 117
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.015069368912441981 119
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.01546077204580239 118
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.01744942034218663 119
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.01566173594727623 116
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.01678839191384411 117
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.016412617394760028 119
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.018179275237275107 118
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.015447305238624287 119
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.014617614079701656 119
-method/ntrain/delta/npar: Bayesian ridge regression 250 0.018195952065344252 116
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.016789521721081363 119
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.01728216197768809 119
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.015507119923833327 118
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.017926772970464997 119
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.01728039981535162 118
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.01556111879991238 119
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.015885794202653326 118
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.01611804255283344 118
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.014679928218200227 118
-method/ntrain/delta/npar: Bayesian ridge regression 260 0.0161305901689625 118
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.016696833822565028 119
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.01498485646644313 119
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.01705619022156305 118
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.015142466975194818 118
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.016459074102731376 119
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.015830594649819268 118
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.01600838027816287 119
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.015476294376030663 118
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.016143821957509345 118
-method/ntrain/delta/npar: Bayesian ridge regression 270 0.016327651837616388 118
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.01635062781906875 118
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.016500772477595918 117
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.016799004807394522 118
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.01596064639394736 118
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.01640432359117257 117
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.015441304652224173 119
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.016840112015011795 119
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.016392756995902827 119
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.0161311288134009 117
-method/ntrain/delta/npar: Bayesian ridge regression 280 0.01528793598898383 116
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.015558371140867009 118
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.01474851292891671 118
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.015701570847494215 117
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.01660454690572574 118
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.015275495144956129 119
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.015170001726759735 118
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.01627767157858686 118
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.015909064239954092 119
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.016096573621077272 117
-method/ntrain/delta/npar: Bayesian ridge regression 290 0.01575790120187158 117
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.01578062727086138 115
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.016547748681820337 118
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.015781871682418677 119
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.016041542014143366 117
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.014956573883173242 119
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.015879350212480606 118
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.015383701917728058 118
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.015828035476293214 119
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.015807283779124614 119
-method/ntrain/delta/npar: Bayesian ridge regression 300 0.01668758265817255 118
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.01607119763614515 115
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.015897570090075606 118
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.015955524441897375 119
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.015177609192236237 119
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.01599620711304083 117
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.015594344374900993 118
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.015336596295741328 118
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.015769765291939446 119
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.015758399677449412 117
-method/ntrain/delta/npar: Bayesian ridge regression 310 0.015799455731544735 119
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.015704781623606553 118
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.015643309220268624 119
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.015715791614582173 119
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.016041109789420593 119
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.015603638386922266 117
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.01577802163188828 118
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.01569338118226472 117
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.015676624011871556 118
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.015593130252409037 119
-method/ntrain/delta/npar: Bayesian ridge regression 320 0.015716863136411536 118
-
-Train parameters using LASSO
-method/ntrain/delta/npar: LASSO 10 0.21245792987701795 45
-method/ntrain/delta/npar: LASSO 10 0.06498700846324149 16
-method/ntrain/delta/npar: LASSO 10 0.21186221642491632 14
-method/ntrain/delta/npar: LASSO 10 0.1240494710331455 32
-method/ntrain/delta/npar: LASSO 10 0.11754921354578868 17
-method/ntrain/delta/npar: LASSO 10 0.18514860256460666 17
-method/ntrain/delta/npar: LASSO 10 0.10440369267729396 27
-method/ntrain/delta/npar: LASSO 10 0.24844205677893338 20
-method/ntrain/delta/npar: LASSO 10 0.24580670703589252 8
-Warning: alpha_min found at edge of grid search
-method/ntrain/delta/npar: LASSO 10 0.19762112802707651 114
-method/ntrain/delta/npar: LASSO 20 0.04349905129905622 21
-method/ntrain/delta/npar: LASSO 20 0.09851645936552662 29
-method/ntrain/delta/npar: LASSO 20 0.08837786056338463 13
-method/ntrain/delta/npar: LASSO 20 0.05863924770342624 18
-method/ntrain/delta/npar: LASSO 20 0.16454555511964333 34
-method/ntrain/delta/npar: LASSO 20 0.08676429044801307 19
-method/ntrain/delta/npar: LASSO 20 0.19243488054382882 29
-method/ntrain/delta/npar: LASSO 20 0.10344483567400291 21
-method/ntrain/delta/npar: LASSO 20 0.10796237941931486 32
-method/ntrain/delta/npar: LASSO 20 0.13668294772112885 32
-method/ntrain/delta/npar: LASSO 30 0.02739894036910238 20
-method/ntrain/delta/npar: LASSO 30 0.04563171689623918 27
-method/ntrain/delta/npar: LASSO 30 0.10615114513693065 34
-method/ntrain/delta/npar: LASSO 30 0.0696072922196809 27
-method/ntrain/delta/npar: LASSO 30 0.04065965266641898 21
-method/ntrain/delta/npar: LASSO 30 0.03908795288378287 23
-method/ntrain/delta/npar: LASSO 30 0.06257871396290285 15
-method/ntrain/delta/npar: LASSO 30 0.029100899856574176 26
-method/ntrain/delta/npar: LASSO 30 0.023925321928266723 23
-method/ntrain/delta/npar: LASSO 30 0.040980787641808486 17
-method/ntrain/delta/npar: LASSO 40 0.034553521947637965 24
-method/ntrain/delta/npar: LASSO 40 0.033547620269771906 33
-method/ntrain/delta/npar: LASSO 40 0.031266037071834944 32
-method/ntrain/delta/npar: LASSO 40 0.029858420854132855 20
-method/ntrain/delta/npar: LASSO 40 0.047043143726131366 23
-method/ntrain/delta/npar: LASSO 40 0.034132216681736945 32
-method/ntrain/delta/npar: LASSO 40 0.024754335442480693 31
-method/ntrain/delta/npar: LASSO 40 0.02440737025955004 33
-method/ntrain/delta/npar: LASSO 40 0.027655153443970005 24
-method/ntrain/delta/npar: LASSO 40 0.02831956423574688 34
-method/ntrain/delta/npar: LASSO 50 0.021125190723271174 39
-method/ntrain/delta/npar: LASSO 50 0.019957815796269048 38
-method/ntrain/delta/npar: LASSO 50 0.01960248431075687 36
-method/ntrain/delta/npar: LASSO 50 0.020978650985493133 32
-method/ntrain/delta/npar: LASSO 50 0.027557493667279373 27
-method/ntrain/delta/npar: LASSO 50 0.02048711550051078 27
-method/ntrain/delta/npar: LASSO 50 0.02108302499674414 37
-method/ntrain/delta/npar: LASSO 50 0.02144028678527409 21
-method/ntrain/delta/npar: LASSO 50 0.02804897988043366 30
-method/ntrain/delta/npar: LASSO 50 0.03191546131987612 30
-method/ntrain/delta/npar: LASSO 60 0.021793950483872965 40
-method/ntrain/delta/npar: LASSO 60 0.02125894775801507 32
-method/ntrain/delta/npar: LASSO 60 0.018550869271999487 39
-method/ntrain/delta/npar: LASSO 60 0.022114301152242645 43
-method/ntrain/delta/npar: LASSO 60 0.026151013969843245 43
-method/ntrain/delta/npar: LASSO 60 0.017648184377222938 29
-method/ntrain/delta/npar: LASSO 60 0.017447722870422448 36
-method/ntrain/delta/npar: LASSO 60 0.021368808023812785 27
-method/ntrain/delta/npar: LASSO 60 0.024037936395527874 33
-method/ntrain/delta/npar: LASSO 60 0.019318650943127798 38
-method/ntrain/delta/npar: LASSO 70 0.015951093505038736 47
-method/ntrain/delta/npar: LASSO 70 0.01745259652259807 38
-method/ntrain/delta/npar: LASSO 70 0.021373670688736527 41
-method/ntrain/delta/npar: LASSO 70 0.01988894118781979 48
-method/ntrain/delta/npar: LASSO 70 0.019069871756732748 60
-method/ntrain/delta/npar: LASSO 70 0.020807960770063444 39
-method/ntrain/delta/npar: LASSO 70 0.01989366720907552 37
-method/ntrain/delta/npar: LASSO 70 0.020146217407456857 43
-method/ntrain/delta/npar: LASSO 70 0.020546834748747744 28
-method/ntrain/delta/npar: LASSO 70 0.01877184171111402 50
-method/ntrain/delta/npar: LASSO 80 0.013352682986345092 54
-method/ntrain/delta/npar: LASSO 80 0.016199980591281898 47
-method/ntrain/delta/npar: LASSO 80 0.02206167998124259 55
-method/ntrain/delta/npar: LASSO 80 0.012941948426318434 55
-method/ntrain/delta/npar: LASSO 80 0.016066405597636346 32
-method/ntrain/delta/npar: LASSO 80 0.021282172266150125 63
-method/ntrain/delta/npar: LASSO 80 0.018775134587704904 49
-method/ntrain/delta/npar: LASSO 80 0.01974399713090835 37
-method/ntrain/delta/npar: LASSO 80 0.019653148197593236 43
-method/ntrain/delta/npar: LASSO 80 0.019952646457725556 54
-method/ntrain/delta/npar: LASSO 90 0.013778567060720436 54
-method/ntrain/delta/npar: LASSO 90 0.014949251505528638 52
-method/ntrain/delta/npar: LASSO 90 0.018016136522212605 30
-method/ntrain/delta/npar: LASSO 90 0.016879460586544274 54
-method/ntrain/delta/npar: LASSO 90 0.013436074923124918 57
-method/ntrain/delta/npar: LASSO 90 0.013727316744643668 58
-method/ntrain/delta/npar: LASSO 90 0.01644961699599575 55
-method/ntrain/delta/npar: LASSO 90 0.0186415590442506 54
-method/ntrain/delta/npar: LASSO 90 0.018382190056883813 56
-method/ntrain/delta/npar: LASSO 90 0.018130251764982515 57
-method/ntrain/delta/npar: LASSO 100 0.014159383117596337 56
-method/ntrain/delta/npar: LASSO 100 0.014341943739393338 56
-method/ntrain/delta/npar: LASSO 100 0.017825085809271637 61
-method/ntrain/delta/npar: LASSO 100 0.01570606934466402 58
-method/ntrain/delta/npar: LASSO 100 0.013049856385763005 66
-method/ntrain/delta/npar: LASSO 100 0.015221206516127095 57
-method/ntrain/delta/npar: LASSO 100 0.015547309545208903 66
-method/ntrain/delta/npar: LASSO 100 0.015933495609509865 55
-method/ntrain/delta/npar: LASSO 100 0.013660228388235928 44
-method/ntrain/delta/npar: LASSO 100 0.016502412190400387 65
-method/ntrain/delta/npar: LASSO 110 0.013764432533098102 60
-method/ntrain/delta/npar: LASSO 110 0.013749780438416093 69
-method/ntrain/delta/npar: LASSO 110 0.019406154902035164 53
-method/ntrain/delta/npar: LASSO 110 0.016094974906114348 72
-method/ntrain/delta/npar: LASSO 110 0.013780554794554574 62
-method/ntrain/delta/npar: LASSO 110 0.01646727827076424 51
-method/ntrain/delta/npar: LASSO 110 0.014646728531483258 58
-method/ntrain/delta/npar: LASSO 110 0.013788567592530141 69
-method/ntrain/delta/npar: LASSO 110 0.01587527970206251 57
-method/ntrain/delta/npar: LASSO 110 0.014560269312539776 59
-method/ntrain/delta/npar: LASSO 120 0.014476449543742222 65
-method/ntrain/delta/npar: LASSO 120 0.013274902503351272 62
-method/ntrain/delta/npar: LASSO 120 0.013158232501203512 63
-method/ntrain/delta/npar: LASSO 120 0.014452696820717387 61
-method/ntrain/delta/npar: LASSO 120 0.015877807305163503 65
-method/ntrain/delta/npar: LASSO 120 0.014478886283729387 61
-method/ntrain/delta/npar: LASSO 120 0.01482731680292702 54
-method/ntrain/delta/npar: LASSO 120 0.014081437185064518 72
-method/ntrain/delta/npar: LASSO 120 0.012109554301909688 73
-method/ntrain/delta/npar: LASSO 120 0.013571326817913749 59
-method/ntrain/delta/npar: LASSO 130 0.013058147849848078 73
-method/ntrain/delta/npar: LASSO 130 0.0146239838892421 72
-method/ntrain/delta/npar: LASSO 130 0.013878849250588169 53
-method/ntrain/delta/npar: LASSO 130 0.015203105147065115 73
-method/ntrain/delta/npar: LASSO 130 0.01300219620068504 52
-method/ntrain/delta/npar: LASSO 130 0.014339638085591562 81
-method/ntrain/delta/npar: LASSO 130 0.012865175198359982 73
-method/ntrain/delta/npar: LASSO 130 0.012848341807838445 70
-method/ntrain/delta/npar: LASSO 130 0.013015999570081928 71
-method/ntrain/delta/npar: LASSO 130 0.011245554129511443 54
-method/ntrain/delta/npar: LASSO 140 0.012902566571087085 52
-method/ntrain/delta/npar: LASSO 140 0.012254109426576405 64
-method/ntrain/delta/npar: LASSO 140 0.011835303863732848 58
-method/ntrain/delta/npar: LASSO 140 0.014620311878022539 76
-method/ntrain/delta/npar: LASSO 140 0.012489448724088414 60
-method/ntrain/delta/npar: LASSO 140 0.013264201473757209 60
-method/ntrain/delta/npar: LASSO 140 0.016454457185349106 73
-method/ntrain/delta/npar: LASSO 140 0.01469622720246772 81
-method/ntrain/delta/npar: LASSO 140 0.014737578077713103 76
-method/ntrain/delta/npar: LASSO 140 0.012010707236917242 60
-method/ntrain/delta/npar: LASSO 150 0.012520368063019992 73
-method/ntrain/delta/npar: LASSO 150 0.012691511694979254 58
-method/ntrain/delta/npar: LASSO 150 0.01213946028412632 78
-method/ntrain/delta/npar: LASSO 150 0.011758737658877161 54
-method/ntrain/delta/npar: LASSO 150 0.014385492827973346 67
-method/ntrain/delta/npar: LASSO 150 0.010814947881736947 56
-method/ntrain/delta/npar: LASSO 150 0.013827978054034039 77
-method/ntrain/delta/npar: LASSO 150 0.013453245064127636 55
-method/ntrain/delta/npar: LASSO 150 0.014411035255248447 84
-method/ntrain/delta/npar: LASSO 150 0.014034807736408143 67
-method/ntrain/delta/npar: LASSO 160 0.012671863260378741 68
-method/ntrain/delta/npar: LASSO 160 0.01239127253927158 63
-method/ntrain/delta/npar: LASSO 160 0.01285256821026148 64
-method/ntrain/delta/npar: LASSO 160 0.01207861294042958 62
-method/ntrain/delta/npar: LASSO 160 0.013378446796309328 76
-method/ntrain/delta/npar: LASSO 160 0.011456078432722113 69
-method/ntrain/delta/npar: LASSO 160 0.0114039313291082 62
-method/ntrain/delta/npar: LASSO 160 0.013436952900742271 86
-method/ntrain/delta/npar: LASSO 160 0.013753217535291871 64
-method/ntrain/delta/npar: LASSO 160 0.013645661137499694 67
-method/ntrain/delta/npar: LASSO 170 0.011711945412411606 77
-method/ntrain/delta/npar: LASSO 170 0.014638355001703058 71
-method/ntrain/delta/npar: LASSO 170 0.012890580170357248 72
-method/ntrain/delta/npar: LASSO 170 0.014456938199008626 100
-method/ntrain/delta/npar: LASSO 170 0.010982500596460677 64
-method/ntrain/delta/npar: LASSO 170 0.013355238814620054 73
-method/ntrain/delta/npar: LASSO 170 0.013728630229305726 77
-method/ntrain/delta/npar: LASSO 170 0.011446886741226228 66
-method/ntrain/delta/npar: LASSO 170 0.013741639939598142 72
-method/ntrain/delta/npar: LASSO 170 0.012186535787500268 66
-method/ntrain/delta/npar: LASSO 180 0.013908730943704322 64
-method/ntrain/delta/npar: LASSO 180 0.012512684297960295 71
-method/ntrain/delta/npar: LASSO 180 0.012558407139830205 59
-method/ntrain/delta/npar: LASSO 180 0.012968299161102257 64
-method/ntrain/delta/npar: LASSO 180 0.013775916573724924 59
-method/ntrain/delta/npar: LASSO 180 0.013151513339766094 83
-method/ntrain/delta/npar: LASSO 180 0.011534838016780333 75
-method/ntrain/delta/npar: LASSO 180 0.013110282879758002 73
-method/ntrain/delta/npar: LASSO 180 0.012265307132214399 71
-method/ntrain/delta/npar: LASSO 180 0.014509823299895806 87
-method/ntrain/delta/npar: LASSO 190 0.012773927293694249 66
-method/ntrain/delta/npar: LASSO 190 0.012952149852955022 76
-method/ntrain/delta/npar: LASSO 190 0.012636448463428538 77
-method/ntrain/delta/npar: LASSO 190 0.013694328487600852 72
-method/ntrain/delta/npar: LASSO 190 0.011562353682851263 79
-method/ntrain/delta/npar: LASSO 190 0.012003193967221113 55
-method/ntrain/delta/npar: LASSO 190 0.012079194165393782 68
-method/ntrain/delta/npar: LASSO 190 0.012810074610576908 70
-method/ntrain/delta/npar: LASSO 190 0.012611083869477275 55
-method/ntrain/delta/npar: LASSO 190 0.01171539787726174 72
-method/ntrain/delta/npar: LASSO 200 0.012064403589320805 62
-method/ntrain/delta/npar: LASSO 200 0.012595378776958354 68
-method/ntrain/delta/npar: LASSO 200 0.011268476621834342 59
-method/ntrain/delta/npar: LASSO 200 0.011506466961613431 62
-method/ntrain/delta/npar: LASSO 200 0.013127836532379644 73
-method/ntrain/delta/npar: LASSO 200 0.012575965078077015 68
-method/ntrain/delta/npar: LASSO 200 0.012432841511627516 56
-method/ntrain/delta/npar: LASSO 200 0.012602918745055465 67
-method/ntrain/delta/npar: LASSO 200 0.01237100815607825 64
-method/ntrain/delta/npar: LASSO 200 0.013115568236196438 74
-method/ntrain/delta/npar: LASSO 210 0.012026668821353871 75
-method/ntrain/delta/npar: LASSO 210 0.012292050191488425 80
-method/ntrain/delta/npar: LASSO 210 0.011643351831497492 69
-method/ntrain/delta/npar: LASSO 210 0.013352903689909245 94
-method/ntrain/delta/npar: LASSO 210 0.011418842490989442 66
-method/ntrain/delta/npar: LASSO 210 0.011312376517799554 63
-method/ntrain/delta/npar: LASSO 210 0.011902643383722775 62
-method/ntrain/delta/npar: LASSO 210 0.012583947559628304 67
-method/ntrain/delta/npar: LASSO 210 0.01164126170372773 73
-method/ntrain/delta/npar: LASSO 210 0.012153887453562601 67
-method/ntrain/delta/npar: LASSO 220 0.011585411961904643 72
-method/ntrain/delta/npar: LASSO 220 0.012282393361298249 69
-method/ntrain/delta/npar: LASSO 220 0.012179508228082213 85
-method/ntrain/delta/npar: LASSO 220 0.012304789854060439 79
-method/ntrain/delta/npar: LASSO 220 0.013307222051851633 80
-method/ntrain/delta/npar: LASSO 220 0.013632228588484842 83
-method/ntrain/delta/npar: LASSO 220 0.01181610498359382 82
-method/ntrain/delta/npar: LASSO 220 0.013383586181403364 82
-method/ntrain/delta/npar: LASSO 220 0.01290142626666431 80
-method/ntrain/delta/npar: LASSO 220 0.012692561420652554 72
-method/ntrain/delta/npar: LASSO 230 0.013132881648293163 73
-method/ntrain/delta/npar: LASSO 230 0.01160829201135828 77
-method/ntrain/delta/npar: LASSO 230 0.013383979640919344 86
-method/ntrain/delta/npar: LASSO 230 0.014083222786568893 91
-method/ntrain/delta/npar: LASSO 230 0.011746676422734413 82
-method/ntrain/delta/npar: LASSO 230 0.011331886352552148 65
-method/ntrain/delta/npar: LASSO 230 0.012352774556485063 67
-method/ntrain/delta/npar: LASSO 230 0.012190149612175058 74
-method/ntrain/delta/npar: LASSO 230 0.013546956164053341 78
-method/ntrain/delta/npar: LASSO 230 0.012869570474140855 77
-method/ntrain/delta/npar: LASSO 240 0.01211501549966529 90
-method/ntrain/delta/npar: LASSO 240 0.012072716792060192 69
-method/ntrain/delta/npar: LASSO 240 0.011628775447425046 75
-method/ntrain/delta/npar: LASSO 240 0.01280886314040049 72
-method/ntrain/delta/npar: LASSO 240 0.013023428702126333 91
-method/ntrain/delta/npar: LASSO 240 0.012217959850121014 71
-method/ntrain/delta/npar: LASSO 240 0.012443346532342896 83
-method/ntrain/delta/npar: LASSO 240 0.011561632037312626 79
-method/ntrain/delta/npar: LASSO 240 0.012267436539964188 71
-method/ntrain/delta/npar: LASSO 240 0.012601936967513362 78
-method/ntrain/delta/npar: LASSO 250 0.01195662934127283 78
-method/ntrain/delta/npar: LASSO 250 0.012053237583543088 76
-method/ntrain/delta/npar: LASSO 250 0.011767010633783917 80
-method/ntrain/delta/npar: LASSO 250 0.01196848122612127 74
-method/ntrain/delta/npar: LASSO 250 0.01187693236375756 69
-method/ntrain/delta/npar: LASSO 250 0.010958459075673619 70
-method/ntrain/delta/npar: LASSO 250 0.01213131755499764 71
-method/ntrain/delta/npar: LASSO 250 0.011120869106558646 70
-method/ntrain/delta/npar: LASSO 250 0.012660902319999914 84
-method/ntrain/delta/npar: LASSO 250 0.011604156782366721 76
-method/ntrain/delta/npar: LASSO 260 0.012622034398422514 71
-method/ntrain/delta/npar: LASSO 260 0.012450188713485586 84
-method/ntrain/delta/npar: LASSO 260 0.012681457855558199 73
-method/ntrain/delta/npar: LASSO 260 0.011812229902172861 79
-method/ntrain/delta/npar: LASSO 260 0.011650184515160278 68
-method/ntrain/delta/npar: LASSO 260 0.011870542436375578 75
-method/ntrain/delta/npar: LASSO 260 0.011842008460233705 73
-method/ntrain/delta/npar: LASSO 260 0.01157128190837584 79
-method/ntrain/delta/npar: LASSO 260 0.012260212754303761 74
-method/ntrain/delta/npar: LASSO 260 0.011730074103437335 79
-method/ntrain/delta/npar: LASSO 270 0.011247259681553785 72
-method/ntrain/delta/npar: LASSO 270 0.013116169603238552 86
-method/ntrain/delta/npar: LASSO 270 0.011752125040396544 82
-method/ntrain/delta/npar: LASSO 270 0.011951824492337084 81
-method/ntrain/delta/npar: LASSO 270 0.011576000712059976 76
-method/ntrain/delta/npar: LASSO 270 0.012659689158776844 80
-method/ntrain/delta/npar: LASSO 270 0.01165678242914805 67
-method/ntrain/delta/npar: LASSO 270 0.011885774893699193 69
-method/ntrain/delta/npar: LASSO 270 0.01220878205022664 86
-method/ntrain/delta/npar: LASSO 270 0.011902725952575416 83
-method/ntrain/delta/npar: LASSO 280 0.011796780752198567 68
-method/ntrain/delta/npar: LASSO 280 0.011613692214627413 64
-method/ntrain/delta/npar: LASSO 280 0.012447509022537615 76
-method/ntrain/delta/npar: LASSO 280 0.012403559573117293 70
-method/ntrain/delta/npar: LASSO 280 0.012062286626780076 82
-method/ntrain/delta/npar: LASSO 280 0.012095608557151916 67
-method/ntrain/delta/npar: LASSO 280 0.012011777804670096 80
-method/ntrain/delta/npar: LASSO 280 0.011517475984726386 75
-method/ntrain/delta/npar: LASSO 280 0.011649178490564151 81
-method/ntrain/delta/npar: LASSO 280 0.0120425207386932 69
-method/ntrain/delta/npar: LASSO 290 0.012214990046390426 79
-method/ntrain/delta/npar: LASSO 290 0.012075800193719306 80
-method/ntrain/delta/npar: LASSO 290 0.011856221640382686 85
-method/ntrain/delta/npar: LASSO 290 0.012123574084949391 75
-method/ntrain/delta/npar: LASSO 290 0.013103334238360308 85
-method/ntrain/delta/npar: LASSO 290 0.012217887043209315 68
-method/ntrain/delta/npar: LASSO 290 0.012035589722723656 74
-method/ntrain/delta/npar: LASSO 290 0.012111193439971185 74
-method/ntrain/delta/npar: LASSO 290 0.011065982541299424 71
-method/ntrain/delta/npar: LASSO 290 0.012294220057442911 81
-method/ntrain/delta/npar: LASSO 300 0.01169284510204094 68
-method/ntrain/delta/npar: LASSO 300 0.011803333974443707 74
-method/ntrain/delta/npar: LASSO 300 0.012066648420682509 67
-method/ntrain/delta/npar: LASSO 300 0.011955901430192177 79
-method/ntrain/delta/npar: LASSO 300 0.012128015431412606 86
-method/ntrain/delta/npar: LASSO 300 0.011544463021503778 74
-method/ntrain/delta/npar: LASSO 300 0.011574302512512053 70
-method/ntrain/delta/npar: LASSO 300 0.012193427576187387 77
-method/ntrain/delta/npar: LASSO 300 0.012356912486979257 88
-method/ntrain/delta/npar: LASSO 300 0.012469783468959253 84
-method/ntrain/delta/npar: LASSO 310 0.011544382759462958 79
-method/ntrain/delta/npar: LASSO 310 0.011564856160252018 69
-method/ntrain/delta/npar: LASSO 310 0.011970926021394592 85
-method/ntrain/delta/npar: LASSO 310 0.011839915609581307 71
-method/ntrain/delta/npar: LASSO 310 0.01204241797936549 65
-method/ntrain/delta/npar: LASSO 310 0.011754891631704126 73
-method/ntrain/delta/npar: LASSO 310 0.011307369842435435 66
-method/ntrain/delta/npar: LASSO 310 0.011858763838913808 70
-method/ntrain/delta/npar: LASSO 310 0.011558477128999732 76
-method/ntrain/delta/npar: LASSO 310 0.011794099878721482 72
-method/ntrain/delta/npar: LASSO 320 0.011706884470207393 70
-method/ntrain/delta/npar: LASSO 320 0.011581178295380032 68
-method/ntrain/delta/npar: LASSO 320 0.01177488066231425 71
-method/ntrain/delta/npar: LASSO 320 0.01173253613405614 69
-method/ntrain/delta/npar: LASSO 320 0.011389411505276356 66
-method/ntrain/delta/npar: LASSO 320 0.011633974995030119 70
-method/ntrain/delta/npar: LASSO 320 0.012699989341841288 90
-method/ntrain/delta/npar: LASSO 320 0.011488511600811803 71
-method/ntrain/delta/npar: LASSO 320 0.011916715588037667 75
-method/ntrain/delta/npar: LASSO 320 0.011842520481340218 76
-
-Train parameters using ARDR
-method/ntrain/delta/npar: ARDR 10 0.0748727901369773 117
-method/ntrain/delta/npar: ARDR 10 0.16097384673150972 119
-method/ntrain/delta/npar: ARDR 10 0.050381347535955835 118
-method/ntrain/delta/npar: ARDR 10 0.21570456850721642 117
-method/ntrain/delta/npar: ARDR 10 0.3660383946017697 119
-method/ntrain/delta/npar: ARDR 10 0.09521499450698075 119
-method/ntrain/delta/npar: ARDR 10 0.19119451230619003 119
-method/ntrain/delta/npar: ARDR 10 0.21693479685791012 119
-method/ntrain/delta/npar: ARDR 10 0.31978338702896913 115
-method/ntrain/delta/npar: ARDR 10 0.20091738965143757 119
-method/ntrain/delta/npar: ARDR 20 0.041591423620883965 117
-method/ntrain/delta/npar: ARDR 20 0.12089926283809245 117
-method/ntrain/delta/npar: ARDR 20 0.04119157757436614 115
-method/ntrain/delta/npar: ARDR 20 0.03341021612219789 117
-method/ntrain/delta/npar: ARDR 20 0.034935394015890825 119
-method/ntrain/delta/npar: ARDR 20 0.03353075336279905 119
-method/ntrain/delta/npar: ARDR 20 0.03704054441962019 116
-method/ntrain/delta/npar: ARDR 20 0.05571839361434127 117
-method/ntrain/delta/npar: ARDR 20 0.06947620438825405 119
-method/ntrain/delta/npar: ARDR 20 0.032671984218034376 118
-method/ntrain/delta/npar: ARDR 30 0.03120806695097182 119
-method/ntrain/delta/npar: ARDR 30 0.030557848304983967 117
-method/ntrain/delta/npar: ARDR 30 0.03435369694498682 118
-method/ntrain/delta/npar: ARDR 30 0.02303956289711959 118
-method/ntrain/delta/npar: ARDR 30 0.029881649266902743 116
-method/ntrain/delta/npar: ARDR 30 0.02874453826781542 117
-method/ntrain/delta/npar: ARDR 30 0.047876073477079596 118
-method/ntrain/delta/npar: ARDR 30 0.03292583214119222 117
-method/ntrain/delta/npar: ARDR 30 0.036535724453251636 117
-method/ntrain/delta/npar: ARDR 30 0.029208575492231777 118
-method/ntrain/delta/npar: ARDR 40 0.017775231088552598 118
-method/ntrain/delta/npar: ARDR 40 0.028864769145984563 118
-method/ntrain/delta/npar: ARDR 40 0.015887615685417463 119
-method/ntrain/delta/npar: ARDR 40 0.018122937013213308 119
-method/ntrain/delta/npar: ARDR 40 0.020257310442659403 119
-method/ntrain/delta/npar: ARDR 40 0.027161042931431168 118
-method/ntrain/delta/npar: ARDR 40 0.026649873466780452 116
-method/ntrain/delta/npar: ARDR 40 0.019854497550322796 117
-method/ntrain/delta/npar: ARDR 40 0.02403539530830396 115
-method/ntrain/delta/npar: ARDR 40 0.026790425714745773 118
-method/ntrain/delta/npar: ARDR 50 0.021128993532062323 118
-method/ntrain/delta/npar: ARDR 50 0.020530891005414786 117
-method/ntrain/delta/npar: ARDR 50 0.019479131360720617 116
-method/ntrain/delta/npar: ARDR 50 0.023040825213026264 117
-method/ntrain/delta/npar: ARDR 50 0.017308737375182195 115
-method/ntrain/delta/npar: ARDR 50 0.023864209051676348 118
-method/ntrain/delta/npar: ARDR 50 0.024115719712406294 116
-method/ntrain/delta/npar: ARDR 50 0.02163306807635675 116
-method/ntrain/delta/npar: ARDR 50 0.02237192596505101 117
-method/ntrain/delta/npar: ARDR 50 0.021879932405413416 118
-method/ntrain/delta/npar: ARDR 60 0.018368252622192723 116
-method/ntrain/delta/npar: ARDR 60 0.02558804608652402 117
-method/ntrain/delta/npar: ARDR 60 0.01777975214882753 115
-method/ntrain/delta/npar: ARDR 60 0.01695224876509144 117
-method/ntrain/delta/npar: ARDR 60 0.021813217430736588 118
-method/ntrain/delta/npar: ARDR 60 0.01931226526243569 115
-method/ntrain/delta/npar: ARDR 60 0.021480627088198086 118
-method/ntrain/delta/npar: ARDR 60 0.01785067897621035 118
-method/ntrain/delta/npar: ARDR 60 0.019089626456036308 118
-method/ntrain/delta/npar: ARDR 60 0.02245880167835558 117
-method/ntrain/delta/npar: ARDR 70 0.021703609760489562 119
-method/ntrain/delta/npar: ARDR 70 0.019238272562228168 117
-method/ntrain/delta/npar: ARDR 70 0.01673516148370833 119
-method/ntrain/delta/npar: ARDR 70 0.020548012356310964 119
-method/ntrain/delta/npar: ARDR 70 0.017283823948645558 118
-method/ntrain/delta/npar: ARDR 70 0.01566617510657246 118
-method/ntrain/delta/npar: ARDR 70 0.020637972096374614 118
-method/ntrain/delta/npar: ARDR 70 0.018041037812300594 118
-method/ntrain/delta/npar: ARDR 70 0.01701713121411026 118
-method/ntrain/delta/npar: ARDR 70 0.026166996339500467 118
-method/ntrain/delta/npar: ARDR 80 0.02453813490559577 119
-method/ntrain/delta/npar: ARDR 80 0.020077250084677107 117
-method/ntrain/delta/npar: ARDR 80 0.028800334028874185 119
-method/ntrain/delta/npar: ARDR 80 0.02427461993460873 117
-method/ntrain/delta/npar: ARDR 80 0.017677349155318833 119
-method/ntrain/delta/npar: ARDR 80 0.02400848728478302 117
-method/ntrain/delta/npar: ARDR 80 0.020669758136603454 118
-method/ntrain/delta/npar: ARDR 80 0.028208320035228274 118
-method/ntrain/delta/npar: ARDR 80 0.01989742931555537 118
-method/ntrain/delta/npar: ARDR 80 0.019311874415205328 119
-method/ntrain/delta/npar: ARDR 90 0.022965427327233445 118
-method/ntrain/delta/npar: ARDR 90 0.026655022859499996 117
-method/ntrain/delta/npar: ARDR 90 0.021410151773930915 117
-method/ntrain/delta/npar: ARDR 90 0.023558471313877276 119
-method/ntrain/delta/npar: ARDR 90 0.02456486863743542 119
-method/ntrain/delta/npar: ARDR 90 0.02864796234318118 117
-method/ntrain/delta/npar: ARDR 90 0.02560040719826902 117
-method/ntrain/delta/npar: ARDR 90 0.021784439968910062 118
-method/ntrain/delta/npar: ARDR 90 0.03094439511446907 118
-method/ntrain/delta/npar: ARDR 90 0.022358418690349217 119
-method/ntrain/delta/npar: ARDR 100 0.021739811931205694 117
-method/ntrain/delta/npar: ARDR 100 0.022725546804262663 119
-method/ntrain/delta/npar: ARDR 100 0.022142392251407926 117
-method/ntrain/delta/npar: ARDR 100 0.01669203634994053 118
-method/ntrain/delta/npar: ARDR 100 0.022932352358054818 117
-method/ntrain/delta/npar: ARDR 100 0.024806492196174486 118
-method/ntrain/delta/npar: ARDR 100 0.019394959403905402 119
-method/ntrain/delta/npar: ARDR 100 0.029385803859081534 119
-method/ntrain/delta/npar: ARDR 100 0.028146349987135066 119
-method/ntrain/delta/npar: ARDR 100 0.022806555508255763 117
-method/ntrain/delta/npar: ARDR 110 0.023213659110612225 118
-method/ntrain/delta/npar: ARDR 110 0.021454735159276893 118
-method/ntrain/delta/npar: ARDR 110 0.0161106598643387 119
-method/ntrain/delta/npar: ARDR 110 0.02033996765821564 117
-method/ntrain/delta/npar: ARDR 110 0.02190123858323009 118
-method/ntrain/delta/npar: ARDR 110 0.022061088716698755 118
-method/ntrain/delta/npar: ARDR 110 0.015295308156142584 118
-method/ntrain/delta/npar: ARDR 110 0.016966011675778773 118
-method/ntrain/delta/npar: ARDR 110 0.01968494827356274 119
-method/ntrain/delta/npar: ARDR 110 0.01845379616706676 119
-method/ntrain/delta/npar: ARDR 120 0.017316724651232702 119
-method/ntrain/delta/npar: ARDR 120 0.020174427410107613 118
-method/ntrain/delta/npar: ARDR 120 0.01629009344932971 119
-method/ntrain/delta/npar: ARDR 120 0.018501723826149074 118
-method/ntrain/delta/npar: ARDR 120 0.014127347834375161 119
-method/ntrain/delta/npar: ARDR 120 0.020298020112354397 118
-method/ntrain/delta/npar: ARDR 120 0.017611208360383063 118
-method/ntrain/delta/npar: ARDR 120 0.019600741740057 117
-method/ntrain/delta/npar: ARDR 120 0.015758534531016243 116
-method/ntrain/delta/npar: ARDR 120 0.017949479947695707 118
-method/ntrain/delta/npar: ARDR 130 0.016079824442680985 119
-method/ntrain/delta/npar: ARDR 130 0.018479537240787245 116
-method/ntrain/delta/npar: ARDR 130 0.020015865111978583 119
-method/ntrain/delta/npar: ARDR 130 0.014355069138097379 117
-method/ntrain/delta/npar: ARDR 130 0.017508248928009874 119
-method/ntrain/delta/npar: ARDR 130 0.015687979392063605 116
-method/ntrain/delta/npar: ARDR 130 0.01736287277873984 119
-method/ntrain/delta/npar: ARDR 130 0.013073033594948349 119
-method/ntrain/delta/npar: ARDR 130 0.014213164336072432 118
-method/ntrain/delta/npar: ARDR 130 0.016865891683218406 119
-method/ntrain/delta/npar: ARDR 140 0.013665674109418206 119
-method/ntrain/delta/npar: ARDR 140 0.013872704544717116 117
-method/ntrain/delta/npar: ARDR 140 0.01632016663519543 118
-method/ntrain/delta/npar: ARDR 140 0.0172901663725905 118
-method/ntrain/delta/npar: ARDR 140 0.013677243271541229 117
-method/ntrain/delta/npar: ARDR 140 0.015624327541529589 119
-method/ntrain/delta/npar: ARDR 140 0.019257844209177057 117
-method/ntrain/delta/npar: ARDR 140 0.013936036889152657 118
-method/ntrain/delta/npar: ARDR 140 0.015437403361849554 117
-method/ntrain/delta/npar: ARDR 140 0.017690427644126688 119
-method/ntrain/delta/npar: ARDR 150 0.016976091720716496 117
-method/ntrain/delta/npar: ARDR 150 0.01573548786111283 118
-method/ntrain/delta/npar: ARDR 150 0.016038881525001537 118
-method/ntrain/delta/npar: ARDR 150 0.015162626214626192 115
-method/ntrain/delta/npar: ARDR 150 0.017028879338415803 118
-method/ntrain/delta/npar: ARDR 150 0.015493017746973346 119
-method/ntrain/delta/npar: ARDR 150 0.01566304505556822 119
-method/ntrain/delta/npar: ARDR 150 0.016159888206274085 118
-method/ntrain/delta/npar: ARDR 150 0.01751086862564699 118
-method/ntrain/delta/npar: ARDR 150 0.016814289305098862 118
-method/ntrain/delta/npar: ARDR 160 0.014650561910074352 118
-method/ntrain/delta/npar: ARDR 160 0.014744603252172635 119
-method/ntrain/delta/npar: ARDR 160 0.014133641367334283 119
-method/ntrain/delta/npar: ARDR 160 0.012483512780299378 116
-method/ntrain/delta/npar: ARDR 160 0.015077274562304122 118
-method/ntrain/delta/npar: ARDR 160 0.01496956639645765 118
-method/ntrain/delta/npar: ARDR 160 0.016618292022000356 116
-method/ntrain/delta/npar: ARDR 160 0.015027888910890599 119
-method/ntrain/delta/npar: ARDR 160 0.015068033516853908 117
-method/ntrain/delta/npar: ARDR 160 0.017534937345615922 118
-method/ntrain/delta/npar: ARDR 170 0.012943243891752162 118
-method/ntrain/delta/npar: ARDR 170 0.013904079870486764 116
-method/ntrain/delta/npar: ARDR 170 0.015237524240778948 118
-method/ntrain/delta/npar: ARDR 170 0.013653726479975562 118
-method/ntrain/delta/npar: ARDR 170 0.014605469415033217 118
-method/ntrain/delta/npar: ARDR 170 0.016980032834623154 117
-method/ntrain/delta/npar: ARDR 170 0.01699161747825546 117
-method/ntrain/delta/npar: ARDR 170 0.016043354656850858 116
-method/ntrain/delta/npar: ARDR 170 0.014732095963524672 119
-method/ntrain/delta/npar: ARDR 170 0.013814014418098559 118
-method/ntrain/delta/npar: ARDR 180 0.013109907480813822 118
-method/ntrain/delta/npar: ARDR 180 0.015164459862470682 117
-method/ntrain/delta/npar: ARDR 180 0.014594607279773705 119
-method/ntrain/delta/npar: ARDR 180 0.014332362711749298 118
-method/ntrain/delta/npar: ARDR 180 0.01328234478412386 116
-method/ntrain/delta/npar: ARDR 180 0.016442652388697857 119
-method/ntrain/delta/npar: ARDR 180 0.01692362028148361 118
-method/ntrain/delta/npar: ARDR 180 0.015746855427903817 117
-method/ntrain/delta/npar: ARDR 180 0.012968489077400962 115
-method/ntrain/delta/npar: ARDR 180 0.014455448745057149 118
-method/ntrain/delta/npar: ARDR 190 0.013104400521883483 119
-method/ntrain/delta/npar: ARDR 190 0.01517224068336378 119
-method/ntrain/delta/npar: ARDR 190 0.016686365600052766 118
-method/ntrain/delta/npar: ARDR 190 0.014494527402310884 118
-method/ntrain/delta/npar: ARDR 190 0.015697172554009722 119
-method/ntrain/delta/npar: ARDR 190 0.013569118077257455 119
-method/ntrain/delta/npar: ARDR 190 0.013455861091264855 119
-method/ntrain/delta/npar: ARDR 190 0.013131523041393851 118
-method/ntrain/delta/npar: ARDR 190 0.015709613995040093 118
-method/ntrain/delta/npar: ARDR 190 0.01247801331944139 116
-method/ntrain/delta/npar: ARDR 200 0.013710413229422867 117
-method/ntrain/delta/npar: ARDR 200 0.013988154626703622 118
-method/ntrain/delta/npar: ARDR 200 0.014960929953181192 118
-method/ntrain/delta/npar: ARDR 200 0.014231318120285179 119
-method/ntrain/delta/npar: ARDR 200 0.015203849701961243 117
-method/ntrain/delta/npar: ARDR 200 0.01312731765276993 118
-method/ntrain/delta/npar: ARDR 200 0.015780040700912174 117
-method/ntrain/delta/npar: ARDR 200 0.014949500766144005 119
-method/ntrain/delta/npar: ARDR 200 0.01388989217494749 119
-method/ntrain/delta/npar: ARDR 200 0.01628811273007275 119
-method/ntrain/delta/npar: ARDR 210 0.013955895098697059 118
-method/ntrain/delta/npar: ARDR 210 0.013295175025832726 117
-method/ntrain/delta/npar: ARDR 210 0.012841130311147168 117
-method/ntrain/delta/npar: ARDR 210 0.012697511682385787 119
-method/ntrain/delta/npar: ARDR 210 0.012191536865697981 119
-method/ntrain/delta/npar: ARDR 210 0.01223775362928403 117
-method/ntrain/delta/npar: ARDR 210 0.014026515271460706 118
-method/ntrain/delta/npar: ARDR 210 0.013627537315707924 118
-method/ntrain/delta/npar: ARDR 210 0.012900833047373139 116
-method/ntrain/delta/npar: ARDR 210 0.014483417171304797 116
-method/ntrain/delta/npar: ARDR 220 0.013285221621824947 117
-method/ntrain/delta/npar: ARDR 220 0.013466486538577573 118
-method/ntrain/delta/npar: ARDR 220 0.014449549845913259 118
-method/ntrain/delta/npar: ARDR 220 0.013924650840052993 118
-method/ntrain/delta/npar: ARDR 220 0.01200777476310849 117
-method/ntrain/delta/npar: ARDR 220 0.015072806187061657 118
-method/ntrain/delta/npar: ARDR 220 0.013688327229172145 119
-method/ntrain/delta/npar: ARDR 220 0.013499777222344227 119
-method/ntrain/delta/npar: ARDR 220 0.016285279490028254 119
-method/ntrain/delta/npar: ARDR 220 0.01578581059776446 119
-method/ntrain/delta/npar: ARDR 230 0.013469406972795084 118
-method/ntrain/delta/npar: ARDR 230 0.014489079810971802 118
-method/ntrain/delta/npar: ARDR 230 0.014422412986196925 118
-method/ntrain/delta/npar: ARDR 230 0.014634908971331462 118
-method/ntrain/delta/npar: ARDR 230 0.015447544670892535 119
-method/ntrain/delta/npar: ARDR 230 0.01413061118256934 117
-method/ntrain/delta/npar: ARDR 230 0.014335494426693124 118
-method/ntrain/delta/npar: ARDR 230 0.01581950235565033 117
-method/ntrain/delta/npar: ARDR 230 0.012985639540461839 119
-method/ntrain/delta/npar: ARDR 230 0.013571716290317193 119
-method/ntrain/delta/npar: ARDR 240 0.012524052569342805 119
-method/ntrain/delta/npar: ARDR 240 0.014669333051055986 119
-method/ntrain/delta/npar: ARDR 240 0.015308578358157932 119
-method/ntrain/delta/npar: ARDR 240 0.01496241426413341 117
-method/ntrain/delta/npar: ARDR 240 0.014470137670905407 118
-method/ntrain/delta/npar: ARDR 240 0.013964084459349803 119
-method/ntrain/delta/npar: ARDR 240 0.014727508450102126 119
-method/ntrain/delta/npar: ARDR 240 0.013620943694278633 118
-method/ntrain/delta/npar: ARDR 240 0.014665112788204754 118
-method/ntrain/delta/npar: ARDR 240 0.013648259064024544 117
-method/ntrain/delta/npar: ARDR 250 0.012389836238968836 119
-method/ntrain/delta/npar: ARDR 250 0.013467910360308765 119
-method/ntrain/delta/npar: ARDR 250 0.014568358316908727 117
-method/ntrain/delta/npar: ARDR 250 0.013023024370903288 117
-method/ntrain/delta/npar: ARDR 250 0.014960104788209805 119
-method/ntrain/delta/npar: ARDR 250 0.01391996949296377 119
-method/ntrain/delta/npar: ARDR 250 0.014794391141631818 117
-method/ntrain/delta/npar: ARDR 250 0.013006250531811923 118
-method/ntrain/delta/npar: ARDR 250 0.012789464443721803 116
-method/ntrain/delta/npar: ARDR 250 0.014749879858884481 118
-method/ntrain/delta/npar: ARDR 260 0.01400475717450947 119
-method/ntrain/delta/npar: ARDR 260 0.013855206716052637 117
-method/ntrain/delta/npar: ARDR 260 0.013563521782585677 116
-method/ntrain/delta/npar: ARDR 260 0.015206287143877633 116
-method/ntrain/delta/npar: ARDR 260 0.014286464288979431 118
-method/ntrain/delta/npar: ARDR 260 0.013129110601132546 118
-method/ntrain/delta/npar: ARDR 260 0.013494009605668713 119
-method/ntrain/delta/npar: ARDR 260 0.013976240774499087 116
-method/ntrain/delta/npar: ARDR 260 0.012769686973734656 117
-method/ntrain/delta/npar: ARDR 260 0.013620123734346182 117
-method/ntrain/delta/npar: ARDR 270 0.013823964009801789 118
-method/ntrain/delta/npar: ARDR 270 0.013461151530102296 118
-method/ntrain/delta/npar: ARDR 270 0.014378201953211201 118
-method/ntrain/delta/npar: ARDR 270 0.012838833061154544 118
-method/ntrain/delta/npar: ARDR 270 0.012720639113059864 119
-method/ntrain/delta/npar: ARDR 270 0.013794691580171875 117
-method/ntrain/delta/npar: ARDR 270 0.013360773520310669 119
-method/ntrain/delta/npar: ARDR 270 0.013209355576155523 119
-method/ntrain/delta/npar: ARDR 270 0.013695682573311165 118
-method/ntrain/delta/npar: ARDR 270 0.013124572906266896 118
-method/ntrain/delta/npar: ARDR 280 0.013172907450041668 119
-method/ntrain/delta/npar: ARDR 280 0.014019964584754076 119
-method/ntrain/delta/npar: ARDR 280 0.013684638038831774 119
-method/ntrain/delta/npar: ARDR 280 0.013886359165361987 116
-method/ntrain/delta/npar: ARDR 280 0.013866953994783663 118
-method/ntrain/delta/npar: ARDR 280 0.01279372937290194 119
-method/ntrain/delta/npar: ARDR 280 0.013914152603685611 118
-method/ntrain/delta/npar: ARDR 280 0.013617191405850416 117
-method/ntrain/delta/npar: ARDR 280 0.013351419166781857 117
-method/ntrain/delta/npar: ARDR 280 0.01320755023160997 117
-method/ntrain/delta/npar: ARDR 290 0.013668743850895334 117
-method/ntrain/delta/npar: ARDR 290 0.012638107780755506 118
-method/ntrain/delta/npar: ARDR 290 0.013326293858543172 117
-method/ntrain/delta/npar: ARDR 290 0.014074839206369991 117
-method/ntrain/delta/npar: ARDR 290 0.013300622615643493 119
-method/ntrain/delta/npar: ARDR 290 0.013370976838924513 117
-method/ntrain/delta/npar: ARDR 290 0.013760556031624542 119
-method/ntrain/delta/npar: ARDR 290 0.01397044810243227 117
-method/ntrain/delta/npar: ARDR 290 0.013275668387366412 119
-method/ntrain/delta/npar: ARDR 290 0.013181035685565504 116
-method/ntrain/delta/npar: ARDR 300 0.013768351412001138 118
-method/ntrain/delta/npar: ARDR 300 0.013581827127778697 118
-method/ntrain/delta/npar: ARDR 300 0.01339438667538346 117
-method/ntrain/delta/npar: ARDR 300 0.013792396491560536 117
-method/ntrain/delta/npar: ARDR 300 0.012688655712015611 118
-method/ntrain/delta/npar: ARDR 300 0.013516278674918543 119
-method/ntrain/delta/npar: ARDR 300 0.013163488375925833 117
-method/ntrain/delta/npar: ARDR 300 0.013668372004146423 117
-method/ntrain/delta/npar: ARDR 300 0.013695909853385483 116
-method/ntrain/delta/npar: ARDR 300 0.014439587093882397 117
-method/ntrain/delta/npar: ARDR 310 0.013728769481175745 118
-method/ntrain/delta/npar: ARDR 310 0.013585186376690015 119
-method/ntrain/delta/npar: ARDR 310 0.01350692374618026 118
-method/ntrain/delta/npar: ARDR 310 0.013302619317063157 117
-method/ntrain/delta/npar: ARDR 310 0.013741825122088921 118
-method/ntrain/delta/npar: ARDR 310 0.013219675016196607 119
-method/ntrain/delta/npar: ARDR 310 0.013379004817247773 118
-method/ntrain/delta/npar: ARDR 310 0.013842537578677245 119
-method/ntrain/delta/npar: ARDR 310 0.013599710316887293 117
-method/ntrain/delta/npar: ARDR 310 0.013679723729644386 118
-method/ntrain/delta/npar: ARDR 320 0.013599462027474765 119
-method/ntrain/delta/npar: ARDR 320 0.013589886792926841 118
-method/ntrain/delta/npar: ARDR 320 0.01359105977066931 117
-method/ntrain/delta/npar: ARDR 320 0.01377839377228206 117
-method/ntrain/delta/npar: ARDR 320 0.013485172208954855 118
-method/ntrain/delta/npar: ARDR 320 0.013620859433654651 116
-method/ntrain/delta/npar: ARDR 320 0.013513924047340748 118
-method/ntrain/delta/npar: ARDR 320 0.013466838065731632 116
-method/ntrain/delta/npar: ARDR 320 0.013443216893060729 117
-method/ntrain/delta/npar: ARDR 320 0.013523728641766899 118

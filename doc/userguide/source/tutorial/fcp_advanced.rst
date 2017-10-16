@@ -19,7 +19,7 @@ parameters of a :term:`force constant potential`.
 Following the usual initialization, we start by creating a
 :class:`ForceConstantPotential <hiphive.ForceConstantPotential>` object for Al
 including second-order terms up to 6.0 Å as well as third and fourth-order
-terms up 4.1 Å. The FCP object is subsequently used to initialize a
+terms up to 4.1 Å. The FCP object is subsequently used to initialize a
 :class:`HiPhive <hiphive.HiPhive>` object. We then add the first rattled
 training structure from the input database.
 
@@ -27,18 +27,13 @@ training structure from the input database.
    :start-after: # Start basic training
    :end-before: # Separator basic training
 
-First, we will use *all* the data to train a FCP. To this end, we call the
-:func:`update_fit_data <hiphive.HiPhive.update_fit_data>` function to set up
-the training process.
-
 .. _fit_matrix:
 .. _linear_problem:
 
 The fit matrix
 --------------
 
-The tasks carried out by the :func:`update_fit_data
-<hiphive.HiPhive.update_fit_data>` function are usually the computationally
+The tasks carried out when adding a structure are usually the computationally
 most demanding ones and :ref:`should hence not be needlessly repeated
 <tutorial_restart>`. In this step the :ref:`displacement vectors
 <displacement_vector>` :math:`\boldsymbol{u}` of each input structure are
@@ -51,7 +46,7 @@ i.e.
 
 .. math::
 
-   \boldsymbol{f}^{(k)} = \boldsymbol{M}^{(k)} \boldsymbol{a}
+   \boldsymbol{f}^{(k)} = \boldsymbol{M}^{(k)} \boldsymbol{a},
 
 where :math:`\boldsymbol{f}^{(k)}` is the vector composed of the force
 components for structure :math:`k` and :math:`\boldsymbol{a}` is the vector of
@@ -75,7 +70,7 @@ use the least-squares optimization approach, i.e. one solves
 
    \boldsymbol{a}_\text{opt}
    = \arg\!\min_{\boldsymbol{a}} \left\{
-   ||\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}||_2
+   \lVert\boldsymbol{M} \boldsymbol{a} - \boldsymbol{f}\rVert_2
    \right\},
 
 which is the default behavior for the :func:`train <hiphive.HiPhive.train>`
@@ -130,7 +125,7 @@ repeated repeated ten times for a range of values for :math:`n_t`.
 
 The error decreases monotonically with :math:`n_t`. The root mean square error
 (RMSE) is large up to about 120, which is comparable to the number of
-parameters in the fit (119) and thus coincides with the transition from an
+parameters in the fit (:math:`n_p`=119) and thus coincides with the transition from an
 underdetermined to an overdetermined problem. Ultimately in the present case
 the RMSE converges to about 15 meV/A. This behavior is common for
 least\-squares. In the next section of this tutorial it will be compared to

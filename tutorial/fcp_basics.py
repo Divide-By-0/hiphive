@@ -21,9 +21,7 @@ print('\nTrain force constant potential')
 # Add reference data for fitting
 atoms = read('reference-data/training-configurations.xyz', 0)
 hp.add_structure(atoms)
-# Generate fit matrices
-hp.update_fit_data()
-# ... and carry out the training
+# Carry out the training
 hp.train()
 # End training
 
