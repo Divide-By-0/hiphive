@@ -149,31 +149,29 @@ Results and conclusions
   Number of parameters with an absolute value larger than :math:`10^{-5}` as a
   function of training set size for different optimization techniques.
 
-The results show that Bayesian ridge regression yields a very stable behavior,
-which is closely follows the least-squares results *except* for the non-
-monotonic behavior around :math:`n_t\approx n_p`.
+The results show that Bayesian ridge regression yields a behavior similar to
+least-squares although the notable reduction in the RMSE only occurs at larger
+training sets.
 
-The RMSE also decays monotonically in the case of LASSO albeit for
-:math:`n_t<n_p` with a somewhat larger error. Here, the :math:`\alpha` value
-has been optimized for each training set (see :func:`fit_lasso
-<hiphive.fit_methods.fit_lasso>`). It is, however, noteworthy that while the
-errors are larger the number of non-zero parameters is, systematically smaller.
-This can be computationally advantageous if the force constant potential is to
-be sampled for example by molecular dynamics simulations.
+In contrast to least-squares and Bayesian ridge regression, LASSO yields very
+good RMSE values already in the strongly underdetermined limit reaching values
+below 20 meV/A already for :math:`n_t\gtrsim 70 \approx 0.6 n_p`. Here, the
+:math:`\alpha` value has been optimized for each training set (see
+:func:`fit_lasso <hiphive.fit_methods.fit_lasso>`). At least in the present
+case, LASSO also yields the best RMSE in the overdetermined limit
+(:math:`n_t>n_p`) reaching 12 meV/A for :math:`n_t=320`. Furthermore, the
+sparseness of the LASSO solution is apparent from the number of non-zero
+parameters being much smaller than for the other three methods, which
+practically always yield full parameter vectors.
 
-The ARDR approach, finally, clearly outperforms all other methods for
-:math:`n_t\lesssim n_p`, reaching RMSE values below 25 meV/Å, although the
-error bars, i.e. the scatter between different training sets is also larger.
-For larger training sets, however, the error increases markedly and the results
-from the algorithm become unreliable.
+The ARDR approach, finally, yields a similar performance as LASSO for
+:math:`n_t\ll n_p` but exhibits a hump for :math:`n_t\approx n_p`.
 
 This comparison provides some clues as to which algorithm can be expected to
-perform best in different limits. Bayesian ridge regression is very stable and,
-quite importantly, yields a systematic improvement with training set size.
-LASSO yields somewhat larger errors but can yield parameters that provide a
-compromise between accuracy and computational efficiency. The ARDR method,
-finally, appears to perform better than any other approach in the
-underdetermined limit (at least for the present application).
+perform best in different limits. In the present case, LASSO and ARDR provide
+the best performance. LASSO in particular yields very sparse solutions, which
+benefits the computational efficiency, e.g., for molecular dynamics
+simulations.
 
 In either case, the present example demonstrates how for a given set of
 training data, one can easily and efficiently compare different training

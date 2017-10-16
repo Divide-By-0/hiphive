@@ -128,18 +128,27 @@ repeated repeated ten times for a range of values for :math:`n_t`.
    :start-after: # Start convergence study
    :end-before: # End convergence study
 
-The error decreases monotonically with :math:`n_t` up to about 130, which is
-comparable to the number of parameters in the fit (119) and thus coincides with
-the transition from an underdetermined to an overdetermined problem. After
-passing through an intermediate maximum the error then drops to about 16 meV/A.
-This behavior is common for least-squares in the present application. In the
-next section of this tutorial it will be compared to more advanced optimization
-strategies, which avoid for example the intermediate maximum in the RMSE.
+The error decreases monotonically with :math:`n_t`. The root mean square error
+(RMSE) is large up to about 120, which is comparable to the number of
+parameters in the fit (119) and thus coincides with the transition from an
+underdetermined to an overdetermined problem. Ultimately in the present case
+the RMSE converges to about 15 meV/A. This behavior is common for
+least\-squares. In the next section of this tutorial it will be compared to
+more advanced optimization strategies.
 
-.. figure:: ../_static/fcp_advanced.svg
+.. figure:: ../_static/fcp_advanced1.svg
 
   Convergence of root mean square error (RMSE) over the validation set as a
   function of training set size.
+
+.. figure:: ../_static/fcp_advanced2.svg
+
+  Predicted vs target forces for different training set sizes.
+
+.. figure:: ../_static/fcp_advanced3.svg
+
+  Difference between predicted and target forces for different training set
+  sizes.
 
 
 Source code

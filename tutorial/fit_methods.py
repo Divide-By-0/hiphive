@@ -13,7 +13,7 @@ prim = bulk('Al')
 fcp = ForceConstantPotential(prim, [6.0, 4.1, 4.1])
 hp = HiPhive(fcp)
 # pick the first two configurations obtained by "rattling"
-for k in range(1, 3):
+for k in range(6, 8):
     atoms = read('reference-data/training-configurations.xyz', k)
     hp.add_structure(atoms)
 hp.update_fit_data()
@@ -32,23 +32,24 @@ functions['ARDR'] = fit_methods.fit_ardr
 for method in functions:
     print('\nTrain parameters using {}'.format(method))
     data[method] = []
-    np.random.seed = 42
-    n2 = int(len(M) / 2)
-    for ntrain in range(10, n2, 10):
+    np.random.seed(42)
+    nmax = int(len(M) / 2)
+    for ntrain in range(10, nmax, 10):
         deltas = []
         npars = []
         for k in range(10):
             # pick a subset of the rows corresponding to the first structure
             # for training
-            training_set = np.random.randint(0, n2, size=ntrain)
+            training_set = np.random.choice(range(0, nmax), ntrain,
+                                            replace=False)
             a = functions[method](M[training_set], f[training_set])
             hp.set_irreducible_parameters(a)
             # validate the model by comparison with the target forces for the
             # second structure
-            f_validation = f[n2:]
-            M_validation = M[n2:]
+            f_validation = f[nmax:]
+            M_validation = M[nmax:]
             f_prediction = np.dot(M_validation, a)
-            delta = np.linalg.norm(f_prediction - f_validation)
+            delta = np.std(f_prediction - f_validation)
             deltas.append(delta)
             npar = np.sum(np.abs(a) > 1e-5)
             npars.append(npar)
