@@ -15,8 +15,7 @@ easy integration with countless first-principles codes and analysis tools
 accessible in Python, and allows for a simple and intuitive user interface:
 ```
 fcp = ForceConstantPotential(primitive_cell, cutoffs)
-hp = HiPhive(fcp)
-hp.add_structure(training_structure)
+hp = HiPhive(fcp, list_of_training_structure)
 hp.train()
 ```
 
