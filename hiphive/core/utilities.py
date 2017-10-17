@@ -4,6 +4,28 @@ from string import ascii_lowercase, ascii_uppercase
 from itertools import permutations, product
 
 
+def find_geometrical_center(positions):
+    return np.sum(positions, axis=0)
+
+def get_shells(positions, tol=1e-8):
+    radii = np.array([np.linalg.norm(p) for p in positions])
+    groups = []
+    for i, r in enumerate(radii):
+        for group in groups:
+            matches = np.abs(radii[group] - r) < tol
+            if np.all(matches):
+                group.append(i)
+                break
+            elif np.any(matches):
+                raise Exception('Inconsitent binning!')
+        else:
+            groups.append([i])
+    mean_radii = np.zeros(len(groups))
+    for i, group in enumerate(groups):
+        mean_radii[i] = np.mean(radii[group])
+    return mean_radii, groups
+
+
 def kabsch(P,Q):
     """Kabsch algorithm for structure alignment
 
