@@ -173,8 +173,10 @@ class HiPhive:
             return np.array([]), np.array([])
         return np.vstack(M_list), np.hstack(f_list)
 
-    def train(self, method='least-squares', training_structures=None,
-              validation_structures=None, update_parameters=True):
+    def train(self, method='least-squares',
+              training_structures=None, training_fraction=None,
+              validation_structures=None, validation_fraction=None,
+              seed=None, update_parameters=True):
         '''Train irreducible parameters using available data.
 
         Parameters
@@ -185,9 +187,17 @@ class HiPhive:
             determination regression), and 'lasso' (least absolute shrinkage
             and selection operator)
         training_structures : list, tuple, array
-            structure indices for those structures to be included in fit
+            indices of structures to be included in training set
+        training_fraction : float
+            fraction of training data (target force components) that will be
+            used for training
         validation_structures : list, tuple, array
-            structure indices for those structures to be included in test
+            indices of structures to be included in validation set
+        validation_fraction : float
+            fraction of validation data (target force components) that will be
+            used for validation
+        seed : int
+            seed for random number generator; `None`=do not (re-)initialize
         update_parameters : boolean
             set this parameter to False in order to prevent overwriting the
             parameters that are currently stored in the `HiPhive` object.
@@ -200,7 +210,7 @@ class HiPhive:
 
         info = {}
 
-        # Split training and test sets
+        # Split training and validation sets
         available_structures = np.array([i for i,
                                         s in enumerate(self._structure_list)
                                         if s.fit_ready])
@@ -213,45 +223,76 @@ class HiPhive:
             training_structures = available_structures[range(Nsplit)]
             validation_structures = available_structures[range(Nsplit, N)]
         elif training_structures is None:
-            training_structures = [i for i in range(N) if i not in validation_structures]
+            training_structures = [i for i in range(N)
+                                   if i not in validation_structures]
         elif validation_structures is None:
-            validation_structures = [i for i in range(N) if i not in training_structures]
+            validation_structures = [i for i in range(N)
+                                     if i not in training_structures]
 
-        M_train, f_train = self.get_fit_data(training_structures)
-        M_test, f_test = self.get_fit_data(validation_structures)
+        M_training, f_training = self.get_fit_data(training_structures)
+        M_validation, f_validation = self.get_fit_data(validation_structures)
         info['training_structures'] = training_structures
         info['validation_structures'] = validation_structures
 
+        if seed is not None:
+            assert isinstance(seed, int), 'seed must be int'
+            np.random.seed(seed)
+
+        training_set = None
+        if training_fraction is not None:
+            assert isinstance(training_fraction, float), \
+                'training_fraction must be float'
+            nset = int(training_fraction * len(M_training))
+            training_set = sorted(np.random.choice(range(0, len(M_training)),
+                                                   nset, replace=False))
+            M_training = M_training[training_set]
+            f_training = f_training[training_set]
+            info['training-set'] = training_set
+
+        validation_set = None
+        if validation_fraction is not None:
+            assert isinstance(validation_fraction, float), \
+                'validation_fraction must be float'
+            nset = int(validation_fraction * len(M_validation))
+            validation_set = sorted(np.random.choice(range(0,
+                                                           len(M_validation)),
+                                                     nset, replace=False))
+            M_validation = M_validation[validation_set]
+            f_validation = f_validation[validation_set]
+            info['validation-set'] = validation_set
+
         # perform fit
         if method == 'least-squares':
-            irr_params = fit_least_squares(M_train, f_train)
+            irr_params = fit_least_squares(M_training, f_training)
         elif method == 'brr':
-            irr_params = fit_bayesian_ridge(M_train, f_train)
+            irr_params = fit_bayesian_ridge(M_training, f_training)
         elif method == 'lasso':
-            irr_params = fit_lasso(M_train, f_train)
+            irr_params = fit_lasso(M_training, f_training)
         elif method == 'ardr':
-            irr_params = fit_ardr(M_train, f_train)
+            irr_params = fit_ardr(M_training, f_training)
         else:
             raise Exception('Unknown optimization algorithm.')
-        info['fit-method'] = method
+        info['optimization-method'] = method
         info['params'] = irr_params
 
         # compute and print errors
-        info['train-MAE'], info['train-RMSE'] = compute_errors(M_train,
-                                                               irr_params,
-                                                               f_train)
-        info['test-MAE'], info['test-RMSE'] = compute_errors(M_test,
-                                                             irr_params,
-                                                             f_test)
+        info['training-MAE'], info['trainining-RMSE'] = \
+            compute_errors(M_training, irr_params, f_training)
+        info['validation-MAE'], info['validation-RMSE'] = \
+            compute_errors(M_validation, irr_params, f_validation)
 
         # Todo, add this to logger
-        print('------------Fitting--------------')
-        print('Fitting structures    {}'.format(training_structures))
-        print('Validation structures {}'.format(validation_structures))
-        print('Fitting with {}'.format(method))
-        print('Training   | MAE {:7.4} eV/A'.format(info['train-MAE']))
-        print('Validation | MAE {:7.4} eV/A'.format(info['test-MAE']))
-        print('-------------Done--------------')
+        print('------------Optimization--------------')
+        print('{:22} : {} ({})'.format('Training structures',
+                                       training_structures,
+                                       training_fraction))
+        print('{:22} : {} ({})'.format('Validation structures',
+                                       validation_structures,
+                                       validation_fraction))
+        print('Optimization with {}'.format(method))
+        print('Training   | MAE {:8.4} eV/A'.format(info['training-MAE']))
+        print('Validation | MAE {:8.4} eV/A'.format(info['validation-MAE']))
+        print('-----------------Done-----------------')
 
         if update_parameters:
             self.set_irreducible_parameters(irr_params)
