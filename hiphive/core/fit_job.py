@@ -7,7 +7,7 @@ from hiphive.calculators import FCMCalculator
 
 from hiphive.core.utilities import fcdict_to_arrays
 from hiphive.trainstation.fit_methods import (fit_least_squares, fit_lasso,
-                                         fit_bayesian_ridge, fit_ardr)
+                                              fit_bayesian_ridge, fit_ardr)
 from hiphive.trainstation.tools import compute_errors
 
 
