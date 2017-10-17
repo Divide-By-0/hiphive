@@ -178,9 +178,9 @@ class HiPhive:
         return np.vstack(M_list), np.hstack(f_list)
 
     def train(self, method='least-squares',
-              training_structures=None, training_fraction=None,
-              validation_structures=None, validation_fraction=None,
-              seed=None, update_parameters=True):
+              training_structures=None, training_fraction=1.0,
+              validation_structures=None, validation_fraction=1.0,
+              seed=42, update_parameters=True):
         '''Train irreducible parameters using available data.
 
         Parameters
@@ -201,7 +201,7 @@ class HiPhive:
             fraction of validation data (target force components) that will be
             used for validation
         seed : int
-            seed for random number generator; `None`=do not (re-)initialize
+            seed for random number generator
         update_parameters : boolean
             set this parameter to False in order to prevent overwriting the
             parameters that are currently stored in the `HiPhive` object.
@@ -238,32 +238,25 @@ class HiPhive:
         info['training_structures'] = training_structures
         info['validation_structures'] = validation_structures
 
-        if seed is not None:
-            assert isinstance(seed, int), 'seed must be int'
-            np.random.seed(seed)
+        validating = not len(validation_structures) == 0
 
-        training_set = None
-        if training_fraction is not None:
-            assert isinstance(training_fraction, float), \
-                'training_fraction must be float'
-            nset = int(training_fraction * len(M_training))
-            training_set = sorted(np.random.choice(range(0, len(M_training)),
-                                                   nset, replace=False))
-            M_training = M_training[training_set]
-            f_training = f_training[training_set]
-            info['training-set'] = training_set
+        # Select fractions from training and validation set
+        np.random.seed(seed)
+        info['seed'] = seed
 
-        validation_set = None
-        if validation_fraction is not None:
-            assert isinstance(validation_fraction, float), \
-                'validation_fraction must be float'
-            nset = int(validation_fraction * len(M_validation))
-            validation_set = sorted(np.random.choice(range(0,
-                                                           len(M_validation)),
-                                                     nset, replace=False))
-            M_validation = M_validation[validation_set]
-            f_validation = f_validation[validation_set]
-            info['validation-set'] = validation_set
+        nset = int(np.round(training_fraction * len(M_training)))
+        print(nset, len(M_training))
+        rows = np.random.choice(len(M_training), nset, replace=False)
+        M_training = M_training[rows, :]
+        f_training = f_training[rows]
+        info['training-fraction'] = training_fraction
+
+        if validating:
+            nset = int(np.round(validation_fraction * len(M_validation)))
+            rows = np.random.choice(len(M_validation), nset, replace=False)
+            M_validation = M_validation[rows, :]
+            f_validation = f_validation[rows]
+            info['validation-set'] = validation_fraction
 
         # perform fit
         if method == 'least-squares':
