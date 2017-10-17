@@ -388,14 +388,17 @@ class HiPhive:
     def print_structures(self):
         ''' Print basic information about each structure in structure list '''
         print('------------------------Structure List------------------------')
-        print('Structure index |   usertag   | N_atoms | fit_ready | average disp | average force')
+        print('Structure index |   usertag   | N_atoms | fit_ready | average '
+              'disp | average force')
         for i, structure in enumerate(self._structure_list):
             print('{:^13}'.format(i), end='')
             print('{:^20}'.format(structure.user_tag), end='')
             print('{:^5}'.format(len(structure)), end='')
             print('{:^15}'.format(str(structure.fit_ready)), end='')
-            print('{:^15.4f}'.format(np.mean(np.abs(structure.displacements))), end='')
-            print('{:^15.4f}'.format(np.mean(np.abs(structure.forces))), end='')
+            print('{:^15.4f}'.format(np.mean(np.abs(structure.displacements))),
+                  end='')
+            print('{:^15.4f}'.format(np.mean(np.abs(structure.forces))),
+                  end='')
             print('')
 
     def _set_scale_vector(self):
