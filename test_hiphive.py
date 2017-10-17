@@ -19,8 +19,8 @@ atoms2.new_array('forces', 1.05 * atoms.get_forces())
 fcp = ForceConstantPotential(atoms, cutoffs)
 hp = HiPhive(fcp)
 
-hp.add_structure(atoms2)
-hp.add_structure(atoms)
+hp.add_structure(atoms2, user_tag='atoms2')
+hp.add_structure(atoms, user_tag='rattled-atoms')
 hp.add_structure(atoms, compute_fit_matrix=False)
 
 # train model
@@ -42,3 +42,6 @@ for pair in product(range(len(atoms_phonopy)), range(len(atoms_phonopy))):
     assert np.all(fc_hiphive_symbolic == fc_phonopy_symbolic), \
         'FC sym error in pair ' + str(pair)
 print('No symmetry error found')
+
+
+hp.print_structures()

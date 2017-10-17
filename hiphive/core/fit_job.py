@@ -93,7 +93,7 @@ class HiPhive:
             except:
                 raise Exception('Failed writing to file.')
 
-    def add_structure(self, atoms, compute_fit_matrix=True):
+    def add_structure(self, atoms, user_tag='', compute_fit_matrix=True):
         '''Add a structure to the training set.
 
         Parameters
@@ -101,6 +101,10 @@ class HiPhive:
         atoms : ASE Atoms object
             the structure to be added; the Atoms object must contain
             supplementary per-atom arrays with displacements and forces
+        user_tag : str
+            custom user tag to identify structure
+        compute_fit_matrix : bool
+            if True, fit_matrix is computed
         '''
 
         atoms_copy = atoms.copy()
@@ -113,7 +117,7 @@ class HiPhive:
                 return
             else:
                 atoms_copy.new_array('forces', atoms.get_forces())
-        structure = FitStructure(atoms_copy)
+        structure = FitStructure(atoms_copy, user_tag)
 
         if compute_fit_matrix:
             M = self._compute_single_cluster_matrix(structure.atoms)
@@ -381,6 +385,19 @@ class HiPhive:
             print('  fc_norm: {:}'.format(np.linalg.norm(orbit['fc'])), end='')
             print('')
 
+    def print_structures(self):
+        ''' Print basic information about each structure in structure list '''
+        print('------------------------Structure List------------------------')
+        print('Structure index |   usertag   | N_atoms | fit_ready | average disp | average force')
+        for i, structure in enumerate(self._structure_list):
+            print('{:^13}'.format(i), end='')
+            print('{:^20}'.format(structure.user_tag), end='')
+            print('{:^5}'.format(len(structure)), end='')
+            print('{:^15}'.format(str(structure.fit_ready)), end='')
+            print('{:^15.4f}'.format(np.mean(np.abs(structure.displacements))), end='')
+            print('{:^15.4f}'.format(np.mean(np.abs(structure.forces))), end='')
+            print('')
+
     def _set_scale_vector(self):
         '''Set up normalization vector used to normalize fit data.'''
         irreducible_parameter_orders = []
@@ -426,12 +443,15 @@ class FitStructure:
     ----------
     atoms : ASE Atoms object
         supercell structure
+    user_tag : str
+        custom user tag
     fit_matrix : numpy array
         fit matrix; numpy array with `shape[0] = 3 * len(atoms)`
     '''
-    def __init__(self, atoms, fit_matrix=None):
+    def __init__(self, atoms, user_tag='', fit_matrix=None):
         self._fit_ready = False
         self._atoms = atoms
+        self._user_tag = user_tag
         self.set_fit_matrix(fit_matrix)
 
     @property
@@ -459,6 +479,10 @@ class FitStructure:
         '''boolean : True if the structure is prepared for fitting, i.e. the
         fit matrix is available'''
         return self._fit_ready
+
+    @property
+    def user_tag(self):
+        return self._user_tag
 
     def set_fit_matrix(self, fit_matrix):
         '''Set the fit matrix.
