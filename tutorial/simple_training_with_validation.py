@@ -6,7 +6,7 @@ print('Set up force constant potential and fit job')
 fcp = ForceConstantPotential(bulk('Al'), [6.0])
 hp = HiPhive(fcp)
 for k in range(6, 11):
-    atoms = read('reference-data/training-configurations.xyz', 6)
+    atoms = read('reference-data/training-configurations.xyz', k)
     hp.add_structure(atoms)
 # End setup
 
