@@ -1,5 +1,5 @@
 from hiphive import HiPhive, ForceConstantPotential
-from hiphive.fitting import fit_methods
+from hiphive.trainstation import fit_methods
 from ase.build import bulk
 from ase.io import read
 import numpy as np

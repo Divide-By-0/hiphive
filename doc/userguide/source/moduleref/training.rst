@@ -7,6 +7,7 @@
 Training methods
 ================
 
+This is where the **heavy lifting** is done.
 The methods and classes described below provide functionality for training
 :term:`force constant potentials <force constant potential>`.
 
