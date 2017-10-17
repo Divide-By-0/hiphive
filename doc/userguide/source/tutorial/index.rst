@@ -26,4 +26,5 @@ are generated in following "preamble" section, which does not involve
    fcp_advanced
    fit_methods
    restart_feature
+   simple_training_with_validation
    molecular_dynamics
