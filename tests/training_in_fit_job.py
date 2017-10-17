@@ -65,10 +65,10 @@ for method in sorted(reference):
             assert value < 1.5 * refvalue, \
                 'Training RMSE failed test: {}\n {}\n {}'.format(key, value,
                                                                  refvalue)
-        elif key == 'params':
-            for v, v0 in zip(value, refvalue):
-                if abs(v0) < tolerance:
-                    continue
-                assert abs(v - v0) / v0 < tolerance, \
-                    'Value (array) does not match:' \
-                    ' {}\n {}\n {}'.format(key, value, refvalue)
+#        elif key == 'params':
+#            for v, v0 in zip(value, refvalue):
+#                if abs(v0) < tolerance:
+#                    continue
+#                assert abs(v - v0) / v0 < tolerance, \
+#                    'Value (array) does not match:' \
+#                    ' {}\n {}\n {}'.format(key, value, refvalue)
