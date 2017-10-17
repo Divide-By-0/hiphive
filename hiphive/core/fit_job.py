@@ -173,8 +173,8 @@ class HiPhive:
             return np.array([]), np.array([])
         return np.vstack(M_list), np.hstack(f_list)
 
-    def train(self, method='least-squares', fit_structures=None,
-              test_structures=None, update_parameters=True):
+    def train(self, method='least-squares', training_structures=None,
+              validation_structures=None, update_parameters=True):
         '''Train irreducible parameters using available data.
 
         Parameters
@@ -182,10 +182,11 @@ class HiPhive:
         method : string
             method to be used for training; options include 'least-squares',
             'brr' (Bayesian ridge regression), 'arr' (automatic relevance
-            determination regression), and 'lasso'
-        fit_structures : list, tuple, array
+            determination regression), and 'lasso' (least absolute shrinkage
+            and selection operator)
+        training_structures : list, tuple, array
             structure indices for those structures to be included in fit
-        test_structures : list, tuple, array
+        validation_structures : list, tuple, array
             structure indices for those structures to be included in test
         update_parameters : boolean
             set this parameter to False in order to prevent overwriting the
@@ -207,19 +208,19 @@ class HiPhive:
         if N == 0:
             raise ValueError('No available fit data')
 
-        if fit_structures is None and test_structures is None:
+        if training_structures is None and validation_structures is None:
             Nsplit = np.round(0.7 * N).astype(int)
-            fit_structures = available_structures[range(Nsplit)]
-            test_structures = available_structures[range(Nsplit, N)]
-        elif fit_structures is None:
-            fit_structures = [i for i in range(N) if i not in test_structures]
-        elif test_structures is None:
-            test_structures = [i for i in range(N) if i not in fit_structures]
+            training_structures = available_structures[range(Nsplit)]
+            validation_structures = available_structures[range(Nsplit, N)]
+        elif training_structures is None:
+            training_structures = [i for i in range(N) if i not in validation_structures]
+        elif validation_structures is None:
+            validation_structures = [i for i in range(N) if i not in training_structures]
 
-        M_train, f_train = self.get_fit_data(fit_structures)
-        M_test, f_test = self.get_fit_data(test_structures)
-        info['fit_structures'] = fit_structures
-        info['test_structures'] = test_structures
+        M_train, f_train = self.get_fit_data(training_structures)
+        M_test, f_test = self.get_fit_data(validation_structures)
+        info['training_structures'] = training_structures
+        info['validation_structures'] = validation_structures
 
         # perform fit
         if method == 'least-squares':
@@ -245,8 +246,8 @@ class HiPhive:
 
         # Todo, add this to logger
         print('------------Fitting--------------')
-        print('Fitting structures    {}'.format(fit_structures))
-        print('Validation structures {}'.format(test_structures))
+        print('Fitting structures    {}'.format(training_structures))
+        print('Validation structures {}'.format(validation_structures))
         print('Fitting with {}'.format(method))
         print('Training   | MAE {:7.4} eV/A'.format(info['train-MAE']))
         print('Validation | MAE {:7.4} eV/A'.format(info['test-MAE']))
