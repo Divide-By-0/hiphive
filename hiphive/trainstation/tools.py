@@ -7,7 +7,7 @@ Consider what we actually want here, some functions are fairly basic and maybe
 unncessary.
 '''
 import numpy as np
-from hiphive.fitting.fit_methods import fit_least_squares
+from hiphive.trainstation.fit_methods import fit_least_squares
 
 
 def serial_linear_model_fit(M2, M3, f2, f3, split):
