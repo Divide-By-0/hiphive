@@ -19,12 +19,12 @@ atoms2.new_array('forces', 1.05 * atoms.get_forces())
 fcp = ForceConstantPotential(atoms, cutoffs)
 hp = HiPhive(fcp)
 
-hp.add_structure(atoms, compute_fit_matrix=False)
 hp.add_structure(atoms2)
 hp.add_structure(atoms)
+hp.add_structure(atoms, compute_fit_matrix=False)
 
 # train model
-info = hp.train(fit_structures=[0, 1], test_structures=[])
+info = hp.train(training_structures=[0], validation_structures=[1])
 
 # compare fcs
 atoms_phonopy = read('examples/Ta_compare_phonopy/SPOSCAR_phonopy')
