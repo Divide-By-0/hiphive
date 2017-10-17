@@ -276,7 +276,7 @@ class HiPhive:
         info['params'] = irr_params
 
         # compute and print errors
-        info['training-MAE'], info['trainining-RMSE'] = \
+        info['training-MAE'], info['training-RMSE'] = \
             compute_errors(M_training, irr_params, f_training)
         info['validation-MAE'], info['validation-RMSE'] = \
             compute_errors(M_validation, irr_params, f_validation)
