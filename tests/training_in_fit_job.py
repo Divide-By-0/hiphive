@@ -71,4 +71,4 @@ for method in sorted(reference):
                     continue
                 assert abs(v - v0) / v0 < tolerance, \
                     'Value (array) does not match:' \
-                    ' {}\n {}\n {}\n {}'.format(key, value, refvalue)
+                    ' {}\n {}\n {}'.format(key, value, refvalue)
