@@ -18,7 +18,7 @@ parameters of a :term:`force constant potential`.
 
 Following the usual initialization, we start by creating a
 :class:`ForceConstantPotential <hiphive.ForceConstantPotential>` object for Al
-including second-order terms up to 6.0 Å as well as third and fourth-order
+including second\-order terms up to 6.0 Å as well as third and fourth\-order
 terms up to 4.1 Å. The FCP object is subsequently used to initialize a
 :class:`HiPhive <hiphive.HiPhive>` object. We then add the first rattled
 training structure from the input database.
@@ -64,7 +64,7 @@ Least squares optimization
 --------------------------
 
 The most common approach to solving the linear problem described above is to
-use the least-squares optimization approach, i.e. one solves
+use the least\-squares optimization approach, i.e. one solves
 
 .. math::
 
@@ -79,15 +79,15 @@ function.
 If one requires a finer level of control, one can retrieve the :math:`M` fit
 matrix via the :func:`get_fit_data <hiphive.HiPhive.get_fit_data>` function and
 use optimization methods provided by external libraries such as `scipy
-<https://www.scipy.org/>`_, `scitkit-learn <http://scikit-learn.org/>`_, or
+<https://www.scipy.org/>`_, `scitkit\-learn <http://scikit-learn.org/>`_, or
 `TensorFlow <https://www.tensorflow.org/>`_. For convenience several common
-methods from `scitkit-learn <http://scikit-learn.org/>`_ have been made
+methods from `scitkit\-learn <http://scikit-learn.org/>`_ have been made
 accessible via simplified interfaces, including Bayesian ridge regression
 (:func:`fit_bayesian_ridge <fit_methods.fit_bayesian_ridge>`), :term:`LASSO`
 (:func:`fit_lasso <fit_methods.fit_lasso>`), and automatic relevance
 determination regression (ARDR; :func:`fit_ardr <fit_methods.fit_ardr>`).
 Here, we employ the :func:`fit_least_squares
-<fit_methods.fit_least_squares>` function to carry out a least-squares
+<fit_methods.fit_least_squares>` function to carry out a least\-squares
 optimization one can employ
 
 .. literalinclude:: ../../../../tutorial/fcp_advanced.py
@@ -114,10 +114,10 @@ end, we first add another rattled structure to the fit job, which will be used
 for validation. A randomly chosen subset of :math:`n_t` rows from the fit
 matrix of the first (training) structure will be employed to train the FCP,
 which is subsequently used to predict the forces for the second (validation)
-structure. The :math:`l_2`-norm of the difference between prediction and target
-forces (equivalent to the root mean square error, RMSE) for the validation
-structures serves as a measure for the level of convergence. This procedure is
-repeated repeated ten times for a range of values for :math:`n_t`.
+structure. The :math:`\ell_2`\-norm of the difference between prediction and
+target forces (equivalent to the root mean square error, RMSE) for the
+validation structures serves as a measure for the level of convergence. This
+procedure is repeated repeated ten times for a range of values for :math:`n_t`.
 
 .. literalinclude:: ../../../../tutorial/fcp_advanced.py
    :start-after: # Start convergence study
@@ -125,10 +125,10 @@ repeated repeated ten times for a range of values for :math:`n_t`.
 
 The error decreases monotonically with :math:`n_t`. The root mean square error
 (RMSE) is large up to about 120, which is comparable to the number of
-parameters in the fit (:math:`n_p`=119) and thus coincides with the transition from an
-underdetermined to an overdetermined problem. Ultimately in the present case
-the RMSE converges to about 15 meV/A. This behavior is common for
-least\-squares. In the next section of this tutorial it will be compared to
+parameters in the fit (:math:`n_p`\ =119) and thus coincides with the
+transition from an underdetermined to an overdetermined problem. Ultimately in
+the present case the RMSE converges to about 15 meV/A. This behavior is common
+for least\-squares. In the next section of this tutorial it will be compared to
 more advanced optimization strategies.
 
 .. figure:: ../_static/fcp_advanced1.svg
