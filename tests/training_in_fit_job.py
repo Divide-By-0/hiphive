@@ -62,7 +62,7 @@ for method in sorted(reference):
     for key, refvalue in sorted(reference[method].items()):
         value = res[key]
         if key == 'training-RMSE':
-            assert value < 1.5 * refvalue, \
+            assert value < 2.0 * refvalue, \
                 'Training RMSE failed test: {}\n {}\n {}'.format(key, value,
                                                                  refvalue)
 #        elif key == 'params':
