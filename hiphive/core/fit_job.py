@@ -346,7 +346,7 @@ class HiPhive:
         '''
         fcm = FCM(atoms, self._fcp)
         fcm.parameters = self._parameters
-        return ForceConstants(fcm.get_forceconstants())
+        return fcm.get_forceconstants()
 
     def print_orbit_data(self):
         '''Print basic information concerning the orbits of the force constant
