@@ -43,7 +43,7 @@ class ForceConstantPotential:
     '''
 
     def __init__(self, prototype_structure, cutoffs, symprec=1e-5):
-        logger.info('Init. force constant potential...')
+        logger.info('Initialize force constant potential...')
         logger.info('Symprec: {}'.format(symprec))
         logger.info('Cutoffs: {}'.format(cutoffs))
         logger.info('Prototype: {}'.format(prototype_structure))
@@ -179,7 +179,7 @@ class ForceConstantPotential:
             return np.zeros((3,) * order)
 
     def _build(self):
-        '''This methof builds the force constant potential
+        '''This method builds the force constant potential
 
         The steps are
         1. Populate the permutation list
@@ -188,6 +188,8 @@ class ForceConstantPotential:
         4. Find all possible clusters
         5. Get all symmetries with spglib
         6. Categorize the orbits
+
+        Todo
         ----
         * Describe what this method does (docstring).
         * The code *must* be commented.
@@ -206,15 +208,15 @@ class ForceConstantPotential:
         logger.info('TIME: {:.3f}'.format(timer() - start))
 
         if np.any(spgPrim[1] > 0.99):
-            logger.warning('Found basis close to 1')
-            logger.warning(str(spgPrim[1]))
-            logger.warning('Wrapping to:')
-            logger.warning(str(spgPrim[1].round(8) % 1))
+            logger.warning('Found basis close to 1:\n'
+                           ' {}'.format(str(spgPrim[1])))
+            logger.warning('Wrapping to:\n'
+                           ' {}'.format(str(spgPrim[1].round(8) % 1)))
 
         self.prim = Atoms(cell=spgPrim[0],
                           scaled_positions=spgPrim[1].round(8) % 1,
                           numbers=spgPrim[2], pbc=True)
-        logger.info('Cell: {}'.format(self.prim.cell))
+        logger.info('Cell:\n{}'.format(self.prim.cell))
         logger.info('Basis: {}'.format(self.prim.basis))
         logger.info('Numbers: {}'.format(self.prim.numbers))
 
