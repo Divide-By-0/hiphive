@@ -8,12 +8,16 @@ Todo
 '''
 
 import numpy as np
+from hiphive.io.logging import hiphive_logger
 try:
     from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
     from sklearn.model_selection import KFold
+    # arrangement of logger assignments is owed to pep8 requirements
+    logger = hiphive_logger.getChild('fit_methods')
 except:
-    print('Warning: failed to import scitkit-learn;'
-          ' several optimizers will fail')
+    logger = hiphive_logger.getChild('fit_methods')
+    logger.warning('Filed to import scitkit-learn;'
+                   ' several optimizers will fail')
 
 
 def fit_least_squares(X, y):
@@ -93,7 +97,7 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
         maximum number of iterations for each alpha value
     verbose : boolean
         if True additional information concerning the optimization process will
-        be printed to stdout
+        be logged
 
     Returns
     ----------
@@ -114,9 +118,6 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
 
     MAE_path = []
     for i, alpha in enumerate(alphas):
-        if verbose:
-            print('Alpha Search: {} / {}'.format(i, len(alphas)),
-                  end='\r', flush=True)
         lasso.alpha = alpha
         cv_fold = []
         for train, test in kf.split(X):
@@ -127,11 +128,8 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
             cv_fold.append(MAE)
         MAE_path.append(np.mean(cv_fold))
 
-    if verbose:
-        print('')
-
     if np.argmin(MAE_path) == 0 or np.argmin(MAE_path) == len(alphas)-1:
-        print('Warning: alpha_min found at edge of grid search')
+        logger.warning('alpha_min found at edge of grid search')
     MAE_path = np.array(MAE_path)
     alpha_min = alphas[np.argmin(MAE_path)]
 

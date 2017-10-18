@@ -32,7 +32,6 @@ hp.set_irreducible_parameters(a)
 orbits = hp.get_orbit_data()
 hp.print_orbit_data()  # increases code coverage ;-)
 assert len(orbits) == 5, 'Wrong number of orbits'
-print(orbits)
 reforbit = {'index': 2,
             'maximum distance': 5.7275649276110334,
             'order': 2,
