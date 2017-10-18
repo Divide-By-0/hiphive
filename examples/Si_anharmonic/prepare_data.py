@@ -18,7 +18,8 @@ dim = 2
 rattle_amplitude = 0.03
 number_of_structures = 5
 potential_file = '/home/erikfr/projects/lammps_potentials/Si.tersoff'
-calc = get_single_calculator(potential_file, 'Si', 'tersoff', pair_coeff_tag='Si(B)')
+calc = get_single_calculator(potential_file, 'Si', 'tersoff',
+                             pair_coeff_tag='Si(B)')
 
 
 # Phono3py calculation
