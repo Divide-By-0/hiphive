@@ -16,7 +16,6 @@ hp = HiPhive(fcp)
 hp.add_structure(atoms)
 
 # fit
-hp.update_fit_data()
 hp.train()
 
 # get fitted FCs for desired atoms

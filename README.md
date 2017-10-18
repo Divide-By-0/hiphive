@@ -15,9 +15,7 @@ easy integration with countless first-principles codes and analysis tools
 accessible in Python, and allows for a simple and intuitive user interface:
 ```
 fcp = ForceConstantPotential(primitive_cell, cutoffs)
-hp = HiPhive(fcp)
-hp.add_structure(training_structure)
-hp.update_fit_data()
+hp = HiPhive(fcp, list_of_training_structure)
 hp.train()
 ```
 
@@ -47,4 +45,5 @@ Authors
 
 **HiPhive** has been developed at Chalmers University of Technology in
 Gothenburg, Sweden in the
-[Materials and Surface Theory division](http://www.materialsmodeling.com).
+[Materials and Surface Theory division](http://www.materialsmodeling.com) at the
+Department of Physics.

@@ -38,9 +38,8 @@ Training
 
 Now we are in a position to train the FCP. To this end, we add the first
 structure from our reference database using the :func:`add_structure
-<hiphive.HiPhive.add_structure>` function, after which we call the
-:func:`update_fit_data <hiphive.HiPhive.update_fit_data>` function to trigger
-the computation of the fit matrices. Finally, we can train the FCP by calling
+<hiphive.HiPhive.add_structure>` function, which triggers the computation of
+the :ref:`fit matrices <fit_matrix>`. Finally, we can train the FCP by calling
 the :func:`train <hiphive.HiPhive.train>` function.
 
 .. literalinclude:: ../../../../tutorial/fcp_basics.py

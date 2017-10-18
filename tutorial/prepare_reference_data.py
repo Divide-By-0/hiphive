@@ -13,7 +13,7 @@ from phonopy.file_IO import write_force_constants_to_hdf5
 
 # Start reference_forces
 size = 3
-number_of_structures = 5
+number_of_structures = 16
 calc = EMT()
 
 structures = []
@@ -25,8 +25,12 @@ for k in range(number_of_structures):
         # The first configuration in the training set mimics exactly the
         # displacement pattern requested by phonopy (see below).
         atoms[0].position += [0.01, 0, 0]
-    else:
+    elif k <= 5:
         atoms.rattle(0.05, seed=np.random.randint(1, 1e8))
+    elif k <= 10:
+        atoms.rattle(0.10, seed=np.random.randint(1, 1e8))
+    else:
+        atoms.rattle(0.15, seed=np.random.randint(1, 1e8))
     displacements = atoms.positions - ideal_positions
 
     # compute forces

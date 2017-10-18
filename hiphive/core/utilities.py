@@ -5,9 +5,41 @@ from itertools import permutations, product
 
 
 def find_geometrical_center(positions):
+    """Returns geometrical center of a point cloud.
+
+    Parameters
+    ----------
+    positions : ndarray
+    
+    Returns
+    -------
+    geometrical center : ndarray
+    """
     return np.sum(positions, axis=0)
 
 def get_shells(positions, tol=1e-8):
+    """Will sort positions based on length from origo
+
+    Parameters
+    ----------
+    positions : ndarray
+        The positions of the point cloud.
+    tol: float
+        Tolerance for when two points should be considered to be in the same
+        shell.
+    
+    The function will raise and exception if a point is within the tolerance
+    of one point in the shell but not all. I.e. the width of the shell should
+    must be smaller than the tolerance which should be smaller than the
+    separation of the shells.
+
+    Returns
+    -------
+    mean_radii : list of floats
+        The mean radius of the shell
+    groups: list of list of ints
+        The grouping of the points for each radius
+    """
     radii = np.array([np.linalg.norm(p) for p in positions])
     groups = []
     for i, r in enumerate(radii):
@@ -26,17 +58,18 @@ def get_shells(positions, tol=1e-8):
     return mean_radii, groups
 
 
-def kabsch(P,Q):
+def kabsch(P, Q):
     """Kabsch algorithm for structure alignment
 
     As described in the wikipedia article.
     """
-    A = np.dot(P.T,Q)
+    A = np.dot(P.T, Q)
     V, S, W_T = np.linalg.svd(A)
     d = np.linalg.det(np.dot(W_T.T, V.T))
     det_mat = np.diag((1, 1, d))
     U = np.linalg.multidot((W_T.T, det_mat, V.T))
     return U
+
 
 def wahba(w, v, a=None):
     """Wahba's algorithm for structure alignment
@@ -44,8 +77,8 @@ def wahba(w, v, a=None):
     As described in the wikipedia article.
     """
     if a is None:
-        a = np.zeros(len(v))
-    B = np.einsum(a,[0], w, [0, 1], v, [0, 2])
+        a = np.ones(len(v))
+    B = np.einsum(a, [0], w, [0, 1], v, [0, 2])
     U, S, V_T = np.linalg.svd(B)
     M_33 = np.linalg.det(U) * np.linalg.det(V_T.T)
     M = np.diag([1, 1, M_33])

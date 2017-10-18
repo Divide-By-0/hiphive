@@ -12,6 +12,7 @@ build_linux:
   artifacts:
     paths:
       - opt/
+    expire_in: 14 days
 
 run_tests:
   stage: test
