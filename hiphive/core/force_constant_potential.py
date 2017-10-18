@@ -13,6 +13,7 @@ from timeit import default_timer as timer
 
 logger = hiphive_logger.getChild('fcp')
 
+
 class ForceConstantPotential:
     '''This class provides functionality for instantiating force constant
     potential (FCP) objects.
@@ -263,10 +264,11 @@ class ForceConstantPotential:
         start = timer()
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
         logger.info('TIME: {:.3f}'.format(timer() - start))
-        
+
         self.rotation_matrices = symmetries['rotations']
         self.translation_vectors = symmetries['translations'] % 1
-        logger.info('Found {} symmetry operations'.format(len(self.rotation_matrices)))
+        logger.info('Found {} symmetry operations'
+                    ''.format(len(self.rotation_matrices)))
 
         logger.info('Populating orbits...')
         start = timer()
@@ -310,7 +312,6 @@ class ForceConstantPotential:
         for orbit in self.orbits:
             nParams += len(orbit.parameters)
         logger.info('Found {} eigentensors'.format(nParams))
-
 
     def get_sum_rule_constraint_matrices(self):
         '''Return the constraint matrices needed for imposing the

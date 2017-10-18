@@ -4,7 +4,9 @@ from ase.neighborlist import NeighborList
 import itertools as it
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
+
 logger = hiphive_logger.getChild('get_clusters')
+
 
 def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
                  use_geometrical_order=False):

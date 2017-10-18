@@ -7,8 +7,9 @@ from hiphive.core.atoms import (atom_to_spos, spos_to_atom,
                                 Atoms, align_super_cell)
 from hiphive.core.cluster_list import ClusterList
 from hiphive.io.logging import hiphive_logger
-logger = hiphive_logger.getChild('fcm')
 from timeit import default_timer as timer
+logger = hiphive_logger.getChild('fcm')
+
 
 class ForceConstantModel:
     '''This class provides functionality for instantiating force constant

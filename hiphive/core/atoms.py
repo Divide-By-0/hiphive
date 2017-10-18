@@ -6,6 +6,7 @@ from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
 logger = hiphive_logger.getChild('align_supercell')
 
+
 class Atom(list):
     '''
     Class for storing information about the position of an atom in a supercell
