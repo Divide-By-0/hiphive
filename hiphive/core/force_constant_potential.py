@@ -8,8 +8,8 @@ from hiphive.core.atom_list import AtomList
 from hiphive.core.get_clusters import get_clusters
 from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
-
-
+from hiphive.io.logging import hiphive_logger as logger
+from timeit import default_timer as timer
 class ForceConstantPotential:
     '''This class provides functionality for instantiating force constant
     potential (FCP) objects.
@@ -39,7 +39,7 @@ class ForceConstantPotential:
     '''
 
     def __init__(self, prototype_structure, cutoffs, symprec=1e-5):
-        print('Creating force constant potential...', flush=True)
+        logger.info('Creating force constant potential...')
         self.symprec = symprec
         self.prototype_structure = prototype_structure
         self.atom_list = AtomList()
@@ -51,6 +51,9 @@ class ForceConstantPotential:
         self.permutations = []
         self.prim = None
         self.orbits = []
+        logger.info('Symprec: {}'.format(symprec))
+        logger.info('Cutoffs: {}'.format(cutoffs))
+        logger.info('Prototype: {}'.format(prototype_structure))
         self._build()
 
     def get_data(self):
@@ -176,30 +179,36 @@ class ForceConstantPotential:
         * The code *must* be commented.
         '''
 
-        print('Populating permutation list...', flush=True)
+        logger.info('Populating permutation list...')
         for order in self.cutoffs.keys():
             for perm in it.permutations(range(order)):
                 self.permutations.append(list(perm))
 
-        print('Finding primitive cell...', flush=True)
+        logger.info('Finding primitive cell...')
+        start = timer()
         spgPrim = spg.standardize_cell(self.prototype_structure,
                                        no_idealize=True, to_primitive=True,
                                        symprec=self.symprec)
+        logger.info('TIME: {:.3f}'.format(timer() - start))
 
-        if np.any(spgPrim[1] > 0.9):
-            print('Warning! Found basis close to 1')
-            print(spgPrim[1])
-            print('Wrapping to:')
-            print(spgPrim[1].round(8) % 1)
+        if np.any(spgPrim[1] > 0.99):
+            logger.warning('Found basis close to 1')
+            logger.warning(str(spgPrim[1]))
+            logger.warning('Wrapping to:')
+            logger.warning(str(spgPrim[1].round(8) % 1))
 
         self.prim = Atoms(cell=spgPrim[0],
                           scaled_positions=spgPrim[1].round(8) % 1,
                           numbers=spgPrim[2], pbc=True)
+        logger.info('Cell: {}'.format(self.prim.cell))
+        logger.info('Basis: {}'.format(self.prim.basis))
+        logger.info('Numbers: {}'.format(self.prim.numbers))
 
         for i in range(len(self.prim)):
             self.atom_list.append(Atom(i, [0, 0, 0]))
 
-        print('Finding neighbors...', flush=True)
+        logger.info('Finding neighbors...')
+        start = timer()
         nl = NeighborList(
             cutoffs=[max(self.cutoffs.values()) / 2] * len(self.prim),
             skin=0, self_interaction=True, bothways=True)
@@ -209,9 +218,9 @@ class ForceConstantPotential:
                 atom = Atom(index, offset)
                 if atom not in self.atom_list:
                     self.atom_list.append(atom)
-
+        # Do an extra run to see if near a new shell
         nl = NeighborList(
-            cutoffs=[(max(self.cutoffs.values()) + 0.1) / 2]
+            cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
             * len(self.prim), skin=0, self_interaction=True,
             bothways=True)
         nl.build(self.prim)
@@ -219,28 +228,45 @@ class ForceConstantPotential:
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
                 if atom not in self.atom_list:
-                    print('Warning! Found atoms within 0.1 of cutoff',
-                          flush=True)
+                    logger.warning('Found atoms within 0.01 of cutoff')
                     break
             else:
                 continue
             break
+        logger.info('TIME: {:.3f}'.format(timer() - start))
 
         spos = [atom_to_spos(atom, self.prim.basis) for atom in self.atom_list]
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
+
+        logger.info('Creating cluster list...')
+        start = timer()
         self.cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
+        logger.info('TIME: {:.3f}'.format(timer() - start))
+
+        logger.info('Finding symmetries with spglib...')
+        start = timer()
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
+        logger.info('TIME: {:.3f}'.format(timer() - start))
+        
         self.rotation_matrices = symmetries['rotations']
         self.translation_vectors = symmetries['translations'] % 1
+        logger.info('Found {} symmetry operations'.format(len(self.rotation_matrices)))
+
+        logger.info('Populating orbits...')
+        start = timer()
         self.orbits = get_orbits(self.cluster_list,
                                  self.atom_list,
                                  self.rotation_matrices,
                                  self.translation_vectors,
                                  self.permutations,
                                  self.prim)
-        print('Finding eigentensors...', flush=True)
+        logger.info('TIME: {:.3f}'.format(timer() - start))
+        logger.info('Found {} orbits'.format(len(self.orbits)))
+
+        logger.info('Finding eigentensors...')
+        start = timer()
         orbits_to_drop = []
         for orbit_index, orbit in enumerate(self.orbits):
             print(orbit_index+1, '/', len(self.orbits), end='\r', flush=True)
@@ -258,12 +284,19 @@ class ForceConstantPotential:
         reduced_orbits = []
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
-                print('Dropping orbit', i,
-                      self.cluster_list[self.orbits[i].prototype_index],
-                      'keeping clusters in list', flush=True)
+                cluster = self.cluster_list[self.orbits[i].prototype_index]
+                logger.info('Dropping orbit {}: {}. Keeping clusters'.
+                            format(i, cluster))
             else:
                 reduced_orbits.append(self.orbits[i])
         self.orbits = reduced_orbits
+        logger.info('TIME: {:.3f}'.format(timer() - start))
+
+        nParams = 0
+        for orbit in self.orbits:
+            nParams += len(orbit.parameters)
+        logger.info('Found {} eigentensors'.format(nParams))
+
 
     def get_sum_rule_constraint_matrices(self):
         '''Return the constraint matrices needed for imposing the
