@@ -2,7 +2,9 @@ from hiphive.core.cluster_list import ClusterList
 import numpy as np
 from ase.neighborlist import NeighborList
 import itertools as it
-
+from hiphive.io.logging import hiphive_logger
+from timeit import default_timer as timer
+logger = hiphive_logger.getChild('get_clusters')
 
 def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
                  use_geometrical_order=False):
@@ -35,7 +37,8 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
     * The code *must* be commented.
     '''
 
-    print('Creating neighbor matrices...', flush=True)
+    logger.info('  Creating neighbor matrices...')
+    start = timer()
     nAtoms = len(atoms)
     neighbor_matrices = {}
     neighbor_matrices[1] = np.eye(nAtoms, dtype=bool)
@@ -47,8 +50,9 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
             indices, _ = nl.get_neighbors(i)
             neighbor_matrix[i, indices] = True
         neighbor_matrices[order] = neighbor_matrix
-
-    print('Generating clusters...', flush=True)
+    logger.info('  TIME: {:.3f}'.format(timer() - start))
+    logger.info('  Generating clusters...')
+    start = timer()
     cluster_list = ClusterList()
     for order in cutoffs.keys():
         if multiplicity:
@@ -63,4 +67,5 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
                 cutoff_order = len(set(tup))
             if np.all(neighbor_matrices[cutoff_order][tup, :][:, tup]):
                 cluster_list.append(tup)
+    logger.info('  TIME: {:.3f}'.format(timer() - start))
     return cluster_list

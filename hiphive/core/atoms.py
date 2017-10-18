@@ -2,7 +2,9 @@ import numpy as np
 import numbers
 from ase import Atoms as aseAtoms
 import spglib as spg
-
+from hiphive.io.logging import hiphive_logger
+from timeit import default_timer as timer
+logger = hiphive_logger.getChild('align_supercell')
 
 class Atom(list):
     '''
@@ -149,6 +151,7 @@ def align_super_cell(sc, target, symprec=None):
         target systems scaled coordinates.
     '''
 
+    logger.info('  Finding primitive cell of supercell...')
     sc_prim = spg.standardize_cell(sc, to_primitive=True, no_idealize=True)
     sc_prim_cell = sc_prim[0]
 
@@ -156,6 +159,7 @@ def align_super_cell(sc, target, symprec=None):
 
     possible_rotations = []
     import itertools
+    logger.info('  Finding possible rotations...')
     for perm in itertools.permutations([0, 1, 2]):
         R = np.dot(target_cell.T, np.linalg.inv(sc_prim_cell[perm, :].T))
         for perm2 in itertools.product([1, -1], repeat=3):
@@ -163,6 +167,8 @@ def align_super_cell(sc, target, symprec=None):
             if abs(abs(np.linalg.det(R)) - 1) < 0.001:
                 possible_rotations.append(R)
 
+    logger.info('  Evaluating possible rotations...')
+    start = timer()
     for R in possible_rotations:
         new_sc_prim_basis = []
         S = np.dot(np.linalg.inv(target.cell.T), np.dot(R, sc_prim_cell.T))
@@ -189,6 +195,7 @@ def align_super_cell(sc, target, symprec=None):
         break
     else:
         raise Exception('Found no translation')
+    logger.info('  TIME: {:.3f}'.format(timer() - start))
 
     aligned_sc = Atoms(sc.copy())
     aligned_sc.pbc = False

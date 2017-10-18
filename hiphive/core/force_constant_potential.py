@@ -8,8 +8,11 @@ from hiphive.core.atom_list import AtomList
 from hiphive.core.get_clusters import get_clusters
 from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
-from hiphive.io.logging import hiphive_logger as logger
+from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
+
+logger = hiphive_logger.getChild('fcp')
+
 class ForceConstantPotential:
     '''This class provides functionality for instantiating force constant
     potential (FCP) objects.
@@ -39,21 +42,23 @@ class ForceConstantPotential:
     '''
 
     def __init__(self, prototype_structure, cutoffs, symprec=1e-5):
-        logger.info('Creating force constant potential...')
+        logger.info('Init. force constant potential...')
+        logger.info('Symprec: {}'.format(symprec))
+        logger.info('Cutoffs: {}'.format(cutoffs))
+        logger.info('Prototype: {}'.format(prototype_structure))
         self.symprec = symprec
         self.prototype_structure = prototype_structure
-        self.atom_list = AtomList()
-        self.cluster_list = None
+        for i in range(len(cutoffs) - 1):
+            assert cutoffs[i] >= cutoffs[i + 1]
         self.cutoffs = {order + 2: cutoff for order, cutoff in
                         enumerate(cutoffs)}
+        self.atom_list = AtomList()
+        self.cluster_list = None
         self.rotation_matrices = []
         self.translation_vectors = []
         self.permutations = []
         self.prim = None
         self.orbits = []
-        logger.info('Symprec: {}'.format(symprec))
-        logger.info('Cutoffs: {}'.format(cutoffs))
-        logger.info('Prototype: {}'.format(prototype_structure))
         self._build()
 
     def get_data(self):
@@ -173,12 +178,20 @@ class ForceConstantPotential:
             return np.zeros((3,) * order)
 
     def _build(self):
-        '''Todo
+        '''This methof builds the force constant potential
+
+        The steps are
+        1. Populate the permutation list
+        2. Find the primitive cell
+        3. Find the neighborhood
+        4. Find all possible clusters
+        5. Get all symmetries with spglib
+        6. Categorize the orbits
         ----
         * Describe what this method does (docstring).
         * The code *must* be commented.
         '''
-
+        logger.info('Building force constant potential...')
         logger.info('Populating permutation list...')
         for order in self.cutoffs.keys():
             for perm in it.permutations(range(order)):
@@ -244,6 +257,7 @@ class ForceConstantPotential:
         start = timer()
         self.cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
         logger.info('TIME: {:.3f}'.format(timer() - start))
+        logger.info('Found {} clusters'.format(len(self.cluster_list)))
 
         logger.info('Finding symmetries with spglib...')
         start = timer()
@@ -269,7 +283,7 @@ class ForceConstantPotential:
         start = timer()
         orbits_to_drop = []
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index+1, '/', len(self.orbits), end='\r', flush=True)
+            print(orbit_index + 1, '/', len(self.orbits), end='\r', flush=True)
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
@@ -285,7 +299,7 @@ class ForceConstantPotential:
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
                 cluster = self.cluster_list[self.orbits[i].prototype_index]
-                logger.info('Dropping orbit {}: {}. Keeping clusters'.
+                logger.info('  Dropping orbit {}: {}. Keeping clusters'.
                             format(i, cluster))
             else:
                 reduced_orbits.append(self.orbits[i])
@@ -313,14 +327,15 @@ class ForceConstantPotential:
         * Clean up the code.
         * The code *must* be commented.
         '''
-        print('Precomputing eigentensors...', flush=True)
+        logger.info('Precomputing eigentensors...')
+        start = timer()
         R_cart = []
         for R in self.rotation_matrices:
             R_cart.append(np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R),
                                         np.linalg.inv(self.prim.cell.T))))
         lookup = {}
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index+1, '/', len(self.orbits), end='\r', flush=True)
+            print(orbit_index + 1, '/', len(self.orbits), end='\r', flush=True)
             for of in orbit.orientation_families:
                 R = R_cart[of.symmetry_index]
                 of.eigentensors = []
@@ -336,8 +351,10 @@ class ForceConstantPotential:
                     perm = self.permutations[perm_index]
                     lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                               of.eigentensors], orbit_index
+        logger.info('TIME: {:.3f}'.format(timer() - start))
 
-        print('Finding irreducible parameters...', flush=True)
+        logger.info('Finding irreducible parameters...')
+        start = timer()
         previous_order = 2
         for orbit in self.orbits:
             assert orbit.order >= previous_order
@@ -373,8 +390,8 @@ class ForceConstantPotential:
                     continue
                 else:
                     old_cluster = cluster
-                print(cluster_index+1, '/', len(self.cluster_list), end='\r',
-                      flush=True)
+                print(cluster_index + 1, '/', len(self.cluster_list),
+                      'order', order, end='\r', flush=True)
                 M_tmp = np.zeros((3**order, nParams))
 #                M_tmp2 = np.zeros((3**order, nParams))
                 cluster = list(cluster)
@@ -395,4 +412,5 @@ class ForceConstantPotential:
                 M[order] = np.vstack((M[order], M_tmp)).round(12)
                 M[order] = lu(M[order], permute_l=True)[1]
         self.sum_rule_constraint_matrices = M
+        logger.info('TIME: {:.3f}'.format(timer() - start))
         return M
