@@ -81,7 +81,10 @@ class ForceConstants:
                 raise ValueError('Cluster order not in orders')
             try:
                 sorted_cluster = tuple(sorted(cluster))
-                return self._fc_dict[sorted_cluster]
+                if cluster == sorted_cluster:
+                    return self._fc_dict[cluster]
+                inv_perm = np.argsort(np.argsort(cluster))
+                return self._fc_dict[sorted_cluster].transpose(inv_perm)
             except KeyError:
                 return np.zeros((3,)*len(cluster))
         else:
