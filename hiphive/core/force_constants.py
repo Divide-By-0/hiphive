@@ -77,10 +77,13 @@ class ForceConstants:
 
     def __getitem__(self, cluster):
         if isinstance(cluster, (tuple, list)):
+            if len(cluster) not in self._orders:
+                raise ValueError('Cluster order not in orders')
             try:
-                return self._fc_dict[tuple(cluster)]
+                sorted_cluster = tuple(sorted(cluster))
+                return self._fc_dict[sorted_cluster]
             except KeyError:
-                raise ValueError('Cluster not in ForceConstant')
+                return np.zeros((3,)*len(cluster))
         else:
             raise ValueError('Cluster must be tuple or list')
 
