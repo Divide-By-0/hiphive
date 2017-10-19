@@ -9,12 +9,13 @@ def find_geometrical_center(positions):
     Parameters
     ----------
     positions : ndarray
-    
+
     Returns
     -------
     geometrical center : ndarray
     """
     return np.sum(positions, axis=0)
+
 
 def get_shells(positions, tol=1e-8):
     """Will sort positions based on length from origo
@@ -26,7 +27,7 @@ def get_shells(positions, tol=1e-8):
     tol: float
         Tolerance for when two points should be considered to be in the same
         shell.
-    
+
     The function will raise and exception if a point is within the tolerance
     of one point in the shell but not all. I.e. the width of the shell should
     must be smaller than the tolerance which should be smaller than the
