@@ -8,7 +8,9 @@ from hiphive.calculators import FCMCalculator
 from hiphive.trainstation.fit_methods import (fit_least_squares, fit_lasso,
                                               fit_bayesian_ridge, fit_ardr)
 from hiphive.trainstation.tools import compute_errors
+from hiphive.io.logging import hiphive_logger
 
+logger = hiphive_logger.getChild('fit_job')
 
 length_scale = 0.10
 '''float : normalization constant'''
@@ -108,11 +110,11 @@ class HiPhive:
 
         atoms_copy = atoms.copy()
         if 'displacements' not in atoms_copy.arrays.keys():
-            print('Warning: Skipping atoms object, no displacements found')
+            logger.warning('Skipping atoms object, no displacements found')
             return
         if 'forces' not in atoms_copy.arrays.keys():
             if atoms.calc is None:
-                print('Warning: Skipping atoms object, no forces found')
+                logger.warning('Skipping atoms object, no forces found')
                 return
             else:
                 atoms_copy.new_array('forces', atoms.get_forces())
@@ -172,7 +174,7 @@ class HiPhive:
                 f_list.append(self._structure_list[i].forces.flatten())
 
         if len(M_list) == 0:
-            print('Warning: No available fit data for {}'.format(structures))
+            logger.warning('No available fit data for {}'.format(structures))
             return np.array([]), np.array([])
         return np.vstack(M_list), np.hstack(f_list)
 
@@ -244,7 +246,6 @@ class HiPhive:
         info['seed'] = seed
 
         nset = int(np.round(training_fraction * len(M_training)))
-        print(nset, len(M_training))
         rows = np.random.choice(len(M_training), nset, replace=False)
         M_training = M_training[rows, :]
         f_training = f_training[rows]
@@ -278,17 +279,19 @@ class HiPhive:
             compute_errors(M_validation, irr_params, f_validation)
 
         # Todo, add this to logger
-        print('------------Optimization--------------')
-        print('{:22} : {} ({})'.format('Training structures',
-                                       training_structures,
-                                       training_fraction))
-        print('{:22} : {} ({})'.format('Validation structures',
-                                       validation_structures,
-                                       validation_fraction))
-        print('Optimization with {}'.format(method))
-        print('Training   | MAE {:8.4} eV/A'.format(info['training-MAE']))
-        print('Validation | MAE {:8.4} eV/A'.format(info['validation-MAE']))
-        print('-----------------Done-----------------')
+        logger.info('------------Optimization--------------')
+        logger.info('{:22} : {} ({})'.format('Training structures',
+                                             training_structures,
+                                             training_fraction))
+        logger.info('{:22} : {} ({})'.format('Validation structures',
+                                             validation_structures,
+                                             validation_fraction))
+        logger.info('Optimization with {}'.format(method))
+        logger.info('Training   | MAE {:8.4} eV/A'
+                    ''.format(info['training-MAE']))
+        logger.info('Validation | MAE {:8.4} eV/A'
+                    ''.format(info['validation-MAE']))
+        logger.info('-----------------Done-----------------')
 
         if update_parameters:
             self.set_irreducible_parameters(irr_params)
@@ -352,27 +355,27 @@ class HiPhive:
         potential.'''
         orbit_data = self.get_orbit_data()
         for orbit in sorted(orbit_data, key=lambda k: (k['order'], k['size'])):
-            print('  order: {}'.format(orbit['order']), end='')
-            print('  size: {:.3f}'.format(orbit['size']), end='')
-            print('  prototype: {:}'.format(orbit['prototype']), end='')
-            print('  fc_norm: {:}'.format(np.linalg.norm(orbit['fc'])), end='')
-            print('')
+            s = []
+            s += ['order: {}'.format(orbit['order'])]
+            s += ['size: {:.3f}'.format(orbit['size'])]
+            s += ['prototype: {:}'.format(orbit['prototype'])]
+            s += ['fc_norm: {:}'.format(np.linalg.norm(orbit['fc']))]
+            logger.info('  '.join(s))
 
     def print_structures(self):
         ''' Print basic information about each structure in structure list '''
-        print('------------------------Structure List------------------------')
-        print('Structure index |   usertag   | N_atoms | fit_ready | average '
-              'disp | average force')
+        logger.info('-----------------Structure List-----------------')
+        logger.info('Structure index |   usertag   | N_atoms | fit_ready'
+                    ' | average disp | average force')
         for i, structure in enumerate(self._structure_list):
-            print('{:^13}'.format(i), end='')
-            print('{:^20}'.format(structure.user_tag), end='')
-            print('{:^5}'.format(len(structure)), end='')
-            print('{:^15}'.format(str(structure.fit_ready)), end='')
-            print('{:^15.4f}'.format(np.mean(np.abs(structure.displacements))),
-                  end='')
-            print('{:^15.4f}'.format(np.mean(np.abs(structure.forces))),
-                  end='')
-            print('')
+            s = []
+            s += ['{:^13}'.format(i)]
+            s += ['{:^20}'.format(structure.user_tag)]
+            s += ['{:^5}'.format(len(structure))]
+            s += ['{:^15}'.format(str(structure.fit_ready))]
+            s += ['{:^15.4f}'.format(np.mean(np.abs(structure.displacements)))]
+            s += ['{:^15.4f}'.format(np.mean(np.abs(structure.forces)))]
+            logger.info(' '.join(s))
 
     def _set_scale_vector(self):
         '''Set up normalization vector used to normalize fit data.'''

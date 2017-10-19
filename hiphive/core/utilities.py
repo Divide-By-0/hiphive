@@ -4,42 +4,44 @@ from string import ascii_lowercase, ascii_uppercase
 
 
 def find_geometrical_center(positions):
-    """Returns geometrical center of a point cloud.
+    '''Return geometrical center of a point cloud.
 
     Parameters
     ----------
     positions : ndarray
+        positions of points in cloud
 
     Returns
     -------
-    geometrical center : ndarray
-    """
+    ndarray
+        geometrical center
+    '''
     return np.sum(positions, axis=0)
 
 
 def get_shells(positions, tol=1e-8):
-    """Will sort positions based on length from origo
+    '''Sort positions based on distance from origin.
 
     Parameters
     ----------
     positions : ndarray
-        The positions of the point cloud.
-    tol: float
-        Tolerance for when two points should be considered to be in the same
+        positions of points in cloud
+    tol : float
+        tolerance for when two points should be considered to be in the same
         shell.
 
-    The function will raise and exception if a point is within the tolerance
-    of one point in the shell but not all. I.e. the width of the shell should
-    must be smaller than the tolerance which should be smaller than the
+    The function will raise an exception if a point is within the tolerance
+    of one point in the shell but not all. That is the width of the shell
+    must be smaller than the tolerance, which should be smaller than the
     separation of the shells.
 
     Returns
     -------
-    mean_radii : list of floats
-        The mean radius of the shell
-    groups: list of list of ints
-        The grouping of the points for each radius
-    """
+    tuple of list of floats, list of list of ints
+        The first element represents the mean radius of the shell
+        while the second element is the grouping of the points for
+        each radius.
+    '''
     radii = np.array([np.linalg.norm(p) for p in positions])
     groups = []
     for i, r in enumerate(radii):
@@ -59,10 +61,24 @@ def get_shells(positions, tol=1e-8):
 
 
 def kabsch(P, Q):
-    """Kabsch algorithm for structure alignment
+    '''Return the optimal rotation matrix connecting two paired sets of
+    points according to the algorithm by Kabsch (see
+    https://en.wikipedia.org/wiki/Kabsch_algorithm).
 
-    As described in the wikipedia article.
-    """
+    Also see :func:`wahba`
+
+    Parameters
+    ----------
+    P : ndarray
+        first set of points
+    Q : ndarray
+        second set of points
+
+    Returns
+    -------
+    ndarray
+        rotation matrix
+    '''
     A = np.dot(P.T, Q)
     V, S, W_T = np.linalg.svd(A)
     d = np.linalg.det(np.dot(W_T.T, V.T))
@@ -72,10 +88,26 @@ def kabsch(P, Q):
 
 
 def wahba(w, v, a=None):
-    """Wahba's algorithm for structure alignment
+    '''Return the optimal rotation matrix connecting two paired sets of
+    points according to the SVD based algorithm that solves the Wahba
+    problem (see https://en.wikipedia.org/wiki/Wahba%27s_problem).
 
-    As described in the wikipedia article.
-    """
+    Also see :func:`kabsch`
+
+    Parameters
+    ----------
+    w : ndarray
+        first set of points
+    v : ndarray
+        second set of points
+    a : ndarray
+        n optional set of weights for each point
+
+    Returns
+    -------
+    ndarray
+        rotation matrix
+    '''
     if a is None:
         a = np.ones(len(v))
     B = np.einsum(a, [0], w, [0, 1], v, [0, 2])
@@ -87,9 +119,13 @@ def wahba(w, v, a=None):
 
 
 def get_wrapped_displacements(positions, ideal_positions, cell):
-    '''Compute smallest possible displacements from positions and
-    ideal_positions given cell. Uses `find_mic` from ASE, assumes
-    `pbc=[True, True, True]`.
+    '''Compute the smallest possible displacements from positions and
+    ideal_positions given cell.
+
+    Notes
+    -----
+    * uses `find_mic` from ASE
+    * assumes `pbc=[True, True, True]`.
 
     Parameters
     ----------
@@ -121,6 +157,7 @@ def get_geometrical_radius(positions):
     Parameters
     ----------
     positions : list of 3-dimensional vectors
+        positions of points in cloud
 
     Returns
     -------
@@ -139,6 +176,7 @@ def get_maximum_distance(positions):
     Parameters
     ----------
     positions : list of 3-dimensional vectors
+        positions of points in cloud
 
     Returns
     -------
@@ -190,6 +228,11 @@ def symbolize_fc(fc, tol=1e-10):
         force constant tensor
     tol : float
         tolerance used to decide whether two elements are identical
+
+    Returns
+    -------
+    ndarray
+        symbolic representation of force constant matrix
     '''
 
     fc_int = np.round(fc / tol).astype(int)

@@ -1,14 +1,14 @@
+'''This module provides functions for reading and writing data files
+in phonopy and phono3py formats.
 '''
-The ``io.phonopy`` module provides functions for reading and writing data files
-in phonopy format.
-
-'''
-
 
 import h5py
 import numpy as np
 from itertools import product
 from hiphive.core.force_constants import ForceConstants
+from hiphive.io.logging import hiphive_logger
+
+logger = hiphive_logger.getChild('io_phonopy')
 
 
 def read_phonopy_fc2(filename):
@@ -100,7 +100,7 @@ def read_phonopy_fc2_hdf5(filename):
         elif 'fc2' in hf.keys():
             fc2 = hf['fc2'][:]
         else:
-            print('Could not find fc2 data in file %s' % filename)
+            logger.warning('Could not find fc2 data in file %s' % filename)
             return
     return fc2
 

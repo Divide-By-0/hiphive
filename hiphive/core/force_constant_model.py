@@ -7,6 +7,9 @@ from hiphive.core.atoms import (atom_to_spos, spos_to_atom,
                                 Atoms, align_super_cell)
 from hiphive.core.cluster_list import ClusterList
 from hiphive.core.force_constants import ForceConstants
+from hiphive.io.logging import hiphive_logger
+from timeit import default_timer as timer
+logger = hiphive_logger.getChild('fcm')
 
 
 class ForceConstantModel:
@@ -21,7 +24,7 @@ class ForceConstantModel:
         a force constant potential
     '''
     def __init__(self, atoms, fcp):
-        print('Creating force constant model...', flush=True)
+        logger.info('Creating force constant model...')
         self.fcp = fcp
         self.cutoffs = fcp.cutoffs
         self.rotation_matrices = fcp.rotation_matrices
@@ -34,6 +37,7 @@ class ForceConstantModel:
         self.orbits = []
         self.atom_list = AtomList()
         self.cluster_list = ClusterList()
+        logger.info('Aligning supercell...')
         sc, R, T = align_super_cell(self.super_cell, fcp.prim)
         self.aligned_super_cell = sc.copy()
         self.alignment_rotation = R
@@ -42,8 +46,14 @@ class ForceConstantModel:
         sc.cell = self.fcp.prim.cell
         for spos in sc.basis:
             self.atom_list.append(spos_to_atom(spos, self.fcp.prim.basis))
+        logger.info('Populating orbits...')
+        start = timer()
         self._populate_orbits()
+        logger.info('TIME: {:.3f}'.format(timer() - start))
+        logger.info('Precomputing eigentensors...')
+        start = timer()
         self._precompute_eigentensors()
+        logger.info('TIME: {:.3f}'.format(timer() - start))
 
     @property
     def parameters(self):
@@ -91,7 +101,8 @@ class ForceConstantModel:
                 new_cluster.append(index)
             return new_cluster
 
-        for orbit in self.fcp.orbits:
+        for orbit_index, orbit in enumerate(self.fcp.orbits):
+            print(orbit_index, '/', len(self.fcp.orbits), end='\r', flush=True)
             new_orbit = Orbit()
             new_orbit.eigentensors = orbit.eigentensors
             new_orbit.parameters = orbit.parameters
@@ -130,7 +141,9 @@ class ForceConstantModel:
         Describe purpose and comment code. Since this is an internal method it
         need not have a docstring but it *must* be documented.
         '''
-        for orbit in self.orbits:
+
+        for orbit_index, orbit in enumerate(self.orbits):
+            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
             order = orbit.order
             for of in orbit.orientation_families:
                 R = self.rotation_matrices[of.symmetry_index]
@@ -156,14 +169,15 @@ class ForceConstantModel:
             the complete set of force constants; the key is a tuple of the atom
             indices comprising a cluster
         '''
-
+        logger.info('Obtaining force constants...')
         R_cart = []
         for R in self.rotation_matrices:
             R_cart.append(np.linalg.inv(
                           np.dot(np.dot(self.fcp.prim.cell.T, R),
                                  np.linalg.inv(self.fcp.prim.cell.T))))
         fcs = {}
-        for orbit in self.orbits:
+        for orbit_index, orbit in enumerate(self.orbits):
+            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
             order = orbit.order
             fc_proto = np.zeros((3,) * order)
             for et, a in zip(orbit.eigentensors, orbit.parameters):
