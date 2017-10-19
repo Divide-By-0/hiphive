@@ -49,7 +49,7 @@ for T in [T1, T2]:
     hp.train()
 
     # Get FCs
-    fc2 = hp.get_force_constants(atoms_dim, format='arrays')[2]
+    fcs = hp.get_force_constants(atoms_dim)
 
     # Run phonopy
     atoms_phonopy = PhonopyAtoms(symbols=prim.get_chemical_symbols(),
@@ -57,7 +57,7 @@ for T in [T1, T2]:
                                  cell=prim.cell)
     phonopy = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
                       primitive_matrix=None)
-    phonopy.set_force_constants(fc2)
+    phonopy.set_force_constants(fcs.get_fc_array(order=2))
 
     # get phonon bands
     phonopy.set_band_structure(bands)
