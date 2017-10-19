@@ -1,7 +1,6 @@
 import numpy as np
 from ase.geometry import find_mic
 from string import ascii_lowercase, ascii_uppercase
-from itertools import permutations, product
 
 
 def find_geometrical_center(positions):
@@ -252,91 +251,3 @@ def symbolize_fc(fc, tol=1e-10):
             lookup_chars[val] = all_chars[len(lookup_chars.keys())]
             fc_chars[i] = lookup_chars[val]
     return fc_chars.reshape(fc_int.shape)
-
-
-def get_permuted_fcs(cluster, fc):
-    '''Generate all permutations of cluster and their force constant given a
-    single cluster and its force constant.
-
-    Parameters
-    ----------
-    cluster : tuple
-        tuple of ints
-    fc : numpy array
-        force constant for cluster
-
-    Returns
-    -------
-    dict
-        dict with keys corresponding to clusters and values to their force
-        constant
-    '''
-    fc_dict = {}
-    for perm_cluster in set(permutations(cluster)):
-        inv_perm = np.argsort(np.argsort(perm_cluster))
-        fc_perm = fc.transpose(inv_perm)
-        fc_dict[perm_cluster] = fc_perm
-    return fc_dict
-
-
-def fcdict_to_arrays(fc_dict):
-    '''Convert sparse force constant dictionary to full arrays padded with
-    zeros.
-
-    This method is *not* recommended for higher order force constants and very
-    large supercells
-
-    Parameters
-    ----------
-    fc_dict : dict
-        force constants
-
-    Returns
-    -------
-    dict
-        dict with keys corresponding to orders and values to full sized numpy
-        arrays with shapes (N, N, 3, 3), (N, N, N, 3, 3, 3) and so on.
-    '''
-
-    Natoms = np.max([atom for cluster in fc_dict.keys() for atom in cluster])+1
-    fc_array_dict = {order: np.zeros((Natoms,)*order + (3,)*order)
-                     for order in np.unique([len(cluster)
-                                             for cluster in fc_dict.keys()])}
-
-    for cluster, fc in fc_dict.items():
-        if list(cluster) != sorted(cluster):
-            raise ValueError('Found unsorted cluster {}'.format(cluster))
-        order = len(cluster)
-        for cluster_perm, fc_perm in get_permuted_fcs(cluster, fc).items():
-            fc_array_dict[order][cluster_perm] = fc_perm
-
-    return fc_array_dict
-
-
-def fcarray_to_dict(fc_array, cut_tol=1e-8):
-    '''Convert a force constant from array to dictionary format.
-
-    Parameters
-    ----------
-    fc_array : array
-        force constant array for one order
-    cut_tol : float
-        tolerance for which force constants to keep in dict
-
-    Returns
-    -------
-    dict
-        sparse dictionary with keys corresponding to clusters and values to the
-        respective force constant
-    '''
-
-    fc_dict = {}
-    Natoms = fc_array.shape[0]
-    order = len(fc_array.shape) // 2
-    assert fc_array.shape == (Natoms,)*order + (3,)*order
-
-    for cluster in product(*[range(Natoms)]*order):
-        if np.linalg.norm(fc_array[cluster]) > cut_tol:
-            if cluster == tuple(sorted(cluster)):
-                fc_dict[cluster] = fc_array[cluster]
-    return fc_dict

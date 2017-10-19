@@ -21,9 +21,9 @@ for structure, atoms in structures.items():
     hp = HiPhive(fcp)
     irr_params = np.random.random((hp.get_irreducible_parameters().shape))
     hp.set_irreducible_parameters(irr_params)
-    fc_array_dict = hp.get_force_constants(atoms, format='arrays')
-    fc2 = fc_array_dict[2]
-    fc3 = fc_array_dict[3]
+    fcs = hp.get_force_constants(atoms)
+    fc2 = fcs.get_fc_array(order=2)
+    fc3 = fcs.get_fc_array(order=3)
 
     # Second order translational sum rule
     # sum_j Phi_ij = 0 , all i
