@@ -3,7 +3,6 @@ import pickle
 from scipy.linalg import eig, block_diag
 
 from hiphive.core.force_constant_model import ForceConstantModel as FCM
-from hiphive.core.force_constants import ForceConstants
 from hiphive.calculators import FCMCalculator
 
 from hiphive.trainstation.fit_methods import (fit_least_squares, fit_lasso,
