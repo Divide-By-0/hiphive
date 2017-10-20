@@ -95,7 +95,7 @@ class HiPhive:
             except:
                 raise Exception('Failed writing to file.')
 
-    def add_structure(self, atoms, user_tag='', compute_fit_matrix=True):
+    def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):
         '''Add a structure to the training set.
 
         Parameters
@@ -107,6 +107,11 @@ class HiPhive:
             custom user tag to identify structure
         compute_fit_matrix : bool
             if True, fit_matrix is computed
+
+        Todo
+        ----
+        Figure out a way to allow SinglePointCalculator to store forces but
+        do not allow other calculators since they would make no sense.
         '''
 
         atoms_copy = atoms.copy()
@@ -119,6 +124,11 @@ class HiPhive:
                 return
             else:
                 atoms_copy.new_array('forces', atoms.get_forces())
+        if user_tag is None:
+            user_tag = ''
+        elif user_tag in [s.user_tag for s in self._structure_list]:
+            raise ValueError('User tag already exists')
+
         structure = FitStructure(atoms_copy, user_tag)
 
         if compute_fit_matrix:
