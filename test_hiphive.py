@@ -1,13 +1,7 @@
-import numpy as np
-from ase.io import read
 from ase.build import bulk
 from ase.calculators.emt import EMT
-from itertools import product
 
 from hiphive import ForceConstantPotential, HiPhive
-from hiphive.io.phonopy import read_phonopy_fc2_hdf5
-from hiphive.core.utilities import symbolize_fc
-
 
 # Parameters
 cutoffs = [4.9]
