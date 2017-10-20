@@ -36,5 +36,7 @@ hp.add_structure(atoms2, compute_fit_matrix=False)
 # train model
 info = hp.train(training_structures=[0], validation_structures=[1])
 
+
 hp.print_structures()
 hp.print_orbit_data()
+hp.print_summary()

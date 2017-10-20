@@ -1,6 +1,7 @@
-import numpy as np
 import pickle
+import numpy as np
 from scipy.linalg import eig, block_diag
+from collections import Counter
 
 from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
@@ -376,6 +377,32 @@ class HiPhive:
             s += ['{:^15.4f}'.format(np.mean(np.abs(structure.displacements)))]
             s += ['{:^15.4f}'.format(np.mean(np.abs(structure.forces)))]
             logger.info(' '.join(s))
+
+    def print_summary(self):
+        ''' Prints basic information about HiPhive object
+
+        Todo: Add total number of clusters found for each order and total
+        '''
+        orbits = self.get_orbit_data()
+
+        orbit_counts = Counter([orbit['order'] for orbit in orbits])
+        param_counts = Counter()
+        for orbit in orbits:
+            param_counts.update([orbit['order']]*len(orbit['parameters']))
+
+        logger.info('------------HiPhive Summary------------')
+        logger.info('Spacegroup {}, symprec {}'.format(
+            self._fcp.spacegroup, self._fcp.symprec))
+        logger.info('Cutoffs {:}'.format(self._fcp.cutoffs))
+        logger.info('')
+        for order in sorted(orbit_counts.keys()):
+            logger.info('Order {}, #orbits {}, #params {}, #cluster {}'.format(
+                order, orbit_counts[order], param_counts[order], 'None'))
+        logger.info('')
+        s = 'Total number of orbits {}, '.format(len(orbits))
+        s += 'total number of params {}, '.format(sum(param_counts.values()))
+        s += 'total number of clusters {} '.format('None')
+        logger.info(s)
 
     def _set_scale_vector(self):
         '''Set up normalization vector used to normalize fit data.'''
