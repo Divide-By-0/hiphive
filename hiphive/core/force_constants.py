@@ -1,0 +1,154 @@
+import numpy as np
+from itertools import permutations, product
+
+
+class ForceConstants:
+    ''' Container class for force constants '''
+
+    def __init__(self, fc_dict, atoms=None):
+
+        self._fc_dict = fc_dict
+        self._orders = np.unique([len(c) for c in fc_dict.keys()]).tolist()
+        self._natoms = np.max([ind for c in fc_dict.keys() for ind in c]) + 1
+
+    def get_fc_array(self, order):
+        ''' Return fcs in array format for specific order
+
+        Parameters
+        ----------
+        order : int
+            fcs returned for this order
+
+        Returns
+        -------
+        numpy array
+            numpy array with shape (Natoms,)*order + (3,)*order
+        '''
+        if order not in self._orders:
+            raise ValueError('Order not in orders')
+
+        fc_array = np.zeros((self._natoms,)*order + (3,)*order)
+        for c, fc in self.get_fc_dict(order=order, permutations=True).items():
+            fc_array[c] = fc
+        return fc_array
+
+    def get_fc_dict(self, order=None, permutations=False):
+        ''' Return force constant dictionary for one specific order
+
+        Parameters
+        ----------
+        order : int (default False)
+            fcs returned for this order
+        permutations : bool
+            if True returns all permutations of cluster, else only force
+            constants for sorted cluster
+
+        Returns
+        -------
+        dict
+            dictionary with keys corresponding to clusters and values to the
+            respective force constant
+         '''
+
+        # Return all fcs
+        if order is None:
+            if not permutations:
+                return self._fc_dict
+            else:
+                fc_dict = {}
+                for c, fc in self._fc_dict.items():
+                    for c_perm, fc_perm in get_permuted_fcs(c, fc).items():
+                        fc_dict[c_perm] = fc_perm
+                return fc_dict
+
+        if order not in self._orders:
+            raise ValueError('Order not in orders')
+
+        # Return fcs for specific order
+        fc_order = {}
+        for c, fc in self._fc_dict.items():
+            if len(c) == order:
+                if permutations:
+                    for c_perm, fc_perm in get_permuted_fcs(c, fc).items():
+                        fc_order[c_perm] = fc_perm
+                else:
+                    fc_order[c] = fc
+        return fc_order
+
+    def __getitem__(self, cluster):
+        if isinstance(cluster, (tuple, list)):
+            if len(cluster) not in self._orders:
+                raise ValueError('Cluster order not in orders')
+            try:
+                sorted_cluster = tuple(sorted(cluster))
+                if cluster == sorted_cluster:
+                    return self._fc_dict[cluster]
+                inv_perm = np.argsort(np.argsort(cluster))
+                return self._fc_dict[sorted_cluster].transpose(inv_perm)
+            except KeyError:
+                return np.zeros((3,)*len(cluster))
+        else:
+            raise ValueError('Cluster must be tuple or list')
+
+    def __len__(self):
+        return len(self._fc_dict)
+
+    def __str__(self):
+        return str(self._fc_dict)
+
+    def __repr__(self):
+        str(self)
+
+
+def get_permuted_fcs(cluster, fc):
+    '''Generate all permutations of cluster and their force constant given a
+    single cluster and its force constant.
+
+    Parameters
+    ----------
+    cluster : tuple
+        tuple of ints
+    fc : numpy array
+        force constant for cluster
+
+    Returns
+    -------
+    dict
+        dict with keys corresponding to clusters and values to their force
+        constant
+    '''
+    fc_dict = {}
+    for perm_cluster in set(permutations(cluster)):
+        inv_perm = np.argsort(np.argsort(perm_cluster))
+        fc_perm = fc.transpose(inv_perm)
+        fc_dict[perm_cluster] = fc_perm
+    return fc_dict
+
+
+def fc_array_to_dict(fc_array, cut_tol=1e-8):
+    '''Convert a force constant from array to dictionary format.
+
+    Parameters
+    ----------
+    fc_array : array
+        force constant array for one order
+    cut_tol : float
+        tolerance for which force constants to keep in dict
+
+    Returns
+    -------
+    dict
+        sparse dictionary with keys corresponding to clusters and values to the
+        respective force constant
+    '''
+
+    fc_dict = {}
+    Natoms = fc_array.shape[0]
+    order = len(fc_array.shape) // 2
+    assert fc_array.shape == (Natoms,)*order + (3,)*order
+
+    for cluster in product(*[range(Natoms)]*order):
+        if np.linalg.norm(fc_array[cluster]) > cut_tol:
+            if cluster == tuple(sorted(cluster)):
+                fc_dict[cluster] = fc_array[cluster]
+    return fc_dict

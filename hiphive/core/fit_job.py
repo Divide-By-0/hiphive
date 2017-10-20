@@ -5,7 +5,6 @@ from scipy.linalg import eig, block_diag
 from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
 
-from hiphive.core.utilities import fcdict_to_arrays
 from hiphive.trainstation.fit_methods import (fit_least_squares, fit_lasso,
                                               fit_bayesian_ridge, fit_ardr)
 from hiphive.trainstation.tools import compute_errors
@@ -334,41 +333,22 @@ class HiPhive:
         '''
         return self._parameters.copy()
 
-    def get_force_constants(self, atoms, format='dict', order=None):
-        '''Return force constants for atoms object in different formats.
+    def get_force_constants(self, atoms):
+        '''Return force constants for atoms object
 
         Parameters
         ----------
         atoms : ASE-atoms
             atoms object
-        format : str
-            Format for force constants ('dict'|'arrays')
-        order : int
-            if format is arrays then only force constants of this order is
-            returned. Returns all if order is None.
 
         Returns
         -------
-        dict or arrays
-            force constants
+        ForceConstants
+            ForceConstant objects correpsponding to atoms
         '''
-        assert format in ['dict', 'arrays']
         fcm = FCM(atoms, self._fcp)
         fcm.parameters = self._parameters
-        fc_dict = fcm.get_forceconstants()
-        if format == 'dict':
-            if order is not None:
-                logger.warning('Keyword order ignored for format dict.')
-            return fc_dict
-        elif format == 'arrays':
-            if order is None:
-                return fcdict_to_arrays(fc_dict)
-            else:
-                fc_order = {}
-                for cluster, fc in fc_dict.items():
-                    if len(cluster) == order:
-                        fc_order[cluster] = fc
-                return fcdict_to_arrays(fc_order)[order]
+        return fcm.get_forceconstants()
 
     def print_orbit_data(self):
         '''Print basic information concerning the orbits of the force constant
