@@ -32,7 +32,8 @@ for structure, atoms in structures.items():
         for j in range(len(atoms)):
             phi_sum += fc2[(i, j)]
         assert np.linalg.norm(phi_sum) < 1e-10, \
-            '%s: Second order sum rule Phi_(%d,j)   ' % (structure, i)
+            '{}: Second order sum rule Phi_({},j), {}'.format(
+                structure, i, phi_sum)
 
     # Third order translational sum rule
     # sum_k Phi_ijk = 0 , all i,k
@@ -42,4 +43,5 @@ for structure, atoms in structures.items():
             for k in range(len(atoms)):
                 phi_sum += fc3[(i, j, k)]
             assert np.linalg.norm(phi_sum) < 1e-10, \
-                '%s: Third order sum rule Phi_(%d,%d,k)' % (structure, i, j)
+                '{}: Third order sum rule Phi_({},{},k), {}'.format(
+                    structure, i, j, phi_sum)
