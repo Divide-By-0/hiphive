@@ -48,7 +48,7 @@ class ForceConstantPotential:
         logger.info('Cutoffs: {}'.format(cutoffs))
         logger.info('Prototype: {}'.format(prototype_structure))
         self.symprec = symprec
-        self.prototype_structure = prototype_structure
+        self.prototype_structure = prototype_structure.copy()
         for i in range(len(cutoffs) - 1):
             assert cutoffs[i] >= cutoffs[i + 1]
         self.cutoffs = {order + 2: cutoff for order, cutoff in
@@ -61,6 +61,26 @@ class ForceConstantPotential:
         self.prim = None
         self.orbits = []
         self._build()
+
+    
+    def set_parameters(self, parameters):
+        nParams = 0
+        for orbit in self.orbits:
+            nParams += len(orbit.parameters)
+        assert nParams == len(parameters)
+        n = 0
+        for orbit in self.orbits:
+            for i in range(len(orbit.parameters)):
+                orbit.parameters[i] = parameters[n]
+                n += 1
+
+
+    def get_parameters(self):
+        parameters = []
+        for orbit in self.orbits:
+            parameters.extend(orbit.parameters)
+        return parameters
+
 
     def get_data(self):
         '''Retrieve detailed information about the force constant potential.
@@ -114,69 +134,6 @@ class ForceConstantPotential:
             data.append(d)
         return data
 
-    def get_eigentensors(self, cluster, return_orbit_index=False):
-        '''Return the eigentensors associated with a certain cluster.
-
-        Parameters
-        ----------
-        cluster : list
-            indices of atoms forming a cluster
-        return_orbit_index : bool
-            if True the method will return a tuple of two the second value of
-            which represents the index of the orbit the cluster belongs to
-
-        Returns
-        -------
-        list or list, int
-            eigentensors associated with cluster and optionally the orbit
-            index
-
-        Todo
-        ----
-        * Describe what this method does in the docstring.
-        * The code *must* be commented.
-        '''
-        order = len(cluster)
-        argsort = np.argsort(cluster).tolist()
-        inv_argsort = np.argsort(argsort).tolist()
-        sorted_cluster = sorted(cluster)
-        try:
-            sorted_cluster_index = self.cluster_list.index(sorted_cluster)
-        except ValueError:
-            if return_orbit_index:
-                return np.zeros((3,) * order), None
-            else:
-                return np.zeros((3,) * order)
-        for orbit_index, orbit in enumerate(self.orbits):
-            for orientation_family in orbit.orientation_families:
-                try:
-                    of_index = orientation_family.cluster_indices.index(
-                        sorted_cluster_index)
-                except ValueError:
-                    continue
-                ets = []
-                R = self.rotation_matrices[orientation_family.symmetry_index]
-                R_inv = np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R),
-                                             np.linalg.inv(self.prim.cell.T)))
-                p = self.permutations[orientation_family.
-                                      permutation_indices[of_index]]
-                for et in orbit.eigentensors:
-                    tensor_list = [et, list(range(order))]
-                    for i in range(order):
-                        tensor_list.append(R_inv)
-                        tensor_list.append([i, order + i])
-                    et = np.einsum(*tensor_list)
-                    et = et.transpose(p)
-                    et = et.transpose(inv_argsort)
-                    ets.append(et)
-                if return_orbit_index:
-                    return ets, orbit_index
-                else:
-                    return ets
-        if return_orbit_index:
-            return np.zeros((3,) * order), None
-        else:
-            return np.zeros((3,) * order)
 
     def _build(self):
         '''This method builds the force constant potential
@@ -194,17 +151,25 @@ class ForceConstantPotential:
         * Describe what this method does (docstring).
         * The code *must* be commented.
         '''
+        
+        
         logger.info('Building force constant potential...')
+        
+        
         logger.info('Populating permutation list...')
+
         for order in self.cutoffs.keys():
             for perm in it.permutations(range(order)):
                 self.permutations.append(list(perm))
 
+
         logger.info('Finding primitive cell...')
         start = timer()
+        
         spgPrim = spg.standardize_cell(self.prototype_structure,
                                        no_idealize=True, to_primitive=True,
                                        symprec=self.symprec)
+        
         logger.info('TIME: {:.3f}'.format(timer() - start))
 
         if np.any(spgPrim[1] > 0.99):
@@ -216,18 +181,24 @@ class ForceConstantPotential:
         self.prim = Atoms(cell=spgPrim[0],
                           scaled_positions=spgPrim[1].round(8) % 1,
                           numbers=spgPrim[2], pbc=True)
+
         logger.info('Cell:\n{}'.format(self.prim.cell))
         logger.info('Basis: {}'.format(self.prim.basis))
         logger.info('Numbers: {}'.format(self.prim.numbers))
 
+        
+        # Populating the atom list with the center atoms
         for i in range(len(self.prim)):
             self.atom_list.append(Atom(i, [0, 0, 0]))
 
+
         logger.info('Finding neighbors...')
         start = timer()
-        nl = NeighborList(
-            cutoffs=[max(self.cutoffs.values()) / 2] * len(self.prim),
-            skin=0, self_interaction=True, bothways=True)
+        
+        # The pair cutoff should be larger or equal than the others
+        cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
+        nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
+                          bothways=True)
         nl.build(self.prim)
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
@@ -375,12 +346,10 @@ class ForceConstantPotential:
             nParams += nParams_in_orbit
 
         M = {}
-#        lc = np.zeros((3, 3, 3))
-#        lc[0, 1, 2] = lc[1, 2, 0] = lc[2, 0, 1] = 1
-#        lc[0, 2, 1] = lc[2, 1, 0] = lc[1, 0, 2] = -1
-#        pos = [np.dot(spos, self.prim.cell)
-#               for spos in (atom_to_spos(atom, self.prim.basis)
-#                            for atom in self.atom_list)]
+        lc = np.zeros((3, 3, 3))
+        lc[0, 1, 2] = lc[1, 2, 0] = lc[2, 0, 1] = 1
+        lc[0, 2, 1] = lc[2, 1, 0] = lc[1, 0, 2] = -1
+        pos = [np.dot(spos, self.prim.cell) for spos in (atom_to_spos(atom, self.prim.basis) for atom in self.atom_list)]
 
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
@@ -396,7 +365,7 @@ class ForceConstantPotential:
                 print(cluster_index + 1, '/', len(self.cluster_list),
                       'order', order, end='\r', flush=True)
                 M_tmp = np.zeros((3**order, nParams))
-#                M_tmp2 = np.zeros((3**order, nParams))
+                M_tmp2 = np.zeros((3**order, nParams))
                 cluster = list(cluster)
                 for i in range(len(self.atom_list)):
                     cluster[-1] = i
@@ -408,10 +377,10 @@ class ForceConstantPotential:
                     ets = [et.transpose(inv_argsort) for et in ets]
                     for et, col in zip(ets, params[order][orbit_index]):
                         M_tmp[:, col] += et.flatten()
-#                        M_tmp2[:, col] += np.einsum(lc, [0, 1, order+1],
-#                            pos[i], [1], et,
-#                            list(range(2, order + 2))).flatten()
-#                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
+                        M_tmp2[:, col] += np.einsum(lc, [0, 1, order],
+                            pos[i], [1], et,
+                            list(range(2, order + 2))).flatten()
+                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
                 M[order] = np.vstack((M[order], M_tmp)).round(12)
                 M[order] = lu(M[order], permute_l=True)[1]
         self.sum_rule_constraint_matrices = M
