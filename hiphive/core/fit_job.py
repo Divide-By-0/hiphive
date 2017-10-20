@@ -42,10 +42,10 @@ class HiPhive:
 
         # setup irreducible parameters
         constraint_matrices = fcp.get_sum_rule_constraint_matrices()
-        self._hyper_vectors = get_hyper_vectors(constraint_matrices)
+        self._constraint_vectors = get_constraint_vectors(constraint_matrices)
         self._irreducible_parameters = np.zeros((
-            self._hyper_vectors.shape[0],))
-        self._parameters = np.zeros((self._hyper_vectors.shape[1],))
+            self._constraint_vectors.shape[0],))
+        self._parameters = np.zeros((self._constraint_vectors.shape[1],))
 
         # Setup normalization
         self._set_scale_vector()
@@ -311,7 +311,7 @@ class HiPhive:
         self._irreducible_parameters = np.multiply(irreducible_parameters,
                                                    self._scale_vector)
         self._parameters = np.dot(self._irreducible_parameters,
-                                  self._hyper_vectors)
+                                  self._constraint_vectors)
 
     def get_irreducible_parameters(self):
         '''Return a copy of the irreducible_parameters.
@@ -381,8 +381,8 @@ class HiPhive:
         '''Set up normalization vector used to normalize fit data.'''
         irreducible_parameter_orders = []
         data = self._fcp.get_data()
-        for hv in self._hyper_vectors:
-            non_zeros = np.nonzero(hv)
+        for cv in self._constraint_vectors:
+            non_zeros = np.nonzero(cv)
             i = non_zeros[0][0]
             for orb in data:
                 if i in orb['parameter indices']:
@@ -483,23 +483,23 @@ class FitStructure:
         return len(self._atoms)
 
 
-def get_hyper_vectors(constraint_matrices):
+def get_constraint_vectors(constraint_matrices):
     '''
     Todo
     ----
     Add docstring.
     '''
-    hvs = {}
+    cvs = {}
     for order, M in constraint_matrices.items():
-        hvs[order] = []
+        cvs[order] = []
         sol = eig(M)
         eig_vals = sol[0]
         eig_vecs = sol[1].T
         for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
             if abs(eig_val) < 1e-12:
-                hvs[order].append(eig_vec)
-        hvs[order] = np.array(hvs[order])
+                cvs[order].append(eig_vec)
+        cvs[order] = np.array(cvs[order])
     tmp = []
-    for order in sorted(hvs):
-        tmp.append(hvs[order])
-    return block_diag(*(hvs[order] for order in sorted(hvs)))
+    for order in sorted(cvs):
+        tmp.append(cvs[order])
+    return block_diag(*(cvs[order] for order in sorted(cvs)))
