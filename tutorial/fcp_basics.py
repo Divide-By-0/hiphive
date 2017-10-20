@@ -34,13 +34,14 @@ hp.print_orbit_data()
 print('\nCompare with values from phonopy')
 atoms_phonopy = read('reference-data/SPOSCAR.phonopy')
 fc2_phonopy = read_phonopy_fc2_hdf5('reference-data/fc2_phonopy.hdf5')
-fc2_hiphive = hp.get_force_constants(atoms_phonopy, format='arrays')[2]
-rel_error = np.linalg.norm(fc2_hiphive-fc2_phonopy)/np.linalg.norm(fc2_phonopy)
+fcs = hp.get_force_constants(atoms_phonopy)
+rel_error = np.linalg.norm(fcs.get_fc_array(order=2) - fc2_phonopy) / \
+            np.linalg.norm(fc2_phonopy)
 print('Relative error {}'.format(rel_error))
 
 np.set_printoptions(precision=5, suppress=True)
 for pair in [(0, 0), (0, 10), (0, 72)]:
     print('')
-    print('HiPhive: {}\n{}'.format(pair, fc2_hiphive[pair]))
+    print('HiPhive: {}\n{}'.format(pair, fcs[pair]))
     print('phonopy: {}\n{}'.format(pair, fc2_phonopy[pair]))
 # End comparison_phonopy
