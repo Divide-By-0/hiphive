@@ -6,6 +6,7 @@ from hiphive.core.orientation_family import OrientationFamily
 from hiphive.core.atoms import (atom_to_spos, spos_to_atom,
                                 Atoms, align_super_cell)
 from hiphive.core.cluster_list import ClusterList
+from hiphive.core.force_constants import ForceConstants
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
 logger = hiphive_logger.getChild('fcm')
@@ -197,4 +198,4 @@ class ForceConstantModel:
                         tensors.append([i, i + order])
                     fc_tmp = np.einsum(*tensors)
                     fcs[tuple(self.cluster_list[cluster_index])] = fc_tmp
-        return fcs
+        return ForceConstants(fcs)

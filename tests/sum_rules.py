@@ -21,9 +21,9 @@ for structure, atoms in structures.items():
     hp = HiPhive(fcp)
     irr_params = np.random.random((hp.get_irreducible_parameters().shape))
     hp.set_irreducible_parameters(irr_params)
-    fc_array_dict = hp.get_force_constants(atoms, format='arrays')
-    fc2 = fc_array_dict[2]
-    fc3 = fc_array_dict[3]
+    fcs = hp.get_force_constants(atoms)
+    fc2 = fcs.get_fc_array(order=2)
+    fc3 = fcs.get_fc_array(order=3)
 
     # Second order translational sum rule
     # sum_j Phi_ij = 0 , all i
@@ -32,7 +32,8 @@ for structure, atoms in structures.items():
         for j in range(len(atoms)):
             phi_sum += fc2[(i, j)]
         assert np.linalg.norm(phi_sum) < 1e-10, \
-            '%s: Second order sum rule Phi_(%d,j)   ' % (structure, i)
+            '{}: Second order sum rule Phi_({},j), {}'.format(
+                structure, i, phi_sum)
 
     # Third order translational sum rule
     # sum_k Phi_ijk = 0 , all i,k
@@ -42,4 +43,5 @@ for structure, atoms in structures.items():
             for k in range(len(atoms)):
                 phi_sum += fc3[(i, j, k)]
             assert np.linalg.norm(phi_sum) < 1e-10, \
-                '%s: Third order sum rule Phi_(%d,%d,k)' % (structure, i, j)
+                '{}: Third order sum rule Phi_({},{},k), {}'.format(
+                    structure, i, j, phi_sum)

@@ -47,7 +47,7 @@ class ForceConstantPotential:
         logger.info('Symprec: {}'.format(symprec))
         logger.info('Cutoffs: {}'.format(cutoffs))
         logger.info('Prototype: {}'.format(prototype_structure))
-        self.symprec = symprec
+        self._symprec = symprec
         self.prototype_structure = prototype_structure
         for i in range(len(cutoffs) - 1):
             assert cutoffs[i] >= cutoffs[i + 1]
@@ -59,8 +59,17 @@ class ForceConstantPotential:
         self.translation_vectors = []
         self.permutations = []
         self.prim = None
+        self._spacegroup = None
         self.orbits = []
         self._build()
+
+    @property
+    def symprec(self):
+        return self._symprec
+
+    @property
+    def spacegroup(self):
+        return self._spacegroup
 
     def get_data(self):
         '''Retrieve detailed information about the force constant potential.
@@ -216,6 +225,9 @@ class ForceConstantPotential:
         self.prim = Atoms(cell=spgPrim[0],
                           scaled_positions=spgPrim[1].round(8) % 1,
                           numbers=spgPrim[2], pbc=True)
+        self._spacegroup = spg.get_spacegroup(self.prim)
+
+        logger.info('Spacegroup: {}'.format(self._spacegroup))
         logger.info('Cell:\n{}'.format(self.prim.cell))
         logger.info('Basis: {}'.format(self.prim.basis))
         logger.info('Numbers: {}'.format(self.prim.numbers))

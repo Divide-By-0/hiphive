@@ -1,11 +1,11 @@
-import numpy as np
 import pickle
+import numpy as np
 from scipy.linalg import eig, block_diag
+from collections import Counter
 
 from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
 
-from hiphive.core.utilities import fcdict_to_arrays
 from hiphive.trainstation.fit_methods import (fit_least_squares, fit_lasso,
                                               fit_bayesian_ridge, fit_ardr)
 from hiphive.trainstation.tools import compute_errors
@@ -43,10 +43,10 @@ class HiPhive:
 
         # setup irreducible parameters
         constraint_matrices = fcp.get_sum_rule_constraint_matrices()
-        self._hyper_vectors = get_hyper_vectors(constraint_matrices)
+        self._constraint_vectors = get_constraint_vectors(constraint_matrices)
         self._irreducible_parameters = np.zeros((
-            self._hyper_vectors.shape[0],))
-        self._parameters = np.zeros((self._hyper_vectors.shape[1],))
+            self._constraint_vectors.shape[0],))
+        self._parameters = np.zeros((self._constraint_vectors.shape[1],))
 
         # Setup normalization
         self._set_scale_vector()
@@ -95,7 +95,7 @@ class HiPhive:
             except:
                 raise Exception('Failed writing to file.')
 
-    def add_structure(self, atoms, user_tag='', compute_fit_matrix=True):
+    def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):
         '''Add a structure to the training set.
 
         Parameters
@@ -107,6 +107,11 @@ class HiPhive:
             custom user tag to identify structure
         compute_fit_matrix : bool
             if True, fit_matrix is computed
+
+        Todo
+        ----
+        Figure out a way to allow SinglePointCalculator to store forces but
+        do not allow other calculators since they would make no sense.
         '''
 
         atoms_copy = atoms.copy()
@@ -119,6 +124,11 @@ class HiPhive:
                 return
             else:
                 atoms_copy.new_array('forces', atoms.get_forces())
+        if user_tag is None:
+            user_tag = ''
+        elif user_tag in [s.user_tag for s in self._structure_list]:
+            raise ValueError('User tag already exists')
+
         structure = FitStructure(atoms_copy, user_tag)
 
         if compute_fit_matrix:
@@ -312,7 +322,7 @@ class HiPhive:
         self._irreducible_parameters = np.multiply(irreducible_parameters,
                                                    self._scale_vector)
         self._parameters = np.dot(self._irreducible_parameters,
-                                  self._hyper_vectors)
+                                  self._constraint_vectors)
 
     def get_irreducible_parameters(self):
         '''Return a copy of the irreducible_parameters.
@@ -334,41 +344,22 @@ class HiPhive:
         '''
         return self._parameters.copy()
 
-    def get_force_constants(self, atoms, format='dict', order=None):
-        '''Return force constants for atoms object in different formats.
+    def get_force_constants(self, atoms):
+        '''Return force constants for atoms object
 
         Parameters
         ----------
         atoms : ASE-atoms
             atoms object
-        format : str
-            Format for force constants ('dict'|'arrays')
-        order : int
-            if format is arrays then only force constants of this order is
-            returned. Returns all if order is None.
 
         Returns
         -------
-        dict or arrays
-            force constants
+        ForceConstants
+            ForceConstant objects correpsponding to atoms
         '''
-        assert format in ['dict', 'arrays']
         fcm = FCM(atoms, self._fcp)
         fcm.parameters = self._parameters
-        fc_dict = fcm.get_forceconstants()
-        if format == 'dict':
-            if order is not None:
-                logger.warning('Keyword order ignored for format dict.')
-            return fc_dict
-        elif format == 'arrays':
-            if order is None:
-                return fcdict_to_arrays(fc_dict)
-            else:
-                fc_order = {}
-                for cluster, fc in fc_dict.items():
-                    if len(cluster) == order:
-                        fc_order[cluster] = fc
-                return fcdict_to_arrays(fc_order)[order]
+        return fcm.get_forceconstants()
 
     def print_orbit_data(self):
         '''Print basic information concerning the orbits of the force constant
@@ -397,12 +388,38 @@ class HiPhive:
             s += ['{:^15.4f}'.format(np.mean(np.abs(structure.forces)))]
             logger.info(' '.join(s))
 
+    def print_summary(self):
+        ''' Prints basic information about HiPhive object
+
+        Todo: Add total number of clusters found for each order and total
+        '''
+        orbits = self.get_orbit_data()
+
+        orbit_counts = Counter([orbit['order'] for orbit in orbits])
+        param_counts = Counter()
+        for orbit in orbits:
+            param_counts.update([orbit['order']]*len(orbit['parameters']))
+
+        logger.info('------------HiPhive Summary------------')
+        logger.info('Spacegroup {}, symprec {}'.format(
+            self._fcp.spacegroup, self._fcp.symprec))
+        logger.info('Cutoffs {:}'.format(self._fcp.cutoffs))
+        logger.info('')
+        for order in sorted(orbit_counts.keys()):
+            logger.info('Order {}, #orbits {}, #params {}, #cluster {}'.format(
+                order, orbit_counts[order], param_counts[order], 'None'))
+        logger.info('')
+        s = 'Total number of orbits {}, '.format(len(orbits))
+        s += 'total number of params {}, '.format(sum(param_counts.values()))
+        s += 'total number of clusters {} '.format('None')
+        logger.info(s)
+
     def _set_scale_vector(self):
         '''Set up normalization vector used to normalize fit data.'''
         irreducible_parameter_orders = []
         data = self._fcp.get_data()
-        for hv in self._hyper_vectors:
-            non_zeros = np.nonzero(hv)
+        for cv in self._constraint_vectors:
+            non_zeros = np.nonzero(cv)
             i = non_zeros[0][0]
             for orb in data:
                 if i in orb['parameter indices']:
@@ -503,23 +520,23 @@ class FitStructure:
         return len(self._atoms)
 
 
-def get_hyper_vectors(constraint_matrices):
+def get_constraint_vectors(constraint_matrices):
     '''
     Todo
     ----
     Add docstring.
     '''
-    hvs = {}
+    cvs = {}
     for order, M in constraint_matrices.items():
-        hvs[order] = []
+        cvs[order] = []
         sol = eig(M)
         eig_vals = sol[0]
         eig_vecs = sol[1].T
         for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
             if abs(eig_val) < 1e-12:
-                hvs[order].append(eig_vec)
-        hvs[order] = np.array(hvs[order])
+                cvs[order].append(eig_vec)
+        cvs[order] = np.array(cvs[order])
     tmp = []
-    for order in sorted(hvs):
-        tmp.append(hvs[order])
-    return block_diag(*(hvs[order] for order in sorted(hvs)))
+    for order in sorted(cvs):
+        tmp.append(cvs[order])
+    return block_diag(*(cvs[order] for order in sorted(cvs)))
