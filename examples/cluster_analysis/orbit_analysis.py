@@ -18,14 +18,13 @@ fcp = ForceConstantPotential(atoms, cutoffs)
 # get data
 orbit_data = fcp.get_data()
 
-
 # remove self interaction terms
 orbit_data_new = []
 for orb in orbit_data:
     if len(orb['prototype']) == len(set(orb['prototype'])):
         orbit_data_new.append(orb)
 
+# count orbits for each order
 orbit_counts = Counter([orb['order'] for orb in orbit_data_new])
-
 for order, counts in orbit_counts.items():
     print('Order {}, number of orbits {}'.format(order, counts))
