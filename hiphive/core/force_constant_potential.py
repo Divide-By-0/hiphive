@@ -225,7 +225,7 @@ class ForceConstantPotential:
         self.prim = Atoms(cell=spgPrim[0],
                           scaled_positions=spgPrim[1].round(8) % 1,
                           numbers=spgPrim[2], pbc=True)
-        self._spacegroup = spg.get_spacegroup(self.prim)
+        self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
 
         logger.info('Spacegroup: {}'.format(self._spacegroup))
         logger.info('Cell:\n{}'.format(self.prim.cell))
