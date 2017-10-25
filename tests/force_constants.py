@@ -1,6 +1,7 @@
 import numpy as np
 from numpy.linalg import norm
 from hiphive import ForceConstants
+from hiphive.core.force_constants import fc_array_to_dict
 
 TOL = 1e-8
 
@@ -41,3 +42,19 @@ fc_array4 = fcs.get_fc_array(order=4)
 assert norm(fc_array2[(0, 1)] - fc_dict[(0, 1)]) < TOL
 assert norm(fc_array3[(0, 1, 2)] - fc_dict[(0, 1, 2)]) < TOL
 assert norm(fc_array4[(0, 1, 2, 3)] - fc_dict[(0, 1, 2, 3)]) < TOL
+
+
+# Attempt to initialize ForceConstants from numpy array from phonopy
+N = 54
+
+# setup fc2 which is symmetric in atomic indicies
+fc2_phonopy_dummy = np.zeros((N, N, 3, 3))
+for i in range(N):
+    for j in range(i, N):
+        M = np.random.random((3, 3))
+        fc2_phonopy_dummy[(i, j)] = M
+        fc2_phonopy_dummy[(j, i)] = M.T
+
+fc_dict = fc_array_to_dict(fc2_phonopy_dummy)
+fcs = ForceConstants(fc_dict)
+assert np.linalg.norm(fcs.get_fc_array(order=2) - fc2_phonopy_dummy) < TOL
