@@ -10,6 +10,7 @@ from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
+from hiphive.core.utilities import rotation_to_cart_coord
 
 logger = hiphive_logger.getChild('fcp')
 
@@ -303,10 +304,12 @@ class ForceConstantPotential:
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
-                R_list.append(self.rotation_matrices[eigensymmetry[0]])
+                scaled_R = self.rotation_matrices[eigensymmetry[0]]
+                R = rotation_to_cart_coord(scaled_R, self.prim.cell)
+                R_list.append(R)
                 p_list.append(self.permutations[eigensymmetry[1]])
-            ets = symmetrize_tensor(R_list, p_list, self.prim.cell,
-                                    self.cluster_list[orbit.prototype_index])
+            cluster = self.cluster_list[orbit.prototype_index]
+            ets = symmetrize_tensor(R_list, p_list, cluster)
             orbit.eigentensors = ets
             if not np.any(ets[0]):
                 orbits_to_drop.append(orbit_index)
@@ -424,7 +427,7 @@ class ForceConstantPotential:
 #                            pos[i], [1], et,
 #                            list(range(2, order + 2))).flatten()
 #                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
-                M[order] = np.vstack((M[order], M_tmp)).round(12)
+                M[order] = np.vstack((M[order], M_tmp))
                 M[order] = lu(M[order], permute_l=True)[1]
         self.sum_rule_constraint_matrices = M
         logger.info('TIME: {:.3f}'.format(timer() - start))
