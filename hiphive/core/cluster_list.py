@@ -2,7 +2,10 @@ import numbers
 
 
 class ClusterList:
-    '''A collection for handling a set of clusters.'''
+    '''A collection for handling a set of clusters.
+    
+    See alse the AtomList for details
+    '''
 
     def __init__(self, bi_dir=True):
         self._cluster_list = []
