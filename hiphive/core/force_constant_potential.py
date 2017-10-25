@@ -124,70 +124,6 @@ class ForceConstantPotential:
             data.append(d)
         return data
 
-    def get_eigentensors(self, cluster, return_orbit_index=False):
-        '''Return the eigentensors associated with a certain cluster.
-
-        Parameters
-        ----------
-        cluster : list
-            indices of atoms forming a cluster
-        return_orbit_index : bool
-            if True the method will return a tuple of two the second value of
-            which represents the index of the orbit the cluster belongs to
-
-        Returns
-        -------
-        list or list, int
-            eigentensors associated with cluster and optionally the orbit
-            index
-
-        Todo
-        ----
-        * Describe what this method does in the docstring.
-        * The code *must* be commented.
-        '''
-        order = len(cluster)
-        argsort = np.argsort(cluster).tolist()
-        inv_argsort = np.argsort(argsort).tolist()
-        sorted_cluster = sorted(cluster)
-        try:
-            sorted_cluster_index = self.cluster_list.index(sorted_cluster)
-        except ValueError:
-            if return_orbit_index:
-                return np.zeros((3,) * order), None
-            else:
-                return np.zeros((3,) * order)
-        for orbit_index, orbit in enumerate(self.orbits):
-            for orientation_family in orbit.orientation_families:
-                try:
-                    of_index = orientation_family.cluster_indices.index(
-                        sorted_cluster_index)
-                except ValueError:
-                    continue
-                ets = []
-                R = self.rotation_matrices[orientation_family.symmetry_index]
-                R_inv = np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R),
-                                             np.linalg.inv(self.prim.cell.T)))
-                p = self.permutations[orientation_family.
-                                      permutation_indices[of_index]]
-                for et in orbit.eigentensors:
-                    tensor_list = [et, list(range(order))]
-                    for i in range(order):
-                        tensor_list.append(R_inv)
-                        tensor_list.append([i, order + i])
-                    et = np.einsum(*tensor_list)
-                    et = et.transpose(p)
-                    et = et.transpose(inv_argsort)
-                    ets.append(et)
-                if return_orbit_index:
-                    return ets, orbit_index
-                else:
-                    return ets
-        if return_orbit_index:
-            return np.zeros((3,) * order), None
-        else:
-            return np.zeros((3,) * order)
-
     def _build(self):
         '''This method builds the force constant potential
 
@@ -226,7 +162,7 @@ class ForceConstantPotential:
         self.prim = Atoms(cell=spgPrim[0],
                           scaled_positions=spgPrim[1].round(8) % 1,
                           numbers=spgPrim[2], pbc=True)
-        self._spacegroup = spg.get_spacegroup(self.prim)
+        self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
 
         logger.info('Spacegroup: {}'.format(self._spacegroup))
         logger.info('Cell:\n{}'.format(self.prim.cell))
