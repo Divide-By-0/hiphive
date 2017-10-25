@@ -2,6 +2,8 @@ import numpy as np
 from ase.geometry import find_mic
 from string import ascii_lowercase, ascii_uppercase
 
+def rotation_to_cart_coord(R, cell):
+    return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))
 
 def get_wrapped_displacements(positions, ideal_positions, cell):
     '''Compute the smallest possible displacements from positions and

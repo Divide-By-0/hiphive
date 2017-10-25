@@ -1,76 +1,106 @@
 import numpy as np
 import itertools
 from scipy.linalg import lu, eig
-
+import numbers
 
 def get_symmetry_matrix(cluster):
-    '''
+    '''Constructs a matrix representing the permutation symmetry of a cluster
+
+    The force constant tensor indices must obey this symmetry.
+
     Todo
     ----
     Document this method.
     '''
-    ms = np.unique(cluster, return_counts=True)[1].tolist()
-    order = len(cluster)
-    bcv = np.power(3, list(reversed(range(order))))
+    
+    for i in cluster:
+        assert isinstance(i, numbers.Integral)
+    assert sorted(cluster) == sorted(cluster)
 
+    # [0,0,1,3,3,3] -> [2,1,3]
+    multiplicities = np.unique(cluster, return_counts=True)[1]
+    order = len(cluster)
+
+    # Transforms a multi-index to a number by interpreting it as a base-3
+    # number 
+    # order=3 -> bcv = [3**2, 3**1, 3**0]
+    bcv = np.power(3, list(reversed(range(order))))
     def flatten(indices):
         return np.dot(indices, bcv)
-
-    M = np.zeros((3**order, 3**order))
-    for tup in itertools.product([0, 1, 2], repeat=order):
-        i = flatten(tup)
-        new_tup = []
+    
+    dim = 3**order
+    M = np.zeros((dim, dim))
+    # Loop over all (multi)-indices
+    for multi_index in itertools.product([0, 1, 2], repeat=order):
+        row = flatten(multi_index)
+        # Rearange the indices to produce the lowest number when mapped
+        sorted_multi_index = []
         j = 0
-        for m in ms:
-            new_tup.extend(sorted(tup[j:j + m]))
+        for m in multiplicities:
+            sorted_multi_index.extend(sorted(multi_index[j:j + m]))
             j += m
-        j = flatten(new_tup)
-        M[i, j] = 1
+        col = flatten(sorted_multi_index)
+        M[row, col] = 1
     M -= np.eye(3**order)
     return M
 
 
-def symmetrize_tensor(rotations, permutations, cell, prototype):
-    """
+def symmetrize_tensor(rotations, permutations, prototype, tol=1e-14):
+    """Takes eigensymmeries for a cluster and returns eigentensors
+
     Function symmetrizes (generates) eigentensors given eigensymmetries and a
     prototype cluster
 
+    Parameters
+    ----------
+    rotations : list of ndarrays
+        list of the rotation matrix belonging to each eigensymmetry.
+    permutations : list of arrays
+        list of permutation vectors belonging to each eigensymmetry
+    prototype : list
+        A list representing the atoms in the cluster. Used to deduce the
+        atom label permutation symmetries
+
+    Returns
+    -------
+    eigentensors : list of ndarrays
+        A list of eigentensors represented as ndarrays
+
     Todo
     ----
-    * Document this method.
     * Fix the random rounds and make them consistent.
     """
 
     order = len(prototype)
-    M = np.zeros((2 * 3 ** order, 3 ** order))
-    M[0:3 ** order, :] = get_symmetry_matrix(prototype)
-    cell = np.array(cell)
-    bcv = np.power(3, list(reversed(range(order))))
+    dim = 3**order
+    I3 = np.eye(dim)
+    M = get_symmetry_matrix(prototype)
 
+    bcv = np.power(3, list(reversed(range(order))))
     def flatten(indices):
         return np.dot(indices, bcv)
 
     for sym, (rot, perm) in enumerate(zip(rotations, permutations)):
-        sM = np.ones((3 ** order, 3 ** order))
-        R = np.linalg.inv(np.dot(np.dot(cell.T, rot), np.linalg.inv(cell.T)))
+        M2 = np.ones((dim, dim))
+        R_inv = np.linalg.inv(rot)
         a = list(range(order))
         b = list(range(order, order + order))
         tensor = []
         for o in range(order):
-            tensor.append(R)
+            tensor.append(R_inv)
             tensor.append([b[perm[o]], a[o]])
-        sM = np.einsum(*tensor)
-        sM = sM.reshape((3 ** order, 3 ** order))
-        M[1 * 3 ** order:, :] = (sM - np.eye(3**order))
-        _, u = lu(M.round(12), permute_l=True)
-        M[0:3 ** order, :] = u
+        M2 = np.einsum(*tensor)
+        M2 = M2.reshape((dim, dim))
+        M2 -= I3
+        M = np.vstack((M, M2))
+        _, M = lu(M, permute_l=True)
     eigen_tensors = []
-    sol = eig(u)
+    sol = eig(M)
     eig_vals = sol[0]
     eig_vecs = sol[1].T
     for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
-        if abs(eig_val) < 1e-12:
-            eig_vec = eig_vec.round(4)
+        if abs(eig_val) < tol:
+            eig_vec[np.abs(eig_vec) < tol] = 0
             eigen_tensor = np.zeros((3,) * order)
             for a in itertools.product([0, 1, 2], repeat=order):
                 i = flatten(a)
