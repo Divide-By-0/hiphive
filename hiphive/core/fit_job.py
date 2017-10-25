@@ -520,7 +520,7 @@ class FitStructure:
         return len(self._atoms)
 
 
-def get_constraint_vectors(constraint_matrices):
+def get_constraint_vectors(constraint_matrices, tol=1e-14):
     '''
     Todo
     ----
@@ -533,7 +533,8 @@ def get_constraint_vectors(constraint_matrices):
         eig_vals = sol[0]
         eig_vecs = sol[1].T
         for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
-            if abs(eig_val) < 1e-12:
+            if abs(eig_val) < tol:
+                eig_vec[np.abs(eig_vec) < tol] = 0
                 cvs[order].append(eig_vec)
         cvs[order] = np.array(cvs[order])
     tmp = []
