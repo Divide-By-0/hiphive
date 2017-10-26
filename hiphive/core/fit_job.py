@@ -1,7 +1,7 @@
 import pickle
 import numpy as np
 from scipy.linalg import eig, block_diag
-from collections import Counter
+from collections import Counter, OrderedDict
 
 from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
@@ -375,18 +375,35 @@ class HiPhive:
 
     def print_structures(self):
         ''' Print basic information about each structure in structure list '''
-        logger.info('-----------------Structure List-----------------')
-        logger.info('Structure index |   usertag   | N_atoms | fit_ready'
-                    ' | average disp | average force')
-        for i, structure in enumerate(self._structure_list):
+        def repr_structure(index, structure):
+            tag = structure.user_tag
+            if len(tag.strip()) == 0:
+                tag = 'None'
+            fields = OrderedDict([
+                ('index',     '{:4}'.format(index)),
+                ('user_tag',  '{:24}'.format(tag)),
+                ('numatoms',  '{:5}'.format(len(structure))),
+                ('fit_ready', '{:5}'.format(str(structure.fit_ready))),
+                ('avgdisp',   '{:7.4f}'.format(
+                    np.mean(np.abs(structure.displacements)))),
+                ('avgforce',  '{:7.4f}'.format(
+                    np.mean(np.abs(structure.forces))))])
             s = []
-            s += ['{:^13}'.format(i)]
-            s += ['{:^20}'.format(structure.user_tag)]
-            s += ['{:^5}'.format(len(structure))]
-            s += ['{:^15}'.format(str(structure.fit_ready))]
-            s += ['{:^15.4f}'.format(np.mean(np.abs(structure.displacements)))]
-            s += ['{:^15.4f}'.format(np.mean(np.abs(structure.forces)))]
-            logger.info(' '.join(s))
+            for name, value in fields.items():
+                n = max(len(name), len(value))
+                if index < 0:
+                    s += ['{s:^{n}}'.format(s=name, n=n)]
+                else:
+                    s += ['{s:^{n}}'.format(s=value, n=n)]
+            return ' | '.join(s)
+
+        dummy = self._structure_list[0]
+        n = len(repr_structure(-1, dummy))
+        logger.info('{s:-^{n}}'.format(s=' Structures ', n=n))
+        logger.info(repr_structure(-1, dummy))
+
+        for i, structure in enumerate(self._structure_list):
+            logger.info(repr_structure(i, dummy))
 
     def print_summary(self):
         ''' Prints basic information about HiPhive object
