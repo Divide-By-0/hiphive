@@ -77,3 +77,18 @@ class AtomList:
 
     def __getitem__(self, index):
         return Atom(self._atom_list[index])
+
+    def get_raw_data(self):
+        '''Returns a copy of the raw data stored internally.
+
+        Does not return the mapping from atom to index (the bi direction)
+
+        Returns
+        -------
+        site_numbers : ndarray
+            The site numbers of the atoms
+        offsets : ndarray
+            An N by 3 ndarray with the offsets of the atoms
+        '''
+        raw = np.array(self._atom_list)
+        return raw[:,0], raw[:,1:]
