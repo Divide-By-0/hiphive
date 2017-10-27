@@ -2,7 +2,17 @@ from hiphive.core.atoms import Atom
 
 
 class AtomList:
-    '''A collection for handling the atoms in a supercell.'''
+    '''A collection for storing the atoms in a cell.
+
+    Implements a minimal list interface and supports a bi-directional index
+    method implemented with a dict.
+
+    Parameters
+    ----------
+    bi_dir : bool, optional
+        If True the Atom list will contain and use a dictionary for lookup for
+        fast index and contains methods
+    '''
 
     def __init__(self, bi_dir=True):
         self._atom_list = []
@@ -15,10 +25,19 @@ class AtomList:
     def append(self, *atom):
         '''Append an atom.
 
+        Examples
+        --------
+
+        >>> atom = Atom(1,[2,3,4])
+        >>> atom_list.append(atom)
+        >>> atom_list.append(1,[2,3,4])
+        >>> atom_list.append([1,2,3,4])
+        >>> atom_list.append(1,2,3,4)
+
         Parameters
         ----------
-        atom : HiPhive Atom object
-            atom to be added
+        atom : representation of an atom
+            atom to be added, see examples
         '''
         if type(atom[0]) is not Atom:
             atom = Atom(*atom)
@@ -32,6 +51,10 @@ class AtomList:
             self._atom_dict[tuple(representation)] = len(self) - 1
 
     def __contains__(self, *atom):
+        '''Return atom in self.
+
+        See append for format of atom
+        '''
         if type(atom[0]) is not Atom:
             atom = Atom(*atom)
         else:
@@ -50,10 +73,12 @@ class AtomList:
     def index(self, atom):
         '''Return index of given atom.
 
+        See append for format of atom
+
         Parameters
         ----------
-        atom : HiPhive Atom object
-            atom of interest
+        atom : atom representation
+            atom of interest, see append for format
 
         Returns
         -------

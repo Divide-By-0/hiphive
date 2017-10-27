@@ -31,58 +31,6 @@ def serial_linear_model_fit(M2, M3, f2, f3, split):
     return a
 
 
-def shuffle_data(M, f, seed=42):
-    '''Shuffle fit matrix and target vector f.
-
-    Parameters
-    ----------
-    M : numpy array
-        fit matrix to be shuffled
-    f : list / numpy vector
-        target vector to be shuffled
-
-    Returns
-    -------
-    tuple of two arrays
-        the first array corresponds to the fit matrix and the second to the
-        target vector
-
-    Todo:
-    Maybe default behaviour should be to seed with something new
-    '''
-    np.random.seed(seed)
-    row_inds = np.arange(M.shape[0])
-    np.random.shuffle(row_inds)
-    M = M[row_inds, :]
-    f = f[row_inds]
-    return M, f
-
-
-def split_data(M, f, fraction):
-    ''' Splits fit matrix and target vector into two sets.
-
-    Parameters
-    -----------
-    M : numpy array
-        fit matrix to be split
-    f : list / numpy vector
-        target vector to be split
-    fraction : float
-        fraction of M.shape[0] goes into set 1
-
-    Returns
-    -------
-    tuple of four arrays
-        M1, f1, M2, f2
-
-    '''
-    Nsplit = int(fraction * M.shape[0])
-    M1, M2 = M[:Nsplit, :], M[Nsplit:, :]
-    f1, f2 = f[:Nsplit], f[Nsplit:]
-
-    return M1, f1, M2, f2
-
-
 def compute_errors(M, a, f_target):
     ''' Computes mean absolute error and root mean squared error for a linear
      model.

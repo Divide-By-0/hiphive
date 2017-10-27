@@ -10,6 +10,7 @@ from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
+from hiphive.core.utilities import rotation_to_cart_coord
 
 logger = hiphive_logger.getChild('fcp')
 
@@ -141,8 +142,7 @@ class ForceConstantPotential:
             data.append(d)
         return data
 
-
-    def _build(self):
+def _build(self):
         '''This method builds the force constant potential
 
         The steps are
@@ -189,7 +189,7 @@ class ForceConstantPotential:
                           scaled_positions=spgPrim[1].round(8) % 1,
                           numbers=spgPrim[2], pbc=True)
 
-        self._spacegroup = spg.get_spacegroup(self.prim)
+        self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
 
         logger.info('Spacegroup: {}'.format(self._spacegroup))
         logger.info('Cell:\n{}'.format(self.prim.cell))
@@ -272,10 +272,12 @@ class ForceConstantPotential:
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
-                R_list.append(self.rotation_matrices[eigensymmetry[0]])
+                scaled_R = self.rotation_matrices[eigensymmetry[0]]
+                R = rotation_to_cart_coord(scaled_R, self.prim.cell)
+                R_list.append(R)
                 p_list.append(self.permutations[eigensymmetry[1]])
-            ets = symmetrize_tensor(R_list, p_list, self.prim.cell,
-                                    self.cluster_list[orbit.prototype_index])
+            cluster = self.cluster_list[orbit.prototype_index]
+            ets = symmetrize_tensor(R_list, p_list, cluster)
             orbit.eigentensors = ets
             if not np.any(ets[0]):
                 orbits_to_drop.append(orbit_index)
@@ -356,10 +358,10 @@ class ForceConstantPotential:
             nParams += nParams_in_orbit
 
         M = {}
-        lc = np.zeros((3, 3, 3))
-        lc[0, 1, 2] = lc[1, 2, 0] = lc[2, 0, 1] = 1
-        lc[0, 2, 1] = lc[2, 1, 0] = lc[1, 0, 2] = -1
-        pos = [np.dot(spos, self.prim.cell) for spos in (atom_to_spos(atom, self.prim.basis) for atom in self.atom_list)]
+#        lc = np.zeros((3, 3, 3))
+#        lc[0, 1, 2] = lc[1, 2, 0] = lc[2, 0, 1] = 1
+#        lc[0, 2, 1] = lc[2, 1, 0] = lc[1, 0, 2] = -1
+#        pos = [np.dot(spos, self.prim.cell) for spos in (atom_to_spos(atom, self.prim.basis) for atom in self.atom_list)]
 
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
@@ -387,11 +389,11 @@ class ForceConstantPotential:
                     ets = [et.transpose(inv_argsort) for et in ets]
                     for et, col in zip(ets, params[order][orbit_index]):
                         M_tmp[:, col] += et.flatten()
-                        M_tmp2[:, col] += np.einsum(lc, [0, 1, order],
-                            pos[i], [1], et,
-                            list(range(2, order + 2))).flatten()
-                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
-                M[order] = np.vstack((M[order], M_tmp)).round(12)
+#                        M_tmp2[:, col] += np.einsum(lc, [0, 1, order+1],
+#                            pos[i], [1], et,
+#                            list(range(2, order + 2))).flatten()
+#                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
+                M[order] = np.vstack((M[order], M_tmp))
                 M[order] = lu(M[order], permute_l=True)[1]
         self.sum_rule_constraint_matrices = M
         logger.info('TIME: {:.3f}'.format(timer() - start))

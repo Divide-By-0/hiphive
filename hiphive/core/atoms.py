@@ -8,42 +8,49 @@ logger = hiphive_logger.getChild('align_supercell')
 
 
 class Atom(list):
-    '''
+    '''Unique representation of an atom in a lattice with a basis
+
     Class for storing information about the position of an atom in a supercell
     relative to the origin of the underlying primitive cell. This class is used
     for handling the relationship between a primitive cell and supercells
     derived thereof.
-
-    An :class:`Atom` object can be initialized by providing either
-
-    * a list with four elements, which is interpreted as
-      [`site`, `offset_x`, `offset_y`, `offset_z`], or
-    * a list with two elements, which is interpreted as
-      [`site`, [`offset_x`, `offset_y`, `offset_z`]].
-
-    where all of the elements are integers. Here, `site` indicates the index of
-    a site in the primitive basis and `offset` describes the translation of the
-    atom position in the supercell relative to the origin in units of the
-    primitive cell vectors.
-
-    Examples
-    --------
-    The two following commands yield identical results
-
-    >>> atom = Atom(1, 0, 0, 3)
-    >>> atom = Atom(1, [0, 0, 3])
     '''
     def __init__(self, *args):
+        '''Initialize self
+        
+        An :class:`Atom` object can be initialized by providing either
+
+        * a list with four elements, which is interpreted as
+          [`site`, `offset_x`, `offset_y`, `offset_z`], or
+        * a list with two elements, which is interpreted as
+          [`site`, [`offset_x`, `offset_y`, `offset_z`]].
+
+        where all of the elements are integers. Here, `site` indicates the index of
+        a site in the primitive basis and `offset` describes the translation of the
+        atom position in the supercell relative to the origin in units of the
+        primitive cell vectors.
+
+        Examples
+        --------
+        The two following commands yield identical results
+
+        >>> atom = Atom(1, 0, 0, 3)
+        >>> atom = Atom(1, [0, 0, 3])
+        >>> atom = Atom([1, 0, 0, 3])
+        '''
+        # If only one argument it must be a list (#3 in examples)
         if len(args) == 1:
             site = args[0][0]
             offset_x = args[0][1]
             offset_y = args[0][2]
             offset_z = args[0][3]
+        # If two arguments it must be a site and an offset array (#2)
         elif len(args) == 2:
             site = args[0]
             offset_x = args[1][0]
             offset_y = args[1][1]
             offset_z = args[1][2]
+        # If four arguments it must be (#3)
         elif len(args) == 4:
             site = args[0]
             offset_x = args[1]
@@ -52,7 +59,7 @@ class Atom(list):
         else:
             raise TypeError
 
-        integral_error_text = 'site must be integral type'
+        integral_error_text = 'Input must be integral type'
         assert isinstance(site, numbers.Integral), integral_error_text
         assert isinstance(offset_x, numbers.Integral), integral_error_text
         assert isinstance(offset_y, numbers.Integral), integral_error_text
@@ -77,8 +84,7 @@ class Atoms(aseAtoms):
     primitive cell information.'''
     @property
     def basis(self):
-        '''list of tuples of floats : scaled coordinates of the sites in the
-        primitive basis'''
+        '''ndarray : scaled coordinates of the sites in the primitive basis'''
         return self.get_scaled_positions()
 
 
@@ -95,7 +101,7 @@ def atom_to_spos(atom, basis):
 
     Returns
     -------
-    list
+    array : numpy array
         scaled coordinates of an atom in a supercell
     '''
     return np.add(atom.offset, basis[atom.site])
@@ -111,6 +117,8 @@ def spos_to_atom(spos, basis, tol=1e-4):
         scaled coordinates of an atom in a supercell
     basis : list
         positions of sites in the primitive basis
+    tol : float
+        A general tolerance
 
     Returns
     -------
@@ -124,8 +132,9 @@ def spos_to_atom(spos, basis, tol=1e-4):
             offset = np.round(offset, 0).astype(int).tolist()
             site = i
             # Just to be sure
-            assert np.linalg.norm(spos - np.add(offset, basis[site])) < tol
-            return Atom(site, offset)
+            atom = Atom(site, offset)
+            assert np.linalg.norm(spos - atom_to_spos(atom, basis)) < tol
+            return atom
     s = '{} not compatible with {} and tolerance {}'.format(spos, basis, tol)
     raise Exception(s)
 
@@ -170,6 +179,7 @@ def align_super_cell(sc, target, symprec=None):
 
     logger.info('  Evaluating possible rotations...')
     start = timer()
+    # I'm sorry...
     for R in possible_rotations:
         new_sc_prim_basis = []
         S = np.dot(np.linalg.inv(target.cell.T), np.dot(R, sc_prim_cell.T))
@@ -198,6 +208,7 @@ def align_super_cell(sc, target, symprec=None):
         raise Exception('Found no translation')
     logger.info('  TIME: {:.3f}'.format(timer() - start))
 
+    # Create the aligned system
     aligned_sc = Atoms(sc.copy())
     aligned_sc.pbc = False
     aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T
