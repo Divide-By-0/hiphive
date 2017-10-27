@@ -105,7 +105,7 @@ class ForceConstantModel:
             print(orbit_index, '/', len(self.fcp.orbits), end='\r', flush=True)
             new_orbit = Orbit()
             new_orbit.eigentensors = orbit.eigentensors
-            new_orbit.parameters = orbit.parameters
+            new_orbit.parameters = orbit.parameters.copy()
             new_orbit.order = orbit.order
             new_orbit.size = orbit.size
             for of in orbit.orientation_families:
