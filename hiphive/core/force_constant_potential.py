@@ -142,7 +142,7 @@ class ForceConstantPotential:
             data.append(d)
         return data
 
-def _build(self):
+    def _build(self):
         '''This method builds the force constant potential
 
         The steps are
