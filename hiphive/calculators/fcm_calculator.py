@@ -2,6 +2,33 @@ import math
 import numpy as np
 import numba
 
+@numba.jit(nopython=True)
+def tvl(fc, v, order):
+    t = 3**(order-1)
+    fc[0:t] *= v[0]
+    fc[t:2*t] *= v[1]
+    fc[2*t:3*t] *= v[2]
+    fc[0:t] = fc[0:t] + fc[t:2*t] + fc[2*t:3*t]
+
+@numba.jit(nopython=True)
+def tvr(fc, v, order):
+    for i in range(3**(order-1)):
+        t = 3*i
+        fc[i] = fc[t]*v[0]+fc[t+1]*v[1]+fc[t+2]*v[2]
+
+@numba.jit(nopython=True)
+def contraction(fc, d, cluster, pos, order):
+    i = 0
+    for l in range(pos):
+        v = d[cluster[i],:]
+        tvl(fc, v, order - i)
+        i += 1
+    for r in range(pos + 1, order):
+        v = d[cluster[i],:]
+        tvr(fc, v, order - i)
+        i += 1
+    return fc[0:3]
+
 class FCMCalculator:
     '''
     This class provides a calculator object, which allows one to readily
@@ -100,36 +127,10 @@ class FCMCalculator:
                     for pos, prefac in zip(positions, prefactors):
                         fc_tmp[:] = fc
                         F[cluster[pos], :] += prefac * \
-                                FCMCalculator.contraction(fc, self.rotated_displacements,
+                                contraction(fc, self.rotated_displacements,
                                             cluster, pos, order)
         return np.dot(np.linalg.inv(self.alignment_rotation), F.T).T
 
-    @numba.jit
-    def tvl(fc, v, order):
-        t = 3**(order-1)
-        fc[0:t] *= v[0]
-        fc[t:2*t] *= v[1]
-        fc[2*t:3*t] *= v[2]
-        fc[0:t] = fc[0:t] + fc[t:2*t] + fc[2*t:3*t]
-
-    @numba.jit
-    def tvr(fc, v, order):
-        for i in range(3**(order-1)):
-            t = 3*i
-            fc[i] = fc[t]*v[0]+fc[t+1]*v[1]+fc[t+2]*v[2]
-
-    @numba.jit
-    def contraction(fc, d, cluster, pos, order):
-        i = 0
-        for l in range(pos):
-            v = d[cluster[i],:]
-            FCMCalculator.tvl(fc, v, order - i)
-            i += 1
-        for r in range(pos + 1, order):
-            v = d[cluster[i],:]
-            FCMCalculator.tvr(fc, v, order - i)
-            i += 1
-        return fc[0:3]
 
 
 
