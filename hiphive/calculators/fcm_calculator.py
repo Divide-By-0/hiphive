@@ -42,6 +42,19 @@ def update_F(F,f,i):
     F[i,1] += f[1]
     F[i,2] += f[2]
 
+@numba.jit(nopython=True)
+def func(positions, prefactors, numbers,
+         fc_tmp, fc, order,
+         disps,
+         cluster, f, F):
+    for i in range(numbers):
+        pos = positions[i]
+        prefac = prefactors[i]
+        reset_fc_tmp(fc_tmp, fc, order)
+        contraction(fc, disps,
+                    cluster, pos, order, prefac, f)
+        update_F(F, f, cluster[pos])
+
 
 class FCMCalculator:
     '''
@@ -139,14 +152,20 @@ class FCMCalculator:
                 fc = of['force_constant'].flatten()
                 fc_tmp = fc.copy()
                 for cluster in of['clusters']:
-                    for pos, prefac in zip(positions, prefactors):
-                        reset_fc_tmp(fc_tmp, fc, order)
-                        contraction(fc, self.rotated_displacements,
-                                    cluster, pos, order, prefac, f)
-                        update_F(F, f, cluster[pos])
+                    func(positions, prefactors, len(prefactors),
+                         fc_tmp, fc, order,
+                         self.rotated_displacements,
+                         cluster, f, F)
+
+#                    for pos, prefac in zip(positions, prefactors):
+#                        reset_fc_tmp(fc_tmp, fc, order)
+#                        contraction(fc, self.rotated_displacements,
+#                                    cluster, pos, order, prefac, f)
+#                        update_F(F, f, cluster[pos])
         return np.dot(np.linalg.inv(self.alignment_rotation), F.T).T
 
 
 
+         
 
 
