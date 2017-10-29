@@ -1,6 +1,6 @@
 import math
 import numpy as np
-
+import numba
 
 class FCMCalculator:
     '''
@@ -28,9 +28,9 @@ class FCMCalculator:
             _, pos, counts = np.unique(np.array(cluster)[inv_perm],
                                        return_index=True, return_counts=True)
             new_orbit['positions'] = pos
-            new_orbit['counts'] = counts
             prefactor = -1 / np.prod(list(map(math.factorial, counts)))
-            new_orbit['prefactor'] = prefactor
+            new_orbit['prefactors'] = \
+                    np.array([prefactor * c for c in counts])
             new_orbit['order'] = orbit.order
             new_orbit['orientation_families'] = []
             new_orbit['parameters'] = orbit.parameters
@@ -50,7 +50,6 @@ class FCMCalculator:
                     new_orientation_family)
             self.orbits.append(new_orbit)
         self.set_parameters(fcm.parameters)
-        self._calc_forces_dry_run()
 
     def set_parameters(self, parameters):
         '''Set the parameters of the force constant model.
@@ -91,41 +90,47 @@ class FCMCalculator:
         for orbit in self.orbits:
             if np.allclose(orbit['parameters'], 0):
                 continue
+            order = orbit['order']
             positions = orbit['positions']
+            prefactors = orbit['prefactors']
             for of in orbit['orientation_families']:
-                for cluster, prefactors, tensors in \
-                        zip(of['clusters'], of['prefactors'],
-                                of['contraction_tensors']):
-                    for pos, prefac, tens in zip(positions, prefactors, tensors):
-                        F[cluster[pos], :] += prefac * np.einsum(*tens)
+                fc = of['force_constant'].flatten()
+                fc_tmp = fc.copy()
+                for cluster in of['clusters']:
+                    for pos, prefac in zip(positions, prefactors):
+                        fc_tmp[:] = fc
+                        F[cluster[pos], :] += prefac * \
+                                FCMCalculator.contraction(fc, self.rotated_displacements,
+                                            cluster, pos, order)
         return np.dot(np.linalg.inv(self.alignment_rotation), F.T).T
 
-    def _calc_forces_dry_run(self):
-        for orbit in self.orbits:
-            positions = orbit['positions']
-            counts = orbit['counts']
-            prefactor = orbit['prefactor']
-            order = orbit['order']
-            tensors = [None] * (2 * order)
-            tensors[1] = list(range(order))
-            for of in orbit['orientation_families']:
-                fc = of['force_constant']
-                of['prefactors'] = []
-                of['contraction_tensors'] = []
-                for cluster in of['clusters']:
-                    of['prefactors'].append([])
-                    of['contraction_tensors'].append([])
-                    for pos, count in zip(positions, counts):
-                        tensors[0] = fc
-                        tensor_enum = 2
-                        for i in range(order):
-                            if i == pos:
-                                continue
-                            tensors[tensor_enum] = \
-                                self.rotated_displacements[cluster[i]]
-                            tensors[tensor_enum + 1] = [i]
-                            tensor_enum += 2
-                        of['prefactors'][-1].append(prefactor * count)
-                        of['contraction_tensors'][-1].append(tensors.copy())
+    @numba.jit
+    def tvl(fc, v, order):
+        t = 3**(order-1)
+        fc[0:t] *= v[0]
+        fc[t:2*t] *= v[1]
+        fc[2*t:3*t] *= v[2]
+        fc[0:t] = fc[0:t] + fc[t:2*t] + fc[2*t:3*t]
+
+    @numba.jit
+    def tvr(fc, v, order):
+        for i in range(3**(order-1)):
+            t = 3*i
+            fc[i] = fc[t]*v[0]+fc[t+1]*v[1]+fc[t+2]*v[2]
+
+    @numba.jit
+    def contraction(fc, d, cluster, pos, order):
+        i = 0
+        for l in range(pos):
+            v = d[cluster[i],:]
+            FCMCalculator.tvl(fc, v, order - i)
+            i += 1
+        for r in range(pos + 1, order):
+            v = d[cluster[i],:]
+            FCMCalculator.tvr(fc, v, order - i)
+            i += 1
+        return fc[0:3]
+
+
 
 
