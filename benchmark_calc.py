@@ -17,6 +17,7 @@ params = np.random.random((len(fcm_calc.parameters),))
 fcm_calc.set_parameters(params)
 displacements = np.random.normal(0.0, 0.1, atoms.positions.shape)
 
+forces_fcm_calc = fcm_calc.calc_forces(displacements)
 # calc forces
 t0 = time.time()
 forces_fcm_calc = fcm_calc.calc_forces(displacements)
