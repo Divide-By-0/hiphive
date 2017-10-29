@@ -17,7 +17,7 @@ def tvr(fc, v, order):
         fc[i] = fc[t]*v[0]+fc[t+1]*v[1]+fc[t+2]*v[2]
 
 @numba.jit(nopython=True)
-def contraction(fc, d, cluster, pos, order):
+def contraction(fc, d, cluster, pos, order, prefac, f):
     i = 0
     for l in range(pos):
         v = d[cluster[i],:]
@@ -27,7 +27,21 @@ def contraction(fc, d, cluster, pos, order):
         v = d[cluster[i],:]
         tvr(fc, v, order - i)
         i += 1
-    return fc[0:3]
+    f[0] = fc[0] * prefac
+    f[1] = fc[1] * prefac
+    f[2] = fc[2] * prefac
+
+@numba.jit(nopython=True)
+def reset_fc_tmp(fc_tmp, fc, order):
+    for i in range(order**3):
+        fc_tmp[i] = fc[i]
+
+@numba.jit(nopython=True)
+def update_F(F,f,i):
+    F[i,0] += f[0]
+    F[i,1] += f[1]
+    F[i,2] += f[2]
+
 
 class FCMCalculator:
     '''
@@ -114,6 +128,7 @@ class FCMCalculator:
         self.rotated_displacements[:] = np.dot(self.alignment_rotation,
                                        displacements.T).T
         F = np.zeros(displacements.shape)
+        f = np.zeros(3)
         for orbit in self.orbits:
             if np.allclose(orbit['parameters'], 0):
                 continue
@@ -125,10 +140,10 @@ class FCMCalculator:
                 fc_tmp = fc.copy()
                 for cluster in of['clusters']:
                     for pos, prefac in zip(positions, prefactors):
-                        fc_tmp[:] = fc
-                        F[cluster[pos], :] += prefac * \
-                                contraction(fc, self.rotated_displacements,
-                                            cluster, pos, order)
+                        reset_fc_tmp(fc_tmp, fc, order)
+                        contraction(fc, self.rotated_displacements,
+                                    cluster, pos, order, prefac, f)
+                        update_F(F, f, cluster[pos])
         return np.dot(np.linalg.inv(self.alignment_rotation), F.T).T
 
 
