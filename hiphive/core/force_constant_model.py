@@ -10,7 +10,7 @@ from hiphive.core.force_constants import ForceConstants
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
 logger = hiphive_logger.getChild('fcm')
-
+from hiphive.core.utilities import check_HalfL
 
 class ForceConstantModel:
     '''This class provides functionality for instantiating force constant
@@ -27,6 +27,8 @@ class ForceConstantModel:
         logger.info('Creating force constant model...')
         self.fcp = fcp
         self.cutoffs = fcp.cutoffs
+        if not check_HalfL(atoms.cell, max(self.cutoffs.values())):
+            raise Exception('Cutoff not compatible with supercell!')
         self.rotation_matrices = fcp.rotation_matrices
         self.translation_vectors = fcp.translation_vectors
         self.permutations = fcp.permutations
