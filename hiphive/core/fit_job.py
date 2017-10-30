@@ -549,6 +549,7 @@ def get_constraint_vectors(constraint_matrices, tol=1e-14):
     cvs = {}
     for order, M in constraint_matrices.items():
         cvs[order] = []
+        M[np.abs(M) < tol] = 0
         sol = eig(M)
         eig_vals = sol[0]
         eig_vecs = sol[1].T

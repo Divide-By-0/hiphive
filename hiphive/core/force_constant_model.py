@@ -124,6 +124,8 @@ class ForceConstantModel:
                     new_cluster = get_mapped_cluster(prototype_cluster, offset)
                     argsort = np.argsort(new_cluster).tolist()
                     new_cluster.sort()
+                    if new_cluster in self.cluster_list:
+                        raise Exception('Found cluster twice! Check cutoff!')
                     self.cluster_list.append(new_cluster)
                     new_cluster_index = len(self.cluster_list)-1
                     new_perm_index = self.permutations.index(argsort)

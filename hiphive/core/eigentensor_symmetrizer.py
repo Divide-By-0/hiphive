@@ -95,6 +95,7 @@ def symmetrize_tensor(rotations, permutations, prototype, tol=1e-14):
         M = np.vstack((M, M2))
         _, M = lu(M, permute_l=True)
     eigen_tensors = []
+    M[np.abs(M) < tol] = 0
     sol = eig(M)
     eig_vals = sol[0]
     eig_vecs = sol[1].T
@@ -106,6 +107,7 @@ def symmetrize_tensor(rotations, permutations, prototype, tol=1e-14):
                 i = flatten(a)
                 eigen_tensor[a] = eig_vec[i].copy()
             eigen_tensors.append(eigen_tensor)
+
     if not eigen_tensors:
         eigen_tensors.append(np.zeros((3,) * order))
     return eigen_tensors
