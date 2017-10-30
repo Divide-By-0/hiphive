@@ -1,7 +1,7 @@
 import pickle
 import numpy as np
 from scipy.linalg import eig, block_diag
-from collections import Counter, OrderedDict
+from collections import Counter, OrderedDict, defaultdict
 
 from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
@@ -416,6 +416,9 @@ class HiPhive:
         param_counts = Counter()
         for orbit in orbits:
             param_counts.update([orbit['order']]*len(orbit['parameters']))
+        cluster_counts = defaultdict(lambda: 0)
+        for orbit in orbits:
+            cluster_counts[orbit['order']] += orbit['number of ofs']
 
         logger.info('------------HiPhive Summary------------')
         logger.info('Spacegroup {}, symprec {}'.format(
@@ -424,11 +427,11 @@ class HiPhive:
         logger.info('')
         for order in sorted(orbit_counts.keys()):
             logger.info('Order {}, #orbits {}, #params {}, #cluster {}'.format(
-                order, orbit_counts[order], param_counts[order], 'None'))
+                order, orbit_counts[order], param_counts[order], cluster_counts[order]))
         logger.info('')
         s = 'Total number of orbits {}, '.format(len(orbits))
         s += 'total number of params {}, '.format(sum(param_counts.values()))
-        s += 'total number of clusters {} '.format('None')
+        s += 'total number of clusters {} '.format(sum(cluster_counts.values()))
         logger.info(s)
 
     def _set_scale_vector(self):
