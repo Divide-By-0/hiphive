@@ -1,6 +1,36 @@
 import numpy as np
 from ase.geometry import find_mic
 from string import ascii_lowercase, ascii_uppercase
+from ase.neighborlist import NeighborList
+import ase
+
+def check_HalfL(cell, cutoff):
+    '''Checks if the cell is compatible with the metric
+
+    The cutoff is half the distance to itself. E.g. for a cubic system with
+    a=1, calling with cutoff 0.51 would return False but 0.49 would return True
+
+    Parameters
+    ----------
+    cell : 3x3 ndarray
+        The cell metric
+    cutoff : float
+        The range cutoff
+
+    Returns
+    -------
+    bool
+        True if the cell is compatible, False if not
+    '''
+    atoms = ase.Atoms(cell=cell, positions=[[0,0,0]], pbc=True)
+    nl = NeighborList(cutoffs=[cutoff], skin=0, self_interaction=True,
+                      bothways=True)
+    nl.build(atoms)
+    print(nl.get_neighbors(0))
+    if len(nl.get_neighbors(0)[0]) == 2:
+        return True
+    else:
+        return False
 
 def rotation_to_cart_coord(R, cell):
     return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))
