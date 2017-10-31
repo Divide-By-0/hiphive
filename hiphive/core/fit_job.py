@@ -541,29 +541,4 @@ class FitStructure:
         return len(self._atoms)
 
 
-def get_constraint_vectors(constraint_matrices, tol=1e-14):
-    '''
-    Todo
-    ----
-    Add docstring.
-    '''
-    cvs = {}
-    for order, M in constraint_matrices.items():
-        cvs[order] = []
-        M[np.abs(M) < tol] = 0
-        _, eig_vals, eig_vecs = np.linalg.svd(M)
-        #sol = eig(M)
-        #eig_vals = sol[0]
-        #eig_vecs = sol[1].T
-        for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
-            if abs(eig_val) < tol:
-                eig_vec[np.abs(eig_vec) < tol] = 0
-                cvs[order].append(eig_vec)
-        for i,j in itertools.combinations(range(len(cvs[order])), 2):
-            assert not np.allclose(cvs[order][i], cvs[order][j])
-            assert np.dot(cvs[order][i], cvs[order][j]) < tol
-        cvs[order] = np.array(cvs[order])
-    tmp = []
-    for order in sorted(cvs):
-        tmp.append(cvs[order])
-    return block_diag(*(cvs[order] for order in sorted(cvs)))
+
