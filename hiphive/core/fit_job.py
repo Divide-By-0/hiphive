@@ -550,6 +550,7 @@ def get_constraint_vectors(constraint_matrices, tol=1e-14):
     cvs = {}
     for order, M in constraint_matrices.items():
         cvs[order] = []
+        M[np.abs(M) < tol] = 0
         _, eig_vals, eig_vecs = np.linalg.svd(M)
         #sol = eig(M)
         #eig_vals = sol[0]

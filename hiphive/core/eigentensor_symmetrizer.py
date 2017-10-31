@@ -103,6 +103,7 @@ def symmetrize_tensor(rotations, permutations, prototype, tol=1e-14):
     _, eig_vals, eig_vecs = np.linalg.svd(M)
 #    eig_vals = sol[0]
 #    eig_vecs = sol[1].T
+    M[np.abs(M) < tol] = 0
     for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
         if abs(eig_val) < tol:
             eig_vec[np.abs(eig_vec) < tol] = 0
@@ -116,7 +117,6 @@ def symmetrize_tensor(rotations, permutations, prototype, tol=1e-14):
         assert not np.allclose(eigen_tensors[i], eigen_tensors[j])
         assert tol > np.dot(eigen_tensors[i].flatten(),
                             eigen_tensors[j].flatten())
-
     if not eigen_tensors:
         eigen_tensors.append(np.zeros((3,) * order))
     return eigen_tensors

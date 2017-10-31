@@ -8,7 +8,7 @@ import numpy as np
 tolerance = 1e-6
 
 # dummy reference data
-atoms = bulk('Al', cubic=True).repeat(2)
+atoms = bulk('Al', cubic=True).repeat(3)
 ideal_positions = atoms.positions.copy()
 atoms[0].position += [0.1, 0.0, 0.0]
 atoms.set_calculator(EMT())
