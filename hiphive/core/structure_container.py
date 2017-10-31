@@ -20,13 +20,16 @@ class StructureContainer:
     Everything
     '''
 
-    def __init__(self, cs, atoms_list=[]):
+    def __init__(self, cs, atoms_list=None):
         self._cs = cs
 
         # Add atomic structures
-        self._structure_list = []
-        for atoms in atoms_list:
-            self.add_structure(atoms)
+        if atoms_list is not None:
+            if not isinstance(atoms_list, list):
+                raise ValueError('atoms_list must be list or None.')
+            self._structure_list = []
+            for atoms in atoms_list:
+                self.add_structure(atoms)
 
     def __len__(self):
         return len(self._structure_list)
@@ -89,11 +92,6 @@ class StructureContainer:
             custom user tag to identify structure
         compute_fit_matrix : bool
             if True, fit_matrix is computed
-
-        Todo
-        ----
-        Figure out a way to allow SinglePointCalculator to store forces but
-        do not allow other calculators since they would make no sense.
         '''
 
         atoms_copy = atoms.copy()
@@ -114,15 +112,20 @@ class StructureContainer:
 
         self._structure_list.append(structure)
 
+    def update_fit_data(self):
+        '''Compute the fit matrices for each structure which is not
+        fit_ready'''
+        for structure in self._structure_list:
+            if not structure.fit_ready:
+                M = self._compute_single_cluster_matrix(structure.atoms)
+                structure.set_fit_matrix(M)
+
     def print_structures(self):
         ''' Print basic information about each structure in structure list '''
         def repr_structure(index, structure):
-            tag = structure.user_tag
-            if len(tag.strip()) == 0:
-                tag = 'None'
             fields = OrderedDict([
                 ('index',     '{:4}'.format(index)),
-                ('user_tag',  '{:24}'.format(tag)),
+                ('user_tag',  '{:24}'.format(structure.user_tag)),
                 ('numatoms',  '{:5}'.format(len(structure))),
                 ('fit_ready', '{:5}'.format(str(structure.fit_ready))),
                 ('avgdisp',   '{:7.4f}'.format(
@@ -144,7 +147,7 @@ class StructureContainer:
         logger.info(repr_structure(-1, dummy))
 
         for i, structure in enumerate(self._structure_list):
-            logger.info(repr_structure(i, dummy))
+            logger.info(repr_structure(i, structure))
 
     def _compute_single_cluster_matrix(self, atoms):
         return None
@@ -197,7 +200,7 @@ class FitStructure:
 
     @property
     def user_tag(self):
-        return self._user_tag
+        return str(self._user_tag)
 
     def set_fit_matrix(self, fit_matrix):
         '''Set the fit matrix.

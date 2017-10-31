@@ -1,4 +1,5 @@
 from hiphive.core.structure_container import StructureContainer
+from ase.io import write, read
 from ase.build import bulk
 from ase.calculators.emt import EMT
 
@@ -8,9 +9,9 @@ ideal_positions = atoms_ideal.get_positions()
 calc = EMT()
 
 supercells = []
-for _ in range(5):
+for i in range(5):
     atoms = atoms_ideal.copy()
-    atoms.rattle(0.1)
+    atoms.rattle(0.1, seed=500*i+123)
     atoms.set_calculator(calc)
     atoms.new_array('forces', atoms.get_forces())
     atoms.new_array('displacements', atoms.positions - ideal_positions)
@@ -18,5 +19,10 @@ for _ in range(5):
     atoms.calc = None
     supercells.append(atoms)
 
+write('supercells.extxyz', supercells, format='extxyz')
+supercells = read('supercells.extxyz@:')
+supercells[-1].set_calculator(calc)
 
 sc = StructureContainer(None, supercells)
+sc.add_structure(supercells[-1], user_tag='ABC')
+sc.print_structures()
