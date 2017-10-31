@@ -7,7 +7,6 @@ class Orbit:
         self.orientation_families = []
         self.eigensymmetries = []
         self.eigentensors = []
-        self.parameters = []
 
     @property
     def prototype_index(self):
