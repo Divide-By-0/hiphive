@@ -1,5 +1,6 @@
 import pickle
 import numpy as np
+import itertools
 from scipy.linalg import eig, block_diag
 from collections import Counter, OrderedDict, defaultdict
 
@@ -549,13 +550,17 @@ def get_constraint_vectors(constraint_matrices, tol=1e-14):
     cvs = {}
     for order, M in constraint_matrices.items():
         cvs[order] = []
-        sol = eig(M)
-        eig_vals = sol[0]
-        eig_vecs = sol[1].T
+        _, eig_vals, eig_vecs = np.linalg.svd(M)
+        #sol = eig(M)
+        #eig_vals = sol[0]
+        #eig_vecs = sol[1].T
         for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
             if abs(eig_val) < tol:
                 eig_vec[np.abs(eig_vec) < tol] = 0
                 cvs[order].append(eig_vec)
+        for i,j in itertools.combinations(range(len(cvs[order])), 2):
+            assert not np.allclose(cvs[order][i], cvs[order][j])
+            assert np.dot(cvs[order][i], cvs[order][j]) < tol
         cvs[order] = np.array(cvs[order])
     tmp = []
     for order in sorted(cvs):

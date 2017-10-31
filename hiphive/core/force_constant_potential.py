@@ -377,7 +377,7 @@ class ForceConstantPotential:
                 print(cluster_index + 1, '/', len(self.cluster_list),
                       'order', order, end='\r', flush=True)
                 M_tmp = np.zeros((3**order, nParams))
-                M_tmp2 = np.zeros((3**order, nParams))
+#                M_tmp2 = np.zeros((3**order, nParams))
                 cluster = list(cluster)
                 for i in range(len(self.atom_list)):
                     cluster[-1] = i
@@ -393,6 +393,12 @@ class ForceConstantPotential:
 #                            pos[i], [1], et,
 #                            list(range(2, order + 2))).flatten()
 #                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
+                for i in range(M_tmp.shape[0]):
+                    norm = np.linalg.norm(M_tmp)
+                    if norm > 1e-12:
+                        M_tmp[i,:] /= norm
+                    else:
+                        M_tmp[i,0] = 0
                 M[order] = np.vstack((M[order], M_tmp))
                 M[order] = lu(M[order], permute_l=True)[1]
         self.sum_rule_constraint_matrices = M

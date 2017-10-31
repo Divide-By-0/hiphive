@@ -76,36 +76,47 @@ def symmetrize_tensor(rotations, permutations, prototype, tol=1e-14):
     I3 = np.eye(dim)
     M = get_symmetry_matrix(prototype)
 
-    bcv = np.power(3, list(reversed(range(order))))
-    def flatten(indices):
-        return np.dot(indices, bcv)
+#    bcv = np.power(3, list(reversed(range(order))))
+#    def flatten(indices):
+#        return np.dot(indices, bcv)
 
-    for sym, (rot, perm) in enumerate(zip(rotations, permutations)):
-        M2 = np.ones((dim, dim))
-        R_inv = np.linalg.inv(rot)
+    for sym, (R, perm) in enumerate(zip(rotations, permutations)):
         a = list(range(order))
         b = list(range(order, order + order))
+        perm_inv = np.argsort(perm)
         tensor = []
         for o in range(order):
-            tensor.append(R_inv)
-            tensor.append([b[perm[o]], a[o]])
+            tensor.append(R)
+            tensor.append([b[perm_inv[o]], a[o]])
         M2 = np.einsum(*tensor)
         M2 = M2.reshape((dim, dim))
         M2 -= I3
+        for i in range(dim):
+            norm = np.linalg.norm(M2[i,:])
+            if norm > tol:
+                M2[i,:] /= norm
+            else:
+                M2[i,:] = 0
         M = np.vstack((M, M2))
         _, M = lu(M, permute_l=True)
     eigen_tensors = []
-    sol = eig(M)
-    eig_vals = sol[0]
-    eig_vecs = sol[1].T
+    _, eig_vals, eig_vecs = np.linalg.svd(M)
+#    eig_vals = sol[0]
+#    eig_vecs = sol[1].T
     for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
         if abs(eig_val) < tol:
             eig_vec[np.abs(eig_vec) < tol] = 0
-            eigen_tensor = np.zeros((3,) * order)
-            for a in itertools.product([0, 1, 2], repeat=order):
-                i = flatten(a)
-                eigen_tensor[a] = eig_vec[i].copy()
+            eigen_tensor = eig_vec.reshape((3,)*order)
+#            eigen_tensor = np.zeros((3,) * order)
+#            for a in itertools.product([0, 1, 2], repeat=order):
+#                i = flatten(a)
+#                eigen_tensor[a] = eig_vec[i].copy()
             eigen_tensors.append(eigen_tensor)
+    for i,j in itertools.combinations(range(len(eigen_tensors)), 2):
+        assert not np.allclose(eigen_tensors[i], eigen_tensors[j])
+        assert tol > np.dot(eigen_tensors[i].flatten(),
+                            eigen_tensors[j].flatten())
+
     if not eigen_tensors:
         eigen_tensors.append(np.zeros((3,) * order))
     return eigen_tensors
