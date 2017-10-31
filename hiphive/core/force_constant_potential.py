@@ -11,24 +11,30 @@ from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
 from hiphive.core.utilities import rotation_to_cart_coord
-
 logger = hiphive_logger.getChild('fcp')
 
 
-class ForceConstantPotential:
+class ClusterSpace:
     '''This class provides functionality for instantiating force constant
     potential (FCP) objects.
 
     Attributes
     ----------
     prototype_struture : ASE Atoms object
-        prototype structure; usually this is a primitive structure
+        prototype structure; If this is a valid primitive cell it will be used
+        else spglib will found a primitive cell based on the prototype
     cutoffs : list
         cutoff radii for different orders starting with second order
+    sum_rules : bool
+        If True the aucostic sum rules will be enforced by constraining the
+        parameters.
     symprec : float
         numerical precision that will be used for analyzing the symmetry (this
         parameter will be forwarded to
         `spglib <https://atztogo.github.io/spglib/>`_)
+    length_scale : float
+        This will be used as a normalization constant for the eigentensors
+
 
     Examples
     --------
@@ -43,17 +49,29 @@ class ForceConstantPotential:
     >>> fcp = ForceConstantPotential(prim, [5.3, 3.5])
     '''
 
-    def __init__(self, prototype_structure, cutoffs, symprec=1e-5):
+    def __init__(self, prototype_structure, cutoffs,
+                 sum_rules=True, symprec=1e-5, length_scale=0.1):
+        
         logger.info('Initialize force constant potential...')
+        
         logger.info('Symprec: {}'.format(symprec))
-        logger.info('Cutoffs: {}'.format(cutoffs))
-        logger.info('Prototype: {}'.format(prototype_structure))
         self._symprec = symprec
-        self.prototype_structure = prototype_structure.copy()
+        
+        logger.info('Length scale: {}'.format(length_scale))
+        self._length_scale = length_scale
+        
+        logger.info('Sum rules: {}'.format(sum_rules))
+        self._sum_rules = sum_rules
+        
+        logger.info('Cutoffs: {}'.format(cutoffs))
         for i in range(len(cutoffs) - 1):
             assert cutoffs[i] >= cutoffs[i + 1]
-        self.cutoffs = {order + 2: cutoff for order, cutoff in
-                        enumerate(cutoffs)}
+        self._cutoffs = {order + 2: cutoff for order, cutoff in
+                         enumerate(cutoffs)}
+
+        logger.info('Prototype: {}'.format(prototype_structure))
+        self.prototype_structure = None
+        
         self.atom_list = AtomList()
         self.cluster_list = None
         self.rotation_matrices = []
@@ -62,33 +80,14 @@ class ForceConstantPotential:
         self.prim = None
         self._spacegroup = None
         self.orbits = []
-        self._build()
+        self.constraint_vectors = None
 
-    def set_parameters(self, parameters):
-        nParams = 0
-        for orbit in self.orbits:
-            nParams += len(orbit.parameters)
-        assert nParams == len(parameters)
-        n = 0
-        for orbit in self.orbits:
-            for i in range(len(orbit.parameters)):
-                orbit.parameters[i] = parameters[n]
-                n += 1
+        self._build(prototype_structure)
 
+        if self.sum_rules:
+            M = self.get_constraint_matrices()
+            self._get_constraint_vectors(M)
 
-    def get_parameters(self):
-        parameters = []
-        for orbit in self.orbits:
-            parameters.extend(orbit.parameters)
-        return parameters
-
-    @property
-    def symprec(self):
-        return self._symprec
-
-    @property
-    def spacegroup(self):
-        return self._spacegroup
 
     def get_data(self):
         '''Retrieve detailed information about the force constant potential.
@@ -101,48 +100,37 @@ class ForceConstantPotential:
 
             * the index of the orbit (`index`)
             * the number of :term:`orientation families <orientation family>`
-              (`number of ofs`)
+              (`orientation families`)
             * the prototypical cluster (`prototype index`, `prototype`)
-            * the parameters (`parameters`)
             * the order of the force constant (`order`)
             * the geometric size of the cluster (`size`)
-
-        Todo
-        ----
-        Include atomic types in orbit
         '''
-        R_cart = []
-        for R in self.rotation_matrices:
-            R_cart.append(np.linalg.inv(
-                          np.dot(np.dot(self.prim.cell.T, R),
-                                 np.linalg.inv(self.prim.cell.T))))
         data = []
         p = 0
         for orbit_index, orbit in enumerate(self.orbits):
             order = orbit.order
             d = {}
             d['index'] = orbit_index
-            d['number of ofs'] = len(orbit.orientation_families)
-            d['prototype index'] = orbit.prototype_index
-            d['prototype'] = self.cluster_list[orbit.prototype_index]
-            d['parameter indices'] = np.arange(p, p + len(orbit.parameters))\
+            d['orientation families'] = len(orbit.orientation_families)
+            d['prototype cluster index'] = orbit.prototype_index
+            d['prototype cluster atom indices'] = \
+                    self.cluster_list[orbit.prototype_index]
+            types = []
+            for a in self.cluster_list[orbit.prototype_index]:
+                types.append(self.prim.numbers[self.atom_list[a][0]])
+            d['prototype cluster atom types'] = types
+            d['parameter indices'] = np.arange(p, p + len(orbit.eigentensors))\
                                        .tolist()
-            p += len(orbit.parameters)
-            d['parameters'] = orbit.parameters
+            p += len(orbit.eigentensors)
             d['order'] = order
             d['size'] = orbit.size
             d['maximum distance'] = orbit.maximum_distance
             d['geometrical order'] = len(set(d['prototype']))
-            d['eigentensors'] = []
-            fc = np.zeros((3,) * order)
-            for et, a in zip(orbit.eigentensors, orbit.parameters):
-                fc += et*a
-                d['eigentensors'].append(et)
-            d['fc'] = fc
+            d['eigentensors'] = orbit.eigentensors
             data.append(d)
         return data
 
-    def _build(self):
+    def _build(self, prototype_structure):
         '''This method builds the force constant potential
 
         The steps are
@@ -152,11 +140,7 @@ class ForceConstantPotential:
         4. Find all possible clusters
         5. Get all symmetries with spglib
         6. Categorize the orbits
-
-        Todo
-        ----
-        * Describe what this method does (docstring).
-        * The code *must* be commented.
+        7. Finding the eigentensors of the orbits
         '''
         
         
@@ -164,33 +148,37 @@ class ForceConstantPotential:
         
         
         logger.info('Populating permutation list...')
-
+        # Populate a list with all the different permutations possible from
+        # order 2 up to the maximum order. Used as a lookup
         for order in self.cutoffs.keys():
             for perm in it.permutations(range(order)):
                 self.permutations.append(list(perm))
 
 
         logger.info('Finding primitive cell...')
+        # Uses spglib to find the standardized primitive cell of the structure
         start = timer()
-        
-        spgPrim = spg.standardize_cell(self.prototype_structure,
+        spgPrim = spg.standardize_cell(prototype_structure,
                                        no_idealize=True, to_primitive=True,
                                        symprec=self.symprec)
-        
+        # If the cell spglib finds has the same number of atoms as the one
+        # provided by the user, the user probably intended to give a primitive
+        # cell
+        if len(basis) == len(prototype_structure):
+            self.prim = Atoms(prototype_structure.copy())
+        else:
+            # Make sure that spglib does not give a strange primitive cell
+            if np.any(spgPrim[1] > (0.99)):
+                logger.warning('Found basis close to 1:\n'
+                               ' {}'.format(str(spgPrim[1])))
+                spgPrim[1] = spgPrim[1].round(8) % 1
+                logger.warning('Wrapping to:\n'
+                               ' {}'.format(str(spgPrim[1])))
+            self.prim = Atoms(cell=spgPrim[0],
+                              scaled_positions=spgPrim[1],
+                              numbers=spgPrim[2], pbc=True)
         logger.info('TIME: {:.3f}'.format(timer() - start))
-
-        if np.any(spgPrim[1] > 0.99):
-            logger.warning('Found basis close to 1:\n'
-                           ' {}'.format(str(spgPrim[1])))
-            logger.warning('Wrapping to:\n'
-                           ' {}'.format(str(spgPrim[1].round(8) % 1)))
-
-        self.prim = Atoms(cell=spgPrim[0],
-                          scaled_positions=spgPrim[1].round(8) % 1,
-                          numbers=spgPrim[2], pbc=True)
-
         self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
-
         logger.info('Spacegroup: {}'.format(self._spacegroup))
         logger.info('Cell:\n{}'.format(self.prim.cell))
         logger.info('Basis: {}'.format(self.prim.basis))
@@ -203,8 +191,8 @@ class ForceConstantPotential:
 
 
         logger.info('Finding neighbors...')
+        # Find all the atoms which is neighbors to the atoms in the center cell
         start = timer()
-        
         # The pair cutoff should be larger or equal than the others
         cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
         nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
@@ -213,9 +201,10 @@ class ForceConstantPotential:
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
+                # Make sure a common neighbor is not added twice
                 if atom not in self.atom_list:
                     self.atom_list.append(atom)
-        # Do an extra run to see if near a new shell
+        # Do an extra run to see if near a new shell and throw waring if so
         nl = NeighborList(
             cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
             * len(self.prim), skin=0, self_interaction=True,
@@ -231,11 +220,11 @@ class ForceConstantPotential:
                 continue
             break
         logger.info('TIME: {:.3f}'.format(timer() - start))
-
         spos = [atom_to_spos(atom, self.prim.basis) for atom in self.atom_list]
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
+
 
         logger.info('Creating cluster list...')
         start = timer()
@@ -243,17 +232,19 @@ class ForceConstantPotential:
         logger.info('TIME: {:.3f}'.format(timer() - start))
         logger.info('Found {} clusters'.format(len(self.cluster_list)))
 
+        
         logger.info('Finding symmetries with spglib...')
         start = timer()
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
         logger.info('TIME: {:.3f}'.format(timer() - start))
-
         self.rotation_matrices = symmetries['rotations']
         self.translation_vectors = symmetries['translations'] % 1
         logger.info('Found {} symmetry operations'
                     ''.format(len(self.rotation_matrices)))
 
+
         logger.info('Populating orbits...')
+        # I.e. categorize the clusters
         start = timer()
         self.orbits = get_orbits(self.cluster_list,
                                  self.atom_list,
@@ -264,11 +255,12 @@ class ForceConstantPotential:
         logger.info('TIME: {:.3f}'.format(timer() - start))
         logger.info('Found {} orbits'.format(len(self.orbits)))
 
+        
         logger.info('Finding eigentensors...')
         start = timer()
+        # Some orbits may not be allowed due to symmetry
         orbits_to_drop = []
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index + 1, '/', len(self.orbits), end='\r', flush=True)
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
@@ -278,11 +270,17 @@ class ForceConstantPotential:
                 p_list.append(self.permutations[eigensymmetry[1]])
             cluster = self.cluster_list[orbit.prototype_index]
             ets = symmetrize_tensor(R_list, p_list, cluster)
+            # Here is the rescaling
+            for et in ets:
+                et /= self._length_scale**orbit.order
             orbit.eigentensors = ets
+            # If only the zero tensor make sure to add the orbit to the drop
+            # list
             if not np.any(ets[0]):
                 orbits_to_drop.append(orbit_index)
-            orbit.parameters = [0] * len(ets)
+        # Temporary list of orbits to store the ones not to drop
         reduced_orbits = []
+        # Loop over the orbits and notify the user if it will be dropped
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
                 cluster = self.cluster_list[self.orbits[i].prototype_index]
@@ -292,13 +290,15 @@ class ForceConstantPotential:
                 reduced_orbits.append(self.orbits[i])
         self.orbits = reduced_orbits
         logger.info('TIME: {:.3f}'.format(timer() - start))
-
-        nParams = 0
+        # Print the total number of eigentensors found (the number of
+        # parameters)
+        nEts = 0
         for orbit in self.orbits:
-            nParams += len(orbit.parameters)
-        logger.info('Found {} eigentensors'.format(nParams))
+            nEts += len(orbit.eigentensors)
+        logger.info('Found {} eigentensors'.format(nEts))
 
-    def get_sum_rule_constraint_matrices(self):
+
+    def get_sum_rule_constraint_matrices(self, tol=1e-12):
         '''Return the constraint matrices needed for imposing the
         (acoustic=translational) sum rule.
 
@@ -308,29 +308,29 @@ class ForceConstantPotential:
             dictionary of constraint matrices, where the key is the order of
             the respective force constants objects
 
-        Todo
-        ----
-        * Clean up the code.
-        * The code *must* be commented.
         '''
         logger.info('Precomputing eigentensors...')
         start = timer()
+        # First we need the rotations in cartesian coordinates
         R_cart = []
         for R in self.rotation_matrices:
             R_cart.append(np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R),
                                         np.linalg.inv(self.prim.cell.T))))
+        # Create a lookup dict to store the eigentensors for each cluster
         lookup = {}
         for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index + 1, '/', len(self.orbits), end='\r', flush=True)
             for of in orbit.orientation_families:
                 R = R_cart[of.symmetry_index]
                 of.eigentensors = []
+                # Transform the eigentensors to cart. coord.
                 for et in orbit.eigentensors:
                     rotated_et = et.copy()
                     for i in range(orbit.order):
                         rotated_et = np.tensordot(rotated_et, R,
                                                   axes=((0,), (0,)))
                     of.eigentensors.append(rotated_et)
+                # Loop over all the cluster, permute the indices of the
+                # ofs eigentensor and store the result in the lookup
                 for cluster_index, perm_index in zip(of.cluster_indices,
                                                      of.permutation_indices):
                     cluster = self.cluster_list[cluster_index]
@@ -341,18 +341,20 @@ class ForceConstantPotential:
 
         logger.info('Finding irreducible parameters...')
         start = timer()
+        # Make sure the orbits are sorted by order
         previous_order = 2
         for orbit in self.orbits:
             assert orbit.order >= previous_order
             previous_order = orbit.order
 
+        # This is not the parameters but a mapping from order/index
         params = {}
         for orbit_index, orbit in enumerate(self.orbits):
             order = orbit.order
             if order not in params:
                 params[order] = {}
                 nParams = 0
-            nParams_in_orbit = len(orbit.parameters)
+            nParams_in_orbit = len(orbit.eigentensors)
             params[order][orbit_index] = \
                 list(range(nParams, nParams + nParams_in_orbit))
             nParams += nParams_in_orbit
@@ -363,6 +365,7 @@ class ForceConstantPotential:
 #        lc[0, 2, 1] = lc[2, 1, 0] = lc[1, 0, 2] = -1
 #        pos = [np.dot(spos, self.prim.cell) for spos in (atom_to_spos(atom, self.prim.basis) for atom in self.atom_list)]
 
+        # This is better described in the documentation
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
             M[order] = np.zeros((nParams, nParams))
@@ -374,8 +377,6 @@ class ForceConstantPotential:
                     continue
                 else:
                     old_cluster = cluster
-                print(cluster_index + 1, '/', len(self.cluster_list),
-                      'order', order, end='\r', flush=True)
                 M_tmp = np.zeros((3**order, nParams))
 #                M_tmp2 = np.zeros((3**order, nParams))
                 cluster = list(cluster)
@@ -395,7 +396,7 @@ class ForceConstantPotential:
 #                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
                 for i in range(M_tmp.shape[0]):
                     norm = np.linalg.norm(M_tmp)
-                    if norm > 1e-12:
+                    if norm > tol:
                         M_tmp[i,:] /= norm
                     else:
                         M_tmp[i,0] = 0
@@ -404,3 +405,21 @@ class ForceConstantPotential:
         self.sum_rule_constraint_matrices = M
         logger.info('TIME: {:.3f}'.format(timer() - start))
         return M
+
+    def _get_constraint_vectors(constraint_matrices, tol=1e-14):
+        '''Constructs the map from constrained parameters to the real parameters
+        '''
+        cvs = {}
+        for order, M in constraint_matrices.items():
+            cvs[order] = []
+            M[np.abs(M) < tol] = 0
+            _, eig_vals, eig_vecs = np.linalg.svd(M)
+            for eig_val, eig_vec in zip(eig_vals, eig_vecs):
+                if abs(eig_val) < tol:
+                    eig_vec[np.abs(eig_vec) < tol] = 0
+                    cvs[order].append(eig_vec)
+            cvs[order] = np.array(cvs[order])
+            for i, j in itertools.combinations(range(len(cvs[order])), 2):
+                assert np.linalg.norm(cvs[order][i] - cvs[order][j]) > tol
+                assert np.dot(cvs[order][i], cvs[order][j]) < tol
+        self._constraint_vectors = cvs
