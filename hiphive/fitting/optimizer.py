@@ -65,7 +65,7 @@ class Optimizer:
 
     @property
     def x(self):
-        return self._parameters
+        return self._parameters.copy()
 
     @property
     def errors(self):
