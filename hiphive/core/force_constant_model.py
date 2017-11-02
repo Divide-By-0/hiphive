@@ -244,4 +244,14 @@ class ForceConstantModel:
                          cluster, f, F)
         return F
 
+    def compute_fit_matrix(self, displacements):
+
+        M = np.zeros((displacements.shape[0] * 3,
+                      len(self.parameters)))
+        for i in range(len(self.parameters)):
+            parameters = np.zeros(len(self.parameters))
+            parameters[i] = 1.0
+            self.set_parameters(parameters)
+            M[:, i] = self.get_forces(displacements).flatten()
+        return M
 
