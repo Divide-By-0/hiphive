@@ -26,24 +26,32 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
         specifies if the geometrical order should be used as cutoff_order,
         otherwise the normal order of the cluster is used
 
+    With multiplicity set to True clusters like [0,0] and [3,3,4] etc will be
+    generated. This is useful when doing force constants but not so much for 
+    cluster expansions.
+
+    The geometrical order is the total number of different atoms in the 
+    cluster. [0,0,1] would have geometrical order 2 and [1,2,3,4] would have
+    order 4. If the key word is True the cutoff criteria will be based on the
+    geometrical order of the cluster. This is based on the observation that many
+    body interactions decrease fast with cutoff but anharmonic interactions can
+    be quite long ranged.
+
     Returns
     -------
     list of tuples
         a list of clusters where each entry is a tuple of indices,
         which refer to the atoms in the input supercell
-
-    Todo
-    ----
-    * Check description of `multiplicty`, seems fishy.
-    * The term "normal order" is not helpful.
-    * The code *must* be commented.
     '''
 
     logger.info('  Creating neighbor matrices...')
     start = timer()
     nAtoms = len(atoms)
+    # We will create one neighbor matrix for each order
     neighbor_matrices = {}
+    # The interaction for first order are of course the eye
     neighbor_matrices[1] = np.eye(nAtoms, dtype=bool)
+    # Create one neighbor matrix for each order
     for order, cutoff in cutoffs.items():
         nl = NeighborList([cutoff / 2] * nAtoms, skin=0, bothways=True)
         nl.build(atoms)
@@ -57,16 +65,26 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
     start = timer()
     cluster_list = ClusterList()
     for order in cutoffs.keys():
+        # If multiplicity is True draw with replacement
         if multiplicity:
             iter_func = it.combinations_with_replacement
         else:
             iter_func = it.combinations
+        # Generate tuples which are proposals for a cluster. They will be
+        # generated lexicographic order which will ensure uniqueness
         for tup in iter_func(range(nAtoms), order):
+            # If the first atom is not one of the atoms in the center no tup
+            # after this will contain any either. This is because the firs
+            # nPrim atoms in the atoms obj belong to the center cell
             if tup[0] >= nPrim:
-                break
+                break # continue to the next order
+            # This is the normal use case
             cutoff_order = len(tup)
+            # See the corresponding kw
             if use_geometrical_order:
                 cutoff_order = len(set(tup))
+            # Check the tup agains the corresponding neighbor matrix and deduce
+            # if the tup is a valid cluster
             if np.all(neighbor_matrices[cutoff_order][tup, :][:, tup]):
                 cluster_list.append(tup)
     logger.info('  TIME: {:.3f}'.format(timer() - start))

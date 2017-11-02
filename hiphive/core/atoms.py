@@ -1,5 +1,6 @@
 import numpy as np
 import numbers
+import itertools
 from ase import Atoms as aseAtoms
 import spglib as spg
 from hiphive.io.logging import hiphive_logger
@@ -168,18 +169,20 @@ def align_super_cell(sc, target, symprec=None):
     target_cell = target.cell
 
     possible_rotations = []
-    import itertools
     logger.info('  Finding possible rotations...')
+    # Generate all possible permutations of the cell vectors
     for perm in itertools.permutations([0, 1, 2]):
         R = np.dot(target_cell.T, np.linalg.inv(sc_prim_cell[perm, :].T))
+        # Make sure all improper rotations get included
         for perm2 in itertools.product([1, -1], repeat=3):
             R = np.dot(R, np.diag(perm2))
+            # Check to see if thi is a rotation matrix
             if abs(abs(np.linalg.det(R)) - 1) < 0.001:
                 possible_rotations.append(R)
 
     logger.info('  Evaluating possible rotations...')
     start = timer()
-    # I'm sorry...
+    # For every possible rotation test all possible translations
     for R in possible_rotations:
         new_sc_prim_basis = []
         S = np.dot(np.linalg.inv(target.cell.T), np.dot(R, sc_prim_cell.T))
