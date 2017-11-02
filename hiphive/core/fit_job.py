@@ -7,9 +7,9 @@ from collections import Counter, OrderedDict, defaultdict
 from hiphive.core.force_constant_model import ForceConstantModel as FCM
 from hiphive.calculators import FCMCalculator
 
-from hiphive.trainstation.fit_methods import (fit_least_squares, fit_lasso,
-                                              fit_bayesian_ridge, fit_ardr)
-from hiphive.trainstation.tools import compute_errors
+#from hiphive.trainstation.fit_methods import (fit_least_squares, fit_lasso,
+#                                              fit_bayesian_ridge, fit_ardr)
+#from hiphive.trainstation.tools import compute_errors
 from hiphive.io.logging import hiphive_logger
 
 logger = hiphive_logger.getChild('fit_job')
