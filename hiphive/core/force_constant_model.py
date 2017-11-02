@@ -182,7 +182,10 @@ class ForceConstantModel:
                     new_of.cluster_indices.append(new_cluster_index)
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
-        self.parameters = np.zeros(self.cs.num_degrees_of_freedom)
+        try:
+            self.parameters = np.zeros(self.cs.num_degrees_of_freedom)
+        except Exception:
+            pass
 
     def get_force_constants(self):
         '''Obtain the force constants in the form of a dictionary, which can be
@@ -194,7 +197,7 @@ class ForceConstantModel:
             the complete set of force constants; the key is a tuple of the atom
             indices comprising a cluster
         '''
-        
+
         fcs = {}
         for orbit in self.orbits:
             for of in orbit.orientation_families:
