@@ -4,7 +4,7 @@ class OrientationFamily:
     ----
     Explain the term "orientation family".
     '''
-    def __init__(self, symmetry_index):
+    def __init__(self, symmetry_index=None):
         self.symmetry_index = symmetry_index
         self.cluster_indices = []
         self.permutation_indices = []

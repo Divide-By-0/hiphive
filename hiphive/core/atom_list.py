@@ -117,3 +117,11 @@ class AtomList:
         '''
         raw = np.array(self._atom_list)
         return raw[:,0], raw[:,1:]
+
+    def copy(self):
+        al = AtomList()
+        al._atom_list = self._atom_list.copy()
+        if self._bi_dir:
+            al._atom_dict = self._atom_dict.copy()
+        return al
+

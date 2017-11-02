@@ -1,6 +1,8 @@
 import numpy as np
 import itertools as it
 import spglib as spg
+import itertools
+from collections import Counter, defaultdict
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from hiphive.core.atoms import Atom, Atoms, atom_to_spos
@@ -11,7 +13,7 @@ from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
 from hiphive.core.utilities import rotation_to_cart_coord
-logger = hiphive_logger.getChild('fcp')
+logger = hiphive_logger.getChild('cs')
 
 
 class ClusterSpace:
@@ -58,10 +60,10 @@ class ClusterSpace:
         self._symprec = symprec
         
         logger.info('Length scale: {}'.format(length_scale))
-        self._length_scale = length_scale
+        self.length_scale = length_scale
         
         logger.info('Sum rules: {}'.format(sum_rules))
-        self._sum_rules = sum_rules
+        self.sum_rules = sum_rules
         
         logger.info('Cutoffs: {}'.format(cutoffs))
         for i in range(len(cutoffs) - 1):
@@ -78,18 +80,26 @@ class ClusterSpace:
         self.translation_vectors = []
         self.permutations = []
         self.prim = None
-        self._spacegroup = None
+        self.spacegroup = None
         self.orbits = []
         self.constraint_vectors = None
 
         self._build(prototype_structure)
 
         if self.sum_rules:
-            M = self.get_constraint_matrices()
+            M = self.get_sum_rule_constraint_matrices()
             self._get_constraint_vectors(M)
 
+    @property
+    def cutoffs(self):
+        return self._cutoffs
 
-    def get_data(self):
+    @property
+    def symprec(self):
+        return self._symprec
+
+
+    def get_orbit_data(self):
         '''Retrieve detailed information about the force constant potential.
 
         Returns
@@ -125,10 +135,39 @@ class ClusterSpace:
             d['order'] = order
             d['size'] = orbit.size
             d['maximum distance'] = orbit.maximum_distance
-            d['geometrical order'] = len(set(d['prototype']))
+            d['geometrical order'] = \
+                    len(set(d['prototype cluster atom indices']))
             d['eigentensors'] = orbit.eigentensors
             data.append(d)
         return data
+    
+    def print_summary(self):
+        orbits = self.get_orbit_data()
+
+        orbit_counts = Counter([orbit['order'] for orbit in orbits])
+        param_counts = Counter()
+        for orbit in orbits:
+            param_counts.update([orbit['order']]*len(orbit['eigentensors']))
+        cluster_counts = defaultdict(lambda: 0)
+        for orbit in orbits:
+            cluster_counts[orbit['order']] += orbit['orientation families']
+
+        logger.info('------------Cluster Space Summary------------')
+        logger.info('Spacegroup {}, symprec {}'.format(
+            self.spacegroup, self.symprec))
+        logger.info('Sum rule {}, length scale {}'.format(
+            self.sum_rules, self.length_scale))
+        logger.info('Cutoffs {:}'.format(self.cutoffs))
+        for order in sorted(orbit_counts.keys()):
+            logger.info('Order {}, #orbits {}, #params {}, #cluster {}'.format(
+                order, orbit_counts[order], param_counts[order], cluster_counts[order]))
+        logger.info('Cell:\n{}'.format(self.prim.cell))
+        logger.info('Basis: {}'.format(self.prim.basis))
+        logger.info('Numbers: {}'.format(self.prim.numbers))
+        s = 'Total number of orbits {}, '.format(len(orbits))
+        s += 'total number of params {}, '.format(sum(param_counts.values()))
+        s += 'total number of clusters {} '.format(sum(cluster_counts.values()))
+        logger.info(s)
 
     def _build(self, prototype_structure):
         '''This method builds the force constant potential
@@ -164,7 +203,7 @@ class ClusterSpace:
         # If the cell spglib finds has the same number of atoms as the one
         # provided by the user, the user probably intended to give a primitive
         # cell
-        if len(basis) == len(prototype_structure):
+        if len(spgPrim[1]) == len(prototype_structure):
             self.prim = Atoms(prototype_structure.copy())
         else:
             # Make sure that spglib does not give a strange primitive cell
@@ -178,8 +217,8 @@ class ClusterSpace:
                               scaled_positions=spgPrim[1],
                               numbers=spgPrim[2], pbc=True)
         logger.info('TIME: {:.3f}'.format(timer() - start))
-        self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
-        logger.info('Spacegroup: {}'.format(self._spacegroup))
+        self.spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
+        logger.info('Spacegroup: {}'.format(self.spacegroup))
         logger.info('Cell:\n{}'.format(self.prim.cell))
         logger.info('Basis: {}'.format(self.prim.basis))
         logger.info('Numbers: {}'.format(self.prim.numbers))
@@ -272,7 +311,7 @@ class ClusterSpace:
             ets = symmetrize_tensor(R_list, p_list, cluster)
             # Here is the rescaling
             for et in ets:
-                et /= self._length_scale**orbit.order
+                et /= self.length_scale**orbit.order
             orbit.eigentensors = ets
             # If only the zero tensor make sure to add the orbit to the drop
             # list
@@ -406,7 +445,7 @@ class ClusterSpace:
         logger.info('TIME: {:.3f}'.format(timer() - start))
         return M
 
-    def _get_constraint_vectors(constraint_matrices, tol=1e-14):
+    def _get_constraint_vectors(self, constraint_matrices, tol=1e-14):
         '''Constructs the map from constrained parameters to the real parameters
         '''
         cvs = {}
@@ -422,4 +461,18 @@ class ClusterSpace:
             for i, j in itertools.combinations(range(len(cvs[order])), 2):
                 assert np.linalg.norm(cvs[order][i] - cvs[order][j]) > tol
                 assert np.dot(cvs[order][i], cvs[order][j]) < tol
-        self._constraint_vectors = cvs
+        self.constraint_vectors = cvs
+
+    def _map_parameters(self, parameters):
+        assert len(parameters) == \
+                sum((len(orb.eigentensors) for orb in self.orbits))
+        if self.sum_rules:
+            parameters_tmp = []
+            n = 0
+            for order in sorted(self.constraint_vectors):
+                cv = self.constraint_vectors[order]
+                params = parameters[n:n + cv.shape[0]]
+                n += cv.shape[0]
+                parameters_tmp.extend(np.dot(params, cv))
+            parameters = parameters_tmp
+        return parameters.copy()
