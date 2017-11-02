@@ -37,10 +37,6 @@ class StructureContainer:
     def __getitem__(self, ind):
             return self._structure_list[ind]
 
-    def select(self, key):
-        ''' Select structures using key '''
-        pass
-
     @staticmethod
     def load_from_file(f):
         '''Load a HiPhive object from a pickle file.
@@ -119,6 +115,40 @@ class StructureContainer:
             if not structure.fit_ready:
                 M = self._compute_single_cluster_matrix(structure.atoms)
                 structure.set_fit_matrix(M)
+
+    def get_fit_data(self, structures=None):
+        '''Return fit data for all structures. The sampling matrices (`M`) and
+        target forces for all structures are stacked into numpy arrays.
+
+        Parameters
+        ----------
+        structures: list, tuple, int
+            list of integers corresponding to structure indicies. Defaults to
+            None and in that case returns all fit data available.
+
+        Returns
+        -------
+        numpy array, numpy array
+            sampling (cluster) matrices and target forces for all structures
+            stacked into single arrays, respectively
+        '''
+        if structures is None:
+            M_list = [s.fit_matrix
+                      for s in self._structure_list if s.fit_ready]
+            f_list = [s.forces.flatten()
+                      for s in self._structure_list if s.fit_ready]
+        else:
+            M_list, f_list = [], []
+            for i in structures:
+                if not self._structure_list[i].fit_ready:
+                    raise ValueError('Structure {} is not fit ready'.format(i))
+                M_list.append(self._structure_list[i].fit_matrix)
+                f_list.append(self._structure_list[i].forces.flatten())
+
+        if len(M_list) == 0:
+            logger.warning('No available fit data for {}'.format(structures))
+            return np.array([]), np.array([])
+        return np.vstack(M_list), np.hstack(f_list)
 
     def print_structures(self):
         ''' Print basic information about each structure in structure list '''
