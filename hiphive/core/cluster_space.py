@@ -336,7 +336,6 @@ class ClusterSpace:
             nEts += len(orbit.eigentensors)
         logger.info('Found {} eigentensors'.format(nEts))
 
-
     def get_sum_rule_constraint_matrices(self, tol=1e-12):
         '''Return the constraint matrices needed for imposing the
         (acoustic=translational) sum rule.
@@ -445,6 +444,13 @@ class ClusterSpace:
         logger.info('TIME: {:.3f}'.format(timer() - start))
         return M
 
+    @property
+    def num_degrees_of_freedom(self):
+        if self.sum_rules:
+            return sum((cv.shape[0] for cv in self.constraint_vectors.values()))
+        else:
+            return sum((len(orb.eigentensors) for orb in self.orbits))
+
     def _get_constraint_vectors(self, constraint_matrices, tol=1e-14):
         '''Constructs the map from constrained parameters to the real parameters
         '''
@@ -464,8 +470,7 @@ class ClusterSpace:
         self.constraint_vectors = cvs
 
     def _map_parameters(self, parameters):
-        assert len(parameters) == \
-                sum((len(orb.eigentensors) for orb in self.orbits))
+        assert len(parameters) == self.num_degrees_of_freedom
         if self.sum_rules:
             parameters_tmp = []
             n = 0
