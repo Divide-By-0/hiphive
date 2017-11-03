@@ -89,6 +89,10 @@ class ClusterSpace:
         if self.sum_rules:
             M = self.get_sum_rule_constraint_matrices()
             self.constraint_vectors = self._get_constraint_vectors(M)
+        # Here is the rescaling
+        for orb in self.orbits:
+            for et in orb.eigentensors:
+                et /= self.length_scale**orb.order
 
     @property
     def cutoffs(self):
@@ -310,9 +314,6 @@ class ClusterSpace:
                 p_list.append(self.permutations[eigensymmetry[1]])
             cluster = self.cluster_list[orbit.prototype_index]
             ets = symmetrize_tensor(R_list, p_list, cluster)
-            # Here is the rescaling
-            for et in ets:
-                et /= self.length_scale**orbit.order
             orbit.eigentensors = ets
             # If only the zero tensor make sure to add the orbit to the drop
             # list
@@ -434,11 +435,11 @@ class ClusterSpace:
 #                            list(range(2, order + 2))).flatten()
 #                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
                 for i in range(M_tmp.shape[0]):
-                    norm = np.linalg.norm(M_tmp)
+                    norm = np.linalg.norm(M_tmp[i,:])
                     if norm > tol:
                         M_tmp[i,:] /= norm
                     else:
-                        M_tmp[i,0] = 0
+                        M_tmp[i,:] = 0
                 M[order] = np.vstack((M[order], M_tmp))
                 M[order] = lu(M[order], permute_l=True)[1]
         self.sum_rule_constraint_matrices = M
