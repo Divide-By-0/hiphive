@@ -73,6 +73,7 @@ class ForceConstantModel:
     '''
     def __init__(self, atoms, cs):
 
+        self.atoms = atoms.copy()
         self.orbits = []
         self.cluster_list = ClusterList()
         self.cs = cs
@@ -101,7 +102,6 @@ class ForceConstantModel:
             rotations = []
             for R in cs.rotation_matrices:
                 rotations.append(rotation_to_cart_coord(R, cs.prim.cell))
-        nParameters = 0
         def get_atom_index(atom):
             tupd_atom = tuple(atom)
             if tupd_atom in atom_lookup:
@@ -130,7 +130,6 @@ class ForceConstantModel:
                 ets = []
                 for et in orbit.eigentensors:
                     ets.append(rotate_tensor(et, scR))
-                    nParameters += 1
                 new_orbit.eigentensors = ets
                 new_orbit.force_constant = np.zeros(ets[0].shape)
             else:
@@ -220,6 +219,12 @@ class ForceConstantModel:
         return self.parameters
 
     def get_forces(self, displacements):
+#        from hiphive.calculators import ASECalculator
+#        calc = ASECalculator(self.atoms, self.get_force_constants().get_fc_dict())
+#        atoms_tmp = self.atoms.copy()
+#        atoms_tmp.positions += displacements
+#        atoms_tmp.set_calculator(calc)
+#        ase_forces = atoms_tmp.get_forces()
         F = np.zeros(displacements.shape)
         f = np.zeros(3)
         for orbit in self.orbits:
@@ -233,10 +238,27 @@ class ForceConstantModel:
                 fc_tmp = fc.copy()
                 for cluster_index in of.cluster_indices:
                     cluster = self.cluster_list[cluster_index]
-                    func(positions, prefactors, len(prefactors),
-                         fc_tmp, fc, order,
-                         displacements,
-                         cluster, f, F)
+                    argsort = np.argsort(cluster)
+                    cluster = sorted(cluster)
+                    _, positions, counts = np.unique(cluster, return_counts=True, return_index=True)
+                    prefac = -1 / np.prod(list(map(math.factorial, counts)))
+                    prefactors = [prefac * c for c in counts]
+                    fc = of.force_constant.transpose(argsort)
+                    for p, pf in zip(positions, prefactors):
+                        t = [fc.reshape([3]*order), list(range(order))]
+                        for i in range(order):
+                            if i==p: continue
+                            t.append(displacements[cluster[i]])
+                            t.append([i])
+                        F[cluster[p],:] += pf * np.einsum(*t)
+#                    
+#                    func(positions, prefactors, len(prefactors),
+#                         fc_tmp, fc, order,
+#                         displacements,
+#                         cluster, f, F)
+#                    F = F_tmp
+#                    assert np.allclose(F,F_tmp), np.max(F-F_tmp)
+        #assert np.allclose(ase_forces, F), np.max(F-ase_forces)
         return F
 
     def compute_fit_matrix(self, displacements):

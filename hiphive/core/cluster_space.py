@@ -88,7 +88,7 @@ class ClusterSpace:
 
         if self.sum_rules:
             M = self.get_sum_rule_constraint_matrices()
-            self._get_constraint_vectors(M)
+            self.constraint_vectors = self._get_constraint_vectors(M)
 
     @property
     def cutoffs(self):
@@ -467,7 +467,7 @@ class ClusterSpace:
             for i, j in itertools.combinations(range(len(cvs[order])), 2):
                 assert np.linalg.norm(cvs[order][i] - cvs[order][j]) > tol
                 assert np.dot(cvs[order][i], cvs[order][j]) < tol
-        self.constraint_vectors = cvs
+        return cvs
 
     def _map_parameters(self, parameters):
         assert len(parameters) == self.num_degrees_of_freedom
