@@ -40,7 +40,7 @@ def fit_least_squares(X, y):
     return np.linalg.lstsq(X, y)[0]
 
 
-def fit_lasso(X, y, alpha=None, max_iter=500):
+def fit_lasso(X, y, alpha=None, max_iter=500, **kwargs):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     the LASSO method as implemented in scitkit-learn.
 
@@ -68,15 +68,15 @@ def fit_lasso(X, y, alpha=None, max_iter=500):
         final parameters
     '''
     if alpha is None:
-        return fit_lasso_optimize_alpha(X, y, max_iter=max_iter)[0]
+        return fit_lasso_optimize_alpha(X, y, max_iter=max_iter, **kwargs)[0]
     else:
-        lasso = Lasso(alpha=alpha, max_iter=max_iter, normalize=True)
+        lasso = Lasso(alpha=alpha, max_iter=max_iter, **kwargs)
         lasso.fit(X, y)
         return lasso.coef_
 
 
 def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
-                             verbose=False):
+                             verbose=False, **kwargs):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     the LASSO method as implemented in scitkit-learn.
 
@@ -113,7 +113,7 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
         alphas = np.logspace(-6, -0.3, 50)
 
     # Alpha grid search
-    lasso = Lasso(max_iter=max_iter, normalize=True)
+    lasso = Lasso(max_iter=max_iter, normalize=True, **kwargs)
     kf = KFold(n_splits=fold, shuffle=False)
 
     MAE_path = []
@@ -139,7 +139,7 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
     return lasso.coef_, alpha_min, MAE_path
 
 
-def fit_bayesian_ridge(X, y):
+def fit_bayesian_ridge(X, y, **kwargs):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     Bayesian ridge regression as implemented in scitkit-learn.
 
@@ -155,12 +155,12 @@ def fit_bayesian_ridge(X, y):
     a : array
         optimized parameters
     '''
-    brr = BayesianRidge()
+    brr = BayesianRidge(**kwargs)
     brr.fit(X, y)
     return brr.coef_
 
 
-def fit_ardr(X, y, threshold_lambda=1e8):
+def fit_ardr(X, y, threshold_lambda=1e8, **kwargs):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     the automatic relevance determination regression (ARDR) method as
     implemented in scitkit-learn.
@@ -177,6 +177,6 @@ def fit_ardr(X, y, threshold_lambda=1e8):
     a : array
         optimized parameters
     '''
-    ardr = ARDRegression(threshold_lambda=threshold_lambda)
+    ardr = ARDRegression(threshold_lambda=threshold_lambda, **kwargs)
     ardr.fit(X, y)
     return ardr.coef_
