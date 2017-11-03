@@ -1,4 +1,8 @@
+import numba
+import math
 import numpy as np
+from timeit import default_timer as timer
+
 from hiphive.core.atom_list import AtomList
 from hiphive.core.atoms import Atom
 from hiphive.core.orbit import Orbit
@@ -7,12 +11,11 @@ from hiphive.core.atoms import (atom_to_spos, spos_to_atom,
                                 Atoms, align_super_cell)
 from hiphive.core.cluster_list import ClusterList
 from hiphive.core.force_constants import ForceConstants
-from hiphive.io.logging import hiphive_logger
-from timeit import default_timer as timer
-logger = hiphive_logger.getChild('fcm')
 from hiphive.core.utilities import check_HalfL, rotation_to_cart_coord, rotate_tensor
-import numba
-import math
+from hiphive.io.logging import hiphive_logger
+
+logger = hiphive_logger.getChild('fcm')
+
 
 @numba.jit(nopython=True)
 def tvl(fc, v, order):
@@ -22,26 +25,29 @@ def tvl(fc, v, order):
     fc[2*t:3*t] *= v[2]
     fc[0:t] = fc[0:t] + fc[t:2*t] + fc[2*t:3*t]
 
+
 @numba.jit(nopython=True)
 def tvr(fc, v, order):
     for i in range(3**(order-1)):
         t = 3*i
         fc[i] = fc[t]*v[0]+fc[t+1]*v[1]+fc[t+2]*v[2]
 
+
 @numba.jit(nopython=True)
 def contraction(fc, d, cluster, pos, order, prefac, f):
     i = 0
     for l in range(pos):
-        v = d[cluster[l],:]
+        v = d[cluster[l], :]
         tvl(fc, v, order - i)
         i += 1
     for r in range(order - pos - 1):
-        v = d[cluster[order - r -1],:]
+        v = d[cluster[order - r - 1], :]
         tvr(fc, v, order - i)
         i += 1
     f[0] = fc[0] * prefac
     f[1] = fc[1] * prefac
     f[2] = fc[2] * prefac
+
 
 @numba.jit(nopython=True)
 def func(positions, prefactors, numbers,
@@ -56,9 +62,10 @@ def func(positions, prefactors, numbers,
         contraction(fc_tmp, disps,
                     cluster, pos, order, prefac, f)
         a = cluster[pos]
-        F[a,0] += f[0]
-        F[a,1] += f[1]
-        F[a,2] += f[2]        
+        F[a, 0] += f[0]
+        F[a, 1] += f[1]
+        F[a, 2] += f[2]
+
 
 class ForceConstantModel:
     '''This class provides functionality for instantiating force constant
@@ -96,12 +103,13 @@ class ForceConstantModel:
         sc.cell = cs.prim.cell
         atom_list = AtomList()
         for spos in sc.basis:
-            atom_list.append(spos_to_atom(spos, cs.prim.basis))        
+            atom_list.append(spos_to_atom(spos, cs.prim.basis))
         sorted_cluster_list = ClusterList()
         if hasattr(cs, 'rotation_matrices'):
             rotations = []
             for R in cs.rotation_matrices:
                 rotations.append(rotation_to_cart_coord(R, cs.prim.cell))
+
         def get_atom_index(atom):
             tupd_atom = tuple(atom)
             if tupd_atom in atom_lookup:
@@ -139,8 +147,7 @@ class ForceConstantModel:
                                        return_index=True, return_counts=True)
             new_orbit.positions = pos
             prefactor = -1 / np.prod(list(map(math.factorial, counts)))
-            new_orbit.prefactors = \
-                    np.array([prefactor * c for c in counts])
+            new_orbit.prefactors = np.array([prefactor * c for c in counts])
 
             for of in orbit.orientation_families:
 
