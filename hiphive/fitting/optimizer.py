@@ -2,48 +2,25 @@
 Optimizer
 '''
 import numpy as np
-from hiphive.fitting.fit_methods import fit_least_squares, fit_lasso, \
-    fit_bayesian_ridge, fit_ardr
 from hiphive.fitting.tools import compute_rmse
 from sklearn.model_selection import train_test_split
 from hiphive.fitting.tools import ScatterData
+from hiphive.fitting.base_optimizer import BaseOptimizer
 
 
-fit_methods = {
-    'least-squares': fit_least_squares,
-    'lasso': fit_lasso,
-    'bayesian-ridge': fit_bayesian_ridge,
-    'ardr': fit_ardr
-}
-
-
-class Optimizer:
+class Optimizer(BaseOptimizer):
     '''
-    FitJob class for Ax = y fit
+    Optimizer for single Ax = y fit
     '''
 
     def __init__(self, fit_data, fit_method='least-squares',
-                 train_fraction=1.0, test_fraction=None, seed=42, **kwargs):
+                 train_fraction=0.75, test_fraction=None, seed=42, **kwargs):
 
-        if fit_method not in fit_methods.keys():
-            raise ValueError('Fit method not available')
-        if test_fraction is None:
-            test_fraction = 1.0 - train_fraction
-        if 1.0 - train_fraction - test_fraction < 0.0:
-            raise ValueError('Invalid train and test fractions')
-
-        self._A, self._y = fit_data
-        self._fit_method = fit_method
-        self._optimizer_function = fit_methods[self.fit_method]
+        BaseOptimizer.__init__(self, fit_data, fit_method)
 
         self._train_fraction = train_fraction
         self._test_fraction = test_fraction
-
         self._seed = seed
-
-        # These attributes will be assigned during fitting
-        self._parameters = None
-        self._errors = None
         self._kwargs = kwargs
 
         # setup train and test rows
@@ -59,23 +36,15 @@ class Optimizer:
         # perform training
         self._parameters = self._optimizer_function(A_train, y_train,
                                                     **self._kwargs)
-        self._train_rmse = self.compute_rmse(A_train, y_train)
-        self._train_scatter_data = ScatterData(y_train, self.predict(A_train))
+        self._rmse_train = self.compute_rmse(A_train, y_train)
+        self.train_scatter_data = ScatterData(y_train, self.predict(A_train))
 
         # perform validation
         if self.test_rows is not None:
             A_test = self._A[self.test_rows, :]
             y_test = self._y[self.test_rows]
-            self._test_rmse = self.compute_rmse(A_test, y_test)
-            self._test_scatter_data = ScatterData(y_test, self.predict(A_test))
-
-    def compute_rmse(self, A, y):
-        ''' Comptues error for new data  A, y '''
-        return compute_rmse(A, self.parameters, y)
-
-    def predict(self, A):
-        ''' Predict values for A '''
-        return np.dot(A, self.parameters)
+            self._rmse_test = self.compute_rmse(A_test, y_test)
+            self.test_scatter_data = ScatterData(y_test, self.predict(A_test))
 
     def _set_rows(self):
         ''' Sets train and test rows '''
@@ -95,29 +64,16 @@ class Optimizer:
         self._train_rows = train_rows
         self._test_rows = test_rows
 
-    @property
-    def fit_method(self):
-        return self._fit_method
+    def get_info(self):
+        return BaseOptimizer.get_info(self)
 
     @property
-    def parameters(self):
-        return self._parameters.copy()
+    def rmse_train(self):
+        return self._rmse_train
 
     @property
-    def train_rmse(self):
-        return self._train_rmse
-
-    @property
-    def test_rmse(self):
-        return self._test_rmse
-
-    @property
-    def train_scatter_data(self):
-        return self._train_scatter_data
-
-    @property
-    def test_scatter_data(self):
-        return self._test_scatter_data
+    def rmse_test(self):
+        return self._rmse_test
 
     @property
     def seed(self):
