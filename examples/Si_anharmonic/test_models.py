@@ -1,12 +1,13 @@
 import numpy as np
 from ase.io import read
 import matplotlib.pyplot as plt
-from lammps_tools.ase_calculators import get_single_calculator
+#from lammps_tools.ase_calculators import get_single_calculator
 
-from hiphive import HiPhive
+from hiphive import StructureContainer
+from hiphive.fitting import Optimizer
+from hiphive import ForceConstantPotential
 from hiphive.calculators import ASECalculator
 from hiphive.io.phonopy import read_phonopy_fc2_hdf5, read_phonopy_fc3_hdf5
-
 
 atoms_phono3py = read('phono3py_calculation/SPOSCAR')
 fc2_phono3py = read_phonopy_fc2_hdf5('phono3py_calculation/fc2.hdf5')
@@ -16,17 +17,28 @@ fc3_phono3py = read_phonopy_fc3_hdf5('phono3py_calculation/fc3.hdf5')
 # ------------
 
 # Model 2
-hp2 = HiPhive.load_from_file('hp_model2.pickle')
-fcs_model2 = hp2.get_force_constants(atoms_phono3py)
+sc2 = StructureContainer.load_from_file('sc_model2.pickle')
+opt = Optimizer(sc2.get_fit_data())
+opt.train()
+
+fcp = ForceConstantPotential(sc2._cs, opt.parameters)
+fcs_model2 = fcp.get_force_constants(atoms_phono3py)
+
 fc2_error = np.linalg.norm(fc2_phono3py - fcs_model2.get_fc_array(order=2)) \
             / np.linalg.norm(fc2_phono3py)
 print('Model 2:')
 print('    FC2 relative error {}'.format(fc2_error))
 print('')
 
+
 # Model 3
-hp3 = HiPhive.load_from_file('hp_model3.pickle')
-fcs_model3 = hp3.get_force_constants(atoms_phono3py)
+sc3 = StructureContainer.load_from_file('sc_model3.pickle')
+opt = Optimizer(sc3.get_fit_data())
+opt.train()
+
+fcp = ForceConstantPotential(sc3._cs, opt.parameters)
+fcs_model3 = fcp.get_force_constants(atoms_phono3py)
+
 fc2_error = np.linalg.norm(fc2_phono3py - fcs_model3.get_fc_array(order=2)) \
             / np.linalg.norm(fc2_phono3py)
 fc3_error = np.linalg.norm(fc3_phono3py - fcs_model3.get_fc_array(order=3)) \
@@ -35,9 +47,13 @@ print('Model 3:')
 print('    FC2 relative error {}'.format(fc2_error))
 print('    FC3 relative error {}'.format(fc3_error))
 
+
 # Model 4
-hp4 = HiPhive.load_from_file('hp_model4.pickle')
-fcs_model4 = hp4.get_force_constants(atoms_phono3py)
+sc4 = StructureContainer.load_from_file('sc_model4.pickle')
+opt = Optimizer(sc4.get_fit_data())
+opt.train()
+fcp = ForceConstantPotential(sc4._cs, opt.parameters)
+fcs_model4 = fcp.get_force_constants(atoms_phono3py)
 fc2_error = np.linalg.norm(fc2_phono3py - fcs_model4.get_fc_array(order=2)) \
             / np.linalg.norm(fc2_phono3py)
 fc3_error = np.linalg.norm(fc3_phono3py - fcs_model4.get_fc_array(order=3)) \
@@ -46,6 +62,7 @@ print('Model 4:')
 print('    FC2 relative error {}'.format(fc2_error))
 print('    FC3 relative error {}'.format(fc3_error))
 
+asd
 
 # Energy vs displacements
 # ------------------------
