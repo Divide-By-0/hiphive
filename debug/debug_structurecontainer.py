@@ -14,7 +14,7 @@ calc = EMT()
 supercells = []
 for i in range(3):
     atoms = atoms_ideal.copy()
-    atoms.rattle(0.01, seed=500*i+123)
+    atoms.rattle(0.1, seed=500*i+123)
     atoms.set_calculator(calc)
     atoms.new_array('forces', atoms.get_forces())
     atoms.new_array('displacements', atoms.positions - ideal_positions)
@@ -27,7 +27,7 @@ supercells = read('supercells.extxyz@:')
 supercells[-1].set_calculator(calc)
 
 # test
-cs = ClusterSpace(bulk('Al', 'fcc', a=4.05), cutoffs)
+cs = ClusterSpace(bulk('Al', 'fcc', a=4.05), cutoffs, sum_rules=True)
 sc = StructureContainer(cs, supercells)
 sc.add_structure(supercells[-1], user_tag='ABC')
 sc.print_structures()
@@ -37,3 +37,7 @@ a = np.linalg.lstsq(M, f)[0]
 
 fcp = ForceConstantPotential(cs, a)
 fcs = fcp.get_force_constants(atoms_ideal)
+
+import matplotlib.pyplot as plt
+plt.plot(np.dot(M, a), f, '.')
+plt.show()
