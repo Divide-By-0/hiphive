@@ -68,3 +68,10 @@ class ClusterList:
 
     def __getitem__(self, index):
         return self._cluster_list[index]
+
+    def copy(self):
+        cl = ClusterList()
+        cl._cluster_list = self._cluster_list.copy()
+        if self._bi_dir:
+            cl._cluster_dict = self._cluster_dict.copy()
+        return cl

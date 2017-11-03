@@ -10,7 +10,55 @@ from hiphive.core.force_constants import ForceConstants
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
 logger = hiphive_logger.getChild('fcm')
-from hiphive.core.utilities import check_HalfL
+from hiphive.core.utilities import check_HalfL, rotation_to_cart_coord, rotate_tensor
+import numba
+import math
+
+@numba.jit(nopython=True)
+def tvl(fc, v, order):
+    t = 3**(order-1)
+    fc[0:t] *= v[0]
+    fc[t:2*t] *= v[1]
+    fc[2*t:3*t] *= v[2]
+    fc[0:t] = fc[0:t] + fc[t:2*t] + fc[2*t:3*t]
+
+@numba.jit(nopython=True)
+def tvr(fc, v, order):
+    for i in range(3**(order-1)):
+        t = 3*i
+        fc[i] = fc[t]*v[0]+fc[t+1]*v[1]+fc[t+2]*v[2]
+
+@numba.jit(nopython=True)
+def contraction(fc, d, cluster, pos, order, prefac, f):
+    i = 0
+    for l in range(pos):
+        v = d[cluster[l],:]
+        tvl(fc, v, order - i)
+        i += 1
+    for r in range(order - pos - 1):
+        v = d[cluster[order - r -1],:]
+        tvr(fc, v, order - i)
+        i += 1
+    f[0] = fc[0] * prefac
+    f[1] = fc[1] * prefac
+    f[2] = fc[2] * prefac
+
+@numba.jit(nopython=True)
+def func(positions, prefactors, numbers,
+         fc_tmp, fc, order,
+         disps,
+         cluster, f, F):
+    for i in range(numbers):
+        pos = positions[i]
+        prefac = prefactors[i]
+        for j in range(3**order):
+            fc_tmp[j] = fc[j]
+        contraction(fc_tmp, disps,
+                    cluster, pos, order, prefac, f)
+        a = cluster[pos]
+        F[a,0] += f[0]
+        F[a,1] += f[1]
+        F[a,2] += f[2]        
 
 class ForceConstantModel:
     '''This class provides functionality for instantiating force constant
@@ -20,60 +68,18 @@ class ForceConstantModel:
     ----------
     atoms : ASE atoms object
         configuration to which the force constant potential is to be applied
-    fcp : :class:`ForceConstantPotential` object
+    cs : :class:`ForceConstantPotential` object
         a force constant potential
     '''
-    def __init__(self, atoms, fcp):
-        logger.info('Creating force constant model...')
-        self.fcp = fcp
-        self.cutoffs = fcp.cutoffs
-        if not check_HalfL(atoms.cell, max(self.cutoffs.values())):
-            logger.warning('Cutoff not compatible with supercell!')
-        self.rotation_matrices = fcp.rotation_matrices
-        self.translation_vectors = fcp.translation_vectors
-        self.permutations = fcp.permutations
-        self.super_cell = Atoms(atoms.copy())
-        self.aligned_super_cell = None
-        self.alignment_rotation = None
-        self.alignment_translation = None
+    def __init__(self, atoms, cs):
+
+        self.atoms = atoms.copy()
         self.orbits = []
-        self.atom_list = AtomList()
         self.cluster_list = ClusterList()
-        logger.info('Aligning supercell...')
-        sc, R, T = align_super_cell(self.super_cell, fcp.prim)
-        self.aligned_super_cell = sc.copy()
-        self.alignment_rotation = R
-        self.alignment_translation = T
-        sc.pbc = False
-        sc.cell = self.fcp.prim.cell
-        for spos in sc.basis:
-            self.atom_list.append(spos_to_atom(spos, self.fcp.prim.basis))
-        logger.info('Populating orbits...')
-        start = timer()
-        self._populate_orbits()
-        logger.info('TIME: {:.3f}'.format(timer() - start))
-        logger.info('Precomputing eigentensors...')
-        start = timer()
-        self._precompute_eigentensors()
-        logger.info('TIME: {:.3f}'.format(timer() - start))
+        self.cs = cs
+        self._populate_orbits(atoms)
 
-    @property
-    def parameters(self):
-        '''list : parameters of force constant model'''
-        parameters = []
-        for orbit in self.orbits:
-            parameters.extend(orbit.parameters)
-        return parameters
-
-    @parameters.setter
-    def parameters(self, parameters):
-        i = 0
-        for orbit in self.orbits:
-            for j in range(len(orbit.parameters)):
-                orbit.parameters[j] = parameters[i]
-                i += 1
-
-    def _populate_orbits(self):
+    def _populate_orbits(self, atoms):
         '''Map the orbits from the underlying force constant potential onto the
         supercell structure associated with this force constant model.
 
@@ -82,88 +88,98 @@ class ForceConstantModel:
         This function *must* be commented.
         '''
         atom_lookup = {}
+        cs = self.cs
 
+        aligned_super_cell, scR, _ = align_super_cell(atoms, cs.prim)
+        sc = aligned_super_cell.copy()
+        sc.pbc = False
+        sc.cell = cs.prim.cell
+        atom_list = AtomList()
+        for spos in sc.basis:
+            atom_list.append(spos_to_atom(spos, cs.prim.basis))        
+        sorted_cluster_list = ClusterList()
+        if hasattr(cs, 'rotation_matrices'):
+            rotations = []
+            for R in cs.rotation_matrices:
+                rotations.append(rotation_to_cart_coord(R, cs.prim.cell))
         def get_atom_index(atom):
             tupd_atom = tuple(atom)
             if tupd_atom in atom_lookup:
                 return atom_lookup[tupd_atom]
-            spos = atom_to_spos(atom, self.fcp.prim.basis)
-            pos = np.dot(spos, self.fcp.prim.cell)
-            spos = np.dot(pos, np.linalg.inv(self.aligned_super_cell.cell))
-            atom = spos_to_atom(spos, self.aligned_super_cell.basis)
+            spos = atom_to_spos(atom, cs.prim.basis)
+            pos = np.dot(spos, cs.prim.cell)
+            spos = np.dot(pos, np.linalg.inv(aligned_super_cell.cell))
+            atom = spos_to_atom(spos, aligned_super_cell.basis)
             atom_lookup[tupd_atom] = atom.site
             return atom.site
 
         def get_mapped_cluster(cluster, offset):
             new_cluster = []
             for atom_index in cluster:
-                atom = self.fcp.atom_list[atom_index]
+                atom = cs.atom_list[atom_index]
                 translated_atom = Atom(atom.site, np.add(atom.offset, offset))
                 index = get_atom_index(translated_atom)
                 new_cluster.append(index)
             return new_cluster
+        for orbit_index, orbit in enumerate(cs.orbits):
 
-        for orbit_index, orbit in enumerate(self.fcp.orbits):
-            print(orbit_index, '/', len(self.fcp.orbits), end='\r', flush=True)
             new_orbit = Orbit()
-            new_orbit.eigentensors = orbit.eigentensors
-            new_orbit.parameters = orbit.parameters.copy()
             new_orbit.order = orbit.order
-            new_orbit.size = orbit.size
-            for of in orbit.orientation_families:
-                new_orientation_family = OrientationFamily(
-                    symmetry_index=of.symmetry_index)
-                prototype_cluster = \
-                    self.fcp.cluster_list[of.cluster_indices[0]]
-                perm = self.permutations[of.permutation_indices[0]]
-                prototype_cluster = [prototype_cluster[i] for i in
-                                     np.argsort(perm)]
-                for atom in self.atom_list:
-                    if not atom.site == self.fcp.\
-                            atom_list[prototype_cluster[0]].site:
-                        continue
-                    offset = atom.offset
-                    new_cluster = get_mapped_cluster(prototype_cluster, offset)
-                    argsort = np.argsort(new_cluster).tolist()
-                    new_cluster.sort()
-                    if new_cluster in self.cluster_list:
-                        raise Exception('Found cluster twice! Check cutoff!')
-                    self.cluster_list.append(new_cluster)
-                    new_cluster_index = len(self.cluster_list)-1
-                    new_perm_index = self.permutations.index(argsort)
-                    new_orientation_family.cluster_indices.\
-                        append(new_cluster_index)
-                    new_orientation_family.permutation_indices.\
-                        append(new_perm_index)
-                new_orbit.orientation_families.append(new_orientation_family)
-            self.orbits.append(new_orbit)
 
-    def _precompute_eigentensors(self):
-        '''
-        Todo
-        ----
-        Describe purpose and comment code. Since this is an internal method it
-        need not have a docstring but it *must* be documented.
-        '''
-
-        for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
-            order = orbit.order
-            for of in orbit.orientation_families:
-                R = self.rotation_matrices[of.symmetry_index]
-                R = np.linalg.inv(np.dot(np.dot(self.fcp.prim.cell.T, R),
-                                  np.linalg.inv(self.fcp.prim.cell.T)))
+            if len(orbit.eigentensors) > 0:
                 ets = []
                 for et in orbit.eigentensors:
-                    tensors = [et, list(range(order))]
-                    for i in range(order):
-                        tensors.append(R)
-                        tensors.append([i, i + order])
-                    fc = np.einsum(*tensors)
-                    ets.append(fc)
-                of.eigentensors = ets
+                    ets.append(rotate_tensor(et, scR))
+                new_orbit.eigentensors = ets
+                new_orbit.force_constant = np.zeros(ets[0].shape)
+            else:
+                new_orbit.force_constant = rotate_tensor(orbit.force_constant, scR)
+            cluster = cs.cluster_list[orbit.prototype_index]
+            _, pos, counts = np.unique(np.array(cluster),
+                                       return_index=True, return_counts=True)
+            new_orbit.positions = pos
+            prefactor = -1 / np.prod(list(map(math.factorial, counts)))
+            new_orbit.prefactors = \
+                    np.array([prefactor * c for c in counts])
 
-    def get_forceconstants(self):
+            for of in orbit.orientation_families:
+
+                new_of = OrientationFamily()
+                if len(orbit.eigentensors) > 0:
+                    ets = []
+                    R_inv = rotations[of.symmetry_index].T
+                    for et in orbit.eigentensors:
+                        et_of = rotate_tensor(et, R_inv)
+                        ets.append(rotate_tensor(et_of, scR))
+                    new_of.eigentensors = ets
+                    new_of.force_constant = np.zeros(ets[0].shape)
+                else:
+                    new_of.force_constant = rotate_tensor(of.force_constant, scR)
+
+                cluster = cs.cluster_list[of.cluster_indices[0]]
+                if hasattr(cs, 'permutations'):
+                    perm = cs.permutations[of.permutation_indices[0]]
+                    cluster = [cluster[i] for i in np.argsort(perm)]
+                for atom in atom_list:
+                    if not atom.site == cs.atom_list[cluster[0]].site:
+                        continue
+                    offset = atom.offset
+                    new_cluster = get_mapped_cluster(cluster, offset)
+                    sorted_new_cluster = sorted(new_cluster)
+                    if sorted_new_cluster in sorted_cluster_list:
+                        raise Exception('Found cluster twice! Check cutoff!')
+                    sorted_cluster_list.append(sorted_new_cluster)
+                    self.cluster_list.append(new_cluster)
+                    new_cluster_index = len(self.cluster_list) - 1
+                    new_of.cluster_indices.append(new_cluster_index)
+                new_orbit.orientation_families.append(new_of)
+            self.orbits.append(new_orbit)
+        try:
+            self.parameters = np.zeros(self.cs.num_degrees_of_freedom)
+        except Exception:
+            pass
+
+    def get_force_constants(self):
         '''Obtain the force constants in the form of a dictionary, which can be
         used to set up for example a :class:`calculator` object.
 
@@ -173,33 +189,86 @@ class ForceConstantModel:
             the complete set of force constants; the key is a tuple of the atom
             indices comprising a cluster
         '''
-        logger.info('Obtaining force constants...')
-        R_cart = []
-        for R in self.rotation_matrices:
-            R_cart.append(np.linalg.inv(
-                          np.dot(np.dot(self.fcp.prim.cell.T, R),
-                                 np.linalg.inv(self.fcp.prim.cell.T))))
+
         fcs = {}
-        for orbit_index, orbit in enumerate(self.orbits):
-            print(orbit_index, '/', len(self.orbits), end='\r', flush=True)
-            order = orbit.order
-            fc_proto = np.zeros((3,) * order)
-            for et, a in zip(orbit.eigentensors, orbit.parameters):
-                fc_proto += et * a
+        for orbit in self.orbits:
             for of in orbit.orientation_families:
-                R = R_cart[of.symmetry_index]
-                tensors = [fc_proto, list(range(order))]
-                for i in range(order):
-                    tensors.append(R)
-                    tensors.append([i, i + order])
-                fc = np.einsum(*tensors)
-                for cluster_index, perm_index in zip(of.cluster_indices,
-                                                     of.permutation_indices):
-                    fc_tmp = fc.transpose(self.permutations[perm_index])
-                    tensors = [fc_tmp, list(range(order))]
-                    for i in range(order):
-                        tensors.append(self.alignment_rotation)
-                        tensors.append([i, i + order])
-                    fc_tmp = np.einsum(*tensors)
-                    fcs[tuple(self.cluster_list[cluster_index])] = fc_tmp
+                fc = of.force_constant
+                for cluster_index in of.cluster_indices:
+                    cluster = self.cluster_list[cluster_index]
+                    argsort = np.argsort(cluster)
+                    cluster = sorted(cluster)
+                    fcs[tuple(cluster)] = fc.transpose(argsort)
         return ForceConstants(fcs)
+
+    def set_parameters(self, parameters):
+        self.parameters = parameters
+        mapped_parameters = self.cs._map_parameters(parameters)
+        p = 0
+        for orb in self.orbits:
+            orb.force_constant *= 0
+            for et, a in zip(orb.eigentensors, mapped_parameters[p:]):
+                orb.force_constant += et * a
+            for of in orb.orientation_families:
+                of.force_constant *= 0
+                for et, a in zip(of.eigentensors, mapped_parameters[p:]):
+                    of.force_constant += et * a
+            p += len(orb.eigentensors)
+
+    def get_parameters(self):
+        return self.parameters
+
+    def get_forces(self, displacements):
+        #from hiphive.calculators import ASECalculator
+        #calc = ASECalculator(self.atoms, self.get_force_constants().get_fc_dict())
+        #atoms_tmp = self.atoms.copy()
+        #atoms_tmp.positions += displacements
+        #atoms_tmp.set_calculator(calc)
+        #ase_forces = atoms_tmp.get_forces()
+        F = np.zeros(displacements.shape)
+        f = np.zeros(3)
+        for orbit in self.orbits:
+            if np.allclose(orbit.force_constant, 0):
+                continue
+            order = orbit.order
+            positions = orbit.positions
+            prefactors = orbit.prefactors
+            for of in orbit.orientation_families:
+                fc = of.force_constant.flatten()
+                fc_tmp = fc.copy()
+                for cluster_index in of.cluster_indices:
+                    cluster = self.cluster_list[cluster_index]
+#                    argsort = np.argsort(cluster)
+#                    cluster = sorted(cluster)
+#                    _, positions, counts = np.unique(cluster, return_counts=True, return_index=True)
+#                    prefac = -1 / np.prod(list(map(math.factorial, counts)))
+#                    prefactors = [prefac * c for c in counts]
+#                    fc = of.force_constant.transpose(argsort)
+#                    F_tmp = F.copy()
+#                    for p, pf in zip(positions, prefactors):
+#                        t = [fc.reshape([3]*order), list(range(order))]
+#                        for i in range(order):
+#                            if i==p: continue
+#                            t.append(displacements[cluster[i]])
+#                            t.append([i])
+#                        F[cluster[p],:] += pf * np.einsum(*t)
+#                    fc = fc.flatten()
+#                    fc_tmp = fc.copy()
+                    func(positions, prefactors, len(prefactors),
+                         fc_tmp, fc, order,
+                         displacements,
+                         cluster, f, F)
+                    #assert np.allclose(F,F_tmp), np.max(F-F_tmp)
+        #assert np.allclose(ase_forces, F), np.max(F - ase_forces)
+        return F
+
+    def compute_fit_matrix(self, displacements):
+
+        M = np.zeros((displacements.shape[0] * 3,
+                      len(self.parameters)))
+        for i in range(len(self.parameters)):
+            parameters = np.zeros(len(self.parameters))
+            parameters[i] = 1.0
+            self.set_parameters(parameters)
+            M[:, i] = self.get_forces(displacements).flatten()
+        return M

@@ -4,6 +4,17 @@ from string import ascii_lowercase, ascii_uppercase
 from ase.neighborlist import NeighborList
 import ase
 
+
+def rotate_tensor(T, R):
+    '''Equivalent to T_abc = T_ijk R_ia R_jb R_kc
+    '''
+    order = len(T.shape)
+    einsum_input = [T, list(range(order))]
+    for i in range(order):
+        einsum_input.append(R)
+        einsum_input.append([i, order + i])
+    return np.einsum(*einsum_input)
+
 def check_HalfL(cell, cutoff):
     '''Checks if the cell is compatible with the metric
 
