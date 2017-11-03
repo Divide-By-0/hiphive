@@ -207,14 +207,15 @@ class ClusterSpace:
             self.prim = Atoms(prototype_structure.copy())
         else:
             # Make sure that spglib does not give a strange primitive cell
+            basis = spgPrim[1]
             if np.any(spgPrim[1] > (0.99)):
                 logger.warning('Found basis close to 1:\n'
                                ' {}'.format(str(spgPrim[1])))
-                spgPrim[1] = spgPrim[1].round(8) % 1
+                basis = spgPrim[1].round(8) % 1
                 logger.warning('Wrapping to:\n'
-                               ' {}'.format(str(spgPrim[1])))
+                               ' {}'.format(str(basis)))
             self.prim = Atoms(cell=spgPrim[0],
-                              scaled_positions=spgPrim[1],
+                              scaled_positions=basis,
                               numbers=spgPrim[2], pbc=True)
         logger.info('TIME: {:.3f}'.format(timer() - start))
         self.spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)

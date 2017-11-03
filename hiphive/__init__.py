@@ -1,4 +1,5 @@
 from hiphive.core.cluster_space import ClusterSpace
+from hiphive.core.structure_container import StructureContainer
 from hiphive.core.force_constant_potential import ForceConstantPotential
 from hiphive.core.force_constants import ForceConstants
 
@@ -13,7 +14,8 @@ __copyright__ = ''
 __license__ = ''
 __credits__ = ['Fredrik Eriksson', 'Erik Fransson', 'Paul Erhart']
 __version__ = '0.11'
-__all__ = ['ClusterSpace', 'ForceConstantPotential', 'ForceConstants']
+__all__ = ['ClusterSpace', 'StructureContainer','ForceConstantPotential',
+           'ForceConstants']
 __maintainer__ = 'Fredrik Eriksson'
 __email__ = 'freeriks@student.chalmers.se'
 __status__ = 'beta-version'

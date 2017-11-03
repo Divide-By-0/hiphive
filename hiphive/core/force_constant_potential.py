@@ -113,4 +113,3 @@ class ForceConstantPotential:
 
     def get_force_constants(self, atoms):
         return ForceConstantModel(atoms, self).get_force_constants()
-

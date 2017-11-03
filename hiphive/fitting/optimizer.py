@@ -6,6 +6,7 @@ from hiphive.fitting.fit_methods import fit_least_squares, fit_lasso, \
     fit_bayesian_ridge, fit_ardr
 from hiphive.fitting.tools import compute_rmse
 from sklearn.model_selection import train_test_split
+from hiphive.fitting.tools import ScatterData
 
 
 fit_methods = {
@@ -68,11 +69,11 @@ class Optimizer:
 
     def compute_rmse(self, A, y):
         ''' Comptues error for new data  A, y '''
-        return compute_rmse(A, self.x, y)
+        return compute_rmse(A, self.parameters, y)
 
     def predict(self, A):
         ''' Predict values for A '''
-        return np.dot(A, self.x)
+        return np.dot(A, self.parameters)
 
     def _set_rows(self):
         ''' Sets train and test rows '''
@@ -97,7 +98,7 @@ class Optimizer:
         return self._fit_method
 
     @property
-    def x(self):
+    def parameters(self):
         return self._parameters.copy()
 
     @property

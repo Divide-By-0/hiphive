@@ -6,6 +6,7 @@ from sklearn.model_selection import KFold, ShuffleSplit
 from hiphive.fitting import Optimizer
 from hiphive.fitting.tools import ScatterData
 
+
 validation_methods = {
     'k-fold': KFold,
     'shuffle-split': ShuffleSplit,
@@ -64,8 +65,13 @@ class CrossValidationEstimator:
         ''' Train the final model '''
         opt = Optimizer((self._A, self._y), self.fit_method, train_fraction=1.0)
         opt.train()
-        self._parameters = opt.x
+        self._parameters = opt.parameters
 
     @property
     def fit_method(self):
         return self._fit_method
+
+    @property
+    def parameters(self):
+        return self._parameters
+
