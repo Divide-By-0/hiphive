@@ -453,7 +453,7 @@ class ClusterSpace:
         else:
             return sum((len(orb.eigentensors) for orb in self.orbits))
 
-    def _get_constraint_vectors(self, constraint_matrices, tol=1e-14):
+    def _get_constraint_vectors(self, constraint_matrices, tol=1e-12):
         '''Constructs the map from constrained parameters to the real parameters
         '''
         cvs = {}

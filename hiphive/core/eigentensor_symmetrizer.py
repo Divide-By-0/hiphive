@@ -45,7 +45,7 @@ def get_symmetry_matrix(cluster):
     return M
 
 
-def symmetrize_tensor(rotations, permutations, prototype, tol=1e-14):
+def symmetrize_tensor(rotations, permutations, prototype, tol=1e-12):
     """Takes eigensymmeries for a cluster and returns eigentensors
 
     Function symmetrizes (generates) eigentensors given eigensymmetries and a
