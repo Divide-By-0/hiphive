@@ -92,7 +92,7 @@ class ClusterSpace:
         # Here is the rescaling
         for orb in self.orbits:
             for et in orb.eigentensors:
-                et /= self.length_scale**orb.order
+                et /= self.length_scale**(orb.order-1)
 
     @property
     def cutoffs(self):
