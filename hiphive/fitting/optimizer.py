@@ -60,12 +60,14 @@ class Optimizer:
         self._parameters = self._optimizer_function(A_train, y_train,
                                                     **self._kwargs)
         self._train_rmse = self.compute_rmse(A_train, y_train)
+        self._train_scatter_data = ScatterData(y_train, self.predict(A_train))
 
         # perform validation
         if self.test_rows is not None:
             A_test = self._A[self.test_rows, :]
             y_test = self._y[self.test_rows]
             self._test_rmse = self.compute_rmse(A_test, y_test)
+            self._test_scatter_data = ScatterData(y_test, self.predict(A_test))
 
     def compute_rmse(self, A, y):
         ''' Comptues error for new data  A, y '''
@@ -108,6 +110,14 @@ class Optimizer:
     @property
     def test_rmse(self):
         return self._test_rmse
+
+    @property
+    def train_scatter_data(self):
+        return self._train_scatter_data
+
+    @property
+    def test_scatter_data(self):
+        return self._test_scatter_data
 
     @property
     def seed(self):
