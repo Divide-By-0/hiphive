@@ -32,27 +32,16 @@ def tvr(fc, v, order):
 def contraction(fc, d, cluster, pos, order, prefac, f):
     i = 0
     for l in range(pos):
-        v = d[cluster[i],:]
+        v = d[cluster[l],:]
         tvl(fc, v, order - i)
         i += 1
-    for r in range(pos + 1, order):
-        v = d[cluster[i],:]
+    for r in range(order - pos - 1):
+        v = d[cluster[order - r -1],:]
         tvr(fc, v, order - i)
         i += 1
     f[0] = fc[0] * prefac
     f[1] = fc[1] * prefac
     f[2] = fc[2] * prefac
-
-@numba.jit(nopython=True)
-def reset_fc_tmp(fc_tmp, fc, order):
-    for i in range(order**3):
-        fc_tmp[i] = fc[i]
-
-@numba.jit(nopython=True)
-def update_F(F,f,i):
-    F[i,0] += f[0]
-    F[i,1] += f[1]
-    F[i,2] += f[2]
 
 @numba.jit(nopython=True)
 def func(positions, prefactors, numbers,
@@ -62,10 +51,14 @@ def func(positions, prefactors, numbers,
     for i in range(numbers):
         pos = positions[i]
         prefac = prefactors[i]
-        reset_fc_tmp(fc_tmp, fc, order)
-        contraction(fc, disps,
+        for j in range(3**order):
+            fc_tmp[j] = fc[j]
+        contraction(fc_tmp, disps,
                     cluster, pos, order, prefac, f)
-        update_F(F, f, cluster[pos])
+        a = cluster[pos]
+        F[a,0] = f[0]
+        F[a,1] = f[1]
+        F[a,2] = f[2]        
 
 class ForceConstantModel:
     '''This class provides functionality for instantiating force constant
