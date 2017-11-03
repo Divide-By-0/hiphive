@@ -2,6 +2,7 @@ import pickle
 import numpy as np
 from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
+from hiphive.core.force_constant_model import ForceConstantModel
 from hiphive.io.logging import hiphive_logger
 logger = hiphive_logger.getChild('fit_job')
 
@@ -180,7 +181,8 @@ class StructureContainer:
             logger.info(repr_structure(i, structure))
 
     def _compute_single_cluster_matrix(self, atoms):
-        return None
+        fcm = ForceConstantModel(atoms, self._cs)
+        return fcm.compute_fit_matrix(atoms.get_array('displacements'))
 
 
 class FitStructure:

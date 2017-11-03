@@ -175,8 +175,10 @@ class ForceConstantModel:
                     new_of.cluster_indices.append(new_cluster_index)
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
-        self.parameters = np.zeros(nParameters)
-
+        try:
+            self.parameters = np.zeros(self.cs.num_degrees_of_freedom)
+        except Exception:
+            pass
 
     def get_force_constants(self):
         '''Obtain the force constants in the form of a dictionary, which can be
@@ -188,7 +190,7 @@ class ForceConstantModel:
             the complete set of force constants; the key is a tuple of the atom
             indices comprising a cluster
         '''
-        
+
         fcs = {}
         for orbit in self.orbits:
             for of in orbit.orientation_families:
@@ -201,16 +203,16 @@ class ForceConstantModel:
         return ForceConstants(fcs)
 
     def set_parameters(self, parameters):
-        parameters = self.cs._map_parameters(parameters)
         self.parameters = parameters
+        mapped_parameters = self.cs._map_parameters(parameters)
         p = 0
         for orb in self.orbits:
             orb.force_constant *= 0
-            for et, a in zip(orb.eigentensors, parameters[p:]):
+            for et, a in zip(orb.eigentensors, mapped_parameters[p:]):
                 orb.force_constant += et * a
             for of in orb.orientation_families:
                 of.force_constant *= 0
-                for et, a in zip(of.eigentensors, parameters[p:]):
+                for et, a in zip(of.eigentensors, mapped_parameters[p:]):
                     of.force_constant += et * a
             p += len(orb.eigentensors)
 
@@ -247,4 +249,3 @@ class ForceConstantModel:
             self.set_parameters(parameters)
             M[:, i] = self.get_forces(displacements).flatten()
         return M
-

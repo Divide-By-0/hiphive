@@ -1,15 +1,18 @@
+'''
+Optimizer
+'''
 import numpy as np
 from hiphive.fitting.fit_methods import fit_least_squares, fit_lasso, \
     fit_bayesian_ridge, fit_ardr
-from hiphive.fitting.tools import compute_errors
+from hiphive.fitting.tools import compute_rmse
 from sklearn.model_selection import train_test_split
 
 
 fit_methods = {
     'least-squares': fit_least_squares,
     'lasso': fit_lasso,
-    'fit_bayesian_ridge': fit_bayesian_ridge,
-    'fit_ardr': fit_ardr
+    'bayesian-ridge': fit_bayesian_ridge,
+    'ardr': fit_ardr
 }
 
 
@@ -18,58 +21,96 @@ class Optimizer:
     FitJob class for Ax = y fit
     '''
 
-    def __init__(self, fit_data, method='least-squares', train_fraction=0.75,
-                 test_fraction=0.25):
+    def __init__(self, fit_data, fit_method='least-squares',
+                 train_fraction=1.0, test_fraction=None, seed=42, **kwargs):
 
-        if method not in fit_methods.keys():
+        if fit_method not in fit_methods.keys():
             raise ValueError('Fit method not available')
+        if test_fraction is None:
+            test_fraction = 1.0 - train_fraction
         if 1.0 - train_fraction - test_fraction < 0.0:
             raise ValueError('Invalid train and test fractions')
 
         self._A, self._y = fit_data
-        self._method = method
-        self._optimizer_function = fit_methods[self.method]
+        self._fit_method = fit_method
+        self._optimizer_function = fit_methods[self.fit_method]
 
         self._train_fraction = train_fraction
         self._test_fraction = test_fraction
 
+        self._seed = seed
+
         # These attributes will be assigned during fitting
         self._parameters = None
         self._errors = None
+        self._kwargs = kwargs
 
-    def train(self, seed=42):
+        # setup train and test rows
+        self._set_rows()
+
+    def train(self):
         ''' Training '''
 
-        # split dataset
-        train_rows, test_rows = train_test_split(
-            np.arange(self._A.shape[0]), train_size=self.train_fraction,
-            test_size=self.test_fraction, random_state=seed)
-        A_train, y_train = self._A[train_rows, :], self._y[train_rows]
-        A_test, y_test = self._A[test_rows, :], self._y[test_rows]
+        # select training data
+        A_train = self._A[self.train_rows, :]
+        y_train = self._y[self.train_rows]
 
-        # perform training and errors
-        self._parameters = self._optimizer_function(A_train, y_train)
-        MAE_train, RMSE_train = compute_errors(A_train, self.x, y_train)
-        MAE_test, RMSE_test = compute_errors(A_test, self.x, y_test)
+        # perform training
+        self._parameters = self._optimizer_function(A_train, y_train,
+                                                    **self._kwargs)
+        self._train_rmse = self.compute_rmse(A_train, y_train)
 
-        # store everything
-        self._seed = seed
+        # perform validation
+        if self.test_rows is not None:
+            A_test = self._A[self.test_rows, :]
+            y_test = self._y[self.test_rows]
+            self._test_rmse = self.compute_rmse(A_test, y_test)
+
+    def compute_rmse(self, A, y):
+        ''' Comptues error for new data  A, y '''
+        return compute_rmse(A, self.x, y)
+
+    def predict(self, A):
+        ''' Predict values for A '''
+        return np.dot(A, self.x)
+
+    def _set_rows(self):
+        ''' Sets train and test rows '''
+
+        if abs(1.0 - self.train_fraction) < 1e-8:
+            train_rows = np.arange(self._A.shape[0])
+            test_rows = None
+        else:
+            train_rows, test_rows = train_test_split(
+                np.arange(self._A.shape[0]), train_size=self.train_fraction,
+                test_size=self.test_fraction, random_state=self.seed)
+            if len(train_rows) == 0:
+                raise ValueError('No training rows was selected from fit_data')
+            if len(test_rows) == 0:
+                test_rows = None
+
         self._train_rows = train_rows
         self._test_rows = test_rows
-        self._errors = {'MAE-train': MAE_train, 'RMSE-train': RMSE_train,
-                        'MAE-test': MAE_test, 'RMSE-test': RMSE_test}
 
     @property
-    def method(self):
-        return self._method
+    def fit_method(self):
+        return self._fit_method
 
     @property
     def x(self):
         return self._parameters.copy()
 
     @property
-    def errors(self):
-        return self._errors
+    def train_rmse(self):
+        return self._train_rmse
+
+    @property
+    def test_rmse(self):
+        return self._test_rmse
+
+    @property
+    def seed(self):
+        return self._seed
 
     @property
     def train_rows(self):
@@ -89,8 +130,10 @@ class Optimizer:
 
     @property
     def train_size(self):
-        return len(self._train_rows)
+        return len(self.train_rows)
 
     @property
     def test_size(self):
-        return len(self._test_rows)
+        if self.test_rows is None:
+            return 0
+        return len(self.test_rows)

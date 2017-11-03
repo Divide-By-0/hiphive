@@ -1,3 +1,4 @@
 from .optimizer import Optimizer
+from .validation import CrossValidationEstimator
 
-__all__ = ['Optimizer']
+__all__ = ['Optimizer', 'CrossValidationEstimator']
