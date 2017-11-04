@@ -28,8 +28,6 @@ class BaseOptimizer:
             raise ValueError('Invalid fit data, shape did not match')
 
         self._A, self._y = fit_data
-        self._Nrows = self._A.shape[0]
-        self._Ncols = self._A.shape[1]
         self._fit_method = fit_method
         self._optimizer_function = fit_methods[self.fit_method]
         self._parameters = None

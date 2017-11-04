@@ -25,10 +25,10 @@ class StructureContainer:
         self._cs = cs
 
         # Add atomic structures
+        self._structure_list = []
         if atoms_list is not None:
             if not isinstance(atoms_list, list):
                 raise ValueError('atoms_list must be list or None.')
-            self._structure_list = []
             for atoms in atoms_list:
                 self.add_structure(atoms)
 
@@ -104,7 +104,7 @@ class StructureContainer:
         structure = FitStructure(atoms_copy, user_tag)
 
         if compute_fit_matrix:
-            M = self._compute_single_cluster_matrix(structure.atoms)
+            M = self._compute_fit_matrix(structure.atoms)
             structure.set_fit_matrix(M)
 
         self._structure_list.append(structure)
@@ -180,9 +180,9 @@ class StructureContainer:
         for i, structure in enumerate(self._structure_list):
             logger.info(repr_structure(i, structure))
 
-    def _compute_single_cluster_matrix(self, atoms):
+    def _compute_fit_matrix(self, atoms):
         fcm = ForceConstantModel(atoms, self._cs)
-        return fcm.compute_fit_matrix(atoms.get_array('displacements'))
+        return fcm.get_fit_matrix(atoms.get_array('displacements'))
 
 
 class FitStructure:

@@ -269,7 +269,7 @@ class ForceConstantModel:
         #assert np.allclose(ase_forces, F), np.max(F - ase_forces)
         return F
 
-    def compute_fit_matrix(self, displacements):
+    def get_fit_matrix(self, displacements):
 
         M = np.zeros((displacements.shape[0] * 3,
                       len(self.parameters)))
