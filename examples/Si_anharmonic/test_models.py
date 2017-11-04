@@ -1,23 +1,23 @@
 import numpy as np
 from ase.io import read
 import matplotlib.pyplot as plt
-#from lammps_tools.ase_calculators import get_single_calculator
+from lammps_tools.ase_calculators import get_single_calculator
 
 from hiphive import StructureContainer
 from hiphive.fitting import Optimizer
 from hiphive import ForceConstantPotential
 from hiphive.calculators import ASECalculator
-from hiphive.io.phonopy import read_phonopy_fc2_hdf5, read_phonopy_fc3_hdf5
+from hiphive.io.phonopy import read_phonopy_fc2, read_phonopy_fc3
 
 atoms_phono3py = read('phono3py_calculation/SPOSCAR')
-fc2_phono3py = read_phonopy_fc2_hdf5('phono3py_calculation/fc2.hdf5')
-fc3_phono3py = read_phonopy_fc3_hdf5('phono3py_calculation/fc3.hdf5')
+fc2_phono3py = read_phonopy_fc2('phono3py_calculation/fc2.hdf5')
+fc3_phono3py = read_phonopy_fc3('phono3py_calculation/fc3.hdf5')
 
 # Compare fcs
 # ------------
 
 # Model 2
-sc2 = StructureContainer.load_from_file('sc_model2.pickle')
+sc2 = StructureContainer.load_from_file('sc2.pickle')
 opt = Optimizer(sc2.get_fit_data())
 opt.train()
 
@@ -32,7 +32,7 @@ print('')
 
 
 # Model 3
-sc3 = StructureContainer.load_from_file('sc_model3.pickle')
+sc3 = StructureContainer.load_from_file('sc3.pickle')
 opt = Optimizer(sc3.get_fit_data())
 opt.train()
 
@@ -49,7 +49,7 @@ print('    FC3 relative error {}'.format(fc3_error))
 
 
 # Model 4
-sc4 = StructureContainer.load_from_file('sc_model4.pickle')
+sc4 = StructureContainer.load_from_file('sc4.pickle')
 opt = Optimizer(sc4.get_fit_data())
 opt.train()
 fcp = ForceConstantPotential(sc4._cs, opt.parameters)
@@ -61,8 +61,6 @@ fc3_error = np.linalg.norm(fc3_phono3py - fcs_model4.get_fc_array(order=3)) \
 print('Model 4:')
 print('    FC2 relative error {}'.format(fc2_error))
 print('    FC3 relative error {}'.format(fc3_error))
-
-asd
 
 # Energy vs displacements
 # ------------------------

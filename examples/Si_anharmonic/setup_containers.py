@@ -9,14 +9,14 @@ rattled_configs = read('rattled-configurations.xyz@:')
 # Second order model
 cs = ClusterSpace(rattled_configs[0], [4.0])
 sc = StructureContainer(cs, rattled_configs)
-sc.save_to_file('sc_model2.pickle')
+sc.save_to_file('sc2.pickle')
 
 # Third order model
 cs = ClusterSpace(rattled_configs[0], [4.0, 4.0])
 sc = StructureContainer(cs, rattled_configs)
-sc.save_to_file('sc_model3.pickle')
+sc.save_to_file('sc3.pickle')
 
 # Fourth order model
 cs = ClusterSpace(rattled_configs[0], [4.0, 4.0, 4.0])
 sc = StructureContainer(cs, rattled_configs)
-sc.save_to_file('sc_model4.pickle')
+sc.save_to_file('sc4.pickle')
