@@ -24,6 +24,9 @@ class StructureContainer:
     def __init__(self, cs, atoms_list=None):
         self._cs = cs
 
+        self._old_fcm = None
+        self._old_atoms = None
+
         # Add atomic structures
         self._structure_list = []
         if atoms_list is not None:
@@ -181,8 +184,14 @@ class StructureContainer:
             logger.info(repr_structure(i, structure))
 
     def _compute_fit_matrix(self, atoms):
-        fcm = ForceConstantModel(atoms, self._cs)
-        return fcm.get_fit_matrix(atoms.get_array('displacements'))
+        logger.info('Computing fit matrix')
+        if atoms != self._old_atoms:
+            logger.info('  Building new FCM object')
+            self._old_atoms = atoms.copy()
+            self._old_fcm = ForceConstantModel(atoms, self._cs)
+        else:
+            logger.info('  Reusing old FCM object')
+        return self._old_fcm.get_fit_matrix(atoms.get_array('displacements'))
 
 
 class FitStructure:
