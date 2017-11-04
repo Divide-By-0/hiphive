@@ -23,21 +23,32 @@ class Optimizer(BaseOptimizer):
         self._seed = seed
         self._kwargs = kwargs
 
+        # will be populate once running train
+        self._rmse_train = None
+        self._rmse_test = None
+        self.train_scatter_data = None
+        self.test_scatter_data = None
+
         # setup train and test rows
         self._set_rows()
 
     def train(self):
         ''' Training '''
+        print('{s:-^{n}}'.format(s='Training', n=45))
 
         # select training data
         A_train = self._A[self.train_rows, :]
         y_train = self._y[self.train_rows]
 
         # perform training
+        print('Fit Method {}, N_params {}'.format(self.fit_method, self.Ncols))
+        print('Train size {}, Test size {} '.format(self.train_size, self.test_size))
+
         self._parameters = self._optimizer_function(A_train, y_train,
                                                     **self._kwargs)
         self._rmse_train = self.compute_rmse(A_train, y_train)
         self.train_scatter_data = ScatterData(y_train, self.predict(A_train))
+        print('Train RMSE  {:5.5f}'.format(self.rmse_train))
 
         # perform validation
         if self.test_rows is not None:
@@ -45,6 +56,12 @@ class Optimizer(BaseOptimizer):
             y_test = self._y[self.test_rows]
             self._rmse_test = self.compute_rmse(A_test, y_test)
             self.test_scatter_data = ScatterData(y_test, self.predict(A_test))
+            print('Test  RMSE  {:5.5f}'.format(self.rmse_test))
+        else:
+            self._rmse_test = None
+            self.test_scatter_data = None
+            print('Test  RMSE  NaN')
+        print('{s:-^{n}}'.format(s='Done', n=45))
 
     def _set_rows(self):
         ''' Sets train and test rows '''
