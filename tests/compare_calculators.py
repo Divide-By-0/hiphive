@@ -2,11 +2,11 @@
 Tests that all calculators using the same parameters return the same forces
 '''
 
-from hiphive import ForceConstantPotential, ClusterSpace
+from hiphive import ClusterSpace
 from hiphive.core.force_constant_model import ForceConstantModel
 import numpy as np
 from ase.build import bulk
-from hiphive.calculators import FCMCalculator, ASECalculator
+from hiphive.calculators import ASECalculator
 
 
 # Setup prim, atoms and fcp, fcm
