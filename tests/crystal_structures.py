@@ -3,7 +3,9 @@ Tests building FCP FCM and HiPhive for a few different crystal structures.
 '''
 import numpy as np
 from ase.build import bulk
-from hiphive import ForceConstantPotential, ForceConstantModel, HiPhive
+from hiphive import ClusterSpace
+from hiphive import StructureContainer
+from hiphive import ForceConstantPotential
 
 
 def generate_supercell(prim, repeat=(4, 4, 5)):
@@ -16,7 +18,7 @@ def generate_supercell(prim, repeat=(4, 4, 5)):
     supercell.new_array('forces', forces)
 
     # rotate supercell
-    supercell.rotate(180 * np.random.random(), v=(1, 2, 3), rotate_cell=True)
+    supercell.rotate(63.142, v=(1, 2, 3), rotate_cell=True)
     return supercell
 
 
@@ -43,20 +45,28 @@ for crystal in binary_structures:
 
 # test all structures
 for crystal, (prim, supercell) in crystal_structures.items():
-    try:
-        fcp = ForceConstantPotential(prim, cutoffs)
-    except Exception as e:
-        assert False, 'Failed to build FCP for %s : %s' % (crystal, e)
-        break
+    print('\nStructure: {}'.format(crystal))
 
     try:
-        fcm = ForceConstantModel(supercell, fcp)
+        cs = ClusterSpace(prim, cutoffs)
     except Exception as e:
-        assert False, 'Failed to build FCM for %s : %s' % (crystal, e)
-        break
+        msg = 'Failed to build ClusterSpace for {}'.format(crystal)
+        msg += '\n{}'.format(e)
+        assert False, msg
 
     try:
-        hp = HiPhive(fcp, [supercell])
+        sc = StructureContainer(cs)
+        sc.add_structure(supercell)
     except Exception as e:
-        assert False, 'Failed to build HiPhive for %s : %s' % (crystal, e)
-        break
+        msg = 'Failed to build StructureContainer for {}'.format(crystal)
+        msg += '\n{}'.format(e)
+        assert False, msg
+
+    parameters = np.random.random(cs.num_degrees_of_freedom)
+    try:
+        fcp = ForceConstantPotential(cs, parameters)
+    except Exception as e:
+        msg = 'Failed to build ForceConstantPotential for {}'.format(crystal)
+        msg += '\n{}'.format(e)
+        assert False, msg
+
