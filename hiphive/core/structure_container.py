@@ -15,14 +15,18 @@ class StructureContainer:
     -----------
     cs : :class:`hiphive.ClusterSpace` object
         ClusterSpace object which is the basis for the container
+    structure_list : list
+        List of all FitStructures in StructureContainer
+    old_fcm : :class:`hiphive.ForceConstantModel`
+        old fcm object used for last fit_matrix calculation
+    old_atoms: ASE-atoms-object
+        old atoms object used in last fit_matrix calculation, is used to
+        decided if old_fcm can be used for a new structure or not.
 
-    Todo
-    ----
-    Everything
     '''
 
     def __init__(self, cs, atoms_list=None):
-        self._cs = cs
+        self._cs = cs.copy()
 
         self._old_fcm = None
         self._old_atoms = None
@@ -40,6 +44,21 @@ class StructureContainer:
 
     def __getitem__(self, ind):
             return self._structure_list[ind]
+
+    def get_structure_indices(self, user_tag):
+        ''' Get structure indices via user_tag
+
+        Parameters
+        ----------
+        user_tag : str
+            user_tag used for selecting structures
+
+        Returns
+        -------
+        list
+            List of structures with corresponding user_tag
+        '''
+        return [i for i, s in enumerate(self) if s.user_tag == user_tag]
 
     @staticmethod
     def load_from_file(f):
@@ -62,6 +81,10 @@ class StructureContainer:
                 return pickle.load(f)
             except:
                 raise Exception('Failed loading from file.')
+
+    def get_cluster_space(self):
+        ''' Returns a copy of the ClusterSpace object. '''
+        return self._cs.copy()
 
     def save_to_file(self, f):
         '''Save a HiPhive instance to a pickle file, e.g., for restarting a job
