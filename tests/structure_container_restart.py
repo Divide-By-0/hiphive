@@ -1,11 +1,12 @@
 '''Test for the restart feature'''
 
-from hiphive import HiPhive, ForceConstantPotential
+from hiphive import ClusterSpace, StructureContainer
+from hiphive.fitting import Optimizer
 from ase.build import bulk
 from ase.calculators.emt import EMT
 import numpy as np
 
-temporary_file = 'mytmp.hp'
+temporary_file = 'mytmp.pickle'
 tolerance = 1e-6
 
 # dummy reference data
@@ -21,46 +22,41 @@ atoms.positions = ideal_positions
 
 # fit job
 prim = bulk('Al')
-fcp = ForceConstantPotential(prim, [6.0])
-hp = HiPhive(fcp)
-hp.add_structure(atoms)
-hp.train()
-params_orig = hp.get_parameters().copy()
-M_orig, f_orig = hp.get_fit_data()
+cs = ClusterSpace(prim, [6.0])
+sc = StructureContainer(cs)
+sc.add_structure(atoms)
+M_orig, f_orig = sc.get_fit_data()
 
 # write to file via filename
 try:
-    hp.save_to_file(temporary_file)
+    sc.save_to_file(temporary_file)
 except:
     assert False, 'Failed to write to file via filename'
 
 # write to file via file object
 try:
     f = open(temporary_file, 'wb')
-    hp.save_to_file(f)
+    sc.save_to_file(f)
 except:
     assert False, 'Failed to write to file via file object'
 
 # clean up
-del hp
+del sc
 
 # try to restart via filename
 try:
-    hp = HiPhive.load_from_file(temporary_file)
+    sc = StructureContainer.load_from_file(temporary_file)
 except:
     assert False, 'Failed to load from file via filename'
 
 # try to restart via file object
 try:
     f = open(temporary_file, 'rb')
-    hp = HiPhive.load_from_file(f)
+    hp = StructureContainer.load_from_file(f)
 except:
     assert False, 'Failed to load from file via file object'
 
 # compare data
-params_rst = hp.get_parameters().copy()
-assert np.all(np.abs(params_rst -
-                     params_orig) < tolerance), 'Parameters not equal'
 M_rst, f_rst = hp.get_fit_data()
 assert np.all(np.abs(M_rst -
                      M_orig) < tolerance), 'Fit matrices not equal'
