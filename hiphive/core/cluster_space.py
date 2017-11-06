@@ -1,7 +1,8 @@
+import itertools
 import numpy as np
 import itertools as it
 import spglib as spg
-import itertools
+from copy import deepcopy
 from collections import Counter, defaultdict
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
@@ -483,3 +484,6 @@ class ClusterSpace:
                 parameters_tmp.extend(np.dot(params, cv))
             parameters = parameters_tmp
         return parameters.copy()
+
+    def copy(self):
+        return deepcopy(self)
