@@ -44,6 +44,7 @@ def check_HalfL(cell, cutoff):
     else:
         return False
 
+
 def rotation_to_cart_coord(R, cell):
     return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))
 
