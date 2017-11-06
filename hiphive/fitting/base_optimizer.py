@@ -2,18 +2,18 @@
 BaseOptimizer serves as base for all optimizers in HiPhive
 '''
 import numpy as np
-
+from collections import OrderedDict
 from hiphive.fitting.tools import compute_rmse
 from hiphive.fitting.fit_methods import fit_least_squares, fit_lasso, \
     fit_bayesian_ridge, fit_ardr
 
 
-fit_methods = {
-    'least-squares': fit_least_squares,
-    'lasso': fit_lasso,
-    'bayesian-ridge': fit_bayesian_ridge,
-    'ardr': fit_ardr
-}
+fit_methods = OrderedDict([
+    ('least-squares', fit_least_squares),
+    ('lasso', fit_lasso),
+    ('bayesian-ridge', fit_bayesian_ridge),
+    ('ardr', fit_ardr),
+    ])
 
 
 class BaseOptimizer:
