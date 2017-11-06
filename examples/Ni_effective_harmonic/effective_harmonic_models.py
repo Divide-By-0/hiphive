@@ -7,7 +7,8 @@ from ase.io import read
 from phonopy import Phonopy
 from phonopy.structure.atoms import PhonopyAtoms
 
-from hiphive import ForceConstantPotential, HiPhive
+from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
+from hiphive.fitting import Optimizer
 
 
 def get_band(q_start, q_stop, N):
@@ -43,13 +44,15 @@ for T in [T1, T2]:
     atoms_md = read('md_runs/MD_config_T{:}.xyz'.format(T))
 
     # Setup FCP and HiPhive
-    fcp = ForceConstantPotential(prim, cutoffs)
-    hp = HiPhive(fcp)
-    hp.add_structure(atoms_md)
-    hp.train()
+    cs = ClusterSpace(prim, cutoffs)
+    sc = StructureContainer(cs)
+    sc.add_structure(atoms_md)
+    opt = Optimizer(sc.get_fit_data())
+    opt.train()
 
     # Get FCs
-    fcs = hp.get_force_constants(atoms_dim)
+    fcp = ForceConstantPotential(cs, opt.parameters)
+    fcs = fcp.get_force_constants(atoms_dim)
 
     # Run phonopy
     atoms_phonopy = PhonopyAtoms(symbols=prim.get_chemical_symbols(),
