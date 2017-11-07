@@ -3,6 +3,7 @@ Tests force and energy calculation of simple system
 '''
 import numpy as np
 from ase import Atoms
+from hiphive import ForceConstants
 from hiphive.calculators import ASECalculator
 
 tol = 1e-8
@@ -18,6 +19,7 @@ fc2_00 = np.random.uniform(0.0, 5.0, (3, 3))
 fc2_01 = np.random.uniform(0.0, 5.0, (3, 3))
 fc2_11 = np.random.uniform(0.0, 5.0, (3, 3))
 fc_dict = {(0, 0): fc2_00, (0, 1): fc2_01, (1, 1): fc2_11}
+fcs = ForceConstants(fc_dict)
 
 # manual calc
 f0 = - (np.dot(fc2_00, disps[0]) + np.dot(fc2_01, disps[1]))
@@ -27,7 +29,7 @@ forces_ref = np.vstack((f0, f1))
 E_ref = - 0.5 * (np.dot(f0, disps[0]) + np.dot(f1, disps[1]))
 
 # ASECalculator
-calc = ASECalculator(atoms, fc_dict)
+calc = ASECalculator(atoms, fcs)
 atoms.positions += disps
 atoms.set_calculator(calc)
 forces_ase = atoms.get_forces()
