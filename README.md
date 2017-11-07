@@ -20,8 +20,10 @@ sc = StructureContainer(cs, list_of_training_structure)
 opt = Optimizer(sc.get_fit_data())
 opt.train()
 ```
-after wich it can be analyzed in various ways to generate e.g., phonon
-dispersions, compute phonon lifetimes, or to run molecular dynamics simulations.
+after wich it can be analyzed in various ways, e.g., to generate phonon
+dispersions, to compute phonon lifetimes, or to run molecular dynamics
+simulations.
+
 
 Installation
 ------------
