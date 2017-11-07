@@ -84,13 +84,13 @@ class Optimizer(BaseOptimizer):
                 train_fraction, test_fraction)
         else:  # get rows from specified rows
             train_rows, test_rows = self._get_rows_via_rows(
-                train_fraction, test_fraction)
+                train_rows, test_rows)
 
         if len(train_rows) == 0:
             raise ValueError('No training rows was selected from fit_data')
 
-        self._train_rows = np.array(train_rows)
-        self._test_rows = np.array(test_rows)
+        self._train_rows = train_rows
+        self._test_rows = test_rows
 
     def _get_rows_via_fractions(self, train_fraction, test_fraction):
         ''' Gets row via fractions
@@ -126,7 +126,7 @@ class Optimizer(BaseOptimizer):
             test_rows = [i for i in range(self.Nrows) if i not in train_rows]
         elif train_rows is None:
             train_rows = [i for i in range(self.Nrows) if i not in test_rows]
-        return train_rows, test_rows
+        return np.array(train_rows), np.array(test_rows)
 
     def get_info(self):
         return BaseOptimizer.get_info(self)
@@ -153,11 +153,11 @@ class Optimizer(BaseOptimizer):
 
     @property
     def train_fraction(self):
-        return self._train_rows/self.Nrows
+        return len(self._train_rows)/self.Nrows
 
     @property
     def test_fraction(self):
-        return self._test_rows/self.Nrows
+        return len(self._test_rows)/self.Nrows
 
     @property
     def train_size(self):
