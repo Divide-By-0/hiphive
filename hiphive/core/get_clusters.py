@@ -7,25 +7,7 @@ from timeit import default_timer as timer
 logger = hiphive_logger.getChild('get_clusters')
 from math import factorial as fac
 from timeit import default_timer as timer
-
-class Progress:
-    def __init__(self, tot, points=10):
-        self._tot = tot
-        self._points = points
-        self._progress = 0
-        self._nPoints = 0
-        self._start = timer()
-    def tick(self):
-        self._progress += 1
-        diff = int((self._progress / self._tot) / (1 / self._points)) - self._nPoints 
-        if diff > 0:
-            self._print_points(diff)
-            self._nPoints += diff
-            if self._nPoints == self._points:
-                print(' {:.3f}s'.format(timer() - self._start), flush=True)
-    def _print_points(self, diff):
-        for i in range(diff):
-            print('.', end='', flush=True)
+from hiphive.core.utilities import Progress
 
 
 def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
@@ -86,33 +68,28 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
         # If multiplicity is True draw with replacement
         if multiplicity:
             iter_func = it.combinations_with_replacement
-            #tot1 = fac(nAtoms+order-1) / fac(order) / fac(nAtoms-1)
-            #tot2 = fac(nAtoms-nPrim+order-1) / fac(order) / fac(nAtoms-nPrim-1)
-            #tot = tot1 - tot2
         else:
             iter_func = it.combinations
-            #tot1 = fac(nAtoms) / fac(order) / fac(nAtoms-order)
-            #tot2 = fac(nAtoms-nPrim) / fac(order) / fac(nAtoms-nPrim-order)
-            #tot = tot1 - tot2
-        #bar = Progress(tot)
+        # Approx the total number of tests
+        tot = nPrim * sum((1 for i in iter_func(range(nAtoms), order - 1)))
+        bar = Progress(tot)
         # Generate tuples which are proposals for a cluster. They will be
         # generated lexicographic order which will ensure uniqueness
         for tup in iter_func(range(nAtoms), order):
-            #bar.tick()
+            bar.tick()
             # If the first atom is not one of the atoms in the center no tup
             # after this will contain any either. This is because the firs
             # nPrim atoms in the atoms obj belong to the center cell
             if tup[0] >= nPrim:
                 break # continue to the next order
-            # This is the normal use case
-            cutoff_order = len(tup)
             # See the corresponding kw
             if use_geometrical_order:
                 cutoff_order = len(set(tup))
-            #if not neighbor_matrices[cutoff_order][tup[0], tup[1]]:
-            #    continue
-            # Check the tup agains the corresponding neighbor matrix and deduce
-            # if the tup is a valid cluster
+            else:
+                cutoff_order = len(tup)
+            # Check the tup against the corresponding neighbor matrix and
+            # deduce if the tup is a valid cluster
             if np.all(neighbor_matrices[cutoff_order][tup, :][:, tup]):
                 cluster_list.append(tup)
+        bar.close()
     return cluster_list
