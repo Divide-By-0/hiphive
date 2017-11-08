@@ -42,26 +42,20 @@ class CrossValidationEstimator(BaseOptimizer):
         ''' Run validation '''
 
         validation_scatter_data = ScatterData([], [])
-        self._rmse_train_split = []
-        self._rmse_validation = []
+        rmse_train_split = []
+        rmse_validation = []
         for train_rows, test_rows in self._splitter.split(self._A):
-
-            # split data
-            A_train = self._A[train_rows, :]
-            y_train = self._y[train_rows]
-            A_test = self._A[test_rows, :]
-            y_test = self._y[test_rows]
-
-            # train with train set
-            opt = Optimizer((A_train, y_train), self.fit_method, train_fraction=1.0)
+            opt = Optimizer((self._A, self._y), self.fit_method,
+                            train_rows=train_rows, test_rows=test_rows)
             opt.train()
 
-            self._rmse_train_split.append(opt.compute_rmse(A_train, y_train))
-            self._rmse_validation.append(opt.compute_rmse(A_test, y_test))
+            rmse_train_split.append(opt.rmse_train)
+            rmse_validation.append(opt.rmse_test)
+            validation_scatter_data.target.extend(opt.test_scatter_data.target)
+            validation_scatter_data.predicted.extend(opt.test_scatter_data.predicted)
 
-            validation_scatter_data.target.extend(y_test)
-            validation_scatter_data.predicted.extend(opt.predict(A_test))
-
+        self._rmse_train_split = np.array(rmse_train_split)
+        self._rmse_validation = np.array(rmse_validation)
         self.validation_scatter_data = validation_scatter_data
 
     def _train(self):

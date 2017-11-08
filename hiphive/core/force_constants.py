@@ -5,7 +5,7 @@ from itertools import permutations, product
 class ForceConstants:
     ''' Container class for force constants '''
 
-    def __init__(self, fc_dict, atoms=None):
+    def __init__(self, fc_dict):
 
         self._fc_dict = fc_dict
         self._orders = np.unique([len(c) for c in fc_dict.keys()]).tolist()

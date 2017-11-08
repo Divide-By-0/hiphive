@@ -51,6 +51,7 @@ def rotate_tensor(T, R):
         einsum_input.append([i, order + i])
     return np.einsum(*einsum_input)
 
+
 def check_HalfL(cell, cutoff):
     '''Checks if the cell is compatible with the metric
 
@@ -79,8 +80,10 @@ def check_HalfL(cell, cutoff):
     else:
         return False
 
+
 def rotation_to_cart_coord(R, cell):
     return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))
+
 
 def get_wrapped_displacements(positions, ideal_positions, cell):
     '''Compute the smallest possible displacements from positions and

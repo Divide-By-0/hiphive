@@ -14,23 +14,30 @@ class Optimizer(BaseOptimizer):
     '''
 
     def __init__(self, fit_data, fit_method='least-squares',
-                 train_fraction=0.75, test_fraction=None, seed=42, **kwargs):
+                 train_fraction=0.75, test_fraction=None, train_rows=None,
+                 test_rows=None, seed=42, **kwargs):
+        ''' Initialize Optimizer
+
+        Either specify train_fraction/test_fraction or train_rows/test_rows,
+        these can not be used together.
+
+        Note that Optimizer.train_fraction will be slightly different than
+        the specified value.
+        '''
 
         BaseOptimizer.__init__(self, fit_data, fit_method)
 
-        self._train_fraction = train_fraction
-        self._test_fraction = test_fraction
         self._seed = seed
         self._kwargs = kwargs
+
+        # setup train and test rows
+        self._setup_rows(train_fraction, test_fraction, train_rows, test_rows)
 
         # will be populate once running train
         self._rmse_train = None
         self._rmse_test = None
         self.train_scatter_data = None
         self.test_scatter_data = None
-
-        # setup train and test rows
-        self._set_rows()
 
     def train(self):
         ''' Training '''
@@ -63,23 +70,63 @@ class Optimizer(BaseOptimizer):
             print('Test  RMSE  NaN')
         print('{s:-^{n}}'.format(s='Done', n=45))
 
-    def _set_rows(self):
-        ''' Sets train and test rows '''
+    def _setup_rows(self, train_fraction, test_fraction, train_rows, test_rows):
+        ''' Setup train and test rows depending on which arguments are
+        specified and which are None.
 
-        if abs(1.0 - self.train_fraction) < 1e-8:
+        if train_rows and test_rows are none then fractions are used.
+            if train_fraction
+
+        '''
+
+        if train_rows is None and test_rows is None:  # get rows from fraction
+            train_rows, test_rows = self._get_rows_via_fractions(
+                train_fraction, test_fraction)
+        else:  # get rows from specified rows
+            train_rows, test_rows = self._get_rows_via_rows(
+                train_rows, test_rows)
+
+        if len(train_rows) == 0:
+            raise ValueError('No training rows was selected from fit_data')
+
+        self._train_rows = train_rows
+        self._test_rows = test_rows
+
+    def _get_rows_via_fractions(self, train_fraction, test_fraction):
+        ''' Gets row via fractions
+
+        If one frac is None it is assigned to 1.0-other_frac
+        '''
+
+        if test_fraction is None and train_fraction is None:
+            raise ValueError('Both train fraction and test fraction are None')
+        elif test_fraction is None:
+            test_fraction = 1.0 - train_fraction
+        elif train_fraction is None:
+            train_fraction = 1.0 - test_fraction
+        else:  # Both fractions are specified
+            assert train_fraction + test_fraction <= 1.0
+
+        if abs(1.0 - train_fraction) < 1e-8:
             train_rows = np.arange(self._A.shape[0])
             test_rows = None
         else:
             train_rows, test_rows = train_test_split(
-                np.arange(self._A.shape[0]), train_size=self.train_fraction,
-                test_size=self.test_fraction, random_state=self.seed)
-            if len(train_rows) == 0:
-                raise ValueError('No training rows was selected from fit_data')
+                np.arange(self._A.shape[0]), train_size=train_fraction,
+                test_size=test_fraction, random_state=self.seed)
             if len(test_rows) == 0:
                 test_rows = None
+        return train_rows, test_rows
 
-        self._train_rows = train_rows
-        self._test_rows = test_rows
+    def _get_rows_via_rows(self, train_rows, test_rows):
+        ''' Gets row via specified rows '''
+        if train_rows is None and test_rows is None:
+            raise ValueError('Both train_rows and test_rows are None')
+        elif test_rows is None:
+            test_rows = [i for i in range(self.Nrows) if i not in train_rows]
+        elif train_rows is None:
+            train_rows = [i for i in range(self.Nrows) if i not in test_rows]
+        return np.array(train_rows), np.array(test_rows)
 
     def get_info(self):
         return BaseOptimizer.get_info(self)
@@ -106,11 +153,11 @@ class Optimizer(BaseOptimizer):
 
     @property
     def train_fraction(self):
-        return self._train_fraction
+        return len(self._train_rows)/self.Nrows
 
     @property
     def test_fraction(self):
-        return self._test_fraction
+        return len(self._test_rows)/self.Nrows
 
     @property
     def train_size(self):
