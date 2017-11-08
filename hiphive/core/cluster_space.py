@@ -451,10 +451,12 @@ class ClusterSpace:
                     for et, col in zip(ets, params[order][orbit_index]):
                         M_aco[:, col] += et.flatten()
                         if rotational:
+                            print('HERPDERP')
                             M_rot[:, col] += np.einsum(lc, [0, 1, order+1],
                                 pos[i], [1], et,
                                 list(range(2, order + 2))).flatten()
                 if rotational:
+                    print('HERPDERP')
                     M[order] = np.vstack((M[order], M_aco, M_rot)).round(12)
                 #mean = np.mean(M_aco)
                 #logs, counts = np.unique(np.floor(np.log10(np.abs(M_aco.flatten()))),
@@ -478,11 +480,14 @@ class ClusterSpace:
                 #    if tmp < smallest_nonzero:
                 #        smallest_nonzero = tmp
                 M[order] = np.vstack((M[order], M_aco))
-                M[order] = lu(M[order], permute_l=True)[1]
+            M[order] = lu(M[order], permute_l=True)[1]
+            M[order] = M[order].round(12)
             #logger.debug('Sizes in raw M {:}'
             #             .format(sorted(dict(sizes))))
         for m in M.values():
-            m[np.abs(m) < 1e-10] = 0
+            m[:] = m.round(12)
+            #m[np.abs(m) < 1e-10] = 0
+            #m[np.bitwise_and(np.abs(m) > 1-1e-10, np.abs(m) < 1+1e-10)] = 1
         return M
 
 
@@ -539,7 +544,7 @@ class ClusterSpace:
                     #             .format(nSmall, nMedium, i))
                     #eig_vec[np.abs(eig_vec) < tol] = 0
                     cvs[order].append(eig_vec)
-            cvs[order] = np.array(cvs[order])
+            cvs[order] = np.array(cvs[order]).round(14)
             for i, j in itertools.combinations(range(len(cvs[order])), 2):
                 norm = np.linalg.norm(cvs[order][i] - cvs[order][j])
                 txt = 'Diff norm of cv {} and cv {} of order {} is {}'\

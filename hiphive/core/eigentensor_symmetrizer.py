@@ -127,6 +127,10 @@ def symmetrize_tensor(rotations, permutations, prototype, tol=1e-12):
 #                eigen_tensor[a] = eig_vec[i].copy()
             eigen_tensors.append(eigen_tensor)
     #print(len(eigen_tensors))
+    for et in eigen_tensors:
+        #et[np.abs(et) < 1e-10] = 0
+        #et[np.bitwise_and(np.abs(et) > 1-1e-10, np.abs(et) < 1+1e-10)] = 1
+        et = et.round(14)
     for i,j in itertools.combinations(range(len(eigen_tensors)), 2):
         assert not np.allclose(eigen_tensors[i], eigen_tensors[j])
         assert tol > np.dot(eigen_tensors[i].flatten(),
