@@ -302,10 +302,10 @@ class ClusterSpace:
         # I.e. categorize the clusters
         self.orbits = get_orbits(self._cluster_list,
                                  self._atom_list,
-                                 self.rotation_matrices,
-                                 self.translation_vectors,
+                                 self._rotation_matrices,
+                                 self._translation_vectors,
                                  self._permutations,
-                                 self.prim)
+                                 self._prim)
 
         
         logger.info('Finding eigentensors...')
@@ -425,8 +425,8 @@ class ClusterSpace:
             old_cluster = []
             logger.info('Order {}: '.format(order))
             bar = Progress(len(self._cluster_list))
-            smallest_nonzero = np.inf
-            sizes = defaultdict(lambda : 0)
+            #smallest_nonzero = np.inf
+            #sizes = defaultdict(lambda : 0)
             for cluster_index, cluster in enumerate(self._cluster_list):
                 bar.tick()
                 if len(cluster) != order:
@@ -455,11 +455,11 @@ class ClusterSpace:
                                 list(range(2, order + 2))).flatten()
                 if rotational:
                     M[order] = np.vstack((M[order], M_aco, M_rot)).round(12)
-                mean = np.mean(M_aco)
-                logs, counts = np.unique(np.floor(np.log10(np.abs(M_aco.flatten()))),
-                                         return_counts=True)
-                for l, c in zip(logs, counts):
-                    sizes[l] += c
+                #mean = np.mean(M_aco)
+                #logs, counts = np.unique(np.floor(np.log10(np.abs(M_aco.flatten()))),
+                #                         return_counts=True)
+                #for l, c in zip(logs, counts):
+                #    sizes[l] += c
                 
 
                 #if mean > tol:
@@ -471,17 +471,17 @@ class ClusterSpace:
 #                        M_aco[i,:] /= norm
 #                    else:
 #                        M_aco[i,:] = 0
-                bool_mat = M_aco > 0
-                if np.any(bool_mat):
-                    tmp = np.min(M_aco[bool_mat])
-                    if tmp < smallest_nonzero:
-                        smallest_nonzero = tmp
+                #bool_mat = M_aco > 0
+                #if np.any(bool_mat):
+                #    tmp = np.min(M_aco[bool_mat])
+                #    if tmp < smallest_nonzero:
+                #        smallest_nonzero = tmp
                 M[order] = np.vstack((M[order], M_aco))
                 M[order] = lu(M[order], permute_l=True)[1]
-            logger.debug('Sizes in raw M {:}'
-                         .format(sorted(dict(sizes))))
-        for m in M.values(): m[np.abs(m) < 1e-10] = 0
-        self.sum_rule_constraint_matrices = M
+            #logger.debug('Sizes in raw M {:}'
+            #             .format(sorted(dict(sizes))))
+        for m in M.values():
+            m[np.abs(m) < 1e-10] = 0
         return M
 
 
@@ -494,19 +494,19 @@ class ClusterSpace:
             logger.info('Finding constraint vectors for order {}'
                         .format(order))
             cvs[order] = []
-            nZero = np.count_nonzero(M == 0)
-            nSmall = np.count_nonzero(np.abs(M) < tol)
-            nMedium = np.count_nonzero(np.abs(M) < 10*tol)
-            logger.debug(
-                'Constraint matrix order {}: zero={}, small={}, medium={}'
-                .format(order, nZero, nSmall, nMedium))
-            if nMedium > nSmall:
-                logger.warning(
-                    'Found at least {} small numbers in constraint matrix for\
-                    order {}'
-                    .format(nMedium - nSmall, order))
+            #nZero = np.count_nonzero(M == 0)
+            #nSmall = np.count_nonzero(np.abs(M) < tol)
+            #nMedium = np.count_nonzero(np.abs(M) < 10*tol)
+            #logger.debug(
+            #    'Constraint matrix order {}: zero={}, small={}, medium={}'
+            #    .format(order, nZero, nSmall, nMedium))
+            #if nMedium > nSmall:
+            #    logger.warning(
+            #        'Found at least {} small numbers in constraint matrix for\
+            #        order {}'
+            #        .format(nMedium - nSmall, order))
             #M[np.abs(M) < tol] = 0
-            print(np.unique(np.floor(np.log10(np.abs(M))),return_counts=True))
+            #print(np.unique(np.floor(np.log10(np.abs(M))),return_counts=True))
             import sympy
             dim = M.shape[1]
             M = sympy.SparseMatrix(M)
@@ -521,21 +521,21 @@ class ClusterSpace:
             eig_vals = np.zeros(len(eig_vecs))
             eigen_tensors = []
             #_, eig_vals, eig_vecs = np.linalg.svd(M)
-            nSmall = np.count_nonzero(np.abs(eig_vals) < tol)
-            nMedium = np.count_nonzero(np.abs(eig_vals) < 10*tol)
-            logger.debug('Eigen values order {}: small={}, medium={}'
-                         .format(order, nSmall, nMedium))
-            if nMedium > nSmall:
-                logger.warning(
-                    'Found at least {} small eigenvalues for\
-                    order {}'
-                    .format(nMedium - nSmall, order))
+            #nSmall = np.count_nonzero(np.abs(eig_vals) < tol)
+            #nMedium = np.count_nonzero(np.abs(eig_vals) < 10*tol)
+            #logger.debug('Eigen values order {}: small={}, medium={}'
+            #             .format(order, nSmall, nMedium))
+            #if nMedium > nSmall:
+            #    logger.warning(
+            #        'Found at least {} small eigenvalues for\
+            #        order {}'
+            #        .format(nMedium - nSmall, order))
             for i, (eig_val, eig_vec) in enumerate(zip(eig_vals, eig_vecs)):
                 if abs(eig_val) < tol:
-                    nSmall = np.count_nonzero(eig_vec[np.abs(eig_vec) < tol])
-                    nMedium = np.count_nonzero(eig_vec[np.abs(eig_vec) < 10*tol])
-                    logger.debug('Found {} small and {} medium in ev {}'
-                                 .format(nSmall, nMedium, i))
+                    #nSmall = np.count_nonzero(eig_vec[np.abs(eig_vec) < tol])
+                    #nMedium = np.count_nonzero(eig_vec[np.abs(eig_vec) < 10*tol])
+                    #logger.debug('Found {} small and {} medium in ev {}'
+                    #             .format(nSmall, nMedium, i))
                     #eig_vec[np.abs(eig_vec) < tol] = 0
                     cvs[order].append(eig_vec)
             cvs[order] = np.array(cvs[order])
