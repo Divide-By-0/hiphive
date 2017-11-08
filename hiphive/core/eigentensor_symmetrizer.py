@@ -91,19 +91,32 @@ def symmetrize_tensor(rotations, permutations, prototype, tol=1e-12):
         M2 = np.einsum(*tensor)
         M2 = M2.reshape((dim, dim))
         M2 -= I3
-        for i in range(dim):
-            norm = np.linalg.norm(M2[i,:])
-            if norm > tol:
-                M2[i,:] /= norm
-            else:
-                M2[i,:] = 0
+        #for i in range(dim):
+        #    norm = np.linalg.norm(M2[i,:])
+        #    if norm > tol:
+        #        M2[i,:] /= norm
+        #    else:
+        #        M2[i,:] = 0
         M = np.vstack((M, M2))
-        _, M = lu(M, permute_l=True)
+        M = lu(M)[2]
+        M[np.abs(M) < tol] = 0
+    print(np.unique(np.log10(np.abs(M)),return_counts=True))
+    import sympy
+    M = sympy.SparseMatrix(M)
+    nullspace = M.nullspace()
+    eig_vecs = []
+    for col in nullspace:
+        tmp = np.zeros(dim)
+        for i, num in enumerate(col):
+            tmp[i] = np.float64(num)
+        eig_vecs.append(tmp)
+    eig_vals = np.zeros(len(eig_vecs))
     eigen_tensors = []
-    _, eig_vals, eig_vecs = np.linalg.svd(M)
+
+#    _, eig_vals, eig_vecs = np.linalg.svd(M)
 #    eig_vals = sol[0]
 #    eig_vecs = sol[1].T
-    M[np.abs(M) < tol] = 0
+#    M[np.abs(M) < tol] = 0
     for (eig_val, eig_vec) in zip(eig_vals, eig_vecs):
         if abs(eig_val) < tol:
             eig_vec[np.abs(eig_vec) < tol] = 0
@@ -113,6 +126,7 @@ def symmetrize_tensor(rotations, permutations, prototype, tol=1e-12):
 #                i = flatten(a)
 #                eigen_tensor[a] = eig_vec[i].copy()
             eigen_tensors.append(eigen_tensor)
+    print(len(eigen_tensors))
     for i,j in itertools.combinations(range(len(eigen_tensors)), 2):
         assert not np.allclose(eigen_tensors[i], eigen_tensors[j])
         assert tol > np.dot(eigen_tensors[i].flatten(),

@@ -184,6 +184,7 @@ class ForceConstantModel:
         try:
             self.parameters = np.zeros(self.cs.num_degrees_of_freedom)
         except Exception:
+            print('derp')
             pass
 
     def get_force_constants(self):

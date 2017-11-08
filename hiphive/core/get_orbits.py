@@ -50,7 +50,6 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
     ghosts = AtomList()
 
     logger.info('  Creating permutation map...')
-    start = timer()
     permutation_map = np.zeros((len(atom_list), len(rotation_matrices)),
                                dtype=int)
     spos_list = [atom_to_spos(atom, prim.basis) for atom in atom_list]
@@ -67,10 +66,8 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
                     ghosts.append(new_atom)
                 permutation_map[atom_index, sym_index] = \
                     len(atom_list) + ghosts.index(new_atom)
-    logger.info('  TIME: {:.3f}'.format(timer() - start))
 
     logger.info('  Categorizing clusters...')
-    start = timer()
     cluster_is_found = [False] * len(cluster_list)
     for cluster_index, cluster in enumerate(cluster_list):
         if cluster_is_found[cluster_index]:
@@ -128,5 +125,4 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
             print(sum(cluster_is_found), '/', len(cluster_is_found), end='\r',
                   flush=True)
         orbits.append(new_orbit)
-    logger.info('  TIME: {:.3f}'.format(timer() - start))
     return orbits

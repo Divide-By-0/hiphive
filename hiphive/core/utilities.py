@@ -3,6 +3,42 @@ from ase.geometry import find_mic
 from string import ascii_lowercase, ascii_uppercase
 from ase.neighborlist import NeighborList
 import ase
+from timeit import default_timer as timer
+
+
+class Cutoffs(dict):
+    def __init__(self, cutoffs):
+        for i in range(len(cutoffs) - 1):
+            assert cutoffs[i] >= cutoffs[i + 1]
+        _cutoffs = {order + 2: cutoff for order, cutoff in
+                    enumerate(cutoffs)}
+        self.update(_cutoffs)
+        
+
+
+class Progress:
+    '''Progress bar like functionality'''
+    def __init__(self, tot, points=10):
+        self._tot = tot
+        self._points = points
+        self._progress = 0
+        self._nPoints = 0
+        self._start = timer()
+
+    def tick(self):
+        self._progress += 1
+        diff = int((self._progress / self._tot) / (1 / self._points)) - self._nPoints 
+        if diff > 0:
+            self._print_points(diff)
+            self._nPoints += diff
+            if self._nPoints == self._points:
+                print(' {:.3f}s'.format(timer() - self._start), flush=True)
+
+    def _print_points(self, diff):
+        for i in range(diff):
+            print('.', end='', flush=True)
+
+
 
 
 def rotate_tensor(T, R):
