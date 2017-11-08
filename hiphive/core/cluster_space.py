@@ -292,10 +292,10 @@ class ClusterSpace:
 
         logger.info('Finding symmetries with spglib...')
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
-        self.rotation_matrices = symmetries['rotations']
-        self.translation_vectors = symmetries['translations'] % 1
+        self._rotation_matrices = symmetries['rotations']
+        self._translation_vectors = symmetries['translations'] % 1
         logger.info('Found {} symmetry operations'
-                    ''.format(len(self.rotation_matrices)))
+                    ''.format(len(self._rotation_matrices)))
 
 
         logger.info('Populating orbits...')
@@ -306,7 +306,8 @@ class ClusterSpace:
                                  self._translation_vectors,
                                  self._permutations,
                                  self._prim)
-
+        for orb in self.orbits:
+            assert len(orb.orientation_families) > 0
         
         logger.info('Finding eigentensors...')
         # Some orbits may not be allowed due to symmetry
@@ -316,7 +317,7 @@ class ClusterSpace:
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
-                scaled_R = self.rotation_matrices[eigensymmetry[0]]
+                scaled_R = self._rotation_matrices[eigensymmetry[0]]
                 R = rotation_to_cart_coord(scaled_R, self.prim.cell)
                 R_list.append(R)
                 p_list.append(self._permutations[eigensymmetry[1]])
@@ -361,7 +362,7 @@ class ClusterSpace:
         logger.info('Precomputing eigentensors...')
         # First we need the rotations in cartesian coordinates
         R_cart = []
-        for R in self.rotation_matrices:
+        for R in self._rotation_matrices:
             R_cart.append(np.dot(np.dot(self.prim.cell.T, R),
                                  np.linalg.inv(self.prim.cell.T)).T)
         # Create a lookup dict to store the eigentensors for each cluster

@@ -109,8 +109,8 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
             # See the corresponding kw
             if use_geometrical_order:
                 cutoff_order = len(set(tup))
-            if not neighbor_matrices[cutoff_order][tup[0], tup[1]]:
-                continue
+            #if not neighbor_matrices[cutoff_order][tup[0], tup[1]]:
+            #    continue
             # Check the tup agains the corresponding neighbor matrix and deduce
             # if the tup is a valid cluster
             if np.all(neighbor_matrices[cutoff_order][tup, :][:, tup]):
