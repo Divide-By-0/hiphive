@@ -33,6 +33,11 @@ class Progress:
             self._nPoints += diff
             if self._nPoints == self._points:
                 print(' {:.3f}s'.format(timer() - self._start), flush=True)
+    def close(self):
+        for i in range(self._points - self._nPoints):
+            self._print_points(1)
+        print(' {:.3f}s'.format(timer() - self._start), flush=True)
+
 
     def _print_points(self, diff):
         for i in range(diff):
