@@ -14,7 +14,7 @@ __copyright__ = ''
 __license__ = ''
 __credits__ = ['Fredrik Eriksson', 'Erik Fransson', 'Paul Erhart']
 __version__ = '0.11'
-__all__ = ['ClusterSpace', 'StructureContainer','ForceConstantPotential',
+__all__ = ['ClusterSpace', 'StructureContainer', 'ForceConstantPotential',
            'ForceConstants']
 __maintainer__ = 'Fredrik Eriksson'
 __email__ = 'freeriks@student.chalmers.se'

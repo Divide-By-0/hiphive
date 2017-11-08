@@ -12,12 +12,18 @@ extensive tutorial can be found in the
 
 **HiPhive** is written in Python, which allows
 easy integration with countless first-principles codes and analysis tools
-accessible in Python, and allows for a simple and intuitive user interface:
+accessible in Python, and allows for a simple and intuitive user interface:. For
+example using the following snippet one can train a force constant potential
 ```
-fcp = ForceConstantPotential(primitive_cell, cutoffs)
-hp = HiPhive(fcp, list_of_training_structure)
-hp.train()
+cs = ClusterSpace(primitive_cell, cutoffs)
+sc = StructureContainer(cs, list_of_training_structure)
+opt = Optimizer(sc.get_fit_data())
+opt.train()
 ```
+after wich it can be analyzed in various ways, e.g., to generate phonon
+dispersions, to compute phonon lifetimes, or to run molecular dynamics
+simulations.
+
 
 Installation
 ------------

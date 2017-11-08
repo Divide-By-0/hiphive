@@ -16,15 +16,13 @@ class ASECalculator(Calculator):
     -----------
     ideal_atoms : ASE Atoms object
         ideal (reference) configuration (i.e. without displacements)
-    fc_dict: dict
-        force constants in the form of a dictionary where the keys are atomic
-        indices in a cluster and the values are the respecitive force
-        constants. The clusters must be sorted without duplets.
+    fcs: class:`hiphive.ForceConstants` object
+        ForceConstants object must match the atoms_ideal
     '''
 
     implemented_properties = ['energy', 'forces']
 
-    def __init__(self, ideal_atoms, fc_dict):
+    def __init__(self, ideal_atoms, fcs):
         Calculator.__init__(self)
         self.ideal_atoms = ideal_atoms.copy()
 
@@ -33,7 +31,7 @@ class ASECalculator(Calculator):
         self.multiplicities = []
         self.clusters = []
         self.clusters = []
-        for cluster, fc in fc_dict.items():
+        for cluster, fc in fcs.get_fc_dict().items():
             assert cluster == tuple(sorted(cluster))
             assert cluster not in self.clusters
             self.clusters.append(cluster)

@@ -4,7 +4,7 @@ Test for sum rules being correctly enforced
 
 import numpy as np
 from ase.build import bulk
-from hiphive import HiPhive, ForceConstantPotential
+from hiphive import ClusterSpace, ForceConstantPotential
 
 cutoffs = [4.1, 4.1]
 
@@ -17,11 +17,10 @@ structures['rocksalt'] = bulk('NaCl', 'rocksalt', a=5.6, cubic=True).repeat(2)
 for structure, atoms in structures.items():
 
     # setup FCP HiPhive
-    fcp = ForceConstantPotential(atoms, cutoffs)
-    hp = HiPhive(fcp)
-    irr_params = np.random.random((hp.get_irreducible_parameters().shape))
-    hp.set_irreducible_parameters(irr_params)
-    fcs = hp.get_force_constants(atoms)
+    cs = ClusterSpace(atoms, cutoffs, sum_rules=True)
+    irr_params = np.random.random((cs.num_degrees_of_freedom))
+    fcp = ForceConstantPotential(cs, irr_params)
+    fcs = fcp.get_force_constants(atoms)
     fc2 = fcs.get_fc_array(order=2)
     fc3 = fcs.get_fc_array(order=3)
 

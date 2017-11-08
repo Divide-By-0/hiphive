@@ -21,7 +21,7 @@ fcm.set_parameters(params)
 
 # setup ase calc
 fcs = fcm.get_force_constants()
-ase_calc = ASECalculator(atoms, fcs.get_fc_dict())
+ase_calc = ASECalculator(atoms, fcs)
 
 # generate displacements
 displacements = np.random.normal(0.0, 0.1, atoms.positions.shape)
