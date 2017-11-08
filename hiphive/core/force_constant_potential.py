@@ -45,11 +45,11 @@ class ForceConstantPotential:
                 new_of = OrientationFamily()
                 new_of.cluster_indices = of.cluster_indices.copy()
                 sym_ind = of.symmetry_index
-                R = rotation_to_cart_coord(cs.rotation_matrices[sym_ind],
+                R = rotation_to_cart_coord(cs._rotation_matrices[sym_ind],
                                            cs.prim.cell)
                 fc = rotate_tensor(new_orbit.force_constant, R.T)
                 perm_ind = of.permutation_indices[0]
-                perm = cs.permutations[of.permutation_indices[0]]
+                perm = cs._permutations[of.permutation_indices[0]]
                 new_of.force_constant = fc.transpose(perm)
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
