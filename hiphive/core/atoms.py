@@ -140,7 +140,88 @@ def spos_to_atom(spos, basis, tol=1e-4):
     raise Exception(s)
 
 
-def align_super_cell(sc, target, symprec=None):
+def relate_structures(reference, target, symprec=None):
+
+    # Reference
+    logger.debug('Reference cell:\n{}'.format(reference.cell))
+    logger.debug('Reference spos:\n{}'.format(reference.get_scaled_positions()))
+    logger.debug('Reference numbers:\n{}'.format(reference.numbers))
+    ref_prim = spg.standardize_cell(reference, to_primitive=True,
+                                    no_idealize=True)
+    cell = ref_prim[0]
+    basis = ref_prim[1]
+    numbers = ref_prim[2]
+    logger.debug('Reference primitive cell:\n{}'.format(cell))
+    logger.debug('Reference primitive basis:\n{}'.format(basis))
+    logger.debug('Reference primitive numbers:\n{}'.format(numbers))
+    if np.any(np.isclose(basis, 1)):
+        logger.warning('Found reference basis close to 1 when relating structures!' + 
+                       'Basis:\n{}'.format(basis))
+        basis = basis.round(8) % 1
+        logger.warning('Wrapping to:\n{}'.format(basis))
+    ref = Atoms(cell=cell, scaled_positions=basis, numbers=numbers, pbc=True)
+
+    # Target
+    logger.debug('Target cell:\n{}'.format(target.cell))
+    logger.debug('Target spos:\n{}'.format(target.get_scaled_positions()))
+    logger.debug('Target numbers:\n{}'.format(target.numbers))
+    tar_prim = spg.standardize_cell(target, to_primitive=True,
+                                    no_idealize=True)
+    cell = tar_prim[0]
+    basis = tar_prim[1]
+    numbers = tar_prim[2]
+    logger.debug('Target primitive cell:\n{}'.format(cell))
+    logger.debug('Target primitive basis:\n{}'.format(basis))
+    logger.debug('Target primitive numbers:\n{}'.format(numbers))
+    if np.any(np.isclose(basis, 1)):
+        logger.warning('Found target basis close to 1 when relating structures!' + 
+                       'Basis:\n{}'.format(basis))
+        basis = basis.round(8) % 1
+        logger.warning('Wrapping to:\n{}'.format(basis))
+    tar = Atoms(cell=cell, scaled_positions=basis, numbers=numbers, pbc=True)
+
+    I3 = np.eye(3)
+    rotations = []
+    for perm in itertools.permutations([0,1,2]):
+        R = np.dot(tar.cell.T, np.linalg.inv(ref.cell[perm,:].T))
+        for perm2 in itertools.product([1,-1], repeat=3):
+            R = np.dot(R, np.diag(perm2))
+            if np.allclose(np.dot(R, R.T), I3):
+                rotations.append(R)
+    if len(rotations) == 0:
+        raise Exception('Found no rotations! Reference cell:\n{}'+
+                        '\nTarget cell:\n{}'.format(ref.cell, tar.cell))
+
+    for R in rotations:
+        new_ref_basis = []
+        S = np.dot(np.linalg.inv(tar.cell.T), np.dot(R, ref.cell.T))
+        for ref_base in ref.basis:
+            new_ref_base = np.dot(S, ref_base)
+            new_ref_basis.append(new_ref_base)
+        for tar_base in tar.basis:
+            T = np.subtract(tar_base, new_ref_basis[0])
+            for i, new_ref_base in enumerate(new_ref_basis):
+                new_translated_ref_base = np.add(ref_base, T)
+                new_translated_ref_base = new_translated_ref_base.round(8) % 1
+                for tar_base, tar_num in zip(tar.basis, tar.numbers):
+                    if (ref.numbers[i] == tar_num and \
+                            np.allclose(new_translated_ref_base, tar_base)):
+                        break  # Found match!
+                else:
+                    break  # Found no match
+            else:
+                break  # Found match for all
+        else:
+            continue
+        break
+    else:
+        raise Exception('Found no translation')
+
+    return R, T        
+
+
+
+def align_super_cell(sc, prim, symprec=None):
     '''Rotate and translate a supercell configuration such that it is aligned
     with the target primitive cell.
 
@@ -161,55 +242,8 @@ def align_super_cell(sc, target, symprec=None):
         the aligned supercell configuration. The translation vector is in the
         target systems scaled coordinates.
     '''
-
-    logger.info('  Finding primitive cell of supercell...')
-    sc_prim = spg.standardize_cell(sc, to_primitive=True, no_idealize=True)
-    sc_prim_cell = sc_prim[0]
-
-    target_cell = target.cell
-
-    possible_rotations = []
-    logger.info('  Finding possible rotations...')
-    # Generate all possible permutations of the cell vectors
-    for perm in itertools.permutations([0, 1, 2]):
-        R = np.dot(target_cell.T, np.linalg.inv(sc_prim_cell[perm, :].T))
-        # Make sure all improper rotations get included
-        for perm2 in itertools.product([1, -1], repeat=3):
-            R = np.dot(R, np.diag(perm2))
-            # Check to see if thi is a rotation matrix
-            if abs(abs(np.linalg.det(R)) - 1) < 0.001:
-                possible_rotations.append(R)
-
-    logger.info('  Evaluating possible rotations...')
-    start = timer()
-    # For every possible rotation test all possible translations
-    for R in possible_rotations:
-        new_sc_prim_basis = []
-        S = np.dot(np.linalg.inv(target.cell.T), np.dot(R, sc_prim_cell.T))
-        for base in sc_prim[1]:
-            new_base = np.dot(S, base)
-            new_sc_prim_basis.append(new_base)
-        for target_spos in target.basis:
-            T = np.subtract(target_spos, new_sc_prim_basis[0])
-            for i, sc_prim_spos in enumerate(new_sc_prim_basis):
-                new_sc_prim_spos = np.add(sc_prim_spos, T)
-                new_sc_prim_spos = np.round(new_sc_prim_spos, decimals=8) % 1
-                for target_spos, target_number in zip(target.basis,
-                                                      target.numbers):
-                    if (sc_prim[2][i] == target_number and
-                            np.linalg.norm(new_sc_prim_spos
-                                           - target_spos) < 0.001):
-                        break  # Found match!
-                else:
-                    break  # Found no match
-            else:
-                break  # Found match for all
-        else:
-            continue
-        break
-    else:
-        raise Exception('Found no translation')
-    logger.info('  TIME: {:.3f}'.format(timer() - start))
+    
+    R, T = relate_structures(sc, target)
 
     # Create the aligned system
     aligned_sc = Atoms(sc.copy())
