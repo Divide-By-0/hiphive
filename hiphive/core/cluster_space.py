@@ -75,11 +75,18 @@ class ClusterSpace:
 
         if self.sum_rules:
             M = self.get_sum_rule_constraint_matrices()
-            self.constraint_vectors = self._get_constraint_vectors(M)
+            self._constraint_matrices = M
+            self._constraint_vectors = self._get_constraint_vectors(M)
+
         # Here is the rescaling
         for orbit in self.orbits:
+            rescale = self.length_scale**(orbit.order - 1)
             for eigentensor in orbit.eigentensors:
-                eigentensor /= self.length_scale**(orbit.order - 1)
+                if eigentensor.dtype == int:
+                    logger.debug('Rescaling int')
+                    eigentensor *= max(int(1/rescale), 1)
+                else:
+                    eigentensor /= rescale
         logger.info('Number of degrees of freedom: {}'
                     .format(self.num_degrees_of_freedom))
 
@@ -119,7 +126,7 @@ class ClusterSpace:
     @property
     def num_degrees_of_freedom(self):
         if self.sum_rules:
-            return sum((cv.shape[0] for cv in self.constraint_vectors.values()))
+            return sum((cv.shape[0] for cv in self._constraint_vectors.values()))
         else:
             return sum((len(orb.eigentensors) for orb in self.orbits))
 
@@ -165,7 +172,7 @@ class ClusterSpace:
             data.append(d)
         return data
     
-    def print_summary(self):
+    def __str__(self):
         orbits = self.get_orbit_data()
 
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
@@ -175,23 +182,26 @@ class ClusterSpace:
         cluster_counts = defaultdict(lambda: 0)
         for orbit in orbits:
             cluster_counts[orbit['order']] += orbit['orientation families']
-
-        print('Spacegroupi: {}'.format(self.spacegroup))
-        print('Symprec: {}'.format(self.symprec))
-        print('Sum rules: {}'.format(self.sum_rules))
-        print('length scale {}'.format(self.length_scale))
-        print('Cutoffs {:}'.format(self.cutoffs))
+        s = ''
+        s += ('Spacegroup: {}\n'.format(self.spacegroup))
+        s += ('Symprec: {}\n'.format(self.symprec))
+        s += ('Sum rules: {}\n'.format(self.sum_rules))
+        s += ('length scale {}\n'.format(self.length_scale))
+        s += ('Cutoffs {:}\n'.format(self.cutoffs))
         for order in sorted(orbit_counts.keys()):
-            print('Order {}, #orbits {}, #params {}, #cluster {}'.format(
+            s += ('Order {}, #orbits {}, #params {}, #cluster {}\n'.format(
                   order, orbit_counts[order], param_counts[order],
                   cluster_counts[order]))
-        print('Cell:\n{}'.format(self.prim.cell))
-        print('Basis: {}'.format(self.prim.basis))
-        print('Numbers: {}'.format(self.prim.numbers))
-        s = 'Total number of orbits {}, '.format(len(orbits))
+        s += ('Cell:\n{}\n'.format(self.prim.cell))
+        s += ('Basis: {}\n'.format(self.prim.basis))
+        s += ('Numbers: {}\n'.format(self.prim.numbers))
+        s += 'Total number of orbits {}, '.format(len(orbits))
         s += 'total number of params {}, '.format(sum(param_counts.values()))
-        s += 'total number of clusters {} '.format(sum(cluster_counts.values()))
-        print(s)
+        s += 'total number of clusters {}'.format(sum(cluster_counts.values()))
+        return s
+
+    def __repr__(self):
+        return self.__str__()
 
     def _build(self, prototype_structure):
         '''This internal method builds the cluster space
@@ -206,7 +216,7 @@ class ClusterSpace:
         7. Finding the eigentensors of the orbits
         '''
         
-        logger.info('Populating permutation list...')
+        logger.debug('Populating permutation list...')
         # Populate a list with all the different permutations possible from
         # order 2 up to the maximum order. Used as a lookup
         for order in self.cutoffs.keys():
@@ -214,7 +224,7 @@ class ClusterSpace:
                 self._permutations.append(list(perm))
 
 
-        logger.info('Finding primitive cell...')
+        logger.debug('Finding primitive cell...')
         # Uses spglib to find the standardized primitive cell of the structure
         spgPrim = spg.standardize_cell(prototype_structure,
                                        no_idealize=True, to_primitive=True,
@@ -222,7 +232,7 @@ class ClusterSpace:
         # If the cell spglib finds has the same number of atoms as the one
         # provided by the user, the user probably intended to give a primitive
         # cell
-        if False and len(spgPrim[1]) == len(prototype_structure):
+        if len(spgPrim[1]) == len(prototype_structure):
             logger.info('Using prototype structure as primitive')
             self._prim = Atoms(prototype_structure.copy())
         else:
@@ -238,7 +248,7 @@ class ClusterSpace:
                               scaled_positions=basis,
                               numbers=spgPrim[2], pbc=True)
         self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
-        logger.info('Spacegroup: {}'.format(self.spacegroup))
+        logger.info('Found Spacegroup: {}'.format(self.spacegroup))
         #logger.info('Cell:\n{}'.format(self.prim.cell))
         #logger.info('Basis: {}'.format(self.prim.basis))
         #logger.info('Numbers: {}'.format(self.prim.numbers))
@@ -277,7 +287,7 @@ class ClusterSpace:
             else:
                 continue
             break
-        logger.info('{} atoms in total'.format(len(self._atom_list)))
+        logger.info('Found {} atoms in total'.format(len(self._atom_list)))
         spos = [atom_to_spos(atom, self.prim.basis) for atom in self._atom_list]
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
@@ -306,8 +316,7 @@ class ClusterSpace:
                                  self._translation_vectors,
                                  self._permutations,
                                  self._prim)
-        for orb in self.orbits:
-            assert len(orb.orientation_families) > 0
+        logger.info('Found {} orbits'.format(len(self.orbits)))
         
         logger.info('Finding eigentensors...')
         # Some orbits may not be allowed due to symmetry
@@ -326,9 +335,10 @@ class ClusterSpace:
             orbit.eigentensors = ets
             # If only the zero tensor make sure to add the orbit to the drop
             # list
-            if not np.any(ets[0]):
+            if not ets:
                 orbits_to_drop.append(orbit_index)
             bar.tick()
+        bar.close()
         # Temporary list of orbits to store the ones not to drop
         reduced_orbits = []
         # Loop over the orbits and notify the user if it will be dropped
@@ -340,12 +350,11 @@ class ClusterSpace:
             else:
                 reduced_orbits.append(self.orbits[i])
         self.orbits = reduced_orbits
-        logger.info('Found {} orbits'.format(len(self.orbits)))
+        if orbits_to_drop:
+            logger.info('Found {} orbits after drop'.format(len(self.orbits)))
         # Print the total number of eigentensors found (the number of
         # parameters)
-        nEts = 0
-        for orbit in self.orbits:
-            nEts += len(orbit.eigentensors)
+        nEts = sum((len(orb.eigentensors) for orb in self.orbits))
         logger.info('Found {} eigentensors'.format(nEts))
 
     def get_sum_rule_constraint_matrices(self, rotational=False, tol=1e-12):
@@ -363,8 +372,7 @@ class ClusterSpace:
         # First we need the rotations in cartesian coordinates
         R_cart = []
         for R in self._rotation_matrices:
-            R_cart.append(np.dot(np.dot(self.prim.cell.T, R),
-                                 np.linalg.inv(self.prim.cell.T)).T)
+            R_cart.append(rotation_to_cart_coord(R, self.prim.cell))
         # Create a lookup dict to store the eigentensors for each cluster
         lookup = {}
         tot = sum((len(orb.orientation_families) for orb in self.orbits))
@@ -377,7 +385,7 @@ class ClusterSpace:
                 for et in orbit.eigentensors:
                     rotated_et = et.copy()
                     for i in range(orbit.order):
-                        rotated_et = np.tensordot(rotated_et, R,
+                        rotated_et = np.tensordot(rotated_et, R.T,
                                                   axes=((0,), (0,)))
                     of.eigentensors.append(rotated_et)
                 # Loop over all the cluster, permute the indices of the
@@ -389,6 +397,7 @@ class ClusterSpace:
                     lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                               of.eigentensors], orbit_index
                 bar.tick()
+        bar.close()
 
         # Make sure the orbits are sorted by order
         previous_order = 2
@@ -484,6 +493,7 @@ class ClusterSpace:
             M[order] = M[order].round(12)
             #logger.debug('Sizes in raw M {:}'
             #             .format(sorted(dict(sizes))))
+            bar.close()
         for m in M.values():
             m[:] = m.round(12)
             #m[np.abs(m) < 1e-10] = 0
