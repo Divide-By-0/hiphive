@@ -69,4 +69,3 @@ for crystal, (prim, supercell) in crystal_structures.items():
         msg = 'Failed to build ForceConstantPotential for {}'.format(crystal)
         msg += '\n{}'.format(e)
         assert False, msg
-
