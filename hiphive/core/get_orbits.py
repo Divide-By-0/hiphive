@@ -49,7 +49,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
     orbits = []
     ghosts = AtomList()
 
-    logger.info('  Creating permutation map...')
+    logger.debug('  Creating permutation map...')
     permutation_map = np.zeros((len(atom_list), len(rotation_matrices)),
                                dtype=int)
     spos_list = [atom_to_spos(atom, prim.basis) for atom in atom_list]
@@ -123,8 +123,6 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
                         append(perm_index)
             if len(new_orientation_family.cluster_indices) > 0:
                 new_orbit.orientation_families.append(new_orientation_family)
-            print(sum(cluster_is_found), '/', len(cluster_is_found), end='\r',
-                  flush=True)
         orbits.append(new_orbit)
         bar.tick()
     bar.close()
