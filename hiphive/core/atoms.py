@@ -201,7 +201,7 @@ def relate_structures(reference, target, symprec=None):
         for tar_base in tar.basis:
             T = np.subtract(tar_base, new_ref_basis[0])
             for i, new_ref_base in enumerate(new_ref_basis):
-                new_translated_ref_base = np.add(ref_base, T)
+                new_translated_ref_base = np.add(new_ref_base, T)
                 new_translated_ref_base = new_translated_ref_base.round(8) % 1
                 for tar_base, tar_num in zip(tar.basis, tar.numbers):
                     if (ref.numbers[i] == tar_num and \
@@ -216,8 +216,9 @@ def relate_structures(reference, target, symprec=None):
         break
     else:
         raise Exception('Found no translation')
+    logger.debug('Found rotation\n{}\nand translation\n{}'.format(R,T))
 
-    return R, T        
+    return R, np.dot(T, tar.cell)
 
 
 
@@ -248,9 +249,7 @@ def align_super_cell(sc, prim, symprec=None):
     # Create the aligned system
     aligned_sc = Atoms(sc.copy())
     aligned_sc.pbc = False
-    aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T
-    aligned_sc.cell = prim.cell
-    aligned_sc.set_scaled_positions(aligned_sc.get_scaled_positions() + T)
+    aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T + T
     aligned_sc.cell = np.dot(R, sc.cell.T).T
     aligned_sc.pbc = True
     aligned_sc.wrap()
