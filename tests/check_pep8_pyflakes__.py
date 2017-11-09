@@ -38,9 +38,9 @@ for dir in test_directories:
     directories.append('{}/{}'.format(rootdir, dir))
 
 # Run pyflakes3
-print('Running pyflakes...')
+print('Running flake8...')
 try:
-    output = subprocess.check_output(['pyflakes3'] + directories)
+    output = subprocess.check_output(['flake8'] + directories)
 except subprocess.CalledProcessError as ex:
     output = ex.output.decode()
 
@@ -48,27 +48,6 @@ lines = []
 for line in output.splitlines():
     # Ignore these:
     for txt in warnings_to_ignore_pyflakes:
-        if txt in line:
-            break
-    else:
-        lines.append(line.replace(rootdir, ''))
-if lines:
-    print('Errors.')
-    print('\n'.join(lines))
-    sys.exit(1)
-print('OK')
-
-# Run pep8
-print('\nRunning pep8...')
-try:
-    output = subprocess.check_output(['pep8'] + directories)
-except subprocess.CalledProcessError as ex:
-    output = ex.output.decode()
-
-lines = []
-for line in output.splitlines():
-    # Ignore these:
-    for txt in warnings_to_ignore_pep8:
         if txt in line:
             break
     else:

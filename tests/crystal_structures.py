@@ -62,11 +62,10 @@ for crystal, (prim, supercell) in crystal_structures.items():
         msg += '\n{}'.format(e)
         assert False, msg
 
-    parameters = np.random.random(cs.num_degrees_of_freedom)
+    parameters = np.random.random(cs.number_of_degrees_of_freedom)
     try:
         fcp = ForceConstantPotential(cs, parameters)
     except Exception as e:
         msg = 'Failed to build ForceConstantPotential for {}'.format(crystal)
         msg += '\n{}'.format(e)
         assert False, msg
-
