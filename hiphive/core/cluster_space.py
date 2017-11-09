@@ -448,7 +448,7 @@ class ClusterSpace:
         return M
 
     @property
-    def num_degrees_of_freedom(self):
+    def number_of_degrees_of_freedom(self):
         if self.sum_rules:
             return sum((cv.shape[0] for cv in self.constraint_vectors.values()))
         else:
@@ -473,7 +473,7 @@ class ClusterSpace:
         return cvs
 
     def _map_parameters(self, parameters):
-        assert len(parameters) == self.num_degrees_of_freedom
+        assert len(parameters) == self.number_of_degrees_of_freedom
         if self.sum_rules:
             parameters_tmp = []
             n = 0

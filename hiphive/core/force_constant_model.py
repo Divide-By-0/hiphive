@@ -182,7 +182,7 @@ class ForceConstantModel:
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
         try:
-            self.parameters = np.zeros(self.cs.num_degrees_of_freedom)
+            self.parameters = np.zeros(self.cs.number_of_degrees_of_freedom)
         except Exception:
             pass
 
