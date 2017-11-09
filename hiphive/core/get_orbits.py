@@ -8,7 +8,7 @@ import numpy as np
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
 logger = hiphive_logger.getChild('get_orbits')
-
+from hiphive.core.utilities import Progress
 
 def get_orbits(cluster_list, atom_list, rotation_matrices,
                translation_vectors, permutations, prim):
@@ -69,6 +69,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
 
     logger.info('  Categorizing clusters...')
     cluster_is_found = [False] * len(cluster_list)
+    bar = Progress(len(cluster_list))
     for cluster_index, cluster in enumerate(cluster_list):
         if cluster_is_found[cluster_index]:
             continue
@@ -125,4 +126,6 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
             print(sum(cluster_is_found), '/', len(cluster_is_found), end='\r',
                   flush=True)
         orbits.append(new_orbit)
+        bar.tick()
+    bar.close()
     return orbits
