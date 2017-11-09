@@ -18,7 +18,7 @@ for structure, atoms in structures.items():
 
     # setup FCP HiPhive
     cs = ClusterSpace(atoms, cutoffs, sum_rules=True)
-    irr_params = np.random.random((cs.num_degrees_of_freedom))
+    irr_params = np.random.random((cs.number_of_degrees_of_freedom))
     fcp = ForceConstantPotential(cs, irr_params)
     fcs = fcp.get_force_constants(atoms)
     fc2 = fcs.get_fc_array(order=2)
