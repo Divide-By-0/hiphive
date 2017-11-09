@@ -2,7 +2,7 @@ import numba
 import math
 import numpy as np
 from timeit import default_timer as timer
-
+import hiphive
 from hiphive.core.atom_list import AtomList
 from hiphive.core.atoms import Atom
 from hiphive.core.orbit import Orbit
@@ -65,6 +65,19 @@ def func(positions, prefactors, numbers,
         F[a, 0] += f[0]
         F[a, 1] += f[1]
         F[a, 2] += f[2]
+
+def func(positions, prefactors, numbers,
+         fc_tmp, fc, order,
+         disps,
+         cluster, f, F):
+    fc = fc.reshape((3,)*order)
+    for p, pf in zip(positions, prefactors):
+        t = [fc, list(range(order))]
+        for i, a in enumerate(cluster):
+            if i==p: continue
+            t.append(disps[a])
+            t.append([i])
+        F[cluster[p],:] += pf * np.einsum(*t)
 
 
 class ForceConstantModel:
@@ -164,7 +177,7 @@ class ForceConstantModel:
                     new_of.force_constant = rotate_tensor(of.force_constant, scR)
 
                 cluster = cs.cluster_list[of.cluster_indices[0]]
-                if hasattr(cs, 'permutations'):
+                if isinstance(cs, hiphive.ClusterSpace):
                     perm = cs.permutations[of.permutation_indices[0]]
                     cluster = [cluster[i] for i in np.argsort(perm)]
                 for atom in atom_list:
@@ -181,11 +194,8 @@ class ForceConstantModel:
                     new_of.cluster_indices.append(new_cluster_index)
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
-        try:
+        if isinstance(cs, hiphive.ClusterSpace):
             self.parameters = np.zeros(self.cs.num_degrees_of_freedom)
-        except Exception:
-            print('derp')
-            pass
 
     def get_force_constants(self):
         '''Obtain the force constants in the form of a dictionary, which can be
@@ -227,12 +237,6 @@ class ForceConstantModel:
         return self.parameters
 
     def get_forces(self, displacements):
-        #from hiphive.calculators import ASECalculator
-        #calc = ASECalculator(self.atoms, self.get_force_constants().get_fc_dict())
-        #atoms_tmp = self.atoms.copy()
-        #atoms_tmp.positions += displacements
-        #atoms_tmp.set_calculator(calc)
-        #ase_forces = atoms_tmp.get_forces()
         F = np.zeros(displacements.shape)
         f = np.zeros(3)
         for orbit in self.orbits:
