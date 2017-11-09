@@ -208,7 +208,7 @@ class ClusterSpace:
         # If the cell spglib finds has the same number of atoms as the one
         # provided by the user, the user probably intended to give a primitive
         # cell
-        if len(spgPrim[1]) == len(prototype_structure):
+        if False and len(spgPrim[1]) == len(prototype_structure):
             self.prim = Atoms(prototype_structure.copy())
         else:
             # Make sure that spglib does not give a strange primitive cell
