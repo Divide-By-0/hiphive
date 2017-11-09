@@ -1,0 +1,60 @@
+'''
+Ensemble Optimizer
+
+https://en.wikipedia.org/wiki/Bootstrap_aggregating
+http://scikit-learn.org/stable/modules/generated/sklearn.ensemble.BaggingRegressor.html
+'''
+
+import numpy as np
+from sklearn.cross_validation import ShuffleSplit
+from hiphive.fitting.base_optimizer import BaseOptimizer
+from hiphive.fitting import Optimizer
+
+
+class EnsembleOptimizer(BaseOptimizer):
+    ''' Ensemble Optimizer a.k.a Bagging '''
+
+    def __init__(self, fit_data, fit_method='least-squares', n_splits=100,
+                 train_fraction=0.7, bootstrap=True, **kwargs):
+
+        BaseOptimizer.__init__(self, fit_data, fit_method)
+        self._n_splits = n_splits
+        self._train_fraction = train_fraction
+        self._train_size = int(np.round(self._train_fraction * self.Nrows))
+
+        self._bootstrap = bootstrap
+        self._kwargs = kwargs
+
+    def run(self):
+        ''' Run ensemble fitting '''
+        pass
+
+    def _construct_final_model(self):
+
+        parameters_list = []
+        train_rows_list, test_rows_list = [], []
+        for _ in range(self.n_splits):
+            # select train and test rows
+            train_rows = np.random.choice(
+                np.arange(self.Nrows), self.train_size, replace=self.bootstrap)
+            test_rows = np.array(list(set(np.arange(self.Nrows)) - set(train_rows)))
+
+            # train
+            opt = Optimizer((self._A, self._y), self.fit_method, train_rows=train_rows,
+                            test_rows=test_rows, **self._kwargs)
+            opt.train()
+            parameters_list.append(opt.parameters)
+            train_rows_list.append(train_rows)
+            test_rows_list.append(test_rows)
+
+    @property
+    def n_splits(self):
+        return self._n_splits
+
+    @property
+    def train_size(self):
+        return self._train_size
+
+    @property
+    def bootstrap(self):
+        return self._bootstrap
