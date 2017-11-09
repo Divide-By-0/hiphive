@@ -92,6 +92,9 @@ class ClusterSpace:
 
 
     @property
+    def permutations(self):
+        return self._permutations
+    @property
     def cutoffs(self):
         return self._cutoffs
 
@@ -249,9 +252,9 @@ class ClusterSpace:
                               numbers=spgPrim[2], pbc=True)
         self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
         logger.info('Found Spacegroup: {}'.format(self.spacegroup))
-        #logger.info('Cell:\n{}'.format(self.prim.cell))
-        #logger.info('Basis: {}'.format(self.prim.basis))
-        #logger.info('Numbers: {}'.format(self.prim.numbers))
+        logger.debug('Cell:\n{}'.format(self._prim.cell))
+        logger.debug('Basis: {}'.format(self._prim.basis))
+        logger.debug('Numbers: {}'.format(self._prim.numbers))
 
         
         # Populating the atom list with the center atoms
@@ -259,7 +262,7 @@ class ClusterSpace:
             self._atom_list.append(Atom(i, [0, 0, 0]))
 
 
-        logger.info('Finding neighbors...')
+        logger.debug('Finding neighbors...')
         # Find all the atoms which is neighbors to the atoms in the center cell
         # The pair cutoff should be larger or equal than the others
         cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
@@ -272,7 +275,7 @@ class ClusterSpace:
                 # Make sure a common neighbor is not added twice
                 if atom not in self._atom_list:
                     self._atom_list.append(atom)
-        # Do an extra run to see if near a new shell and throw waring if so
+        # Do an extra run to see if near a new shell and throw warning if so
         nl = NeighborList(
             cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
             * len(self.prim), skin=0, self_interaction=True,
@@ -288,19 +291,18 @@ class ClusterSpace:
                 continue
             break
         logger.info('Found {} atoms in total'.format(len(self._atom_list)))
+
+        logger.info('Creating cluster list...')
         spos = [atom_to_spos(atom, self.prim.basis) for atom in self._atom_list]
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
-
-
-        logger.info('Creating cluster list...')
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
         logger.info('Found {} clusters in total'
                     .format(len(self._cluster_list)))
 
 
-        logger.info('Finding symmetries with spglib...')
+        logger.debug('Finding symmetries with spglib...')
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
         self._rotation_matrices = symmetries['rotations']
         self._translation_vectors = symmetries['translations'] % 1
@@ -507,8 +509,7 @@ class ClusterSpace:
         logger.info('Computing constraint vectors')
         cvs = {}
         for order, M in constraint_matrices.items():
-            logger.info('Finding constraint vectors for order {}'
-                        .format(order))
+            logger.info('Order {}'.format(order))
             cvs[order] = []
             #nZero = np.count_nonzero(M == 0)
             #nSmall = np.count_nonzero(np.abs(M) < tol)
@@ -574,8 +575,8 @@ class ClusterSpace:
         if self.sum_rules:
             parameters_tmp = []
             n = 0
-            for order in sorted(self.constraint_vectors):
-                cv = self.constraint_vectors[order]
+            for order in sorted(self._constraint_vectors):
+                cv = self._constraint_vectors[order]
                 params = parameters[n:n + cv.shape[0]]
                 n += cv.shape[0]
                 parameters_tmp.extend(np.dot(params, cv))
