@@ -243,13 +243,13 @@ def align_super_cell(sc, prim, symprec=None):
         target systems scaled coordinates.
     '''
     
-    R, T = relate_structures(sc, target)
+    R, T = relate_structures(sc, prim)
 
     # Create the aligned system
     aligned_sc = Atoms(sc.copy())
     aligned_sc.pbc = False
     aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T
-    aligned_sc.cell = target.cell
+    aligned_sc.cell = prim.cell
     aligned_sc.set_scaled_positions(aligned_sc.get_scaled_positions() + T)
     aligned_sc.cell = np.dot(R, sc.cell.T).T
     aligned_sc.pbc = True
