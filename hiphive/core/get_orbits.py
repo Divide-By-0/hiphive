@@ -6,9 +6,10 @@ from hiphive.core.utilities import (get_geometrical_radius,
                                     get_maximum_distance)
 import numpy as np
 from hiphive.io.logging import hiphive_logger
-from timeit import default_timer as timer
-logger = hiphive_logger.getChild('get_orbits')
 from hiphive.core.utilities import Progress
+
+logger = hiphive_logger.getChild('get_orbits')
+
 
 def get_orbits(cluster_list, atom_list, rotation_matrices,
                translation_vectors, permutations, prim):
@@ -31,22 +32,20 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
         rotational symmetries to be imposed (e.g., from spglib)
     translation_vectors : list of 3-dimensional numpy arrays
         translational symmetries to be imposed (e.g., from spglib)
-    permutations : list
-        permutations
+    permutations : list of permutations
+        lookup table for permutations
     prim : HiPhive Atoms object
         primitive structure
 
     Returns
     -------
-    list of dictionaries
+    list of Orbits objs
         orbits associated with the list of input clusters
 
-    Todo
-    ----
-    * Extend description of parameters, specifically for `permutations`.
-    * The code *must* be commented.
     '''
     orbits = []
+    # Ghosts are atoms that show up during intermediate transformations but is
+    # not part of the neighborhood
     ghosts = AtomList()
 
     logger.debug('  Creating permutation map...')
