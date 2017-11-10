@@ -11,17 +11,20 @@ tolerance = 1e-6
 # fit job
 prim = bulk('Al')
 cs = ClusterSpace(prim, [6.0])
-parameters = list(range(cs.num_degrees_of_freedom))
+parameters = list(range(cs.number_of_degrees_of_freedom))
 fcp = ForceConstantPotential(cs, parameters)
 fcp.print_summary()  # increases code coverage ;-)
 
 # testing orbit data
 orbits = fcp.get_orbit_data()
-#np.save('orbit_data', orbits)
-scriptdir = os.path.dirname(os.path.realpath(__file__))
+# line use to generate the original reference data
+# np.save('orbit_data.ref', orbits)
+
+if 'test_dir' not in locals():
+    test_dir = os.path.dirname(os.path.realpath(__file__))
 try:
-    reference_orbits = np.load(scriptdir + '/orbit_data.ref')
-except:
+    reference_orbits = np.load(test_dir + '/orbit_data.ref')
+except FileNotFoundError:
     assert False, 'Failed to load file with reference data'
 
 assert len(orbits) == len(reference_orbits), 'Wrong number of orbits'

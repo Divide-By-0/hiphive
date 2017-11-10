@@ -126,13 +126,6 @@ class ClusterSpace:
     def cluster_list(self):
         return self._cluster_list
 
-    @property
-    def num_degrees_of_freedom(self):
-        if self.sum_rules:
-            return sum((cv.shape[0] for cv in self._constraint_vectors.values()))
-        else:
-            return sum((len(orb.eigentensors) for orb in self.orbits))
-
     def get_orbit_data(self):
         '''Retrieve detailed information about the force constant potential.
 
@@ -147,7 +140,7 @@ class ClusterSpace:
               (`orientation families`)
             * the prototypical cluster (`prototype index`, `prototype`)
             * the order of the force constant (`order`)
-            * the geometric size of the cluster (`size`)
+            * the geometric radius of the cluster (`radius`)
         '''
         data = []
         p = 0
@@ -167,7 +160,7 @@ class ClusterSpace:
                                        .tolist()
             p += len(orbit.eigentensors)
             d['order'] = order
-            d['size'] = orbit.size
+            d['radius'] = orbit.radius
             d['maximum distance'] = orbit.maximum_distance
             d['geometrical order'] = \
                     len(set(d['prototype cluster atom indices']))
@@ -501,6 +494,12 @@ class ClusterSpace:
 
         return M
 
+    @property
+    def number_of_degrees_of_freedom(self):
+        if self.sum_rules:
+            return sum((cv.shape[0] for cv in self.constraint_vectors.values()))
+        else:
+            return sum((len(orb.eigentensors) for orb in self.orbits))
 
     def _get_constraint_vectors(self, constraint_matrices, tol=1e-11):
         '''Constructs the map from constrained parameters to the real parameters
@@ -544,7 +543,7 @@ class ClusterSpace:
 
     def _map_parameters(self, parameters):
         txt = 'Please provide {} parameters'.format(self.num_degrees_of_freedom)
-        assert len(parameters) == self.num_degrees_of_freedom, txt
+        assert len(parameters) == self.number_of_degrees_of_freedom, txt
         if self.sum_rules:
             parameters_tmp = []
             n = 0

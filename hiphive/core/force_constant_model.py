@@ -195,7 +195,7 @@ class ForceConstantModel:
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
         if isinstance(cs, hiphive.ClusterSpace):
-            self.parameters = np.zeros(self.cs.num_degrees_of_freedom)
+            self.parameters = np.zeros(self.cs.number_of_degrees_of_freedom)
 
     def get_force_constants(self):
         '''Obtain the force constants in the form of a dictionary, which can be

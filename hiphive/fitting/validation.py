@@ -30,7 +30,8 @@ class CrossValidationEstimator(BaseOptimizer):
 
         # data set splitting object
         self._splitter = validation_methods[validation_method](
-            n_splits=self._n_splits, **kwargs)
+            n_splits=self._n_splits)
+        self._kwargs = kwargs
 
     def run(self):
         ''' Computes cross-validation and final fit'''
@@ -45,8 +46,8 @@ class CrossValidationEstimator(BaseOptimizer):
         rmse_train_split = []
         rmse_validation = []
         for train_rows, test_rows in self._splitter.split(self._A):
-            opt = Optimizer((self._A, self._y), self.fit_method,
-                            train_rows=train_rows, test_rows=test_rows)
+            opt = Optimizer((self._A, self._y), self.fit_method, train_rows=train_rows,
+                            test_rows=test_rows, **self._kwargs)
             opt.train()
 
             rmse_train_split.append(opt.rmse_train)

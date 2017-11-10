@@ -17,7 +17,8 @@ class ScriptTestCase(unittest.TestCase):
     def testfile(self):
         try:
             with open(self.filename) as fd:
-                exec(compile(fd.read(), self.filename, 'exec'), {})
+                exec(compile(fd.read(), self.filename, 'exec'),
+                     {'test_dir': os.path.dirname(self.filename)})
         except KeyboardInterrupt:
             raise RuntimeError('Keyboard interrupt')
         except ImportError as ex:
