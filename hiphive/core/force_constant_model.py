@@ -66,7 +66,7 @@ def func(positions, prefactors, numbers,
         F[a, 1] += f[1]
         F[a, 2] += f[2]
 
-def func(positions, prefactors, numbers,
+def func2(positions, prefactors, numbers,
          fc_tmp, fc, order,
          disps,
          cluster, f, F):
@@ -266,11 +266,18 @@ class ForceConstantModel:
 #                        F[cluster[p],:] += pf * np.einsum(*t)
 #                    fc = fc.flatten()
 #                    fc_tmp = fc.copy()
+                    F_numba = F.copy()
+                    F_einsum = F.copy()
                     func(positions, prefactors, len(prefactors),
                          fc_tmp, fc, order,
                          displacements,
-                         cluster, f, F)
-                    #assert np.allclose(F,F_tmp), np.max(F-F_tmp)
+                         cluster, f, F_numba)
+                    func2(positions, prefactors, len(prefactors),
+                         fc_tmp, fc, order,
+                         displacements,
+                         cluster, f, F_einsum)
+                    assert np.allclose(F_numba, F_einsum), np.max(F_numba-F_einsum)
+                    F = F_numba
         #assert np.allclose(ase_forces, F), np.max(F - ase_forces)
         return F
 
