@@ -250,22 +250,6 @@ class ForceConstantModel:
                 fc_tmp = fc.copy()
                 for cluster_index in of.cluster_indices:
                     cluster = self.cluster_list[cluster_index]
-#                    argsort = np.argsort(cluster)
-#                    cluster = sorted(cluster)
-#                    _, positions, counts = np.unique(cluster, return_counts=True, return_index=True)
-#                    prefac = -1 / np.prod(list(map(math.factorial, counts)))
-#                    prefactors = [prefac * c for c in counts]
-#                    fc = of.force_constant.transpose(argsort)
-#                    F_tmp = F.copy()
-#                    for p, pf in zip(positions, prefactors):
-#                        t = [fc.reshape([3]*order), list(range(order))]
-#                        for i in range(order):
-#                            if i==p: continue
-#                            t.append(displacements[cluster[i]])
-#                            t.append([i])
-#                        F[cluster[p],:] += pf * np.einsum(*t)
-#                    fc = fc.flatten()
-#                    fc_tmp = fc.copy()
                     F_numba = F.copy()
                     F_einsum = F.copy()
                     func(positions, prefactors, len(prefactors),
