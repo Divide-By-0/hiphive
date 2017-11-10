@@ -88,7 +88,7 @@ class ClusterSpace:
                 else:
                     eigentensor /= rescale
         logger.info('Number of degrees of freedom: {}'
-                    .format(self.num_degrees_of_freedom))
+                    .format(self.number_of_degrees_of_freedom))
 
 
     @property
@@ -485,7 +485,7 @@ class ClusterSpace:
                 assert np.allclose(M_aco, M_aco.round(0))
                 M[order] = np.vstack((M[order], M_aco))
             if symbolic:
-                M[order] = sympy.Matrix(M[order])
+                M[order] = sympy.SparseMatrix(M[order])
                 M[order] = sympy.Matrix.rref(M[order])[0]
             else:
                 M[order] = lu(M[order])[2]
@@ -497,7 +497,7 @@ class ClusterSpace:
     @property
     def number_of_degrees_of_freedom(self):
         if self.sum_rules:
-            return sum((cv.shape[0] for cv in self.constraint_vectors.values()))
+            return sum((cv.shape[0] for cv in self._constraint_vectors.values()))
         else:
             return sum((len(orb.eigentensors) for orb in self.orbits))
 
@@ -542,7 +542,7 @@ class ClusterSpace:
         return cvs
 
     def _map_parameters(self, parameters):
-        txt = 'Please provide {} parameters'.format(self.num_degrees_of_freedom)
+        txt = 'Please provide {} parameters'.format(self.number_of_degrees_of_freedom)
         assert len(parameters) == self.number_of_degrees_of_freedom, txt
         if self.sum_rules:
             parameters_tmp = []
