@@ -86,7 +86,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
             positions.append(pi)
         new_orbit.max_distance = max([np.linalg.norm(pi-pj) for pi in positions
                                      for pj in positions])
-        new_orbit.size = get_geometrical_radius(positions)
+        new_orbit.radius = get_geometrical_radius(positions)
         new_orbit.maximum_distance = get_maximum_distance(positions)
         new_orbit.order = len(cluster)
 

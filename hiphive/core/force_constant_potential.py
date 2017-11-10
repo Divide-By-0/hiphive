@@ -39,7 +39,7 @@ class ForceConstantPotential:
                 fc += et * a
             new_orbit.force_constant = fc
             new_orbit.order = orb.order
-            new_orbit.size = orb.size
+            new_orbit.radius = orb.radius
             new_orbit.maximum_distance = orb.maximum_distance
             for of in orb.orientation_families:
                 new_of = OrientationFamily()
@@ -69,7 +69,7 @@ class ForceConstantPotential:
               (`orientation families`)
             * the prototypical cluster (`prototype index`, `prototype`)
             * the order of the force constant (`order`)
-            * the geometric size of the cluster (`size`)
+            * the geometric radius of the cluster (`radius`)
         '''
         data = []
         p = 0
@@ -86,7 +86,7 @@ class ForceConstantPotential:
                 types.append(self.prim.numbers[self.atom_list[a][0]])
             d['prototype cluster atom types'] = types
             p += len(orbit.eigentensors)
-            d['size'] = orbit.size
+            d['radius'] = orbit.radius
             d['maximum distance'] = orbit.maximum_distance
             d['geometrical order'] = \
                     len(set(d['prototype cluster atom indices']))

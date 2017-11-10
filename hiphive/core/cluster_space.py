@@ -118,7 +118,7 @@ class ClusterSpace:
               (`orientation families`)
             * the prototypical cluster (`prototype index`, `prototype`)
             * the order of the force constant (`order`)
-            * the geometric size of the cluster (`size`)
+            * the geometric radius of the cluster (`radius`)
         '''
         data = []
         p = 0
@@ -138,7 +138,7 @@ class ClusterSpace:
                                        .tolist()
             p += len(orbit.eigentensors)
             d['order'] = order
-            d['size'] = orbit.size
+            d['radius'] = orbit.radius
             d['maximum distance'] = orbit.maximum_distance
             d['geometrical order'] = \
                     len(set(d['prototype cluster atom indices']))
