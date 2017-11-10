@@ -13,7 +13,6 @@ class Cutoffs(dict):
         _cutoffs = {order + 2: cutoff for order, cutoff in
                     enumerate(cutoffs)}
         self.update(_cutoffs)
-        
 
 
 class Progress:
@@ -27,19 +26,20 @@ class Progress:
 
     def tick(self):
         self._progress += 1
-        diff = int((self._progress / self._tot) / (1 / self._points)) - self._nPoints 
+        diff = (int((self._progress / self._tot) / (1 / self._points))
+                - self._nPoints)
         if diff > 0:
             self._print_points(diff)
             self._nPoints += diff
+
     def close(self):
         for i in range(self._points - self._nPoints):
             self._print_points(1)
         print(' {:.3f}s'.format(timer() - self._start), flush=True)
+
     def _print_points(self, diff):
         for i in range(diff):
             print('.', end='', flush=True)
-
-
 
 
 def rotate_tensor(T, R):
@@ -71,7 +71,7 @@ def check_HalfL(cell, cutoff):
     bool
         True if the cell is compatible, False if not
     '''
-    atoms = ase.Atoms(cell=cell, positions=[[0,0,0]], pbc=True)
+    atoms = ase.Atoms(cell=cell, positions=[[0, 0, 0]], pbc=True)
     nl = NeighborList(cutoffs=[cutoff], skin=0, self_interaction=True,
                       bothways=True)
     nl.build(atoms)
