@@ -7,6 +7,16 @@ from timeit import default_timer as timer
 
 
 class Cutoffs(dict):
+    '''This is the start of a container hold info related to cutoffs
+
+    Right now it only checks that lower order cutoffs are larger than higher
+    order cutoffs.
+
+    Paramters
+    ---------
+    cutoffs : list
+        list of cutoffs
+    '''
     def __init__(self, cutoffs):
         for i in range(len(cutoffs) - 1):
             assert cutoffs[i] >= cutoffs[i + 1]
@@ -16,7 +26,8 @@ class Cutoffs(dict):
 
 
 class Progress:
-    '''Progress bar like functionality'''
+    '''Progress bar like functionality
+    '''
     def __init__(self, tot, points=10):
         self._tot = tot
         self._points = points
@@ -43,7 +54,7 @@ class Progress:
 
 
 def rotate_tensor(T, R):
-    '''Equivalent to T_abc = T_ijk R_ia R_jb R_kc
+    '''Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ...
     '''
     order = len(T.shape)
     einsum_input = [T, list(range(order))]
@@ -83,6 +94,8 @@ def check_HalfL(cell, cutoff):
 
 
 def rotation_to_cart_coord(R, cell):
+    '''Return the rotation matrix in cart coord given a cell metric
+    '''
     return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))
 
 
