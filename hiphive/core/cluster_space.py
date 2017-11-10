@@ -230,15 +230,17 @@ class ClusterSpace:
         # cell
         if len(spgPrim[1]) == len(prototype_structure):
             logger.info('Using prototype structure as primitive')
-            self._prim = Atoms(prototype_structure.copy())
+            tmp = prototype_structure.copy()
+            tmp.wrap()
+            self._prim = Atoms(tmp)
         else:
             # Make sure that spglib does not give a strange primitive cell
             basis = spgPrim[1]
             if np.any(spgPrim[1] > (0.99)):
-                logger.warning('Found basis close to 1:\n'
+                logger.warning('Found basis close to 1:\n' +
                                ' {}'.format(str(spgPrim[1])))
                 basis = spgPrim[1].round(8) % 1
-                logger.warning('Wrapping to:\n'
+                logger.warning('Wrapping to:\n' + 
                                ' {}'.format(str(basis)))
             self._prim = Atoms(cell=spgPrim[0],
                               scaled_positions=basis,
