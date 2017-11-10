@@ -3,11 +3,9 @@ import numpy as np
 from ase.neighborlist import NeighborList
 import itertools as it
 from hiphive.io.logging import hiphive_logger
-from timeit import default_timer as timer
-logger = hiphive_logger.getChild('get_clusters')
-from math import factorial as fac
-from timeit import default_timer as timer
 from hiphive.core.utilities import Progress
+
+logger = hiphive_logger.getChild('get_clusters')
 
 
 def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
@@ -29,15 +27,15 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
         otherwise the normal order of the cluster is used
 
     With multiplicity set to True clusters like [0,0] and [3,3,4] etc will be
-    generated. This is useful when doing force constants but not so much for 
+    generated. This is useful when doing force constants but not so much for
     cluster expansions.
 
-    The geometrical order is the total number of different atoms in the 
+    The geometrical order is the total number of different atoms in the
     cluster. [0,0,1] would have geometrical order 2 and [1,2,3,4] would have
     order 4. If the key word is True the cutoff criteria will be based on the
-    geometrical order of the cluster. This is based on the observation that many
-    body interactions decrease fast with cutoff but anharmonic interactions can
-    be quite long ranged.
+    geometrical order of the cluster. This is based on the observation that
+    many body interactions decrease fast with cutoff but anharmonic
+    interactions can be quite long ranged.
 
     Returns
     -------
@@ -81,7 +79,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
             # after this will contain any either. This is because the firs
             # nPrim atoms in the atoms obj belong to the center cell
             if tup[0] >= nPrim:
-                break # continue to the next order
+                break  # continue to the next order
             # See the corresponding kw
             if use_geometrical_order:
                 cutoff_order = len(set(tup))
