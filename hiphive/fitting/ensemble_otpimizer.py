@@ -15,9 +15,9 @@ class EnsembleOptimizer(BaseOptimizer):
     ''' Ensemble Optimizer a.k.a Bagging '''
 
     def __init__(self, fit_data, fit_method='least-squares', n_splits=100,
-                 train_fraction=0.7, bootstrap=True, **kwargs):
+                 train_fraction=0.7, bootstrap=True, seed=42, **kwargs):
 
-        BaseOptimizer.__init__(self, fit_data, fit_method)
+        BaseOptimizer.__init__(self, fit_data, fit_method, seed)
         self._n_splits = n_splits
         self._train_fraction = train_fraction
         self._train_size = int(np.round(self._train_fraction * self.Nrows))
@@ -27,9 +27,13 @@ class EnsembleOptimizer(BaseOptimizer):
 
     def run(self):
         ''' Run ensemble fitting '''
-        pass
+        self._run_ensemble()
+        self._construct_final_model()
 
-    def _construct_final_model(self):
+    def _run_ensemble(self):
+        ''' run all fits '''
+
+        np.random.seed(self.seed)
 
         parameters_list = []
         train_rows_list, test_rows_list = [], []
@@ -46,6 +50,18 @@ class EnsembleOptimizer(BaseOptimizer):
             parameters_list.append(opt.parameters)
             train_rows_list.append(train_rows)
             test_rows_list.append(test_rows)
+
+        self._parameters_set = np.array(parameters_list)
+        self._train_rows_list = train_rows_list
+        self._test_rows_list = test_rows_list
+
+    def _construct_final_model(self):
+        ''' Construct final model '''
+        self._parameters = np.mean(self.parameters_set, axis=0)
+
+    @property
+    def parameters_set(self):
+        return self._parameters_set
 
     @property
     def n_splits(self):

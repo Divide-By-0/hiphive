@@ -11,6 +11,8 @@ from hiphive.fitting.base_optimizer import BaseOptimizer
 class Optimizer(BaseOptimizer):
     '''
     Optimizer for single Ax = y fit
+
+
     '''
 
     def __init__(self, fit_data, fit_method='least-squares',
@@ -25,7 +27,7 @@ class Optimizer(BaseOptimizer):
         the specified value.
         '''
 
-        BaseOptimizer.__init__(self, fit_data, fit_method)
+        BaseOptimizer.__init__(self, fit_data, fit_method, seed)
 
         self._seed = seed
         self._kwargs = kwargs
@@ -40,7 +42,7 @@ class Optimizer(BaseOptimizer):
         self.test_scatter_data = None
 
     def train(self):
-        ''' Training '''
+        ''' Carry out training '''
         print('{s:-^{n}}'.format(s='Training', n=45))
 
         # select training data
@@ -129,7 +131,12 @@ class Optimizer(BaseOptimizer):
         return np.array(train_rows), np.array(test_rows)
 
     def get_info(self):
-        return BaseOptimizer.get_info(self)
+        ''' Get a dict containing all information about optimizer '''
+        info = BaseOptimizer.get_info(self)
+        info['rmse_train'] = self.rmse_train
+        info['rmse_test'] = self.rmse_test
+        info['train_rows'] = self.train_rows
+        info['test_rows'] = self.test_rows
 
     @property
     def rmse_train(self):
@@ -138,10 +145,6 @@ class Optimizer(BaseOptimizer):
     @property
     def rmse_test(self):
         return self._rmse_test
-
-    @property
-    def seed(self):
-        return self._seed
 
     @property
     def train_rows(self):
