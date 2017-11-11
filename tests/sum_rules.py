@@ -24,7 +24,6 @@ for structure, atoms in structures.items():
     fcs = fcp.get_force_constants(atoms)
     fc2 = fcs.get_fc_array(order=2)
     fc3 = fcs.get_fc_array(order=3)
-    fc4 = fcs.get_fc_array(order=4)
 
     # Second order translational sum rule
     # sum_j Phi_ij = 0 , all i
