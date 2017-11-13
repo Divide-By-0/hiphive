@@ -59,6 +59,20 @@ class EnsembleOptimizer(BaseOptimizer):
         ''' Construct final model '''
         self._parameters = np.mean(self.parameters_set, axis=0)
 
+    def get_error_matrix(self):
+        ''' Get error matrix
+
+        error_matrix[i][j] is the error for row i for fit j
+        '''
+        error_matrix = np.zeros((self.Nrows, self.n_splits))
+        for i, parameters in enumerate(self.parameters_set):
+            error_matrix[:, i] = np.dot(self._A, parameters) - self._y
+        return error_matrix
+
+    def get_parameters_std(self):
+        ''' Get standard deviation of parameters '''
+        return np.std(self.parameters_set, axis=0)
+
     @property
     def parameters_set(self):
         return self._parameters_set
