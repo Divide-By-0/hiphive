@@ -510,11 +510,10 @@ class ClusterSpace:
         if symbolic:
             M_dict = {}
             for order in sorted(M):
-                M = M[order]
-                M_tmp = np.zeros(M.shape)
-                for i in range(M.shape[0]):
-                    for j in range(M.shape[1]):
-                        M_tmp[i,j] = np.float64(M[i,j])
+                M_tmp = np.zeros(M[order].shape)
+                for i in range(M[order].shape[0]):
+                    for j in range(M[order].shape[1]):
+                        M_tmp[i,j] = np.float64(M[order][i,j])
                 M_dict[order] = M_tmp
             M = M_dict
         return M
