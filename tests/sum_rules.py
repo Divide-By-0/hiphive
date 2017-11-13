@@ -6,7 +6,7 @@ import numpy as np
 from ase.build import bulk
 from hiphive import ClusterSpace, ForceConstantPotential
 
-cutoffs = [4.1, 4.1, 4.1]
+cutoffs = [4.1, 4.1]
 tol = 1e-8
 
 # setup structures
@@ -24,7 +24,6 @@ for structure, atoms in structures.items():
     fcs = fcp.get_force_constants(atoms)
     fc2 = fcs.get_fc_array(order=2)
     fc3 = fcs.get_fc_array(order=3)
-    fc4 = fcs.get_fc_array(order=4)
 
     # Second order translational sum rule
     # sum_j Phi_ij = 0 , all i
@@ -46,16 +45,3 @@ for structure, atoms in structures.items():
             assert np.linalg.norm(phi_sum) < tol, \
                 '{}: Third order sum rule Phi_({},{},k), {}, {}'.format(
                     structure, i, j, phi_sum, np.linalg.norm(phi_sum))
-
-    # Fourth order translational sum rule
-    # sum_k Phi_ijkl = 0 , all i,j,k
-    # perform the check only for i = [0,1] to save time
-    for i in [0, 1]:
-        for j in range(len(atoms)):
-            for k in range(len(atoms)):
-                phi_sum = np.zeros((3, 3, 3, 3))
-                for l in range(len(atoms)):
-                    phi_sum += fc4[(i, j, k, l)]
-                assert np.linalg.norm(phi_sum) < tol, \
-                    '{}: Third order sum rule Phi_({},{},{},l), {}, {}'.format(
-                        structure, i, j, k, phi_sum, np.linalg.norm(phi_sum))

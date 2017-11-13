@@ -16,12 +16,17 @@ validation_methods = {
 
 
 class CrossValidationEstimator(BaseOptimizer):
-    ''' Optimizer with cross validation '''
+    ''' Optimizer with cross validation
+
+    This optimizer carries out cross validation and computes the final model
+    with the full data set.
+
+    '''
 
     def __init__(self, fit_data, fit_method='least-squares',
-                 validation_method='k-fold', n_splits=10, **kwargs):
+                 validation_method='k-fold', n_splits=10, seed=42, **kwargs):
 
-        BaseOptimizer.__init__(self, fit_data, fit_method)
+        BaseOptimizer.__init__(self, fit_data, fit_method, seed)
 
         if validation_method not in validation_methods.keys():
             raise ValueError('Validation method not available')
@@ -30,18 +35,17 @@ class CrossValidationEstimator(BaseOptimizer):
 
         # data set splitting object
         self._splitter = validation_methods[validation_method](
-            n_splits=self._n_splits)
+            n_splits=self._n_splits, random_state=seed)
         self._kwargs = kwargs
 
     def run(self):
-        ''' Computes cross-validation and final fit'''
+        ''' Carry out cross-validation and final fit'''
 
         self._validate()
         self._train()
 
     def _validate(self):
         ''' Run validation '''
-
         validation_scatter_data = ScatterData([], [])
         rmse_train_split = []
         rmse_validation = []
