@@ -6,7 +6,6 @@ http://scikit-learn.org/stable/modules/generated/sklearn.ensemble.BaggingRegress
 '''
 
 import numpy as np
-from sklearn.cross_validation import ShuffleSplit
 from hiphive.fitting.base_optimizer import BaseOptimizer
 from hiphive.fitting import Optimizer
 
