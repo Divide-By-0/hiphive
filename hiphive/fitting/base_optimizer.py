@@ -113,7 +113,10 @@ class BaseOptimizer:
 
     @property
     def parameters(self):
-        return self._parameters.copy()
+        if self._parameters is None:
+            return None
+        else:
+            return self._parameters.copy()
 
     @property
     def Nrows(self):
