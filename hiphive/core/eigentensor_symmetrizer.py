@@ -63,7 +63,7 @@ def _get_symmetry_matrix(cluster):
 
 
 def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
-                      symbolic_compress=True, tol=1e-12):
+                      tol=1e-12):
     """Takes eigensymmeries for a cluster and returns eigentensors
 
     Function symmetrizes (generates) eigentensors given eigensymmetries and a
@@ -82,9 +82,6 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
     symbolic : bool
         If True use sympy to find the nullspace. Slow but less prone to numeric
         issues.
-    symbolic_compress : bool
-        If True sympy will rref the constraint matrix between every symmetry
-        run
 
     Returns
     -------
@@ -93,37 +90,39 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
     """
 
     if symbolic:
-        logger.debug('Using symbolic mode in for eigentensors')
+        logger.debug('Using symbolic mode for eigentensors')
         import sympy
 
-    integer_rotations = True
-    max_diff = 0
+    # Check if the given rotations are close to integer matrices. If they are
+    # make them explicit numpy integer matrices.
+    max_diff = 0.0
     for R in rotations:
-        if not np.allclose(R, R.round(0)):
-            integer_rotations = False
-            max_diff = max(np.max(np.abs(R-R.round(0))), max_diff)
+        max_diff = max(np.max(np.abs(R - R.round(0))), max_diff)
+
+    integer_rotations = np.isclose(max_diff, 0)
+
     if not integer_rotations:
-        logger.warning('Rotations not close to integer,'+
-                       'max diff:{}, Rotations:\n{}'
-                       .format(max_diff, rotations))
+        logger.warning('Rotations not close to integer, ' +
+                       'max diff:{}, tol:{}'
+                       .format(max_diff, tol))
     elif integer_rotations:
         logger.debug('Rotations close to int, changing type to int64')
-        for i in range(len(rotations)):
-            rotations[i] = np.int64(rotations[i].round(0))
-
+        rotations = [R.round(0).astype(int) for R in rotations]
 
     order = len(prototype)
     dim = 3**order
+    # This is an np.int64 by default
     M = _get_symmetry_matrix(prototype)
-    if integer_rotations:
-        dtype = np.int64
-    else:
-        dtype = np.float64
-        M = dtype(M)
+    # It will be used with the einsumed rotations so it must be the same type
+    dtype = np.int64 if integer_rotations else np.float64
+    M = M.astype(dtype)
     I3 = np.eye(dim, dtype=dtype)
 
-    if symbolic and symbolic_compress:
-        M = sympy.Matrix(M)
+    if symbolic:
+        M_sympy = sympy.SparseMatrix.zeros(dim)
+        for i, j in itertools.product(range(dim), repeat=2):
+            M_sympy[i,j] = sympy.nsimplify(M[i,j])
+        M = M_sympy
 
     bcv = np.power(3, list(reversed(range(order))))
     def flatten(indices):
@@ -140,18 +139,20 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
         M_tmp = np.einsum(*tensor)
         M_tmp = M_tmp.reshape((dim, dim))
         M_tmp -= I3
-        if integer_rotations:
-            assert np.allclose(M_tmp, M_tmp.round(0))
-            M_tmp = np.int64(M_tmp.round(0))
-        if symbolic_compress:
-            M_tmp = sympy.Matrix(M_tmp)
-            M = sympy.Matrix.vstack(M, M_tmp)
+        if symbolic:
+            if integer_rotations:
+                M_tmp = sympy.SparseMatrix(M_tmp)
+            else:
+                M_sympy = sympy.SparseMatrix.zeros(dim)
+                for i, j in itertools.product(range(dim), repeat=2):
+                    M_sympy[i,j] = sympy.nsimplify(M_tmp[i,j])
+                M_tmp = M_sympy
+            M = sympy.SparseMatrix.vstack(M, M_tmp)
             M = sympy.Matrix.rref(M)[0]
         else:
             M = np.vstack((M, M_tmp))
             M = lu(M)[2]
     if symbolic:
-        M = sympy.SparseMatrix(M)
         nullspace = M.nullspace()
         eigvecs = []
         for col in nullspace:
@@ -177,10 +178,9 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
         et = eigentensors[i]
         if not np.allclose(et, et.round(0)):
             integer_eigentensors = False
-        else:
+    if integer_eigentensors:
+        for i, et in enumerate(eigentensors):
             eigentensors[i] = np.int64(et.round(0))
-    if symbolic and not integer_eigentensors:
-        logger.warning('Symbolic but eigentensors not integer')
     for i,j in itertools.combinations(range(len(eigentensors)), 2):
         assert not np.allclose(eigentensors[i], eigentensors[j])
     return eigentensors

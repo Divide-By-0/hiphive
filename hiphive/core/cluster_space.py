@@ -92,6 +92,13 @@ class ClusterSpace:
 
 
     @property
+    def number_of_degrees_of_freedom(self):
+        if self.sum_rules:
+            return sum((cv.shape[0] for cv in self._constraint_vectors.values()))
+        else:
+            return sum((len(orb.eigentensors) for orb in self.orbits))
+
+    @property
     def permutations(self):
         return self._permutations
     @property
@@ -368,7 +375,7 @@ class ClusterSpace:
         '''
         logger.info('Precomputing eigentensors...')
         if symbolic:
-            logger.debug('Using symbolic mode for eigentensors')
+            logger.debug('Using symbolic mode for sum rules')
             import sympy
 
         # First we need the rotations in cartesian coordinates
@@ -379,14 +386,9 @@ class ClusterSpace:
         integer_rotations = True
         max_diff = 0
         for R in R_cart:
-            if not np.allclose(R, R.round(0)):
-                integer_rotations = False
-                max_diff = max(np.max(np.abs(R-R.round(0))), max_diff)
-        if not integer_rotations:
-            logger.warning('Rotations not close to integer,'+
-                           'max diff:{}, Rotations:\n{}'
-                           .format(max_diff, rotations))
-        elif integer_rotations:
+            max_diff = max(np.max(np.abs(R - R.round(0))), max_diff)
+        integer_rotations = True if max_diff < tol else False
+        if integer_rotations:
             logger.debug('Rotations close to int, changing type to int64')
             for i in range(len(R_cart)):
                 R_cart[i] = np.int64(R_cart[i].round(0))
@@ -395,6 +397,7 @@ class ClusterSpace:
         lookup = {}
         tot = sum((len(orb.orientation_families) for orb in self.orbits))
         bar = Progress(tot)
+        integer_ets = True
         for orbit_index, orbit in enumerate(self.orbits):
             for of in orbit.orientation_families:
                 R = R_cart[of.symmetry_index]
@@ -402,11 +405,12 @@ class ClusterSpace:
                 # Transform the eigentensors to cart. coord.
                 for et in orbit.eigentensors:
                     rotated_et = et.copy()
+                    if not np.allclose(rotated_et, rotated_et.round(0)):
+                        integer_ets = False
                     for i in range(orbit.order):
                         rotated_et = np.tensordot(rotated_et, R.T,
                                                   axes=((0,), (0,)))
-                    assert np.allclose(rotated_et.round(0), rotated_et)
-                    of.eigentensors.append(np.int64(rotated_et.round(0)))
+                    of.eigentensors.append(rotated_et)
                 # Loop over all the cluster, permute the indices of the
                 # ofs eigentensor and store the result in the lookup
                 for cluster_index, perm_index in zip(of.cluster_indices,
@@ -446,16 +450,22 @@ class ClusterSpace:
                 spos = atom_to_spos(atom, self._prim.basis)
                 pos.append(np.dot(spos, self._prim.basis))
 
+        if integer_rotations and integer_ets:
+            dtype=int
+        else:
+            dtype=float
+
         logger.info('Constructing constraint matrices...')
         # This is better described in the documentation
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
-            M[order] = np.zeros((nParams, nParams), dtype=int)
+            if symbolic:
+                M[order] = sympy.SparseMatrix.zeros(nParams)
+            else:
+                M[order] = np.zeros((nParams, nParams), dtype=dtype)
             old_cluster = []
             logger.info('Order {}: '.format(order))
             bar = Progress(len(self._cluster_list))
-            #smallest_nonzero = np.inf
-            #sizes = defaultdict(lambda : 0)
             for cluster_index, cluster in enumerate(self._cluster_list):
                 bar.tick()
                 if len(cluster) != order:
@@ -464,9 +474,9 @@ class ClusterSpace:
                     continue
                 else:
                     old_cluster = cluster
-                M_aco = np.zeros((3**order, nParams), dtype=int)
+                M_aco = np.zeros((3**order, nParams), dtype=dtype)
                 if rotational:
-                    M_rot = np.zeros((3**order, nParams))
+                    M_rot = np.zeros((3**order, nParams), dtype=dtype)
                 cluster = list(cluster)
                 for i in range(len(self._atom_list)):
                     cluster[-1] = i
@@ -484,52 +494,64 @@ class ClusterSpace:
                                 list(range(2, order + 2))).flatten()
                 if rotational:
                     M[order] = np.vstack((M[order], M_aco, M_rot)).round(12)
-                assert np.allclose(M_aco, M_aco.round(0))
-                M[order] = np.vstack((M[order], M_aco))
-            if symbolic:
-                M[order] = sympy.SparseMatrix(M[order])
-                M[order] = sympy.Matrix.rref(M[order])[0]
-            else:
-                M[order] = lu(M[order])[2]
-                M[order] = M[order]
+                if dtype is int:
+                    assert np.allclose(M_aco, M_aco.round(0))
+                if symbolic:
+                    M_sympy = sympy.SparseMatrix(M_aco.shape[0], M_aco.shape[1],0)
+                    for i in range(M_aco.shape[0]):
+                        for j in range(M_aco.shape[1]):
+                            M_sympy[i,j] = sympy.nsimplify(M_aco[i,j])
+                    M[order] = sympy.SparseMatrix.vstack(M[order], M_sympy)
+                    M[order] = sympy.Matrix.rref(M[order])[0]
+                else:
+                    M[order] = np.vstack((M[order], M_aco))
+                    M[order] = lu(M[order])[2]
             bar.close()
-
+        if symbolic:
+            M_dict = {}
+            for order in sorted(M):
+                M = M[order]
+                M_tmp = np.zeros(M.shape)
+                for i in range(M.shape[0]):
+                    for j in range(M.shape[1]):
+                        M_tmp[i,j] = np.float64(M[i,j])
+                M_dict[order] = M_tmp
+            M = M_dict
         return M
 
-    @property
-    def number_of_degrees_of_freedom(self):
-        if self.sum_rules:
-            return sum((cv.shape[0] for cv in self._constraint_vectors.values()))
-        else:
-            return sum((len(orb.eigentensors) for orb in self.orbits))
-
-    def _get_constraint_vectors(self, constraint_matrices, tol=1e-11):
+    def _get_constraint_vectors(self, constraint_matrices, symbolic=True, tol=1e-11):
         '''Constructs the map from constrained parameters to the real parameters
         '''
         logger.info('Computing constraint vectors')
+
+        if symbolic:
+            import sympy
+
         cvs = {}
         for order, M in constraint_matrices.items():
             logger.info('Order {}'.format(order))
             cvs[order] = []
-            import sympy
             dim = M.shape[1]
-            M = sympy.SparseMatrix(M)
-            nullspace = M.nullspace()
-            eig_vecs = []
-            
-            for col in nullspace:
-                tmp = np.zeros(dim)
-                for i, num in enumerate(col):
-                    tmp[i] = np.float64(num)
-                eig_vecs.append(tmp)
-            eig_vals = np.zeros(len(eig_vecs))
+            if symbolic:
+                M_sympy = sympy.SparseMatrix(*M.shape, 0)
+                for i in range(M.shape[0]):
+                    for j in range(M.shape[1]):
+                        M_sympy[i,j] = sympy.nsimplify(M[i,j])
+                nullspace = M_sympy.nullspace()
+                eig_vecs = []
+                for col in nullspace:
+                    tmp = np.zeros(dim)
+                    for i, num in enumerate(col):
+                        tmp[i] = np.float64(num)
+                    eig_vecs.append(tmp)
+                eig_vals = np.zeros(len(eig_vecs))
+            else:
+                _, eig_vals, eig_vecs = np.linalg.svd(M)
             eigen_tensors = []
-            #_, eig_vals, eig_vecs = np.linalg.svd(M)
             for i, (eig_val, eig_vec) in enumerate(zip(eig_vals, eig_vecs)):
                 if abs(eig_val) < tol:
                     cvs[order].append(eig_vec)
             cvs[order] = np.array(cvs[order])
-            #cvs[order] = np.array(cvs[order]).round(14)
             for i, j in itertools.combinations(range(len(cvs[order])), 2):
                 norm = np.linalg.norm(cvs[order][i] - cvs[order][j])
                 txt = 'Diff norm of cv {} and cv {} of order {} is {}'\
