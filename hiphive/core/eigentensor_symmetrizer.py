@@ -5,7 +5,7 @@ import numbers
 from hiphive.io.logging import hiphive_logger
 logger = hiphive_logger.getChild('etsym')
 
-def _get_symmetry_matrix(cluster):
+def _get_multiplicity_constraint(cluster):
     '''Constructs a matrix representing the permutation symmetry of a cluster
 
     The force constant tensor indices must obey this symmetry. The idea is very
@@ -61,9 +61,107 @@ def _get_symmetry_matrix(cluster):
     M -= np.eye(3**order, dtype=np.int64)
     return M
 
+def assert_eigentensors(eigentensors)
+    for i,j in itertools.combinations(range(len(eigentensors)), 2):
+        assert not np.allclose(eigentensors[i], eigentensors[j])
 
-def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
-                      tol=1e-12):
+def _get_numpy_symmetry_constraint(perm, R):
+    ''' This method will always return a matrix of the same dtype as the
+    rotation matrices'''
+    order = len(perm)
+    dim = 3**order
+    a = list(range(order))
+    b = list(range(order, order + order))
+    perm_inv = np.argsort(perm)
+    tensor = []
+    for o in range(order):
+        tensor.append(R)
+        tensor.append([b[perm_inv[o]], a[o]])
+    M = np.einsum(*tensor)
+    M = M.reshape((dim, dim))
+    M -= np.eye(dim, dtype=M.dtype)
+    return M
+
+
+def _get_full_constraint_matrix(M, rotations, permutations, compress,
+                                simplify):
+    for sym, (R, perm) in enumerate(zip(rotations, permutations)):
+        M_tmp = _get_numpy_symmetry_constraint(perm, R)
+        # At this point M_tmp is the same type as the rotations
+        M = _compress(M, M_tmp, compress, simplify)
+    return M
+
+
+def _compress(M, M_tmp, compress, simplify):
+    if compress == 'numeric':
+        return _numeric_compress(M, M_tmp)
+    elif compress == 'symbolic':
+        return _symbolic_compress(M, M_tmp, simplify)
+    else:
+        return np.vstack((M, M_tmp))
+
+def _numeric_compress(M, M_tmp):
+    M = np.vstack((M, M_tmp))
+    M = lu(M)[2]
+    return M
+
+
+def _nsimplify(M):
+    M_simplify = sympy.SparseMatrix(*M.shape, 0)
+    for i in range(M.shape[0]):
+        for j in range(M.shape[1]):
+            M_simplify = sympy.nsimplify(M[i,j])
+    return M_simplify
+
+
+def _symbolic_compress(M, M_tmp, simplify):
+    if M_tmp.dtype is np.int64:
+        M_tmp = sympy.SparseMatrix(M_tmp)
+    elif simplify:
+        M_tmp = _nsimplify(M_tmp)
+    else:
+        M_tmp = sympy.SparseMatrix(M_tmp)
+    M = sympy.SparseMatrix.vstack(M, M_tmp)
+    M = sympy.Matrix.rref(M)[0]
+    return M
+
+
+def _get_eigentensors(M, mode, simplify)
+
+    order = len(M.shape[1]) // 3
+    if mode == 'symbolic':
+        M = sympy.SparseMatrix(M)
+        if simplify:
+            M = _nsimplify(M)
+        nullspace = M.nullspace()
+        eigvecs = []
+        for col in nullspace:
+            tmp = np.zeros(dim)
+            for i, num in enumerate(col):
+                tmp[i] = np.float64(num)
+            eigvecs.append(tmp)
+        eigvals = np.zeros(len(eigvecs))
+    elif mode == 'numeric':
+        M_tmp = np.zeros(M.shape)
+        for i in range(M.shape[0]):
+            for j in range(M.shape[1]):
+                M_tmp[i,j] = np.loat64(M[i,j])
+        _, eigvals, eigvecs = np.linalg.svd(M_tmp)
+    eigentensors = []
+    for (eigval, eigvec) in zip(eigvals, eigvecs):
+        if abs(eigval) < tol:
+            eigentensor = eigvec.reshape((3,)*order)
+            eigentensors.append(eigentensor)
+    integer_eigentensors = True
+    for et in eigentensors:
+        if not np.allclose(et, et.round(0)):
+            integer_eigentensors = False
+    if integer_eigentensors:
+        for i, et in enumerate(eigentensors):
+            eigentensors[i] = np.int64(et.round(0))
+    return eigentensors
+
+def symmetrize_tensor(rotations, permutations, prototype):
     """Takes eigensymmeries for a cluster and returns eigentensors
 
     Function symmetrizes (generates) eigentensors given eigensymmetries and a
@@ -89,8 +187,40 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
         A list of eigentensors represented as ndarrays
     """
 
-    if symbolic:
-        logger.debug('Using symbolic mode for eigentensors')
+    ''' For each symmetry, the constraint matrix can be reduced to square
+    again. This can be done either by 'symbolic', 'numeric' or not at all
+    (None). Default is None since the matrix is often small enough to fit
+    in memory.
+    '''
+    compress_mode = None
+
+    '''This is the tolerance used when the rotation matrices are checked if
+    they are integers
+    '''
+    integer_rotation_tolerance = 1e-12
+
+    '''If this is True before every symbolic compression the values will be
+    simplified by sympy, potentially turning them into exact rational or 
+    irrational numbers. This can be useful for systems with non-integer
+    rotation matrices in cartesian coordinates e.g. hcp. The main purpose is
+    to make the rref more stable against repeating rounding errors.
+    '''
+    simplify_before_compress = False
+    
+    simplify_before_last_compress = False
+
+    '''If the compress_mode is None the constraint matrix might be compressed
+    right before the nullspace() solver
+    '''
+    compress_before_solve = 'numeric'
+
+    '''This might make the nullspace() more stable
+    '''
+    simplify_before_solve = True
+
+    solve_mode = 'symbolic'
+
+    if compress_mode == 'symbolic' or solve_mode == 'symbolic':
         import sympy
 
     # Check if the given rotations are close to integer matrices. If they are
@@ -98,81 +228,32 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
     max_diff = 0.0
     for R in rotations:
         max_diff = max(np.max(np.abs(R - R.round(0))), max_diff)
-    integer_rotations = np.isclose(max_diff, 0)
-
+    integer_rotations = max_diff < integer_rotation_tolerance
     if integer_rotations:
         logger.debug('Rotations close to int, changing type')
         rotations = [R.round(0).astype(np.int64) for R in rotations]
+        simplify_before_compress = False
     else:
         logger.debug('Rotations not close to integer, ' +
                      'max diff:{}, tol:{}'
                      .format(max_diff, tol))
 
-    order = len(prototype)
-    dim = 3**order
     # This is an int matrix by default
     M = _get_symmetry_matrix(prototype)
-    I3 = np.eye(dim, dtype=rotations[0].dtype)
 
-    if symbolic:
-        M_sympy = sympy.SparseMatrix(dim, dim, 0)
-        for i, j in itertools.product(range(dim), repeat=2):
-            M_sympy[i,j] = sympy.nsimplify(M[i,j])
-        M = M_sympy
+    if compress_mode == 'symbolic':
+        M = sympy.SparseMatrix(M)
 
-    for sym, (R, perm) in enumerate(zip(rotations, permutations)):
-        a = list(range(order))
-        b = list(range(order, order + order))
-        perm_inv = np.argsort(perm)
-        tensor = []
-        for o in range(order):
-            tensor.append(R)
-            tensor.append([b[perm_inv[o]], a[o]])
-        M_tmp = np.einsum(*tensor)
-        M_tmp = M_tmp.reshape((dim, dim))
-        M_tmp -= I3
-        # At this point M_tmp is the same type as the rotations
-        if symbolic:
-            if integer_rotations:
-                M_tmp = sympy.SparseMatrix(M_tmp)
-            else:
-                M_sympy = sympy.SparseMatrix(dim, dim, 0)
-                for i, j in itertools.product(range(dim), repeat=2):
-                    M_sympy[i,j] = sympy.nsimplify(M_tmp[i,j])
-                M_tmp = M_sympy
-            M = sympy.SparseMatrix.vstack(M, M_tmp)
-            M = sympy.Matrix.rref(M)[0]
-        else:
-            M = np.vstack((M, M_tmp))
-            M = lu(M)[2]
-    if symbolic:
-        nullspace = M.nullspace()
-        eigvecs = []
-        for col in nullspace:
-            tmp = np.zeros(dim)
-            for i, num in enumerate(col):
-                tmp[i] = np.float64(num)
-            eigvecs.append(tmp)
-        eigvals = np.zeros(len(eigvecs))
-    else:
-        _, eigvals, eigvecs = np.linalg.svd(M)
-        eigvals = sol[0]
-        eigvecs = sol[1].T
-    eigentensors = []
-    floor_log_abs = np.floor(np.log10(np.abs(eigvals)[np.abs(eigvals)>0]))
-    tmp = np.unique(floor_log_abs, return_counts=True)[1]
-    logger.debug('Tol: {}, Larger eigenvalues: {}'.format(tol, tmp))
-    for (eigval, eigvec) in zip(eigvals, eigvecs):
-        if abs(eigval) < tol:
-            eigentensor = eigvec.reshape((3,)*order)
-            eigentensors.append(eigentensor)
-    integer_eigentensors = True
-    for et in eigentensors:
-        if not np.allclose(et, et.round(0)):
-            integer_eigentensors = False
-    if integer_eigentensors:
-        for i, et in enumerate(eigentensors):
-            eigentensors[i] = np.int64(et.round(0))
-    for i,j in itertools.combinations(range(len(eigentensors)), 2):
-        assert not np.allclose(eigentensors[i], eigentensors[j])
+    constraint_matrix = \
+            _get_full_constraint_matrix(M, rotations, permutations,
+                                        compress_mode,
+                                        simplify_before_compress)
+
+    eigentensors = _get_eigentensors(constraint_matrix, solve_mode,
+                                     simplify_before_solve)
+    
+    assert_eigentensors(eigentensors)
+    
     return eigentensors
+
+
