@@ -43,7 +43,7 @@ def _get_symmetry_matrix(cluster):
     # This is the number of elements in the force constant and the resulting
     # constrait matrix maps multi-indices to sorted equivalent 
     dim = 3**order
-    M = np.zeros((dim, dim), dtype=int)
+    M = np.zeros((dim, dim), dtype=np.int64)
 
     # Loop over all (multi)-indices
     for multi_index in itertools.product([0, 1, 2], repeat=order):
@@ -58,7 +58,7 @@ def _get_symmetry_matrix(cluster):
         col = flatten(sorted_multi_index)
         M[row, col] = 1
     # Remove the diagonal to produce a homogeneous system
-    M -= np.eye(3**order, dtype=int)
+    M -= np.eye(3**order, dtype=np.int64)
     return M
 
 
@@ -98,35 +98,27 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
     max_diff = 0.0
     for R in rotations:
         max_diff = max(np.max(np.abs(R - R.round(0))), max_diff)
-
     integer_rotations = np.isclose(max_diff, 0)
 
-    if not integer_rotations:
-        logger.warning('Rotations not close to integer, ' +
-                       'max diff:{}, tol:{}'
-                       .format(max_diff, tol))
-    elif integer_rotations:
-        logger.debug('Rotations close to int, changing type to int64')
-        rotations = [R.round(0).astype(int) for R in rotations]
+    if integer_rotations:
+        logger.debug('Rotations close to int, changing type')
+        rotations = [R.round(0).astype(np.int64) for R in rotations]
+    else:
+        logger.debug('Rotations not close to integer, ' +
+                     'max diff:{}, tol:{}'
+                     .format(max_diff, tol))
 
     order = len(prototype)
     dim = 3**order
-    # This is an np.int64 by default
+    # This is an int matrix by default
     M = _get_symmetry_matrix(prototype)
-    # It will be used with the einsumed rotations so it must be the same type
-    dtype = np.int64 if integer_rotations else np.float64
-    M = M.astype(dtype)
-    I3 = np.eye(dim, dtype=dtype)
+    I3 = np.eye(dim, dtype=rotations[0].dtype)
 
     if symbolic:
-        M_sympy = sympy.SparseMatrix.zeros(dim)
+        M_sympy = sympy.SparseMatrix(dim, dim, 0)
         for i, j in itertools.product(range(dim), repeat=2):
             M_sympy[i,j] = sympy.nsimplify(M[i,j])
         M = M_sympy
-
-    bcv = np.power(3, list(reversed(range(order))))
-    def flatten(indices):
-        return np.dot(indices, bcv)
 
     for sym, (R, perm) in enumerate(zip(rotations, permutations)):
         a = list(range(order))
@@ -139,11 +131,12 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
         M_tmp = np.einsum(*tensor)
         M_tmp = M_tmp.reshape((dim, dim))
         M_tmp -= I3
+        # At this point M_tmp is the same type as the rotations
         if symbolic:
             if integer_rotations:
                 M_tmp = sympy.SparseMatrix(M_tmp)
             else:
-                M_sympy = sympy.SparseMatrix.zeros(dim)
+                M_sympy = sympy.SparseMatrix(dim, dim, 0)
                 for i, j in itertools.product(range(dim), repeat=2):
                     M_sympy[i,j] = sympy.nsimplify(M_tmp[i,j])
                 M_tmp = M_sympy
@@ -174,8 +167,7 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
             eigentensor = eigvec.reshape((3,)*order)
             eigentensors.append(eigentensor)
     integer_eigentensors = True
-    for i in range(len(eigentensors)):
-        et = eigentensors[i]
+    for et in eigentensors:
         if not np.allclose(et, et.round(0)):
             integer_eigentensors = False
     if integer_eigentensors:

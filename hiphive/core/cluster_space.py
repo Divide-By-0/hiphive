@@ -451,16 +451,16 @@ class ClusterSpace:
                 pos.append(np.dot(spos, self._prim.basis))
 
         if integer_rotations and integer_ets:
-            dtype=int
+            dtype=np.int64
         else:
-            dtype=float
+            dtype=np.float64
 
         logger.info('Constructing constraint matrices...')
         # This is better described in the documentation
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
             if symbolic:
-                M[order] = sympy.SparseMatrix.zeros(nParams)
+                M[order] = sympy.SparseMatrix(nParams, nParams, 0)
             else:
                 M[order] = np.zeros((nParams, nParams), dtype=dtype)
             old_cluster = []
@@ -494,10 +494,10 @@ class ClusterSpace:
                                 list(range(2, order + 2))).flatten()
                 if rotational:
                     M[order] = np.vstack((M[order], M_aco, M_rot)).round(12)
-                if dtype is int:
+                if dtype is np.int64:
                     assert np.allclose(M_aco, M_aco.round(0))
                 if symbolic:
-                    M_sympy = sympy.SparseMatrix(M_aco.shape[0], M_aco.shape[1],0)
+                    M_sympy = sympy.SparseMatrix(M_aco.shape[0], M_aco.shape[1], 0)
                     for i in range(M_aco.shape[0]):
                         for j in range(M_aco.shape[1]):
                             M_sympy[i,j] = sympy.nsimplify(M_aco[i,j])
