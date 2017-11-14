@@ -3,6 +3,7 @@ import itertools
 from scipy.linalg import lu
 import numbers
 from hiphive.io.logging import hiphive_logger
+import hiphive.core.core_config as core_config
 logger = hiphive_logger.getChild('etsym')
 try:
     import sympy
@@ -136,6 +137,8 @@ def _solve_numeric(M, tol):
 
 def _get_eigentensors(eigvecs, eigvals, tol):
 
+    if len(eigvecs) == 0:
+        return []
     order = int((np.log(len(eigvecs[0]))/np.log(3)).round(0))
     eigentensors = []
     for (eigval, eigvec) in zip(eigvals, eigvecs):
@@ -193,38 +196,13 @@ def symmetrize_tensor(rotations, permutations, prototype):
         A list of eigentensors represented as ndarrays
     """
 
-    ''' For each symmetry, the constraint matrix can be reduced to square
-    again. This can be done either by 'symbolic', 'numeric' or not at all
-    (None). Default is None since the matrix is often small enough to fit
-    in memory.
-    '''
-    compress_mode = None
-
-    '''This is the tolerance used when the rotation matrices are checked if
-    they are integers
-    '''
-    integer_rotation_tolerance = 1e-12
-
-    '''If this is True, before every symbolic compression the values will be
-    simplified by sympy, potentially turning them into exact rational or
-    irrational numbers. This can be useful for systems with non-integer
-    rotation matrices in cartesian coordinates e.g. hcp. The main purpose is
-    to make the rref more stable against repeating rounding errors.
-    '''
-    simplify_before_compress = False
-
-    simplify_before_last_compress = False
-
-    '''If the compress_mode is None the constraint matrix might be compressed
-    right before the nullspace() solver
-    '''
-    compress_before_solve = 'numeric'
-
-    '''This might make the nullspace() more stable
-    '''
-    simplify_before_solve = True
-
-    solve_mode = 'symbolic'
+    compress_mode = core_config.eigentensor_compress_mode
+    integer_rotation_tolerance = core_config.integer_tolerance
+    simplify_before_compress = core_config.eigentensor_simplify_before_compress
+    simplify_before_last_compress = core_config.eigentensor_simplify_before_last_compress
+    compress_before_solve = core_config.eigentensor_compress_before_solve
+    simplify_before_solve = core_config.eigentensor_simplify_before_solve
+    solve_mode = core_config.eigentensor_solve_mode
 
     if compress_mode == 'symbolic' or solve_mode == 'symbolic':
         import sympy
