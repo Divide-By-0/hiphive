@@ -297,16 +297,21 @@ class ClusterSpace:
             else:
                 continue
             break
-        logger.info('Found {} atoms in total'.format(len(self._atom_list)))
+        logger.info('Found {}+{}={} atoms in total'
+                    .format(len(self.prim), len(self._atom_list),
+                            len(self.prim) + len(self._atom_list)))
 
-        logger.info('Creating cluster list...')
+        logger.debug('Creating cluster list...')
         spos = [atom_to_spos(atom, self.prim.basis) for atom in self._atom_list]
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
-        logger.info('Found {} clusters in total'
-                    .format(len(self._cluster_list)))
+        count = defaultdict(lambda : 0)
+        for c in self._cluster_list:
+            count[len(c)] += 1
+        logger.info('Found {} clusters'
+                    .format(dict(count)))
 
 
         logger.debug('Finding symmetries with spglib...')
@@ -317,7 +322,7 @@ class ClusterSpace:
                     ''.format(len(self._rotation_matrices)))
 
 
-        logger.info('Populating orbits...')
+        logger.debug('Populating orbits...')
         # I.e. categorize the clusters
         self.orbits = get_orbits(self._cluster_list,
                                  self._atom_list,
@@ -325,29 +330,36 @@ class ClusterSpace:
                                  self._translation_vectors,
                                  self._permutations,
                                  self._prim)
-        logger.info('Found {} orbits'.format(len(self.orbits)))
+        count = defaultdict(lambda : 0)
+        for orb in self.orbits:
+            count[orb.order] += 1
+        logger.info('Found {} orbits'.format(dict(count)))
         
         logger.info('Finding eigentensors...')
         # Some orbits may not be allowed due to symmetry
         orbits_to_drop = []
-        bar = Progress(len(self.orbits))
-        for orbit_index, orbit in enumerate(self.orbits):
-            R_list = []
-            p_list = []
-            for eigensymmetry in orbit.eigensymmetries:
-                scaled_R = self._rotation_matrices[eigensymmetry[0]]
-                R = rotation_to_cart_coord(scaled_R, self.prim.cell)
-                R_list.append(R)
-                p_list.append(self._permutations[eigensymmetry[1]])
-            cluster = self._cluster_list[orbit.prototype_index]
-            ets = symmetrize_tensor(R_list, p_list, cluster)
-            orbit.eigentensors = ets
-            # If only the zero tensor make sure to add the orbit to the drop
-            # list
-            if not ets:
-                orbits_to_drop.append(orbit_index)
-            bar.tick()
-        bar.close()
+        for order in self.cutoffs.keys():
+            logger.info('Order {}'.format(order))
+            bar = Progress(count[order])
+            for orbit_index, orbit in enumerate(self.orbits):
+                if orbit.order != order:
+                    continue
+                R_list = []
+                p_list = []
+                for eigensymmetry in orbit.eigensymmetries:
+                    scaled_R = self._rotation_matrices[eigensymmetry[0]]
+                    R = rotation_to_cart_coord(scaled_R, self.prim.cell)
+                    R_list.append(R)
+                    p_list.append(self._permutations[eigensymmetry[1]])
+                cluster = self._cluster_list[orbit.prototype_index]
+                ets = symmetrize_tensor(R_list, p_list, cluster)
+                orbit.eigentensors = ets
+                # If only the zero tensor make sure to add the orbit to the drop
+                # list
+                if not ets:
+                    orbits_to_drop.append(orbit_index)
+                bar.tick()
+            bar.close()
         # Temporary list of orbits to store the ones not to drop
         reduced_orbits = []
         # Loop over the orbits and notify the user if it will be dropped
@@ -525,6 +537,7 @@ class ClusterSpace:
         solve_mode = core_config.constraint_vectors_solve_mode
         cvs = {}
         for order, M in constraint_matrices.items():
+            start = timer()
             logger.info('Order {}'.format(order))
             cvs[order] = []
             dim = M.shape[1]
@@ -567,6 +580,7 @@ class ClusterSpace:
                 txt = 'cv {} and cv {} is not orthogonal, dot={}'\
                       .format(i,j,dot)
                 assert abs(dot/(norm_i * norm_j)) < 1 - tol, txt
+            print('.......... {:.3f}s'.format(timer() - start))
         return cvs
 
     def _map_parameters(self, parameters):
