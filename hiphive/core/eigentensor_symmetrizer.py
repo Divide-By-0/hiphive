@@ -105,11 +105,11 @@ def _compress(M, M_tmp, compress_mode, simplify):
         return np.vstack((M, M_tmp))
 
 
-def _nsimplify(M):
+def _nsimplify(M, tol=None):
     M_simplify = sympy.SparseMatrix(*M.shape, 0)
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
-            M_simplify[i, j] = sympy.nsimplify(M[i, j])
+            M_simplify[i, j] = sympy.nsimplify(M[i, j], tolerance=tol)
     return M_simplify
 
 
@@ -222,7 +222,7 @@ def symmetrize_tensor(rotations, permutations, prototype):
         M = _nsimplify(M)
 
     if compress_before_solve == 'symbolic':
-        M = sympy.SparesMatrix.rref(M)[1]
+        M = sympy.SparseMatrix.rref(M)[1]
     elif compress_before_solve == 'numeric':
         M = lu(M)[2]
 
