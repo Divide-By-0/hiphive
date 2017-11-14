@@ -29,7 +29,7 @@ eigentensor_simplify_before_last_compress = False
 right before the nullspace() solver
 'numeric', 'symbolic', None
 '''
-eigentensor_compress_before_solve = 'numeric'
+eigentensor_compress_before_solve = None
 
 '''This might make the nullspace() more stable
 True, False
