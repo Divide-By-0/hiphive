@@ -19,6 +19,7 @@ cs = ClusterSpace(primitive_cell, cutoffs)
 sc = StructureContainer(cs, list_of_training_structure)
 opt = Optimizer(sc.get_fit_data())
 opt.train()
+fcp = ForceConstantPotential(cs, opt.parameters)
 ```
 after wich it can be analyzed in various ways, e.g., to generate phonon
 dispersions, to compute phonon lifetimes, or to run molecular dynamics
@@ -33,8 +34,9 @@ python3 setup.py install --user
 ```
 Note that **HiPhive** requires Python3 and invokes functionality from
 several external libraries including the
-[atomic simulation environment](https://wiki.fysik.dtu.dk/ase) and
-[spglib](https://atztogo.github.io/spglib/).
+[atomic simulation environment](https://wiki.fysik.dtu.dk/ase),
+[spglib](https://atztogo.github.io/spglib/) and
+[SymPy](http://www.sympy.org/en/index.html)
 Please note that the dependency on
 [scikit-learn](http://scikit-learn.org/)
 is not enforced during installation via pip.

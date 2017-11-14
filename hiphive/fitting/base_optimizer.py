@@ -96,7 +96,7 @@ class BaseOptimizer:
         array
             average contribution from each column
         '''
-        return np.sum(np.abs(np.multiply(A, self.parameters)), axis=0)
+        return np.mean(np.abs(np.multiply(A, self.parameters)), axis=0)
 
     def get_info(self):
         ''' Get a dict containing all information about optimizer '''
@@ -113,7 +113,10 @@ class BaseOptimizer:
 
     @property
     def parameters(self):
-        return self._parameters.copy()
+        if self._parameters is None:
+            return None
+        else:
+            return self._parameters.copy()
 
     @property
     def Nrows(self):
