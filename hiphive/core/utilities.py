@@ -3,10 +3,58 @@ from ase.geometry import find_mic
 from string import ascii_lowercase, ascii_uppercase
 from ase.neighborlist import NeighborList
 import ase
+from timeit import default_timer as timer
+
+
+class Cutoffs(dict):
+    '''This is the start of a container hold info related to cutoffs
+
+    Right now it only checks that lower order cutoffs are larger than higher
+    order cutoffs.
+
+    Paramters
+    ---------
+    cutoffs : list
+        list of cutoffs
+    '''
+    def __init__(self, cutoffs):
+        for i in range(len(cutoffs) - 1):
+            assert cutoffs[i] >= cutoffs[i + 1]
+        _cutoffs = {order + 2: cutoff for order, cutoff in
+                    enumerate(cutoffs)}
+        self.update(_cutoffs)
+
+
+class Progress:
+    '''Progress bar like functionality
+    '''
+    def __init__(self, tot, points=10):
+        self._tot = tot
+        self._points = points
+        self._progress = 0
+        self._nPoints = 0
+        self._start = timer()
+
+    def tick(self):
+        self._progress += 1
+        diff = (int((self._progress / self._tot) / (1 / self._points))
+                - self._nPoints)
+        if diff > 0:
+            self._print_points(diff)
+            self._nPoints += diff
+
+    def close(self):
+        for i in range(self._points - self._nPoints):
+            self._print_points(1)
+        print(' {:.3f}s'.format(timer() - self._start), flush=True)
+
+    def _print_points(self, diff):
+        for i in range(diff):
+            print('.', end='', flush=True)
 
 
 def rotate_tensor(T, R):
-    '''Equivalent to T_abc = T_ijk R_ia R_jb R_kc
+    '''Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ...
     '''
     order = len(T.shape)
     einsum_input = [T, list(range(order))]
@@ -34,7 +82,7 @@ def check_HalfL(cell, cutoff):
     bool
         True if the cell is compatible, False if not
     '''
-    atoms = ase.Atoms(cell=cell, positions=[[0,0,0]], pbc=True)
+    atoms = ase.Atoms(cell=cell, positions=[[0, 0, 0]], pbc=True)
     nl = NeighborList(cutoffs=[cutoff], skin=0, self_interaction=True,
                       bothways=True)
     nl.build(atoms)
@@ -46,6 +94,8 @@ def check_HalfL(cell, cutoff):
 
 
 def rotation_to_cart_coord(R, cell):
+    '''Return the rotation matrix in cart coord given a cell metric
+    '''
     return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))
 
 

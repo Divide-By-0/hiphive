@@ -1,8 +1,27 @@
 class OrientationFamily:
     '''A container for storing information for a "family of orientations".
-    Todo
-    ----
-    Explain the term "orientation family".
+
+    An orbit contains many clusters. Some of the clusters can be tranlsated
+    onto each other and other must first be rotated. A set of clusters in the
+    orbit which can all be translated onto each other are oriented in the same
+    way and belongs to the same orientation family. The family is haracterized
+    by the symmetry (rotation) which relates it to the prototype structure of
+    the orbit.
+
+    Since the clusters are generally stored sorted the permutation information
+    must also be stored.
+
+    Parameters
+    ----------
+    symmetry_index : int
+        The index of the symmetry corresponding to spglibs symmetry
+
+    Attributes
+    ----------
+    cluster_indices : list if ints
+        The indices of the clusters belonging to this family
+    permutation_indices : list of ints
+        The indices of the permutation vector
     '''
     def __init__(self, symmetry_index=None):
         self.symmetry_index = symmetry_index

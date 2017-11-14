@@ -15,6 +15,8 @@ from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
 from hiphive.core.utilities import rotation_to_cart_coord
 logger = hiphive_logger.getChild('cs')
+from hiphive.core.utilities import Progress
+from hiphive.core.utilities import Cutoffs
 
 
 class ClusterSpace:
@@ -55,46 +57,50 @@ class ClusterSpace:
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):
         
-        logger.info('Initialize force constant potential...')
-        
-        logger.info('Symprec: {}'.format(symprec))
         self._symprec = symprec
-        
-        logger.info('Length scale: {}'.format(length_scale))
-        self.length_scale = length_scale
-        
-        logger.info('Sum rules: {}'.format(sum_rules))
-        self.sum_rules = sum_rules
-        
-        logger.info('Cutoffs: {}'.format(cutoffs))
-        for i in range(len(cutoffs) - 1):
-            assert cutoffs[i] >= cutoffs[i + 1]
-        self._cutoffs = {order + 2: cutoff for order, cutoff in
-                         enumerate(cutoffs)}
-
-        logger.info('Prototype: {}'.format(prototype_structure))
-        self.prototype_structure = None
-        
-        self.atom_list = AtomList()
-        self.cluster_list = None
-        self.rotation_matrices = []
-        self.translation_vectors = []
-        self.permutations = []
-        self.prim = None
-        self.spacegroup = None
-        self.orbits = []
-        self.constraint_vectors = None
+        self._length_scale = length_scale
+        self._sum_rules = sum_rules
+        self._cutoffs = Cutoffs(cutoffs)
+        self._atom_list = AtomList()
+        self._cluster_list = None
+        self._rotation_matrices = []
+        self._translation_vectors = []
+        self._permutations = []
+        self._prim = None
+        self._spacegroup = None
+        self._orbits = []
+        self._constraint_vectors = None
 
         self._build(prototype_structure)
 
         if self.sum_rules:
             M = self.get_sum_rule_constraint_matrices()
-            self.constraint_vectors = self._get_constraint_vectors(M)
-        # Here is the rescaling
-        for orb in self.orbits:
-            for et in orb.eigentensors:
-                et /= self.length_scale**(orb.order-1)
+            self._constraint_matrices = M
+            self._constraint_vectors = self._get_constraint_vectors(M)
 
+        # Here is the rescaling
+        for orbit in self.orbits:
+            rescale = self.length_scale**(orbit.order - 1)
+            for eigentensor in orbit.eigentensors:
+                if eigentensor.dtype == int:
+                    logger.debug('Rescaling int')
+                    eigentensor *= max(int(1/rescale), 1)
+                else:
+                    eigentensor /= rescale
+        logger.info('Number of degrees of freedom: {}'
+                    .format(self.number_of_degrees_of_freedom))
+
+
+    @property
+    def number_of_degrees_of_freedom(self):
+        if self.sum_rules:
+            return sum((cv.shape[0] for cv in self._constraint_vectors.values()))
+        else:
+            return sum((len(orb.eigentensors) for orb in self.orbits))
+
+    @property
+    def permutations(self):
+        return self._permutations
     @property
     def cutoffs(self):
         return self._cutoffs
@@ -103,6 +109,29 @@ class ClusterSpace:
     def symprec(self):
         return self._symprec
 
+    @property
+    def length_scale(self):
+        return self._length_scale
+
+    @property
+    def prim(self):
+        return self._prim.copy()
+
+    @property
+    def sum_rules(self):
+        return self._sum_rules
+
+    @property
+    def spacegroup(self):
+        return self._spacegroup
+
+    @property
+    def atom_list(self):
+        return self._atom_list
+
+    @property
+    def cluster_list(self):
+        return self._cluster_list
 
     def get_orbit_data(self):
         '''Retrieve detailed information about the force constant potential.
@@ -132,7 +161,7 @@ class ClusterSpace:
                     self.cluster_list[orbit.prototype_index]
             types = []
             for a in self.cluster_list[orbit.prototype_index]:
-                types.append(self.prim.numbers[self.atom_list[a][0]])
+                types.append(self._prim.numbers[self._atom_list[a][0]])
             d['prototype cluster atom types'] = types
             d['parameter indices'] = np.arange(p, p + len(orbit.eigentensors))\
                                        .tolist()
@@ -146,7 +175,7 @@ class ClusterSpace:
             data.append(d)
         return data
     
-    def print_summary(self):
+    def __str__(self):
         orbits = self.get_orbit_data()
 
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
@@ -156,26 +185,29 @@ class ClusterSpace:
         cluster_counts = defaultdict(lambda: 0)
         for orbit in orbits:
             cluster_counts[orbit['order']] += orbit['orientation families']
-
-        logger.info('------------Cluster Space Summary------------')
-        logger.info('Spacegroup {}, symprec {}'.format(
-            self.spacegroup, self.symprec))
-        logger.info('Sum rule {}, length scale {}'.format(
-            self.sum_rules, self.length_scale))
-        logger.info('Cutoffs {:}'.format(self.cutoffs))
+        s = ''
+        s += ('Spacegroup: {}\n'.format(self.spacegroup))
+        s += ('Symprec: {}\n'.format(self.symprec))
+        s += ('Sum rules: {}\n'.format(self.sum_rules))
+        s += ('length scale {}\n'.format(self.length_scale))
+        s += ('Cutoffs {:}\n'.format(self.cutoffs))
         for order in sorted(orbit_counts.keys()):
-            logger.info('Order {}, #orbits {}, #params {}, #cluster {}'.format(
-                order, orbit_counts[order], param_counts[order], cluster_counts[order]))
-        logger.info('Cell:\n{}'.format(self.prim.cell))
-        logger.info('Basis: {}'.format(self.prim.basis))
-        logger.info('Numbers: {}'.format(self.prim.numbers))
-        s = 'Total number of orbits {}, '.format(len(orbits))
+            s += ('Order {}, #orbits {}, #params {}, #cluster {}\n'.format(
+                  order, orbit_counts[order], param_counts[order],
+                  cluster_counts[order]))
+        s += ('Cell:\n{}\n'.format(self.prim.cell))
+        s += ('Basis: {}\n'.format(self.prim.basis))
+        s += ('Numbers: {}\n'.format(self.prim.numbers))
+        s += 'Total number of orbits {}, '.format(len(orbits))
         s += 'total number of params {}, '.format(sum(param_counts.values()))
-        s += 'total number of clusters {} '.format(sum(cluster_counts.values()))
-        logger.info(s)
+        s += 'total number of clusters {}'.format(sum(cluster_counts.values()))
+        return s
+
+    def __repr__(self):
+        return self.__str__()
 
     def _build(self, prototype_structure):
-        '''This method builds the force constant potential
+        '''This internal method builds the cluster space
 
         The steps are
         1. Populate the permutation list
@@ -187,57 +219,53 @@ class ClusterSpace:
         7. Finding the eigentensors of the orbits
         '''
         
-        
-        logger.info('Building force constant potential...')
-        
-        
-        logger.info('Populating permutation list...')
+        logger.debug('Populating permutation list...')
         # Populate a list with all the different permutations possible from
         # order 2 up to the maximum order. Used as a lookup
         for order in self.cutoffs.keys():
             for perm in it.permutations(range(order)):
-                self.permutations.append(list(perm))
+                self._permutations.append(list(perm))
 
 
-        logger.info('Finding primitive cell...')
+        logger.debug('Finding primitive cell...')
         # Uses spglib to find the standardized primitive cell of the structure
-        start = timer()
         spgPrim = spg.standardize_cell(prototype_structure,
                                        no_idealize=True, to_primitive=True,
                                        symprec=self.symprec)
         # If the cell spglib finds has the same number of atoms as the one
         # provided by the user, the user probably intended to give a primitive
         # cell
-        if False and len(spgPrim[1]) == len(prototype_structure):
-            self.prim = Atoms(prototype_structure.copy())
+        if len(spgPrim[1]) == len(prototype_structure):
+            logger.info('Using prototype structure as primitive')
+            tmp = prototype_structure.copy()
+            tmp.wrap()
+            self._prim = Atoms(tmp)
         else:
             # Make sure that spglib does not give a strange primitive cell
             basis = spgPrim[1]
             if np.any(spgPrim[1] > (0.99)):
-                logger.warning('Found basis close to 1:\n'
+                logger.warning('Found basis close to 1:\n' +
                                ' {}'.format(str(spgPrim[1])))
                 basis = spgPrim[1].round(8) % 1
-                logger.warning('Wrapping to:\n'
+                logger.warning('Wrapping to:\n' + 
                                ' {}'.format(str(basis)))
-            self.prim = Atoms(cell=spgPrim[0],
+            self._prim = Atoms(cell=spgPrim[0],
                               scaled_positions=basis,
                               numbers=spgPrim[2], pbc=True)
-        logger.info('TIME: {:.3f}'.format(timer() - start))
-        self.spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
-        logger.info('Spacegroup: {}'.format(self.spacegroup))
-        logger.info('Cell:\n{}'.format(self.prim.cell))
-        logger.info('Basis: {}'.format(self.prim.basis))
-        logger.info('Numbers: {}'.format(self.prim.numbers))
+        self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
+        logger.info('Found Spacegroup: {}'.format(self.spacegroup))
+        logger.debug('Cell:\n{}'.format(self._prim.cell))
+        logger.debug('Basis: {}'.format(self._prim.basis))
+        logger.debug('Numbers: {}'.format(self._prim.numbers))
 
         
         # Populating the atom list with the center atoms
         for i in range(len(self.prim)):
-            self.atom_list.append(Atom(i, [0, 0, 0]))
+            self._atom_list.append(Atom(i, [0, 0, 0]))
 
 
-        logger.info('Finding neighbors...')
+        logger.debug('Finding neighbors...')
         # Find all the atoms which is neighbors to the atoms in the center cell
-        start = timer()
         # The pair cutoff should be larger or equal than the others
         cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
         nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
@@ -247,9 +275,9 @@ class ClusterSpace:
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
                 # Make sure a common neighbor is not added twice
-                if atom not in self.atom_list:
-                    self.atom_list.append(atom)
-        # Do an extra run to see if near a new shell and throw waring if so
+                if atom not in self._atom_list:
+                    self._atom_list.append(atom)
+        # Do an extra run to see if near a new shell and throw warning if so
         nl = NeighborList(
             cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
             * len(self.prim), skin=0, self_interaction=True,
@@ -258,88 +286,83 @@ class ClusterSpace:
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
-                if atom not in self.atom_list:
+                if atom not in self._atom_list:
                     logger.warning('Found atoms within 0.01 of cutoff')
                     break
             else:
                 continue
             break
-        logger.info('TIME: {:.3f}'.format(timer() - start))
-        spos = [atom_to_spos(atom, self.prim.basis) for atom in self.atom_list]
+        logger.info('Found {} atoms in total'.format(len(self._atom_list)))
+
+        logger.info('Creating cluster list...')
+        spos = [atom_to_spos(atom, self.prim.basis) for atom in self._atom_list]
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
+        self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
+        logger.info('Found {} clusters in total'
+                    .format(len(self._cluster_list)))
 
 
-        logger.info('Creating cluster list...')
-        start = timer()
-        self.cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
-        logger.info('TIME: {:.3f}'.format(timer() - start))
-        logger.info('Found {} clusters'.format(len(self.cluster_list)))
-
-        
-        logger.info('Finding symmetries with spglib...')
-        start = timer()
+        logger.debug('Finding symmetries with spglib...')
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
-        logger.info('TIME: {:.3f}'.format(timer() - start))
-        self.rotation_matrices = symmetries['rotations']
-        self.translation_vectors = symmetries['translations'] % 1
+        self._rotation_matrices = symmetries['rotations']
+        self._translation_vectors = symmetries['translations'] % 1
         logger.info('Found {} symmetry operations'
-                    ''.format(len(self.rotation_matrices)))
+                    ''.format(len(self._rotation_matrices)))
 
 
         logger.info('Populating orbits...')
         # I.e. categorize the clusters
-        start = timer()
-        self.orbits = get_orbits(self.cluster_list,
-                                 self.atom_list,
-                                 self.rotation_matrices,
-                                 self.translation_vectors,
-                                 self.permutations,
-                                 self.prim)
-        logger.info('TIME: {:.3f}'.format(timer() - start))
+        self.orbits = get_orbits(self._cluster_list,
+                                 self._atom_list,
+                                 self._rotation_matrices,
+                                 self._translation_vectors,
+                                 self._permutations,
+                                 self._prim)
         logger.info('Found {} orbits'.format(len(self.orbits)))
-
         
         logger.info('Finding eigentensors...')
-        start = timer()
         # Some orbits may not be allowed due to symmetry
         orbits_to_drop = []
+        bar = Progress(len(self.orbits))
         for orbit_index, orbit in enumerate(self.orbits):
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
-                scaled_R = self.rotation_matrices[eigensymmetry[0]]
+                scaled_R = self._rotation_matrices[eigensymmetry[0]]
                 R = rotation_to_cart_coord(scaled_R, self.prim.cell)
                 R_list.append(R)
-                p_list.append(self.permutations[eigensymmetry[1]])
-            cluster = self.cluster_list[orbit.prototype_index]
+                p_list.append(self._permutations[eigensymmetry[1]])
+            cluster = self._cluster_list[orbit.prototype_index]
             ets = symmetrize_tensor(R_list, p_list, cluster)
             orbit.eigentensors = ets
             # If only the zero tensor make sure to add the orbit to the drop
             # list
-            if not np.any(ets[0]):
+            if not ets:
                 orbits_to_drop.append(orbit_index)
+            bar.tick()
+        bar.close()
         # Temporary list of orbits to store the ones not to drop
         reduced_orbits = []
         # Loop over the orbits and notify the user if it will be dropped
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
-                cluster = self.cluster_list[self.orbits[i].prototype_index]
+                cluster = self._cluster_list[self.orbits[i].prototype_index]
                 logger.info('  Dropping orbit {}: {}. Keeping clusters'.
                             format(i, cluster))
             else:
                 reduced_orbits.append(self.orbits[i])
         self.orbits = reduced_orbits
-        logger.info('TIME: {:.3f}'.format(timer() - start))
+        if orbits_to_drop:
+            logger.info('Found {} orbits after drop'.format(len(self.orbits)))
         # Print the total number of eigentensors found (the number of
         # parameters)
-        nEts = 0
-        for orbit in self.orbits:
-            nEts += len(orbit.eigentensors)
+        nEts = sum((len(orb.eigentensors) for orb in self.orbits))
         logger.info('Found {} eigentensors'.format(nEts))
 
-    def get_sum_rule_constraint_matrices(self, tol=1e-12):
+    def get_sum_rule_constraint_matrices(self, symbolic=True, rotational=False,
+                                         tol=1e-12):
         '''Return the constraint matrices needed for imposing the
         (acoustic=translational) sum rule.
 
@@ -351,14 +374,30 @@ class ClusterSpace:
 
         '''
         logger.info('Precomputing eigentensors...')
-        start = timer()
+        if symbolic:
+            logger.debug('Using symbolic mode for sum rules')
+            import sympy
+
         # First we need the rotations in cartesian coordinates
         R_cart = []
-        for R in self.rotation_matrices:
-            R_cart.append(np.linalg.inv(np.dot(np.dot(self.prim.cell.T, R),
-                                        np.linalg.inv(self.prim.cell.T))))
+        for R in self._rotation_matrices:
+            R_cart.append(rotation_to_cart_coord(R, self.prim.cell))
+
+        integer_rotations = True
+        max_diff = 0
+        for R in R_cart:
+            max_diff = max(np.max(np.abs(R - R.round(0))), max_diff)
+        integer_rotations = True if max_diff < tol else False
+        if integer_rotations:
+            logger.debug('Rotations close to int, changing type to int64')
+            for i in range(len(R_cart)):
+                R_cart[i] = np.int64(R_cart[i].round(0))
+
         # Create a lookup dict to store the eigentensors for each cluster
         lookup = {}
+        tot = sum((len(orb.orientation_families) for orb in self.orbits))
+        bar = Progress(tot)
+        integer_ets = True
         for orbit_index, orbit in enumerate(self.orbits):
             for of in orbit.orientation_families:
                 R = R_cart[of.symmetry_index]
@@ -366,22 +405,23 @@ class ClusterSpace:
                 # Transform the eigentensors to cart. coord.
                 for et in orbit.eigentensors:
                     rotated_et = et.copy()
+                    if not np.allclose(rotated_et, rotated_et.round(0)):
+                        integer_ets = False
                     for i in range(orbit.order):
-                        rotated_et = np.tensordot(rotated_et, R,
+                        rotated_et = np.tensordot(rotated_et, R.T,
                                                   axes=((0,), (0,)))
                     of.eigentensors.append(rotated_et)
                 # Loop over all the cluster, permute the indices of the
                 # ofs eigentensor and store the result in the lookup
                 for cluster_index, perm_index in zip(of.cluster_indices,
                                                      of.permutation_indices):
-                    cluster = self.cluster_list[cluster_index]
-                    perm = self.permutations[perm_index]
+                    cluster = self._cluster_list[cluster_index]
+                    perm = self._permutations[perm_index]
                     lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                               of.eigentensors], orbit_index
-        logger.info('TIME: {:.3f}'.format(timer() - start))
+                bar.tick()
+        bar.close()
 
-        logger.info('Finding irreducible parameters...')
-        start = timer()
         # Make sure the orbits are sorted by order
         previous_order = 2
         for orbit in self.orbits:
@@ -401,27 +441,44 @@ class ClusterSpace:
             nParams += nParams_in_orbit
 
         M = {}
-#        lc = np.zeros((3, 3, 3))
-#        lc[0, 1, 2] = lc[1, 2, 0] = lc[2, 0, 1] = 1
-#        lc[0, 2, 1] = lc[2, 1, 0] = lc[1, 0, 2] = -1
-#        pos = [np.dot(spos, self.prim.cell) for spos in (atom_to_spos(atom, self.prim.basis) for atom in self.atom_list)]
+        if rotational:
+            lc = np.zeros((3, 3, 3))
+            lc[0, 1, 2] = lc[1, 2, 0] = lc[2, 0, 1] = 1
+            lc[0, 2, 1] = lc[2, 1, 0] = lc[1, 0, 2] = -1
+            pos = []
+            for atom in self._atom_list:
+                spos = atom_to_spos(atom, self._prim.basis)
+                pos.append(np.dot(spos, self._prim.basis))
 
+        if integer_rotations and integer_ets:
+            dtype=np.int64
+        else:
+            dtype=np.float64
+
+        logger.info('Constructing constraint matrices...')
         # This is better described in the documentation
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
-            M[order] = np.zeros((nParams, nParams))
+            if symbolic:
+                M[order] = sympy.SparseMatrix(nParams, nParams, 0)
+            else:
+                M[order] = np.zeros((nParams, nParams), dtype=dtype)
             old_cluster = []
-            for cluster_index, cluster in enumerate(self.cluster_list):
+            logger.info('Order {}: '.format(order))
+            bar = Progress(len(self._cluster_list))
+            for cluster_index, cluster in enumerate(self._cluster_list):
+                bar.tick()
                 if len(cluster) != order:
                     continue
                 if old_cluster[:-1] == cluster[:-1]:
                     continue
                 else:
                     old_cluster = cluster
-                M_tmp = np.zeros((3**order, nParams))
-#                M_tmp2 = np.zeros((3**order, nParams))
+                M_aco = np.zeros((3**order, nParams), dtype=dtype)
+                if rotational:
+                    M_rot = np.zeros((3**order, nParams), dtype=dtype)
                 cluster = list(cluster)
-                for i in range(len(self.atom_list)):
+                for i in range(len(self._atom_list)):
                     cluster[-1] = i
                     try:
                         ets, orbit_index = lookup[tuple(sorted(cluster))]
@@ -430,55 +487,91 @@ class ClusterSpace:
                     inv_argsort = np.argsort(np.argsort(cluster))
                     ets = [et.transpose(inv_argsort) for et in ets]
                     for et, col in zip(ets, params[order][orbit_index]):
-                        M_tmp[:, col] += et.flatten()
-#                        M_tmp2[:, col] += np.einsum(lc, [0, 1, order+1],
-#                            pos[i], [1], et,
-#                            list(range(2, order + 2))).flatten()
-#                M[order] = np.vstack((M[order], M_tmp, M_tmp2)).round(12)
-                for i in range(M_tmp.shape[0]):
-                    norm = np.linalg.norm(M_tmp[i,:])
-                    if norm > tol:
-                        M_tmp[i,:] /= norm
-                    else:
-                        M_tmp[i,:] = 0
-                M[order] = np.vstack((M[order], M_tmp))
-                M[order] = lu(M[order], permute_l=True)[1]
-        self.sum_rule_constraint_matrices = M
-        logger.info('TIME: {:.3f}'.format(timer() - start))
+                        M_aco[:, col] += et.flatten()
+                        if rotational:
+                            M_rot[:, col] += np.einsum(lc, [0, 1, order+1],
+                                pos[i], [1], et,
+                                list(range(2, order + 2))).flatten()
+                if rotational:
+                    M[order] = np.vstack((M[order], M_aco, M_rot)).round(12)
+                if dtype is np.int64:
+                    assert np.allclose(M_aco, M_aco.round(0))
+                if symbolic:
+                    M_sympy = sympy.SparseMatrix(M_aco.shape[0], M_aco.shape[1], 0)
+                    for i in range(M_aco.shape[0]):
+                        for j in range(M_aco.shape[1]):
+                            M_sympy[i,j] = sympy.nsimplify(M_aco[i,j])
+                    M[order] = sympy.SparseMatrix.vstack(M[order], M_sympy)
+                    M[order] = sympy.Matrix.rref(M[order])[0]
+                else:
+                    M[order] = np.vstack((M[order], M_aco))
+                    M[order] = lu(M[order])[2]
+            bar.close()
+        if symbolic:
+            M_dict = {}
+            for order in sorted(M):
+                M_tmp = np.zeros(M[order].shape)
+                for i in range(M[order].shape[0]):
+                    for j in range(M[order].shape[1]):
+                        M_tmp[i,j] = np.float64(M[order][i,j])
+                M_dict[order] = M_tmp
+            M = M_dict
         return M
 
-    @property
-    def number_of_degrees_of_freedom(self):
-        if self.sum_rules:
-            return sum((cv.shape[0] for cv in self.constraint_vectors.values()))
-        else:
-            return sum((len(orb.eigentensors) for orb in self.orbits))
-
-    def _get_constraint_vectors(self, constraint_matrices, tol=1e-12):
+    def _get_constraint_vectors(self, constraint_matrices, symbolic=True, tol=1e-11):
         '''Constructs the map from constrained parameters to the real parameters
         '''
+        logger.info('Computing constraint vectors')
+
+        if symbolic:
+            import sympy
+
         cvs = {}
         for order, M in constraint_matrices.items():
+            logger.info('Order {}'.format(order))
             cvs[order] = []
-            M[np.abs(M) < tol] = 0
-            _, eig_vals, eig_vecs = np.linalg.svd(M)
-            for eig_val, eig_vec in zip(eig_vals, eig_vecs):
+            dim = M.shape[1]
+            if symbolic:
+                M_sympy = sympy.SparseMatrix(*M.shape, 0)
+                for i in range(M.shape[0]):
+                    for j in range(M.shape[1]):
+                        M_sympy[i,j] = sympy.nsimplify(M[i,j])
+                nullspace = M_sympy.nullspace()
+                eig_vecs = []
+                for col in nullspace:
+                    tmp = np.zeros(dim)
+                    for i, num in enumerate(col):
+                        tmp[i] = np.float64(num)
+                    eig_vecs.append(tmp)
+                eig_vals = np.zeros(len(eig_vecs))
+            else:
+                _, eig_vals, eig_vecs = np.linalg.svd(M)
+            eigen_tensors = []
+            for i, (eig_val, eig_vec) in enumerate(zip(eig_vals, eig_vecs)):
                 if abs(eig_val) < tol:
-                    eig_vec[np.abs(eig_vec) < tol] = 0
                     cvs[order].append(eig_vec)
             cvs[order] = np.array(cvs[order])
             for i, j in itertools.combinations(range(len(cvs[order])), 2):
-                assert np.linalg.norm(cvs[order][i] - cvs[order][j]) > tol
-                assert np.dot(cvs[order][i], cvs[order][j]) < tol
+                norm = np.linalg.norm(cvs[order][i] - cvs[order][j])
+                txt = 'Diff norm of cv {} and cv {} of order {} is {}'\
+                      .format(i,j,order, norm)
+                assert norm > tol, txt
+                dot = np.dot(cvs[order][i], cvs[order][j])
+                norm_i = np.linalg.norm(cvs[order][i])
+                norm_j = np.linalg.norm(cvs[order][j])
+                txt = 'cv {} and cv {} is not orthogonal, dot={}'\
+                      .format(i,j,dot)
+                assert abs(dot/(norm_i * norm_j)) < 1 - tol, txt
         return cvs
 
     def _map_parameters(self, parameters):
-        assert len(parameters) == self.number_of_degrees_of_freedom
+        txt = 'Please provide {} parameters'.format(self.number_of_degrees_of_freedom)
+        assert len(parameters) == self.number_of_degrees_of_freedom, txt
         if self.sum_rules:
             parameters_tmp = []
             n = 0
-            for order in sorted(self.constraint_vectors):
-                cv = self.constraint_vectors[order]
+            for order in sorted(self._constraint_vectors):
+                cv = self._constraint_vectors[order]
                 params = parameters[n:n + cv.shape[0]]
                 n += cv.shape[0]
                 parameters_tmp.extend(np.dot(params, cv))

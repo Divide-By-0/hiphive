@@ -4,7 +4,8 @@ import itertools
 from ase import Atoms as aseAtoms
 import spglib as spg
 from hiphive.io.logging import hiphive_logger
-from timeit import default_timer as timer
+
+
 logger = hiphive_logger.getChild('align_supercell')
 
 
@@ -18,22 +19,24 @@ class Atom(list):
     '''
     def __init__(self, *args):
         '''Initialize self
-        
+
         An :class:`Atom` object can be initialized by providing either
 
+        * four elements which is interpreted as
+          `site`, `offset_x`, `offset_y`, `offset_z`
         * a list with four elements, which is interpreted as
           [`site`, `offset_x`, `offset_y`, `offset_z`], or
         * a list with two elements, which is interpreted as
           [`site`, [`offset_x`, `offset_y`, `offset_z`]].
 
-        where all of the elements are integers. Here, `site` indicates the index of
-        a site in the primitive basis and `offset` describes the translation of the
-        atom position in the supercell relative to the origin in units of the
-        primitive cell vectors.
+        where all of the elements are integers. Here, `site` indicates the
+        index of a site in the primitive basis and `offset` describes the
+        translation of the atom position in the supercell relative to the
+        origin in units of the primitive cell vectors.
 
         Examples
         --------
-        The two following commands yield identical results
+        The three following commands yield identical results
 
         >>> atom = Atom(1, 0, 0, 3)
         >>> atom = Atom(1, [0, 0, 3])
@@ -126,21 +129,147 @@ def spos_to_atom(spos, basis, tol=1e-4):
     HiPhive Atom object
         supercell atom
     '''
-    for i, base in enumerate(basis):
+    # Loop over all sites in the basis
+    for site, base in enumerate(basis):
+        # If the scaled position belongs to this site, the offset is the
+        # difference in scaled coordnates and should be integer
         offset = np.subtract(spos, base)
+        # The diff is the difference between the offset vector and the nearest
+        # integer vector.
         diff = offset - np.round(offset, 0)
+        # It should be close to the null vector if this is the correct site.
         if np.linalg.norm(diff) < tol:
+            # If the difference is less than the tol make the offset integers
             offset = np.round(offset, 0).astype(int).tolist()
-            site = i
-            # Just to be sure
+            # This should be the correct atom
             atom = Atom(site, offset)
-            assert np.linalg.norm(spos - atom_to_spos(atom, basis)) < tol
+            # Just to be sure we check that the atom actually produces the
+            # input spos given the input basis
+            s = ('Atom=[{},{}] with basis {} != {}'
+                 .format(atom.site, atom.offset, basis, spos))
+            assert np.linalg.norm(spos - atom_to_spos(atom, basis)) < tol, s
             return atom
+    # If no atom was found we throw an error
     s = '{} not compatible with {} and tolerance {}'.format(spos, basis, tol)
     raise Exception(s)
 
 
-def align_super_cell(sc, target, symprec=None):
+def relate_structures(reference, target, symprec=None):
+    '''Finds a rotation and translation which aligns two structures with pbc
+
+    The rotations and translation in cartesian coordinates will map the
+    reference structure onto the target
+
+    Parameters
+    ----------
+    reference : atoms obj
+        The reference structure to be mapped
+    target : atoms obj
+        The target structure
+
+    Returns
+    -------
+    R : ndarray
+        The rotation matrix in cartesian coordinates
+    T : ndarray
+        The translation vector in scaled coordinates
+    '''
+    primitive_structures = {}
+    for struct, name in zip([reference, target], ['ref', 'tar']):
+
+        logger.debug(name + ' cell:\n{}'.format(struct.cell))
+        logger.debug(name + ' spos:\n{}'.format(struct.get_scaled_positions()))
+        logger.debug(name + ' numbers:\n{}'.format(struct.numbers))
+
+        spg_prim = spg.standardize_cell(struct, to_primitive=True,
+                                        no_idealize=True)
+
+        cell = spg_prim[0]
+        basis = spg_prim[1]
+        numbers = spg_prim[2]
+
+        logger.debug(name + ' primitive cell:\n{}'.format(cell))
+        logger.debug(name + ' primitive basis:\n{}'.format(basis))
+        logger.debug(name + ' primitive numbers:\n{}'.format(numbers))
+
+        if np.any(np.isclose(basis, 1)):
+            logger.warning('Found ' + name + ' basis close to 1 when ' +
+                           'relating structures! Basis:\n{}'.format(basis))
+            basis = basis.round(8) % 1
+            logger.warning('Wrapping to:\n{}'.format(basis))
+        primitive_structures[name] = Atoms(cell=cell, scaled_positions=basis,
+                                           numbers=numbers, pbc=True)
+
+    ref = primitive_structures['ref']
+    tar = primitive_structures['tar']
+
+    I3 = np.eye(3)
+    rotations = []
+    # Test all the permutations of the cell transformation
+    for perm in itertools.permutations([0, 1, 2]):
+        R = np.dot(tar.cell.T, np.linalg.inv(ref.cell[perm, :].T))
+        # Make sure the improper rotations are included
+        for perm2 in itertools.product([1, -1], repeat=3):
+            R = np.dot(R, np.diag(perm2))
+            # Make sure the rotation is orthonormal
+            if np.allclose(np.dot(R, R.T), I3):
+                rotations.append(R)
+
+    logger.debug('Found {} rotations'.format(len(rotations)))
+
+    if len(rotations) == 0:
+        raise Exception('Found no rotations! Reference cell:\n{}' +
+                        '\nTarget cell:\n{}'.format(ref.cell, tar.cell))
+    # Test all possible translations between the two basis sets
+    for R in rotations:
+        new_ref_basis = []
+        # This is the rotation matrix in scaled coordinates
+        S = np.dot(np.linalg.inv(tar.cell.T), np.dot(R, ref.cell.T))
+        # Rotate the ref basis with the rotation
+        for ref_base in ref.basis:
+            new_ref_base = np.dot(S, ref_base)
+            new_ref_basis.append(new_ref_base)
+        # Try all the translations by using the diff from the first atom
+        for tar_base in tar.basis:
+            # This will map atom 0 in the ref base onto tar_base in the
+            # target basis
+            T = np.subtract(tar_base, new_ref_basis[0])
+            # Translate the reference basis
+            for i, new_ref_base in enumerate(new_ref_basis):
+                new_translated_ref_base = np.add(new_ref_base, T)
+                # Eventually wrap into the cell again
+                new_translated_ref_base = new_translated_ref_base.round(8) % 1
+                # Check that they match
+                for tar_base, tar_num in zip(tar.basis, tar.numbers):
+                    if (ref.numbers[i] == tar_num and
+                            np.allclose(new_translated_ref_base, tar_base)):
+                        # Found match! Now try the next ref site
+                        break
+                else:
+                    # Found no match. This can not be the correct translation
+                    break
+                # Pass here and try the next ref site
+            else:
+                # Found match for all ref atoms!
+                break
+            # Pass here and try another translations
+        else:
+            # Try the next rotation
+            continue
+        # We came here because all atoms had a match
+        break
+    else:
+        raise Exception('Found no translation')
+
+    # Transform the translations to scaled coordinates
+    T = np.dot(T, tar.cell)
+
+    logger.debug('Found rotation\n{}\nand translation\n{}'.format(R, T))
+
+    return R, T
+
+
+def align_super_cell(sc, prim, symprec=None):
     '''Rotate and translate a supercell configuration such that it is aligned
     with the target primitive cell.
 
@@ -148,7 +277,7 @@ def align_super_cell(sc, target, symprec=None):
     ----------
     sc : ASE Atoms object
         supercell configuration
-    target : hiphive Atoms object
+    prim : hiphive Atoms object
         target primitive configuration
     symprec : float
         precision parameter forwarded to spglib
@@ -158,65 +287,15 @@ def align_super_cell(sc, target, symprec=None):
     tuple of ASE Atoms object, 3x3 numpy array, 3-dimensional vector
         The method returns the aligned supercell configuration as well as the
         rotation matrix and the translation vector that related the input to
-        the aligned supercell configuration. The translation vector is in the
-        target systems scaled coordinates.
+        the aligned supercell configuration.
     '''
 
-    logger.info('  Finding primitive cell of supercell...')
-    sc_prim = spg.standardize_cell(sc, to_primitive=True, no_idealize=True)
-    sc_prim_cell = sc_prim[0]
-
-    target_cell = target.cell
-
-    possible_rotations = []
-    logger.info('  Finding possible rotations...')
-    # Generate all possible permutations of the cell vectors
-    for perm in itertools.permutations([0, 1, 2]):
-        R = np.dot(target_cell.T, np.linalg.inv(sc_prim_cell[perm, :].T))
-        # Make sure all improper rotations get included
-        for perm2 in itertools.product([1, -1], repeat=3):
-            R = np.dot(R, np.diag(perm2))
-            # Check to see if thi is a rotation matrix
-            if abs(abs(np.linalg.det(R)) - 1) < 0.001:
-                possible_rotations.append(R)
-
-    logger.info('  Evaluating possible rotations...')
-    start = timer()
-    # For every possible rotation test all possible translations
-    for R in possible_rotations:
-        new_sc_prim_basis = []
-        S = np.dot(np.linalg.inv(target.cell.T), np.dot(R, sc_prim_cell.T))
-        for base in sc_prim[1]:
-            new_base = np.dot(S, base)
-            new_sc_prim_basis.append(new_base)
-        for target_spos in target.basis:
-            T = np.subtract(target_spos, new_sc_prim_basis[0])
-            for i, sc_prim_spos in enumerate(new_sc_prim_basis):
-                new_sc_prim_spos = np.add(sc_prim_spos, T)
-                new_sc_prim_spos = np.round(new_sc_prim_spos, decimals=8) % 1
-                for target_spos, target_number in zip(target.basis,
-                                                      target.numbers):
-                    if (sc_prim[2][i] == target_number and
-                            np.linalg.norm(new_sc_prim_spos
-                                           - target_spos) < 0.001):
-                        break  # Found match!
-                else:
-                    break  # Found no match
-            else:
-                break  # Found match for all
-        else:
-            continue
-        break
-    else:
-        raise Exception('Found no translation')
-    logger.info('  TIME: {:.3f}'.format(timer() - start))
+    R, T = relate_structures(sc, prim)
 
     # Create the aligned system
     aligned_sc = Atoms(sc.copy())
     aligned_sc.pbc = False
-    aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T
-    aligned_sc.cell = target.cell
-    aligned_sc.set_scaled_positions(aligned_sc.get_scaled_positions() + T)
+    aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T + T
     aligned_sc.cell = np.dot(R, sc.cell.T).T
     aligned_sc.pbc = True
     aligned_sc.wrap()
