@@ -34,8 +34,9 @@ python3 setup.py install --user
 ```
 Note that **HiPhive** requires Python3 and invokes functionality from
 several external libraries including the
-[atomic simulation environment](https://wiki.fysik.dtu.dk/ase) and
-[spglib](https://atztogo.github.io/spglib/).
+[atomic simulation environment](https://wiki.fysik.dtu.dk/ase),
+[spglib](https://atztogo.github.io/spglib/) and
+[SymPy](http://www.sympy.org/en/index.html)
 Please note that the dependency on
 [scikit-learn](http://scikit-learn.org/)
 is not enforced during installation via pip.
