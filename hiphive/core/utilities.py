@@ -200,7 +200,7 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
         return None
 
 
-def symbolize_fc(fc, tol=1e-10):
+def symbolize_force_constant(fc, tol=1e-10):
     '''Carry out a symbolic symmetrization of a force constant tensor.
 
     Parameters
