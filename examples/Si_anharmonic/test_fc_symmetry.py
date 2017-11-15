@@ -6,7 +6,7 @@ from hiphive import StructureContainer
 from hiphive.fitting import Optimizer
 from hiphive import ForceConstantPotential
 from hiphive.io.phonopy import read_phonopy_fc2, read_phonopy_fc3
-from hiphive.core.utilities import symbolize_fc
+from hiphive.core.utilities import symbolize_force_constant
 
 atoms_phono3py = read('phono3py_calculation/SPOSCAR')
 fc2_phono3py = read_phonopy_fc2('phono3py_calculation/fc2.hdf5')
@@ -37,8 +37,8 @@ for pair in product(*[range(N)]*2):
     if np.linalg.norm(fc_pair_phono3py) < 1e-5:
         continue
 
-    fc_symbolic_1 = symbolize_fc(fc_pair_phono3py)
-    fc_symbolic_2 = symbolize_fc(fc_pair_hiphive)
+    fc_symbolic_1 = symbolize_force_constant(fc_pair_phono3py)
+    fc_symbolic_2 = symbolize_force_constant(fc_pair_hiphive)
 
     assert np.all(fc_symbolic_1 == fc_symbolic_2), pair
 
@@ -50,7 +50,7 @@ for triplet in product(*[range(N)]*3):
     if np.linalg.norm(fc_triplet_phono3py) < 1e-3:
         continue
 
-    fc_symbolic_1 = symbolize_fc(fc_triplet_phono3py)
-    fc_symbolic_2 = symbolize_fc(fc_triplet_hiphive)
+    fc_symbolic_1 = symbolize_force_constant(fc_triplet_phono3py)
+    fc_symbolic_2 = symbolize_force_constant(fc_triplet_hiphive)
 
     assert np.all(fc_symbolic_1 == fc_symbolic_2), triplet
