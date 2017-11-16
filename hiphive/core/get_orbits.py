@@ -6,9 +6,10 @@ from hiphive.core.utilities import (get_geometrical_radius,
                                     get_maximum_distance)
 import numpy as np
 from hiphive.io.logging import hiphive_logger
-from timeit import default_timer as timer
-logger = hiphive_logger.getChild('get_orbits')
 from hiphive.core.utilities import Progress
+
+logger = hiphive_logger.getChild('get_orbits')
+
 
 def get_orbits(cluster_list, atom_list, rotation_matrices,
                translation_vectors, permutations, prim):
@@ -31,25 +32,23 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
         rotational symmetries to be imposed (e.g., from spglib)
     translation_vectors : list of 3-dimensional numpy arrays
         translational symmetries to be imposed (e.g., from spglib)
-    permutations : list
-        permutations
+    permutations : list of permutations
+        lookup table for permutations
     prim : HiPhive Atoms object
         primitive structure
 
     Returns
     -------
-    list of dictionaries
+    list of Orbits objs
         orbits associated with the list of input clusters
 
-    Todo
-    ----
-    * Extend description of parameters, specifically for `permutations`.
-    * The code *must* be commented.
     '''
     orbits = []
+    # Ghosts are atoms that show up during intermediate transformations but is
+    # not part of the neighborhood
     ghosts = AtomList()
 
-    logger.debug('  Creating permutation map...')
+    logger.debug('Creating permutation map...')
     permutation_map = np.zeros((len(atom_list), len(rotation_matrices)),
                                dtype=int)
     spos_list = [atom_to_spos(atom, prim.basis) for atom in atom_list]
@@ -67,7 +66,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
                 permutation_map[atom_index, sym_index] = \
                     len(atom_list) + ghosts.index(new_atom)
 
-    logger.info('  Categorizing clusters...')
+    logger.info('Categorizing clusters...')
     cluster_is_found = [False] * len(cluster_list)
     bar = Progress(len(cluster_list))
     for cluster_index, cluster in enumerate(cluster_list):
@@ -84,7 +83,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
             positions.append(pi)
         new_orbit.max_distance = max([np.linalg.norm(pi-pj) for pi in positions
                                      for pj in positions])
-        new_orbit.size = get_geometrical_radius(positions)
+        new_orbit.radius = get_geometrical_radius(positions)
         new_orbit.maximum_distance = get_maximum_distance(positions)
         new_orbit.order = len(cluster)
 

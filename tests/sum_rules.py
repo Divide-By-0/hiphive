@@ -7,6 +7,7 @@ from ase.build import bulk
 from hiphive import ClusterSpace, ForceConstantPotential
 
 cutoffs = [4.1, 4.1]
+tol = 1e-8
 
 # setup structures
 structures = {}
@@ -18,7 +19,7 @@ for structure, atoms in structures.items():
 
     # setup FCP HiPhive
     cs = ClusterSpace(atoms, cutoffs, sum_rules=True)
-    irr_params = np.random.random((cs.num_degrees_of_freedom))
+    irr_params = np.random.random((cs.number_of_degrees_of_freedom))
     fcp = ForceConstantPotential(cs, irr_params)
     fcs = fcp.get_force_constants(atoms)
     fc2 = fcs.get_fc_array(order=2)
@@ -30,17 +31,17 @@ for structure, atoms in structures.items():
         phi_sum = np.zeros((3, 3))
         for j in range(len(atoms)):
             phi_sum += fc2[(i, j)]
-        assert np.linalg.norm(phi_sum) < 1e-10, \
-            '{}: Second order sum rule Phi_({},j), {}'.format(
-                structure, i, phi_sum)
+        assert np.linalg.norm(phi_sum) < tol, \
+            '{}: Second order sum rule Phi_({},j), {}, {}'.format(
+                structure, i, phi_sum, np.linalg.norm(phi_sum))
 
     # Third order translational sum rule
-    # sum_k Phi_ijk = 0 , all i,k
+    # sum_k Phi_ijk = 0 , all i,j
     for i in range(len(atoms)):
         for j in range(len(atoms)):
             phi_sum = np.zeros((3, 3, 3))
             for k in range(len(atoms)):
                 phi_sum += fc3[(i, j, k)]
-            assert np.linalg.norm(phi_sum) < 1e-10, \
-                '{}: Third order sum rule Phi_({},{},k), {}'.format(
-                    structure, i, j, phi_sum)
+            assert np.linalg.norm(phi_sum) < tol, \
+                '{}: Third order sum rule Phi_({},{},k), {}, {}'.format(
+                    structure, i, j, phi_sum, np.linalg.norm(phi_sum))

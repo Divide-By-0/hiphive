@@ -3,7 +3,7 @@ import numbers
 
 class ClusterList:
     '''A collection for handling a set of clusters.
-    
+
     See alse the AtomList for details
     '''
 

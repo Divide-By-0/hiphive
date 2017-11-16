@@ -6,7 +6,7 @@ import os
 import h5py
 import numpy as np
 from itertools import product
-from hiphive.core.force_constants import ForceConstants
+from hiphive import ForceConstants
 from hiphive.io.logging import hiphive_logger
 
 logger = hiphive_logger.getChild('io_phonopy')
@@ -77,7 +77,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
     # get fc2_array
     if isinstance(fc2, ForceConstants):
         fc2_array = fc2.get_fc_array(order=2)
-    if isinstance(fc2, dict):
+    elif isinstance(fc2, dict):
         fcs = ForceConstants(fc2)
         fc2_array = fcs.get_fc_array(order=2)
     elif isinstance(fc2, np.ndarray):
@@ -85,7 +85,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
     else:
         raise ValueError('fc2 should be dict or np.ndarray')
     Natoms = fc2_array.shape[0]
-    assert fc2.shape == (Natoms, Natoms, 3, 3)
+    assert fc2_array.shape == (Natoms, Natoms, 3, 3)
 
     # write
     if format is None:

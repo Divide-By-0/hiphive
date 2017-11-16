@@ -13,7 +13,7 @@ from hiphive.core.cluster_list import ClusterList
 from hiphive.core.force_constants import ForceConstants
 from hiphive.core.utilities import check_HalfL, rotation_to_cart_coord, rotate_tensor
 from hiphive.io.logging import hiphive_logger
-
+from hiphive.core.utilities import Progress
 logger = hiphive_logger.getChild('fcm')
 
 
@@ -66,7 +66,7 @@ def func(positions, prefactors, numbers,
         F[a, 1] += f[1]
         F[a, 2] += f[2]
 
-def func(positions, prefactors, numbers,
+def func2(positions, prefactors, numbers,
          fc_tmp, fc, order,
          disps,
          cluster, f, F):
@@ -142,6 +142,8 @@ class ForceConstantModel:
                 index = get_atom_index(translated_atom)
                 new_cluster.append(index)
             return new_cluster
+        logger.info('Populating orbits')
+        bar = Progress(len(cs.orbits))
         for orbit_index, orbit in enumerate(cs.orbits):
 
             new_orbit = Orbit()
@@ -194,8 +196,10 @@ class ForceConstantModel:
                     new_of.cluster_indices.append(new_cluster_index)
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
+            bar.tick()
+        bar.close()
         if isinstance(cs, hiphive.ClusterSpace):
-            self.parameters = np.zeros(self.cs.num_degrees_of_freedom)
+            self.parameters = np.zeros(self.cs.number_of_degrees_of_freedom)
 
     def get_force_constants(self):
         '''Obtain the force constants in the form of a dictionary, which can be
@@ -250,27 +254,18 @@ class ForceConstantModel:
                 fc_tmp = fc.copy()
                 for cluster_index in of.cluster_indices:
                     cluster = self.cluster_list[cluster_index]
-#                    argsort = np.argsort(cluster)
-#                    cluster = sorted(cluster)
-#                    _, positions, counts = np.unique(cluster, return_counts=True, return_index=True)
-#                    prefac = -1 / np.prod(list(map(math.factorial, counts)))
-#                    prefactors = [prefac * c for c in counts]
-#                    fc = of.force_constant.transpose(argsort)
-#                    F_tmp = F.copy()
-#                    for p, pf in zip(positions, prefactors):
-#                        t = [fc.reshape([3]*order), list(range(order))]
-#                        for i in range(order):
-#                            if i==p: continue
-#                            t.append(displacements[cluster[i]])
-#                            t.append([i])
-#                        F[cluster[p],:] += pf * np.einsum(*t)
-#                    fc = fc.flatten()
-#                    fc_tmp = fc.copy()
+                    F_numba = F.copy()
+                    F_einsum = F.copy()
                     func(positions, prefactors, len(prefactors),
                          fc_tmp, fc, order,
                          displacements,
-                         cluster, f, F)
-                    #assert np.allclose(F,F_tmp), np.max(F-F_tmp)
+                         cluster, f, F_numba)
+                    func2(positions, prefactors, len(prefactors),
+                         fc_tmp, fc, order,
+                         displacements,
+                         cluster, f, F_einsum)
+                    assert np.allclose(F_numba, F_einsum), np.max(F_numba-F_einsum)
+                    F = F_numba
         #assert np.allclose(ase_forces, F), np.max(F - ase_forces)
         return F
 

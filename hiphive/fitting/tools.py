@@ -1,11 +1,13 @@
 '''
 Collection of tools for managing and analysisng linear models
 
-Todo:
+Todo
+-----
 Rename this file
-Consider what we actually want here, some functions are fairly basic and maybe
-unncessary.
+Consider what functionality we actually want here
+
 '''
+
 import numpy as np
 from collections import namedtuple
 
@@ -13,17 +15,17 @@ from collections import namedtuple
 ScatterData = namedtuple('ScatterData', ['target', 'predicted'])
 
 
-def compute_rmse(M, a, f_target):
+def compute_rmse(A, x, y_target):
     ''' Computes root mean squared error for a linear model.
 
-    Computes error between f_predicted and f_target, where
-    f_predicted = dot(M, a).
+    Computes error between y_predicted and y_target, where
+    f_predicted = dot(A, ax).
 
-    M : numpy array
+    A : numpy array
         fit matrix
-    a : list / numpy vector
+    x : list / numpy vector
         parameters
-    f : list / numpy vector
+    y_target : list / numpy vector
         target vector
 
     Returns
@@ -32,26 +34,26 @@ def compute_rmse(M, a, f_target):
         Root mean squared error
 
     '''
-    assert M.shape[0] == f_target.shape[0]
-    if M.shape[0] == 0:
-        return np.nan, np.nan
+    assert A.shape[0] == y_target.shape[0]
+    if A.shape[0] == 0:
+        return np.nan
 
-    delta_f = np.dot(M, a) - f_target
-    RMSE = np.sqrt(np.mean(delta_f**2))
+    delta_y = np.dot(A, x) - y_target
+    RMSE = np.sqrt(np.mean(delta_y**2))
     return RMSE
 
 
-def compute_mae(M, a, f_target):
+def compute_mae(A, x, y_target):
     ''' Computes mean absolute error for a linear model.
 
-    Computes error between f_predicted and f_target, where
-    f_predicted = dot(M, a).
+    Computes error between y_predicted and y_target, where
+    f_predicted = dot(A, ax).
 
-    M : numpy array
+    A : numpy array
         fit matrix
-    a : list / numpy vector
+    x : list / numpy vector
         parameters
-    f : list / numpy vector
+    y_target : list / numpy vector
         target vector
 
     Returns
@@ -60,10 +62,36 @@ def compute_mae(M, a, f_target):
         Mean absolute error
 
     '''
-    assert M.shape[0] == f_target.shape[0]
-    if M.shape[0] == 0:
-        return np.nan, np.nan
+    assert A.shape[0] == y_target.shape[0]
+    if A.shape[0] == 0:
+        return np.nan
 
-    delta_f = np.dot(M, a) - f_target
-    MAE = np.mean(np.abs(delta_f))
+    delta_y = np.dot(A, x) - y_target
+    MAE = np.mean(np.abs(delta_y))
     return MAE
+
+
+def compute_correlation_matrix(A):
+    ''' Computes correlation matrix for rows in A
+
+    Naive implementation
+
+    Parameters
+    ----------
+    A : numpy array
+        fit matrix
+
+    Returns
+    -------
+    array
+        Correlation matrix
+    '''
+    N = A.shape[0]
+    C = np.zeros((N, N))
+    for i in range(N):
+        for j in range(i+1, N):
+            norm = np.linalg.norm(A[i, :]) * np.linalg.norm(A[j, :])
+            c_ij = np.dot(A[i, :], A[j, :]) / norm
+            C[i, j] = c_ij
+            C[j, i] = c_ij
+    return C
