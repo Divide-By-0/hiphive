@@ -172,15 +172,6 @@ def symmetrize_tensor(rotations, permutations, prototype, symbolic=True,
         if abs(eigval) < tol:
             eigentensor = eigvec.reshape((3,)*order)
             eigentensors.append(eigentensor)
-    integer_eigentensors = True
-    for i in range(len(eigentensors)):
-        et = eigentensors[i]
-        if not np.allclose(et, et.round(0)):
-            integer_eigentensors = False
-        else:
-            eigentensors[i] = np.int64(et.round(0))
-    if symbolic and not integer_eigentensors:
-        logger.warning('Symbolic but eigentensors not integer')
     for i,j in itertools.combinations(range(len(eigentensors)), 2):
         assert not np.allclose(eigentensors[i], eigentensors[j])
     return eigentensors

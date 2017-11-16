@@ -87,6 +87,14 @@ class ClusterSpace:
                     eigentensor *= max(int(1/rescale), 1)
                 else:
                     eigentensor /= rescale
+            for of in orbit.orientation_families:
+                for eigentensor in of.eigentensors:
+                    if eigentensor.dtype == int:
+                        logger.debug('Rescaling int')
+                        eigentensor *= max(int(1/rescale), 1)
+                    else:
+                        eigentensor /= rescale
+                
         logger.info('Number of degrees of freedom: {}'
                     .format(self.num_degrees_of_freedom))
 
@@ -351,6 +359,16 @@ class ClusterSpace:
                             format(i, cluster))
             else:
                 reduced_orbits.append(self.orbits[i])
+        integer_ets = True
+        for orbit in self.orbits:
+            for et in orbit.eigentensors:
+                if not np.allclose(et,et.round(0)):
+                    integer_ets = False
+        if integer_ets:
+            for orb in self.orbits:
+                for i, et in enumerate(orb.eigentensors):
+                    orb.eigentensors[i] = np.int64(et.round(0))
+
         self.orbits = reduced_orbits
         if orbits_to_drop:
             logger.info('Found {} orbits after drop'.format(len(self.orbits)))
@@ -418,7 +436,6 @@ class ClusterSpace:
             params[order][orbit_index] = \
                 list(range(nParams, nParams + nParams_in_orbit))
             nParams += nParams_in_orbit
-
         M = {}
         if rotational:
             lc = np.zeros((3, 3, 3))
