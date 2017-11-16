@@ -12,6 +12,7 @@ tol = 1e-8
 # setup structures
 structures = {}
 structures['fcc'] = bulk('Al', 'fcc', a=4.05).repeat(3)
+structures['hcp'] = bulk('Ti', 'hcp').repeat(4)
 structures['diamond'] = bulk('Si', 'diamond', a=5.4, cubic=True).repeat(2)
 structures['rocksalt'] = bulk('NaCl', 'rocksalt', a=5.6, cubic=True).repeat(2)
 
