@@ -126,7 +126,7 @@ def _solve_symbolic(M):
     return _get_eigentensors(eigvecs, eigvals, 1)
 
 
-def _solve_numeric(M, tol):
+def _solve_numeric(M, tol=1e-10):
     M_tmp = np.zeros(M.shape)
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
@@ -197,7 +197,7 @@ def symmetrize_tensor(rotations, permutations, prototype):
     """
 
     compress_mode = core_config.eigentensor_compress_mode
-    integer_rotation_tolerance = core_config.integer_tolerance
+    integer_tolerance = core_config.integer_tolerance
     simplify_before_compress = core_config.eigentensor_simplify_before_compress
     simplify_before_last_compress = core_config.eigentensor_simplify_before_last_compress
     compress_before_solve = core_config.eigentensor_compress_before_solve
@@ -207,7 +207,7 @@ def symmetrize_tensor(rotations, permutations, prototype):
     if compress_mode == 'symbolic' or solve_mode == 'symbolic':
         import sympy
 
-    rotations = _prepare_rotations(rotations, integer_rotation_tolerance)
+    rotations = _prepare_rotations(rotations, integer_tolerance)
 
     M = _get_multiplicity_constraint(prototype)
 
@@ -216,6 +216,7 @@ def symmetrize_tensor(rotations, permutations, prototype):
 
     for R, perm in zip(rotations, permutations):
         M_tmp = _get_numpy_symmetry_constraint(perm, R)
+        M_tmp[np.abs(M_tmp) < integer_tolerance] = 0
         M = _compress(M, M_tmp, compress_mode, simplify_before_compress)
 
     if simplify_before_last_compress:
