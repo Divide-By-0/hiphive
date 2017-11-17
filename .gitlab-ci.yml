@@ -1,8 +1,5 @@
 image: registry.gitlab.com/hiphive/hiphive:latest
 
-before:
-
-
 build_linux:
   stage: build
   tags:
