@@ -21,6 +21,7 @@ run_tests:
   tags:
     - linux
   script:
+    - pip3 install coverage --user
     # Python path used throughout
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
