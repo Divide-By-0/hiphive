@@ -13,7 +13,7 @@ from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
-from hiphive.core.utilities import rotation_to_cart_coord
+from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
 from hiphive.core.utilities import Progress
 from hiphive.core.utilities import Cutoffs
 import hiphive.core.core_config as core_config
@@ -403,7 +403,9 @@ class ClusterSpace:
         # First we need the rotations in cartesian coordinates
         R_cart = []
         for R in self._rotation_matrices:
-            R_cart.append(rotation_to_cart_coord(R, self.prim.cell))
+            R_rot = rotation_to_cart_coord(R, self.prim.cell)
+            assert np.allclose(np.dot(R_rot, R_rot.T), np.eye(3)), R_rot
+            R_cart.append(R_rot)
         integer_rotations = True
         max_diff = 0
         for R in R_cart:
@@ -428,9 +430,10 @@ class ClusterSpace:
                     rotated_et = et.copy()
                     if not np.allclose(rotated_et, rotated_et.round(0)):
                         integer_ets = False
-                    for i in range(orbit.order):
-                        rotated_et = np.tensordot(rotated_et, R.T,
-                                                  axes=((0,), (0,)))
+                    rotated_et = rotate_tensor(rotated_et, R.T)
+#                    for i in range(orbit.order):
+#                        rotated_et = np.tensordot(rotated_et, R.T,
+#                                                  axes=((0,), (0,)))
 
                     of.eigentensors.append(rotated_et)
                 # Loop over all the cluster, permute the indices of the
@@ -541,6 +544,7 @@ class ClusterSpace:
             logger.info('Order {}'.format(order))
             cvs[order] = []
             dim = M.shape[1]
+            M[np.abs(M) < tol] = 0
             if simplify_before_compress:
                 from hiphive.core.eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
