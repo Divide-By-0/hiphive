@@ -174,6 +174,9 @@ def relate_structures(reference, target, symprec=None):
     T : ndarray
         The translation vector in scaled coordinates
     '''
+
+    logger.info('Aligning supercell...')
+
     primitive_structures = {}
     for struct, name in zip([reference, target], ['ref', 'tar']):
 
@@ -193,10 +196,10 @@ def relate_structures(reference, target, symprec=None):
         logger.debug(name + ' primitive numbers:\n{}'.format(numbers))
 
         if np.any(np.isclose(basis, 1)):
-            logger.warning('Found ' + name + ' basis close to 1 when ' +
+            logger.debug('Found ' + name + ' basis close to 1 when ' +
                            'relating structures! Basis:\n{}'.format(basis))
             basis = basis.round(8) % 1
-            logger.warning('Wrapping to:\n{}'.format(basis))
+            logger.debug('Wrapping to:\n{}'.format(basis))
         primitive_structures[name] = Atoms(cell=cell, scaled_positions=basis,
                                            numbers=numbers, pbc=True)
 
@@ -205,6 +208,7 @@ def relate_structures(reference, target, symprec=None):
 
     I3 = np.eye(3)
     rotations = []
+    logger.debug('Finding rotations...')
     # Test all the permutations of the cell transformation
     for perm in itertools.permutations([0, 1, 2]):
         R = np.dot(tar.cell.T, np.linalg.inv(ref.cell[perm, :].T))
@@ -220,6 +224,7 @@ def relate_structures(reference, target, symprec=None):
     if len(rotations) == 0:
         raise Exception('Found no rotations! Reference cell:\n{}' +
                         '\nTarget cell:\n{}'.format(ref.cell, tar.cell))
+    logger.debug('Finding translations...')
     # Test all possible translations between the two basis sets
     for R in rotations:
         new_ref_basis = []

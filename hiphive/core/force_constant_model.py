@@ -13,7 +13,7 @@ from hiphive.core.cluster_list import ClusterList
 from hiphive.core.force_constants import ForceConstants
 from hiphive.core.utilities import check_HalfL, rotation_to_cart_coord, rotate_tensor
 from hiphive.io.logging import hiphive_logger
-
+from hiphive.core.utilities import Progress
 logger = hiphive_logger.getChild('fcm')
 
 
@@ -142,6 +142,8 @@ class ForceConstantModel:
                 index = get_atom_index(translated_atom)
                 new_cluster.append(index)
             return new_cluster
+        logger.info('Populating orbits')
+        bar = Progress(len(cs.orbits))
         for orbit_index, orbit in enumerate(cs.orbits):
 
             new_orbit = Orbit()
@@ -194,6 +196,8 @@ class ForceConstantModel:
                     new_of.cluster_indices.append(new_cluster_index)
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
+            bar.tick()
+        bar.close()
         if isinstance(cs, hiphive.ClusterSpace):
             self.parameters = np.zeros(self.cs.number_of_degrees_of_freedom)
 

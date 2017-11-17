@@ -44,7 +44,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
         which refer to the atoms in the input supercell
     '''
 
-    logger.info('  Creating neighbor matrices...')
+    logger.debug('Creating neighbor matrices...')
     nAtoms = len(atoms)
     # We will create one neighbor matrix for each order
     neighbor_matrices = {}
@@ -59,10 +59,10 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
             indices, _ = nl.get_neighbors(i)
             neighbor_matrix[i, indices] = True
         neighbor_matrices[order] = neighbor_matrix
-    logger.info('  Generating clusters...')
+    logger.info('Generating clusters...')
     cluster_list = ClusterList()
     for order in cutoffs.keys():
-        logger.info('  Order {}'.format(order))
+        logger.info('Order {}'.format(order))
         # If multiplicity is True draw with replacement
         if multiplicity:
             iter_func = it.combinations_with_replacement

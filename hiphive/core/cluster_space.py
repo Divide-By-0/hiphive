@@ -13,11 +13,16 @@ from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 from hiphive.io.logging import hiphive_logger
 from timeit import default_timer as timer
-from hiphive.core.utilities import rotation_to_cart_coord
-logger = hiphive_logger.getChild('cs')
+from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
 from hiphive.core.utilities import Progress
 from hiphive.core.utilities import Cutoffs
+import hiphive.core.core_config as core_config
+try:
+    import sympy
+except ImportError:
+    hiphive_logger.warning('Sympy not present')
 
+logger = hiphive_logger.getChild('cs')
 
 class ClusterSpace:
     '''This class provides functionality for instantiating force constant
@@ -87,6 +92,14 @@ class ClusterSpace:
                     eigentensor *= max(int(1/rescale), 1)
                 else:
                     eigentensor /= rescale
+            for of in orbit.orientation_families:
+                for eigentensor in of.eigentensors:
+                    if eigentensor.dtype == int:
+                        logger.debug('Rescaling int')
+                        eigentensor *= max(int(1/rescale), 1)
+                    else:
+                        eigentensor /= rescale
+                
         logger.info('Number of degrees of freedom: {}'
                     .format(self.number_of_degrees_of_freedom))
 
@@ -292,16 +305,21 @@ class ClusterSpace:
             else:
                 continue
             break
-        logger.info('Found {} atoms in total'.format(len(self._atom_list)))
+        logger.info('Found {}+{}={} atoms in total'
+                    .format(len(self.prim), len(self._atom_list),
+                            len(self.prim) + len(self._atom_list)))
 
-        logger.info('Creating cluster list...')
+        logger.debug('Creating cluster list...')
         spos = [atom_to_spos(atom, self.prim.basis) for atom in self._atom_list]
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
-        logger.info('Found {} clusters in total'
-                    .format(len(self._cluster_list)))
+        count = defaultdict(lambda : 0)
+        for c in self._cluster_list:
+            count[len(c)] += 1
+        logger.info('Found {} clusters'
+                    .format(dict(count)))
 
 
         logger.debug('Finding symmetries with spglib...')
@@ -312,7 +330,7 @@ class ClusterSpace:
                     ''.format(len(self._rotation_matrices)))
 
 
-        logger.info('Populating orbits...')
+        logger.debug('Populating orbits...')
         # I.e. categorize the clusters
         self.orbits = get_orbits(self._cluster_list,
                                  self._atom_list,
@@ -320,29 +338,36 @@ class ClusterSpace:
                                  self._translation_vectors,
                                  self._permutations,
                                  self._prim)
-        logger.info('Found {} orbits'.format(len(self.orbits)))
+        count = defaultdict(lambda : 0)
+        for orb in self.orbits:
+            count[orb.order] += 1
+        logger.info('Found {} orbits'.format(dict(count)))
         
         logger.info('Finding eigentensors...')
         # Some orbits may not be allowed due to symmetry
         orbits_to_drop = []
-        bar = Progress(len(self.orbits))
-        for orbit_index, orbit in enumerate(self.orbits):
-            R_list = []
-            p_list = []
-            for eigensymmetry in orbit.eigensymmetries:
-                scaled_R = self._rotation_matrices[eigensymmetry[0]]
-                R = rotation_to_cart_coord(scaled_R, self.prim.cell)
-                R_list.append(R)
-                p_list.append(self._permutations[eigensymmetry[1]])
-            cluster = self._cluster_list[orbit.prototype_index]
-            ets = symmetrize_tensor(R_list, p_list, cluster)
-            orbit.eigentensors = ets
-            # If only the zero tensor make sure to add the orbit to the drop
-            # list
-            if not ets:
-                orbits_to_drop.append(orbit_index)
-            bar.tick()
-        bar.close()
+        for order in self.cutoffs.keys():
+            logger.info('Order {}'.format(order))
+            bar = Progress(count[order])
+            for orbit_index, orbit in enumerate(self.orbits):
+                if orbit.order != order:
+                    continue
+                R_list = []
+                p_list = []
+                for eigensymmetry in orbit.eigensymmetries:
+                    scaled_R = self._rotation_matrices[eigensymmetry[0]]
+                    R = rotation_to_cart_coord(scaled_R, self.prim.cell)
+                    R_list.append(R)
+                    p_list.append(self._permutations[eigensymmetry[1]])
+                cluster = self._cluster_list[orbit.prototype_index]
+                ets = symmetrize_tensor(R_list, p_list, cluster)
+                orbit.eigentensors = ets
+                # If only the zero tensor make sure to add the orbit to the drop
+                # list
+                if not ets:
+                    orbits_to_drop.append(orbit_index)
+                bar.tick()
+            bar.close()
         # Temporary list of orbits to store the ones not to drop
         reduced_orbits = []
         # Loop over the orbits and notify the user if it will be dropped
@@ -353,6 +378,16 @@ class ClusterSpace:
                             format(i, cluster))
             else:
                 reduced_orbits.append(self.orbits[i])
+        integer_ets = True
+        for orbit in self.orbits:
+            for et in orbit.eigentensors:
+                if not np.allclose(et,et.round(0)):
+                    integer_ets = False
+        if integer_ets:
+            for orb in self.orbits:
+                for i, et in enumerate(orb.eigentensors):
+                    orb.eigentensors[i] = np.int64(et.round(0))
+
         self.orbits = reduced_orbits
         if orbits_to_drop:
             logger.info('Found {} orbits after drop'.format(len(self.orbits)))
@@ -361,8 +396,7 @@ class ClusterSpace:
         nEts = sum((len(orb.eigentensors) for orb in self.orbits))
         logger.info('Found {} eigentensors'.format(nEts))
 
-    def get_sum_rule_constraint_matrices(self, symbolic=True, rotational=False,
-                                         tol=1e-12):
+    def get_sum_rule_constraint_matrices(self, symbolic=True, rotational=False):
         '''Return the constraint matrices needed for imposing the
         (acoustic=translational) sum rule.
 
@@ -373,6 +407,12 @@ class ClusterSpace:
             the respective force constants objects
 
         '''
+        
+        symbolic = core_config.sum_rule_constraint_mode
+        simplify = core_config.sum_rule_constraint_simplify
+        tol = core_config.integer_tolerance
+
+        
         logger.info('Precomputing eigentensors...')
         if symbolic:
             logger.debug('Using symbolic mode for sum rules')
@@ -381,8 +421,9 @@ class ClusterSpace:
         # First we need the rotations in cartesian coordinates
         R_cart = []
         for R in self._rotation_matrices:
-            R_cart.append(rotation_to_cart_coord(R, self.prim.cell))
-
+            R_rot = rotation_to_cart_coord(R, self.prim.cell)
+            assert np.allclose(np.dot(R_rot, R_rot.T), np.eye(3)), R_rot
+            R_cart.append(R_rot)
         integer_rotations = True
         max_diff = 0
         for R in R_cart:
@@ -407,9 +448,11 @@ class ClusterSpace:
                     rotated_et = et.copy()
                     if not np.allclose(rotated_et, rotated_et.round(0)):
                         integer_ets = False
-                    for i in range(orbit.order):
-                        rotated_et = np.tensordot(rotated_et, R.T,
-                                                  axes=((0,), (0,)))
+                    rotated_et = rotate_tensor(rotated_et, R.T)
+#                    for i in range(orbit.order):
+#                        rotated_et = np.tensordot(rotated_et, R.T,
+#                                                  axes=((0,), (0,)))
+
                     of.eigentensors.append(rotated_et)
                 # Loop over all the cluster, permute the indices of the
                 # ofs eigentensor and store the result in the lookup
@@ -439,21 +482,15 @@ class ClusterSpace:
             params[order][orbit_index] = \
                 list(range(nParams, nParams + nParams_in_orbit))
             nParams += nParams_in_orbit
-
         M = {}
-        if rotational:
-            lc = np.zeros((3, 3, 3))
-            lc[0, 1, 2] = lc[1, 2, 0] = lc[2, 0, 1] = 1
-            lc[0, 2, 1] = lc[2, 1, 0] = lc[1, 0, 2] = -1
-            pos = []
-            for atom in self._atom_list:
-                spos = atom_to_spos(atom, self._prim.basis)
-                pos.append(np.dot(spos, self._prim.basis))
 
         if integer_rotations and integer_ets:
             dtype=np.int64
         else:
             dtype=np.float64
+
+        if simplify:
+            from hiphive.core.eigentensor_symmetrizer import _nsimplify
 
         logger.info('Constructing constraint matrices...')
         # This is better described in the documentation
@@ -475,8 +512,6 @@ class ClusterSpace:
                 else:
                     old_cluster = cluster
                 M_aco = np.zeros((3**order, nParams), dtype=dtype)
-                if rotational:
-                    M_rot = np.zeros((3**order, nParams), dtype=dtype)
                 cluster = list(cluster)
                 for i in range(len(self._atom_list)):
                     cluster[-1] = i
@@ -488,20 +523,13 @@ class ClusterSpace:
                     ets = [et.transpose(inv_argsort) for et in ets]
                     for et, col in zip(ets, params[order][orbit_index]):
                         M_aco[:, col] += et.flatten()
-                        if rotational:
-                            M_rot[:, col] += np.einsum(lc, [0, 1, order+1],
-                                pos[i], [1], et,
-                                list(range(2, order + 2))).flatten()
-                if rotational:
-                    M[order] = np.vstack((M[order], M_aco, M_rot)).round(12)
                 if dtype is np.int64:
                     assert np.allclose(M_aco, M_aco.round(0))
                 if symbolic:
-                    M_sympy = sympy.SparseMatrix(M_aco.shape[0], M_aco.shape[1], 0)
-                    for i in range(M_aco.shape[0]):
-                        for j in range(M_aco.shape[1]):
-                            M_sympy[i,j] = sympy.nsimplify(M_aco[i,j])
-                    M[order] = sympy.SparseMatrix.vstack(M[order], M_sympy)
+                    if simplify:
+                        M_aco = _nsimplify(M_aco)
+                    M_aco = sympy.SparseMatrix(M_aco)
+                    M[order] = sympy.SparseMatrix.vstack(M[order], M_aco)
                     M[order] = sympy.Matrix.rref(M[order])[0]
                 else:
                     M[order] = np.vstack((M[order], M_aco))
@@ -518,25 +546,36 @@ class ClusterSpace:
             M = M_dict
         return M
 
-    def _get_constraint_vectors(self, constraint_matrices, symbolic=True, tol=1e-11):
+    def _get_constraint_vectors(self, constraint_matrices, tol=1e-11):
         '''Constructs the map from constrained parameters to the real parameters
         '''
         logger.info('Computing constraint vectors')
-
-        if symbolic:
-            import sympy
-
+        
+        simplify_before_compress = core_config.constraint_vectors_simplify_before_compress
+        compress_mode = core_config.constraint_vectors_compress_mode
+        simplify_before_solve = core_config.constraint_vectors_simplify_before_solve
+        solve_mode = core_config.constraint_vectors_solve_mode
         cvs = {}
         for order, M in constraint_matrices.items():
+            start = timer()
             logger.info('Order {}'.format(order))
             cvs[order] = []
             dim = M.shape[1]
-            if symbolic:
-                M_sympy = sympy.SparseMatrix(*M.shape, 0)
-                for i in range(M.shape[0]):
-                    for j in range(M.shape[1]):
-                        M_sympy[i,j] = sympy.nsimplify(M[i,j])
-                nullspace = M_sympy.nullspace()
+            M[np.abs(M) < tol] = 0
+            if simplify_before_compress:
+                from hiphive.core.eigentensor_symmetrizer import _nsimplify
+                M = _nsimplify(M)
+            if compress_mode == 'symbolic':
+                M = sympy.SparseMatrix(M)
+                M = sympy.SparseMatrix.rref(M)[0]
+            elif compress_mode == 'numeric':
+                M = lu(M)[2]
+            if simplify_before_solve:
+                from hiphive.core.eigentensor_symmetrizer import _nsimplify
+                M = _nsimplify(M)
+            if solve_mode == 'symbolic':
+                M = sympy.SparseMatrix(M)
+                nullspace = M.nullspace()
                 eig_vecs = []
                 for col in nullspace:
                     tmp = np.zeros(dim)
@@ -544,7 +583,7 @@ class ClusterSpace:
                         tmp[i] = np.float64(num)
                     eig_vecs.append(tmp)
                 eig_vals = np.zeros(len(eig_vecs))
-            else:
+            elif solve_mode == 'numeric':
                 _, eig_vals, eig_vecs = np.linalg.svd(M)
             eigen_tensors = []
             for i, (eig_val, eig_vec) in enumerate(zip(eig_vals, eig_vecs)):
@@ -562,6 +601,7 @@ class ClusterSpace:
                 txt = 'cv {} and cv {} is not orthogonal, dot={}'\
                       .format(i,j,dot)
                 assert abs(dot/(norm_i * norm_j)) < 1 - tol, txt
+            print('.......... {:.3f}s'.format(timer() - start))
         return cvs
 
     def _map_parameters(self, parameters):
