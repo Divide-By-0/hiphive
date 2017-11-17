@@ -1,5 +1,8 @@
 image: registry.gitlab.com/hiphive/hiphive:latest
 
+before:
+
+
 build_linux:
   stage: build
   tags:
@@ -21,7 +24,7 @@ run_tests:
   tags:
     - linux
   script:
-    - pip3 install coverage --user
+    - export PATH=${PATH}:${HOME}/.local/bin
     # Python path used throughout
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
