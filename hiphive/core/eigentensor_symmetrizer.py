@@ -145,13 +145,6 @@ def _get_eigentensors(eigvecs, eigvals, tol):
         if abs(eigval) < tol:
             eigentensor = eigvec.reshape((3,)*order)
             eigentensors.append(eigentensor)
-    integer_eigentensors = True
-    for et in eigentensors:
-        if not np.allclose(et, et.round(0)):
-            integer_eigentensors = False
-    if integer_eigentensors:
-        for i, et in enumerate(eigentensors):
-            eigentensors[i] = np.int64(et.round(0))
     return eigentensors
 
 
