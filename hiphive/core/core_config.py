@@ -41,15 +41,23 @@ eigentensor_simplify_before_solve = True
 '''
 eigentensor_solve_mode = 'symbolic'
 
+
+
+
+
 '''
 'symbolic', 'numeric'
 '''
-sum_rule_constraint_mode = 'symbolic'
+sum_rule_constraint_mode = 'numeric'
 
 '''
 True, False
 '''
-sum_rule_constraint_simplify = True
+sum_rule_constraint_simplify = False
+
+
+
+
 
 '''
 True, False

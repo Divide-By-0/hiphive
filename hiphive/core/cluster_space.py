@@ -408,13 +408,13 @@ class ClusterSpace:
 
         '''
         
-        symbolic = core_config.sum_rule_constraint_mode
+        compress_mode = core_config.sum_rule_constraint_mode
         simplify = core_config.sum_rule_constraint_simplify
         tol = core_config.integer_tolerance
 
         
         logger.info('Precomputing eigentensors...')
-        if symbolic:
+        if compress_mode == 'symbolic':
             logger.debug('Using symbolic mode for sum rules')
             import sympy
 
@@ -496,9 +496,11 @@ class ClusterSpace:
         # This is better described in the documentation
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
-            if symbolic:
+            if compress_mode == 'symbolic':
+                nConstraints = 0
                 M[order] = sympy.SparseMatrix(nParams, nParams, 0)
             else:
+                nConstraints = 0
                 M[order] = np.zeros((nParams, nParams), dtype=dtype)
             old_cluster = []
             logger.info('Order {}: '.format(order))
@@ -525,17 +527,30 @@ class ClusterSpace:
                         M_aco[:, col] += et.flatten()
                 if dtype is np.int64:
                     assert np.allclose(M_aco, M_aco.round(0))
-                if symbolic:
+                if compress_mode == 'symbolic':
                     if simplify:
                         M_aco = _nsimplify(M_aco)
                     M_aco = sympy.SparseMatrix(M_aco)
+                    #for r in range(M_aco.shape[0]):
+                    #    M[order][nConstraints,:] = M_aco[r,:]
+                    #    if M[order].rank() > nConstraints:
+                    #        nConstraints += 1
+                    #    else:
+                    #        M[order][nConstraints, :] *= 0
                     M[order] = sympy.SparseMatrix.vstack(M[order], M_aco)
                     M[order] = sympy.Matrix.rref(M[order])[0]
                 else:
-                    M[order] = np.vstack((M[order], M_aco))
-                    M[order] = lu(M[order])[2]
+                    for r in range(M_aco.shape[0]):
+                        if not np.any(M_aco[r,:]): continue
+                        M[order][nConstraints,:] = M_aco[r,:]
+                        if np.linalg.matrix_rank(M[order]) > nConstraints:
+                            nConstraints += 1
+                        else:
+                            M[order][nConstraints, :] *= 0
+                    #M[order] = np.vstack((M[order], M_aco))
+                    #M[order] = lu(M[order])[2]
             bar.close()
-        if symbolic:
+        if compress_mode == 'symbolic':
             M_dict = {}
             for order in sorted(M):
                 M_tmp = np.zeros(M[order].shape)
