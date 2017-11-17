@@ -21,8 +21,6 @@ run_tests:
   tags:
     - linux
   script:
-    # install coverage.py; this should be moved to the docker image
-    - python3 -m pip install coverage --user
     # Python path used throughout
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
@@ -44,7 +42,6 @@ run_pyflakes_pep8:
     - linux
   script:
     - cd tests
-    - python3 -m pip install flake8 --user
     - python3 check_pep8_pyflakes__.py
   allow_failure: true
 
