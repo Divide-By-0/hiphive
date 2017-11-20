@@ -91,11 +91,11 @@ class ClusterSpace:
 
     @property
     def permutations(self):
-        return self._permutations
+        return deepcopy(self._permutations)
 
     @property
     def cutoffs(self):
-        return self._cutoffs
+        return deepcopy(self._cutoffs)
 
     @property
     def symprec(self):
