@@ -18,8 +18,6 @@ from hiphive.core.orientation_family import OrientationFamily
 from hiphive.core.force_constant_model import ForceConstantModel
 
 
-
-
 class ForceConstantPotential:
 
     def __init__(self, cs, parameters):
