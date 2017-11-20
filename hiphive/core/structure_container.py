@@ -179,6 +179,19 @@ class StructureContainer:
 
     def print_structures(self):
         ''' Print basic information about each structure in structure list '''
+        print(self._get_str_structure_list())
+
+    def __str__(self):
+        s = []
+        s.append('ClusterSpace'.center(30, '-') + '\n' + str(self._cs))
+        s.append(self._get_str_structure_list())
+        return '\n\n'.join(s)
+
+    def __repr__(self):
+        return str(self)
+
+    def _get_str_structure_list(self):
+        ''' Return formatted string of structure list '''
         def repr_structure(index, structure):
             fields = OrderedDict([
                 ('index',     '{:4}'.format(index)),
@@ -198,13 +211,15 @@ class StructureContainer:
                     s += ['{s:^{n}}'.format(s=value, n=n)]
             return ' | '.join(s)
 
+        str_structure_list = []
         dummy = self._structure_list[0]
         n = len(repr_structure(-1, dummy))
-        logger.info('{s:-^{n}}'.format(s=' Structures ', n=n))
-        logger.info(repr_structure(-1, dummy))
+        str_structure_list.append('{s:-^{n}}'.format(s=' Structures ', n=n))
+        str_structure_list.append(repr_structure(-1, dummy))
 
         for i, structure in enumerate(self._structure_list):
-            logger.info(repr_structure(i, structure))
+            str_structure_list.append(repr_structure(i, structure))
+        return '\n'.join(str_structure_list)
 
     def _compute_fit_matrix(self, atoms):
         logger.info('Computing fit matrix')
@@ -215,9 +230,6 @@ class StructureContainer:
         else:
             logger.info('  Reusing old FCM object')
         return self._old_fcm.get_fit_matrix(atoms.get_array('displacements'))
-
-    def __str__(self):
-        return ''
 
 
 class FitStructure:
@@ -287,3 +299,13 @@ class FitStructure:
 
     def __len__(self):
         return len(self._atoms)
+
+    def __str__(self):
+        s = []
+        s.append('atoms: {}'.format(self.atoms))
+        s.append('user_tag: {}'.format(self.user_tag))
+        s.append('fit_ready: {}'.format(self.fit_ready))
+        return '\n'.join(s)
+
+    def __repr__(self):
+        return str(self)
