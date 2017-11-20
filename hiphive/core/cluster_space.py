@@ -78,30 +78,6 @@ class ClusterSpace:
 
         self._build(prototype_structure)
 
-        if self.sum_rules:
-            M = self.get_sum_rule_constraint_matrices()
-            self._constraint_matrices = M
-            self._constraint_vectors = self._get_constraint_vectors(M)
-
-        # Here is the rescaling
-        for orbit in self.orbits:
-            rescale = self.length_scale**(orbit.order - 1)
-            for eigentensor in orbit.eigentensors:
-                if eigentensor.dtype == int:
-                    logger.debug('Rescaling int')
-                    eigentensor *= max(int(1/rescale), 1)
-                else:
-                    eigentensor /= rescale
-            for of in orbit.orientation_families:
-                for eigentensor in of.eigentensors:
-                    if eigentensor.dtype == int:
-                        logger.debug('Rescaling int')
-                        eigentensor *= max(int(1/rescale), 1)
-                    else:
-                        eigentensor /= rescale
-                
-        logger.info('Number of degrees of freedom: {}'
-                    .format(self.number_of_degrees_of_freedom))
 
 
     @property
@@ -370,12 +346,14 @@ class ClusterSpace:
             bar.close()
         # Temporary list of orbits to store the ones not to drop
         reduced_orbits = []
+        self._dropped_orbits = []
         # Loop over the orbits and notify the user if it will be dropped
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
                 cluster = self._cluster_list[self.orbits[i].prototype_index]
                 logger.info('  Dropping orbit {}: {}. Keeping clusters'.
                             format(i, cluster))
+                self._dropped_orbits.append(self.orbits[i])
             else:
                 reduced_orbits.append(self.orbits[i])
         integer_ets = True
@@ -395,6 +373,31 @@ class ClusterSpace:
         # parameters)
         nEts = sum((len(orb.eigentensors) for orb in self.orbits))
         logger.info('Found {} eigentensors'.format(nEts))
+        
+        if self.sum_rules:
+            M = self.get_sum_rule_constraint_matrices()
+            self._constraint_matrices = M
+            self._constraint_vectors = self._get_constraint_vectors(M)
+
+        # Here is the rescaling
+        for orbit in self.orbits:
+            rescale = self.length_scale**(orbit.order - 1)
+            for eigentensor in orbit.eigentensors:
+                if eigentensor.dtype == int:
+                    logger.debug('Rescaling int')
+                    eigentensor *= max(int(1/rescale), 1)
+                else:
+                    eigentensor /= rescale
+            for of in orbit.orientation_families:
+                for eigentensor in of.eigentensors:
+                    if eigentensor.dtype == int:
+                        logger.debug('Rescaling int')
+                        eigentensor *= max(int(1/rescale), 1)
+                    else:
+                        eigentensor /= rescale
+                
+        logger.info('Number of degrees of freedom: {}'
+                    .format(self.number_of_degrees_of_freedom))
 
     def get_sum_rule_constraint_matrices(self, symbolic=True, rotational=False):
         '''Return the constraint matrices needed for imposing the
@@ -491,31 +494,42 @@ class ClusterSpace:
 
         if simplify:
             from hiphive.core.eigentensor_symmetrizer import _nsimplify
-
+        wyckoffs = spg.get_symmetry_dataset(self.prim, self.symprec)['equivalent_atoms']
         logger.info('Constructing constraint matrices...')
         # This is better described in the documentation
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
             if compress_mode == 'symbolic':
-                nConstraints = 0
                 M[order] = sympy.SparseMatrix(nParams, nParams, 0)
             else:
-                nConstraints = 0
                 M[order] = np.zeros((nParams, nParams), dtype=dtype)
-            old_cluster = []
             logger.info('Order {}: '.format(order))
             bar = Progress(len(self._cluster_list))
-            for cluster_index, cluster in enumerate(self._cluster_list):
+            prefix_list = []
+            if order == 2:
+                for i in np.unique(wyckoffs):
+                    prefix_list.append([i])
+            else:
+                for orbit in self.orbits:
+                    if orbit.order != order - 1:
+                        continue
+                    if orbit.maximum_distance > self.cutoffs[order]:
+                        continue
+                    prefix = list(self.cluster_list[orbit.prototype_index])
+                    prefix_list.append(prefix)
+                for orbit in self._dropped_orbits:
+                    if orbit.order != order - 1:
+                        continue
+                    if orbit.maximum_distance > self.cutoffs[order]:
+                        continue
+                    prefix = list(self.cluster_list[orbit.prototype_index])
+                    prefix_list.append(prefix)
+            for prefix in prefix_list:
                 bar.tick()
-                if len(cluster) != order:
-                    continue
-                if old_cluster[:-1] == cluster[:-1]:
-                    continue
-                else:
-                    old_cluster = cluster
                 M_aco = np.zeros((3**order, nParams), dtype=dtype)
-                cluster = list(cluster)
+                cluster = list(prefix) + [None]
                 for i in range(len(self._atom_list)):
+
                     cluster[-1] = i
                     try:
                         ets, orbit_index = lookup[tuple(sorted(cluster))]
@@ -531,24 +545,11 @@ class ClusterSpace:
                     if simplify:
                         M_aco = _nsimplify(M_aco)
                     M_aco = sympy.SparseMatrix(M_aco)
-                    #for r in range(M_aco.shape[0]):
-                    #    M[order][nConstraints,:] = M_aco[r,:]
-                    #    if M[order].rank() > nConstraints:
-                    #        nConstraints += 1
-                    #    else:
-                    #        M[order][nConstraints, :] *= 0
                     M[order] = sympy.SparseMatrix.vstack(M[order], M_aco)
-                    M[order] = sympy.Matrix.rref(M[order])[0]
+                    M[order] = sympy.SparseMatrix.rref(M[order])[0]
                 else:
-                    for r in range(M_aco.shape[0]):
-                        if not np.any(M_aco[r,:]): continue
-                        M[order][nConstraints,:] = M_aco[r,:]
-                        if np.linalg.matrix_rank(M[order]) > nConstraints:
-                            nConstraints += 1
-                        else:
-                            M[order][nConstraints, :] *= 0
-                    #M[order] = np.vstack((M[order], M_aco))
-                    #M[order] = lu(M[order])[2]
+                    M[order] = np.vstack((M[order], M_aco))
+                    M[order] = lu(M[order])[2]
             bar.close()
         if compress_mode == 'symbolic':
             M_dict = {}
