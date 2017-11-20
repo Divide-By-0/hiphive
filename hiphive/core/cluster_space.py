@@ -6,6 +6,8 @@ from copy import deepcopy
 from collections import Counter, defaultdict, OrderedDict
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
+from ase.data import chemical_symbols
+
 from hiphive.core.atoms import Atom, Atoms, atom_to_spos
 from hiphive.core.atom_list import AtomList
 from hiphive.core.get_clusters import get_clusters
@@ -17,6 +19,7 @@ from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
 from hiphive.core.utilities import Progress
 from hiphive.core.utilities import Cutoffs
 import hiphive.core.core_config as core_config
+
 try:
     import sympy
 except ImportError:
@@ -163,6 +166,42 @@ class ClusterSpace:
             d['eigentensors'] = orbit.eigentensors
             data.append(d)
         return data
+
+    def print_orbits(self):
+        ''' Prints a list of all orbits.
+
+        Todo add wyckoff sites
+        '''
+        orbits = self.get_orbit_data()
+
+        def repr_orbit(index, orbit):
+            elements = ' '.join(chemical_symbols[n] for n in orbit['prototype cluster atom types'])
+            fields = OrderedDict([
+                ('index',     '{:^3}'.format(index)),
+                ('order',     '{:^3}'.format(orbit['order'])),
+                ('elements',     '{:^}'.format(elements)),
+                ('radius',     '{:^8.5f}'.format(orbit['radius'])),
+                ('prototype',     '{:^}'.format(str(orbit['prototype cluster atom indices']))),
+                ('clusters',     '{:^4}'.format(orbit['orientation families'])),
+                ('parameters',     '{:^3}'.format(len(orbit['eigentensors']))),
+                ])
+
+            s = []
+            for name, value in fields.items():
+                n = max(len(name), len(value))
+                if index < 0:
+                    s += ['{s:^{n}}'.format(s=name, n=n)]
+                else:
+                    s += ['{s:^{n}}'.format(s=value, n=n)]
+            return ' | '.join(s)
+
+        width = len(repr_orbit(-1, orbits[0]))
+        print(''.center(width, '-'))
+        print(repr_orbit(-1, orbits[0]))
+        print(''.center(width, '-'))
+
+        for i, orbit in enumerate(orbits):
+            print(repr_orbit(i, orbit))
 
     def __str__(self):
         orbits = self.get_orbit_data()
