@@ -422,13 +422,15 @@ class ClusterSpace:
                     eigentensor *= max(int(1/rescale), 1)
                 else:
                     eigentensor /= rescale
-            for of in orbit.orientation_families:
-                for eigentensor in of.eigentensors:
-                    if eigentensor.dtype == int:
-                        logger.debug('Rescaling int')
-                        eigentensor *= max(int(1/rescale), 1)
-                    else:
-                        eigentensor /= rescale
+
+            if self.sum_rules:
+                for of in orbit.orientation_families:
+                    for eigentensor in of.eigentensors:
+                        if eigentensor.dtype == int:
+                            logger.debug('Rescaling int')
+                            eigentensor *= max(int(1/rescale), 1)
+                        else:
+                            eigentensor /= rescale
 
         logger.info('Number of degrees of freedom: {}'
                     .format(self.number_of_degrees_of_freedom))
