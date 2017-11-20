@@ -498,7 +498,6 @@ class ClusterSpace:
             else:
                 M[order] = np.zeros((nParams, nParams), dtype=dtype)
             logger.info('Order {}: '.format(order))
-            bar = Progress(len(self._cluster_list))
             prefix_list = []
             if order == 2:
                 for i in np.unique(wyckoffs):
@@ -518,6 +517,7 @@ class ClusterSpace:
                         continue
                     prefix = list(self.cluster_list[orbit.prototype_index])
                     prefix_list.append(prefix)
+            bar = Progress(len(prefix_list))
             for prefix in prefix_list:
                 bar.tick()
                 M_aco = np.zeros((3**order, nParams), dtype=dtype)

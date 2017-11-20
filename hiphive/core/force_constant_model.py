@@ -254,28 +254,22 @@ class ForceConstantModel:
                 fc_tmp = fc.copy()
                 for cluster_index in of.cluster_indices:
                     cluster = self.cluster_list[cluster_index]
-                    F_numba = F.copy()
-                    F_einsum = F.copy()
                     func(positions, prefactors, len(prefactors),
                          fc_tmp, fc, order,
                          displacements,
-                         cluster, f, F_numba)
-                    func2(positions, prefactors, len(prefactors),
-                         fc_tmp, fc, order,
-                         displacements,
-                         cluster, f, F_einsum)
-                    assert np.allclose(F_numba, F_einsum), np.max(F_numba-F_einsum)
-                    F = F_numba
-        #assert np.allclose(ase_forces, F), np.max(F - ase_forces)
+                         cluster, f, F)
         return F
 
     def get_fit_matrix(self, displacements):
 
         M = np.zeros((displacements.shape[0] * 3,
                       len(self.parameters)))
+        bar = Progress(len(self.parameters))
         for i in range(len(self.parameters)):
+            bar.tick()
             parameters = np.zeros(len(self.parameters))
             parameters[i] = 1.0
             self.set_parameters(parameters)
             M[:, i] = self.get_forces(displacements).flatten()
+        bar.close()
         return M
