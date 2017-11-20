@@ -1,10 +1,10 @@
 from ase.build import bulk
 from ase.calculators.emt import EMT
+from hiphive import ClusterSpace, StructureContainer
 
-from hiphive import ForceConstantPotential, HiPhive
 
 # Parameters
-cutoffs = [4.9]
+cutoffs = [4.2]
 
 # Setup supercells
 atoms = bulk('Al', cubic=True).repeat(3)
@@ -20,17 +20,13 @@ atoms2.calc = None
 
 
 # Setup HiPhive
-fcp = ForceConstantPotential(atoms, cutoffs)
-hp = HiPhive(fcp)
+cs = ClusterSpace(atoms, cutoffs)
+sc = StructureContainer(cs)
 
-hp.add_structure(atoms2, user_tag='atoms2')
-hp.add_structure(atoms2, user_tag='rattled-atoms')
-hp.add_structure(atoms2, compute_fit_matrix=False)
+sc.add_structure(atoms2, user_tag='atoms2')
+sc.add_structure(atoms2, user_tag='rattled-atoms')
+sc.add_structure(atoms2, compute_fit_matrix=False)
 
 # train model
-info = hp.train(training_structures=[0], validation_structures=[1])
-
-
-hp.print_structures()
-hp.print_orbit_data()
-hp.print_summary()
+sc.print_structures()
+cs.print_orbits()
