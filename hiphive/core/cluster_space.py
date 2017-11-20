@@ -3,7 +3,7 @@ import numpy as np
 import itertools as it
 import spglib as spg
 from copy import deepcopy
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, OrderedDict
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from hiphive.core.atoms import Atom, Atoms, atom_to_spos
@@ -23,6 +23,7 @@ except ImportError:
     hiphive_logger.warning('Sympy not present')
 
 logger = hiphive_logger.getChild('cs')
+
 
 class ClusterSpace:
     '''This class provides functionality for instantiating force constant
@@ -61,7 +62,7 @@ class ClusterSpace:
 
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):
-        
+
         self._symprec = symprec
         self._length_scale = length_scale
         self._sum_rules = sum_rules
@@ -78,8 +79,6 @@ class ClusterSpace:
 
         self._build(prototype_structure)
 
-
-
     @property
     def number_of_degrees_of_freedom(self):
         if self.sum_rules:
@@ -90,6 +89,7 @@ class ClusterSpace:
     @property
     def permutations(self):
         return self._permutations
+
     @property
     def cutoffs(self):
         return self._cutoffs
@@ -147,7 +147,7 @@ class ClusterSpace:
             d['orientation families'] = len(orbit.orientation_families)
             d['prototype cluster index'] = orbit.prototype_index
             d['prototype cluster atom indices'] = \
-                    self.cluster_list[orbit.prototype_index]
+                self.cluster_list[orbit.prototype_index]
             types = []
             for a in self.cluster_list[orbit.prototype_index]:
                 types.append(self._prim.numbers[self._atom_list[a][0]])
@@ -159,11 +159,11 @@ class ClusterSpace:
             d['radius'] = orbit.radius
             d['maximum distance'] = orbit.maximum_distance
             d['geometrical order'] = \
-                    len(set(d['prototype cluster atom indices']))
+                len(set(d['prototype cluster atom indices']))
             d['eigentensors'] = orbit.eigentensors
             data.append(d)
         return data
-    
+
     def __str__(self):
         orbits = self.get_orbit_data()
 
@@ -193,7 +193,7 @@ class ClusterSpace:
         return s
 
     def __repr__(self):
-        return self.__str__()
+        return str(self)
 
     def _build(self, prototype_structure):
         '''This internal method builds the cluster space
@@ -207,14 +207,13 @@ class ClusterSpace:
         6. Categorize the orbits
         7. Finding the eigentensors of the orbits
         '''
-        
+
         logger.debug('Populating permutation list...')
         # Populate a list with all the different permutations possible from
         # order 2 up to the maximum order. Used as a lookup
         for order in self.cutoffs.keys():
             for perm in it.permutations(range(order)):
                 self._permutations.append(list(perm))
-
 
         logger.debug('Finding primitive cell...')
         # Uses spglib to find the standardized primitive cell of the structure
@@ -236,22 +235,20 @@ class ClusterSpace:
                 logger.warning('Found basis close to 1:\n' +
                                ' {}'.format(str(spgPrim[1])))
                 basis = spgPrim[1].round(8) % 1
-                logger.warning('Wrapping to:\n' + 
+                logger.warning('Wrapping to:\n' +
                                ' {}'.format(str(basis)))
             self._prim = Atoms(cell=spgPrim[0],
-                              scaled_positions=basis,
-                              numbers=spgPrim[2], pbc=True)
+                               scaled_positions=basis,
+                               numbers=spgPrim[2], pbc=True)
         self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
         logger.info('Found Spacegroup: {}'.format(self.spacegroup))
         logger.debug('Cell:\n{}'.format(self._prim.cell))
         logger.debug('Basis: {}'.format(self._prim.basis))
         logger.debug('Numbers: {}'.format(self._prim.numbers))
 
-        
         # Populating the atom list with the center atoms
         for i in range(len(self.prim)):
             self._atom_list.append(Atom(i, [0, 0, 0]))
-
 
         logger.debug('Finding neighbors...')
         # Find all the atoms which is neighbors to the atoms in the center cell
@@ -291,12 +288,11 @@ class ClusterSpace:
                       scaled_positions=spos,
                       pbc=False)
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
-        count = defaultdict(lambda : 0)
+        count = defaultdict(lambda: 0)
         for c in self._cluster_list:
             count[len(c)] += 1
         logger.info('Found {} clusters'
                     .format(dict(count)))
-
 
         logger.debug('Finding symmetries with spglib...')
         symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
@@ -304,7 +300,6 @@ class ClusterSpace:
         self._translation_vectors = symmetries['translations'] % 1
         logger.info('Found {} symmetry operations'
                     ''.format(len(self._rotation_matrices)))
-
 
         logger.debug('Populating orbits...')
         # I.e. categorize the clusters
@@ -314,11 +309,11 @@ class ClusterSpace:
                                  self._translation_vectors,
                                  self._permutations,
                                  self._prim)
-        count = defaultdict(lambda : 0)
+        count = defaultdict(lambda: 0)
         for orb in self.orbits:
             count[orb.order] += 1
         logger.info('Found {} orbits'.format(dict(count)))
-        
+
         logger.info('Finding eigentensors...')
         # Some orbits may not be allowed due to symmetry
         orbits_to_drop = []
@@ -359,7 +354,7 @@ class ClusterSpace:
         integer_ets = True
         for orbit in self.orbits:
             for et in orbit.eigentensors:
-                if not np.allclose(et,et.round(0)):
+                if not np.allclose(et, et.round(0)):
                     integer_ets = False
         if integer_ets:
             for orb in self.orbits:
@@ -373,7 +368,7 @@ class ClusterSpace:
         # parameters)
         nEts = sum((len(orb.eigentensors) for orb in self.orbits))
         logger.info('Found {} eigentensors'.format(nEts))
-        
+
         if self.sum_rules:
             M = self.get_sum_rule_constraint_matrices()
             self._constraint_matrices = M
@@ -395,7 +390,7 @@ class ClusterSpace:
                         eigentensor *= max(int(1/rescale), 1)
                     else:
                         eigentensor /= rescale
-                
+
         logger.info('Number of degrees of freedom: {}'
                     .format(self.number_of_degrees_of_freedom))
 
@@ -410,12 +405,11 @@ class ClusterSpace:
             the respective force constants objects
 
         '''
-        
+
         compress_mode = core_config.sum_rule_constraint_mode
         simplify = core_config.sum_rule_constraint_simplify
         tol = core_config.integer_tolerance
 
-        
         logger.info('Precomputing eigentensors...')
         if compress_mode == 'symbolic':
             logger.debug('Using symbolic mode for sum rules')
@@ -488,9 +482,9 @@ class ClusterSpace:
         M = {}
 
         if integer_rotations and integer_ets:
-            dtype=np.int64
+            dtype = np.int64
         else:
-            dtype=np.float64
+            dtype = np.float64
 
         if simplify:
             from hiphive.core.eigentensor_symmetrizer import _nsimplify
@@ -566,7 +560,7 @@ class ClusterSpace:
         '''Constructs the map from constrained parameters to the real parameters
         '''
         logger.info('Computing constraint vectors')
-        
+
         simplify_before_compress = core_config.constraint_vectors_simplify_before_compress
         compress_mode = core_config.constraint_vectors_compress_mode
         simplify_before_solve = core_config.constraint_vectors_simplify_before_solve
@@ -609,13 +603,13 @@ class ClusterSpace:
             for i, j in itertools.combinations(range(len(cvs[order])), 2):
                 norm = np.linalg.norm(cvs[order][i] - cvs[order][j])
                 txt = 'Diff norm of cv {} and cv {} of order {} is {}'\
-                      .format(i,j,order, norm)
+                      .format(i, j, order, norm)
                 assert norm > tol, txt
                 dot = np.dot(cvs[order][i], cvs[order][j])
                 norm_i = np.linalg.norm(cvs[order][i])
                 norm_j = np.linalg.norm(cvs[order][j])
                 txt = 'cv {} and cv {} is not orthogonal, dot={}'\
-                      .format(i,j,dot)
+                      .format(i, j, dot)
                 assert abs(dot/(norm_i * norm_j)) < 1 - tol, txt
             print('.......... {:.3f}s'.format(timer() - start))
         return cvs
