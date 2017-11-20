@@ -46,7 +46,7 @@ class CrossValidationEstimator(BaseOptimizer):
 
     def _validate(self):
         ''' Run validation '''
-        validation_scatter_data = ScatterData([], [])
+        valid_target, valid_predicted = [], []
         rmse_train_split = []
         rmse_validation = []
         for train_rows, test_rows in self._splitter.split(self._A):
@@ -56,12 +56,13 @@ class CrossValidationEstimator(BaseOptimizer):
 
             rmse_train_split.append(opt.rmse_train)
             rmse_validation.append(opt.rmse_test)
-            validation_scatter_data.target.extend(opt.test_scatter_data.target)
-            validation_scatter_data.predicted.extend(opt.test_scatter_data.predicted)
+            valid_target.extend(opt.test_scatter_data.target)
+            valid_predicted.extend(opt.test_scatter_data.predicted)
 
         self._rmse_train_split = np.array(rmse_train_split)
         self._rmse_validation = np.array(rmse_validation)
-        self.validation_scatter_data = validation_scatter_data
+        self.validation_scatter_data = ScatterData(
+            target=np.array(valid_target), predicted=np.array(valid_predicted))
 
     def _train(self):
         ''' Train the final model '''
