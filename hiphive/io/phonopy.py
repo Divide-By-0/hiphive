@@ -181,7 +181,7 @@ def _write_phonopy_fc2_text(filename, fc2):
             assert fc2_ij.shape == (3, 3), fc2_ij.shape
             f.write('{:-5d}{:5d}\n'.format(i + 1, j + 1))
             for row in fc2_ij:
-                f.write((3*'{:19.15f}'+'\n').format(*tuple(row)))
+                f.write((3*' {:22.15f}'+'\n').format(*tuple(row)))
 
 
 def _write_phonopy_fc2_hdf5(filename, fc2):

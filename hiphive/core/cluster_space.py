@@ -281,9 +281,9 @@ class ClusterSpace:
             else:
                 continue
             break
-        logger.info('Found {}+{}={} atoms in total'
+        logger.info('Found {0} center atoms with {2} images totaling {1} atoms'
                     .format(len(self.prim), len(self._atom_list),
-                            len(self.prim) + len(self._atom_list)))
+                            -len(self.prim) + len(self._atom_list)))
 
         logger.debug('Creating cluster list...')
         spos = [atom_to_spos(atom, self.prim.basis) for atom in self._atom_list]
