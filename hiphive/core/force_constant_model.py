@@ -264,9 +264,12 @@ class ForceConstantModel:
 
         M = np.zeros((displacements.shape[0] * 3,
                       len(self.parameters)))
+        bar = Progress(len(self.parameters))
         for i in range(len(self.parameters)):
+            bar.tick()
             parameters = np.zeros(len(self.parameters))
             parameters[i] = 1.0
             self.set_parameters(parameters)
             M[:, i] = self.get_forces(displacements).flatten()
+        bar.close()
         return M
