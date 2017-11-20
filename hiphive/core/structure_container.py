@@ -216,6 +216,9 @@ class StructureContainer:
             logger.info('  Reusing old FCM object')
         return self._old_fcm.get_fit_matrix(atoms.get_array('displacements'))
 
+    def __str__(self):
+        return ''
+
 
 class FitStructure:
     '''This class holds a supercell with displacements and forces as well as
