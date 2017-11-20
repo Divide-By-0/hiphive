@@ -257,7 +257,7 @@ class ForceConstantModel:
                     func(positions, prefactors, len(prefactors),
                          fc_tmp, fc, order,
                          displacements,
-                         cluster, f, F_numba)
+                         cluster, f, F)
         return F
 
     def get_fit_matrix(self, displacements):
