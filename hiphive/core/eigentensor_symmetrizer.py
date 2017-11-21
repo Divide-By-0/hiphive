@@ -179,9 +179,6 @@ def symmetrize_tensor(rotations, permutations, prototype):
     prototype : list of integers
         A list representing the atoms in the cluster. Used to deduce the
         atom label permutation symmetries. Must be sorted and integer
-    symbolic : bool
-        If True use sympy to find the nullspace. Slow but less prone to numeric
-        issues.
 
     Returns
     -------

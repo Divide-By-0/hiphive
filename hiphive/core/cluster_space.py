@@ -114,7 +114,7 @@ class ClusterSpace:
 
     @property
     def wyckoff_sites(self):
-        return self._prim.copy()
+        return self._symmetry_dataset['equivalent_atoms']
 
     @property
     def rotation_matrices(self):
@@ -524,12 +524,11 @@ class ClusterSpace:
             dtype = np.int64
         else:
             dtype = np.float64
-
         if simplify:
             from hiphive.core.eigentensor_symmetrizer import _nsimplify
-        wyckoffs = spg.get_symmetry_dataset(self.prim, self.symprec)['equivalent_atoms']
-        logger.info('Constructing constraint matrices...')
+
         # This is better described in the documentation
+        logger.info('Constructing constraint matrices...')
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
             if compress_mode == 'symbolic':
@@ -539,7 +538,7 @@ class ClusterSpace:
             logger.info('Order {}: '.format(order))
             prefix_list = []
             if order == 2:
-                for i in np.unique(wyckoffs):
+                for i in np.unique(self.wyckoff_sites):
                     prefix_list.append([i])
             else:
                 for orbit in self.orbits:
@@ -596,7 +595,7 @@ class ClusterSpace:
         return M
 
     def _get_constraint_vectors(self, constraint_matrices, tol=1e-11):
-        '''Constructs the map from constrained parameters to the real parameters
+        '''Constructs the map from irreducible parameters to the real parameters
         '''
         logger.info('Computing constraint vectors')
 
@@ -634,7 +633,6 @@ class ClusterSpace:
                 eig_vals = np.zeros(len(eig_vecs))
             elif solve_mode == 'numeric':
                 _, eig_vals, eig_vecs = np.linalg.svd(M)
-            eigen_tensors = []
             for i, (eig_val, eig_vec) in enumerate(zip(eig_vals, eig_vecs)):
                 if abs(eig_val) < tol:
                     cvs[order].append(eig_vec)
