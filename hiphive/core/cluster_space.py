@@ -83,7 +83,7 @@ class ClusterSpace:
     @property
     def number_of_degrees_of_freedom(self):
         if self.sum_rules:
-            return sum((cv.shape[0] for cv in self._constraint_vectors.values()))
+            return sum((len(cv) for cv in self._constraint_vectors.values()))
         else:
             return sum((len(orb.eigentensors) for orb in self.orbits))
 
@@ -183,13 +183,15 @@ class ClusterSpace:
         orbits = self.get_orbit_data()
 
         def repr_orbit(index, orbit):
-            elements = ' '.join(chemical_symbols[n] for n in orbit['prototype-atom-types'])
+            elements = ' '.join(chemical_symbols[n] for n in
+                                orbit['prototype-atom-types'])
             fields = OrderedDict([
                 ('index',     '{:^3}'.format(index)),
                 ('order',     '{:^3}'.format(orbit['order'])),
                 ('elements',     '{:^}'.format(elements)),
                 ('radius',     '{:^8.5f}'.format(orbit['radius'])),
-                ('prototype',     '{:^}'.format(str(orbit['prototype-cluster']))),
+                ('prototype',     '{:^}'
+                 .format(str(orbit['prototype-cluster']))),
                 ('clusters',     '{:^4}'.format(orbit['number-of-clusters'])),
                 ('parameters',     '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
@@ -287,7 +289,8 @@ class ClusterSpace:
                                numbers=spgPrim[2], pbc=True)
 
         logger.debug('Finding symmetry dataset with spglib...')
-        self._symmetry_dataset = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
+        self._symmetry_dataset = spg.get_symmetry_dataset(self.prim,
+                                                          symprec=self.symprec)
         logger.info('Found Spacegroup: {}'.format(self.spacegroup))
         logger.debug('Cell:\n{}'.format(self._prim.cell))
         logger.debug('Basis: {}'.format(self._prim.basis))
@@ -332,7 +335,8 @@ class ClusterSpace:
                             -len(self.prim) + len(self._atom_list)))
 
         logger.debug('Creating cluster list...')
-        spos = [atom_to_spos(atom, self.prim.basis) for atom in self._atom_list]
+        spos = [atom_to_spos(atom, self.prim.basis) for atom in
+                self._atom_list]
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
@@ -370,8 +374,8 @@ class ClusterSpace:
                 cluster = self._cluster_list[orbit.prototype_index]
                 ets = symmetrize_tensor(R_list, p_list, cluster)
                 orbit.eigentensors = ets
-                # If only the zero tensor make sure to add the orbit to the drop
-                # list
+                # If only the zero tensor make sure to add the orbit to the
+                # drop list
                 if not ets:
                     orbits_to_drop.append(orbit_index)
                 bar.tick()
@@ -433,7 +437,8 @@ class ClusterSpace:
         logger.info('Number of degrees of freedom: {}'
                     .format(self.number_of_degrees_of_freedom))
 
-    def get_sum_rule_constraint_matrices(self, symbolic=True, rotational=False):
+    def get_sum_rule_constraint_matrices(self, symbolic=True,
+                                         rotational=False):
         '''Return the constraint matrices needed for imposing the
         (acoustic=translational) sum rule.
 
@@ -589,7 +594,7 @@ class ClusterSpace:
                 M_tmp = np.zeros(M[order].shape)
                 for i in range(M[order].shape[0]):
                     for j in range(M[order].shape[1]):
-                        M_tmp[i,j] = np.float64(M[order][i,j])
+                        M_tmp[i, j] = np.float64(M[order][i, j])
                 M_dict[order] = M_tmp
             M = M_dict
         return M
@@ -599,9 +604,11 @@ class ClusterSpace:
         '''
         logger.info('Computing constraint vectors')
 
-        simplify_before_compress = core_config.constraint_vectors_simplify_before_compress
+        simplify_before_compress = \
+            core_config.constraint_vectors_simplify_before_compress
         compress_mode = core_config.constraint_vectors_compress_mode
-        simplify_before_solve = core_config.constraint_vectors_simplify_before_solve
+        simplify_before_solve = \
+            core_config.constraint_vectors_simplify_before_solve
         solve_mode = core_config.constraint_vectors_solve_mode
         cvs = {}
         for order, M in constraint_matrices.items():
@@ -652,7 +659,8 @@ class ClusterSpace:
         return cvs
 
     def _map_parameters(self, parameters):
-        txt = 'Please provide {} parameters'.format(self.number_of_degrees_of_freedom)
+        txt = ('Please provide {} parameters'
+               .format(self.number_of_degrees_of_freedom))
         assert len(parameters) == self.number_of_degrees_of_freedom, txt
         if self.sum_rules:
             parameters_tmp = []
