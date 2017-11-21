@@ -50,11 +50,10 @@ class ForceConstantPotential:
             contains information concerning e.g.,
 
             * the index of the orbit (`index`)
-            * the number of :term:`orientation families <orientation family>`
-              (`orientation families`)
-            * the prototypical cluster (`prototype index`, `prototype`)
             * the order of the force constant (`order`)
             * the geometric radius of the cluster (`radius`)
+            * the prototypical cluster (`prototype-cluster`)
+            * the force constant for the prototype cluster (`force-constant`)
         '''
         data = []
         for orbit_index, orbit in enumerate(self.orbits):
@@ -84,12 +83,12 @@ class ForceConstantPotential:
         for orbit in orbits:
             cluster_counts[orbit['order']] += orbit['number-of-clusters']
         print('Spacegroup {}'.format(self.spacegroup))
-        for order in sorted(orbit_counts.keys()):
-            print('Order {}, #orbits {}, #cluster {}'.format(
-                  order, orbit_counts[order], cluster_counts[order]))
         print('Cell:\n{}'.format(self.prim.cell))
         print('Basis: {}'.format(self.prim.basis))
         print('Numbers: {}'.format(self.prim.numbers))
+        for order in sorted(orbit_counts.keys()):
+            print('Order {}, #orbits {}, #cluster {}'.format(
+                  order, orbit_counts[order], cluster_counts[order]))
         s = 'Total number of orbits {}, '.format(len(orbits))
         s += 'total number of clusters {} '.format(sum(cluster_counts.values()))
         print(s)

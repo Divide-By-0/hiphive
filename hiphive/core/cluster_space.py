@@ -225,13 +225,13 @@ class ClusterSpace:
         s += ('Sum rules: {}\n'.format(self.sum_rules))
         s += ('length scale {}\n'.format(self.length_scale))
         s += ('Cutoffs {:}\n'.format(self.cutoffs))
+        s += ('Cell:\n{}\n'.format(self.prim.cell))
+        s += ('Basis: {}\n'.format(self.prim.basis))
+        s += ('Numbers: {}\n'.format(self.prim.numbers))
         for order in sorted(orbit_counts.keys()):
             s += ('Order {}, #orbits {}, #params {}, #cluster {}\n'.format(
                   order, orbit_counts[order], param_counts[order],
                   cluster_counts[order]))
-        s += ('Cell:\n{}\n'.format(self.prim.cell))
-        s += ('Basis: {}\n'.format(self.prim.basis))
-        s += ('Numbers: {}\n'.format(self.prim.numbers))
         s += 'Total number of orbits {}, '.format(len(orbits))
         s += 'total number of params {}, '.format(sum(param_counts.values()))
         s += 'total number of clusters {}'.format(sum(cluster_counts.values()))
