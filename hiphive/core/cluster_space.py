@@ -1,24 +1,24 @@
 import itertools
 import numpy as np
-import itertools as it
 import spglib as spg
+
 from copy import deepcopy
-from collections import Counter, defaultdict, OrderedDict
+from collections import Counter, OrderedDict
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
+from timeit import default_timer as timer
 
+import hiphive.core.core_config as core_config
+from hiphive.io.logging import hiphive_logger
 from hiphive.core.atoms import Atom, Atoms, atom_to_spos
 from hiphive.core.atom_list import AtomList
 from hiphive.core.get_clusters import get_clusters
 from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
-from hiphive.io.logging import hiphive_logger
-from timeit import default_timer as timer
 from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
 from hiphive.core.utilities import Progress
 from hiphive.core.utilities import Cutoffs
-import hiphive.core.core_config as core_config
 
 try:
     import sympy
@@ -72,11 +72,9 @@ class ClusterSpace:
         self._cutoffs = Cutoffs(cutoffs)
         self._atom_list = AtomList()
         self._cluster_list = None
-        self._rotation_matrices = []
-        self._translation_vectors = []
+        self._symmetry_dataset = None
         self._permutations = []
         self._prim = None
-        self._spacegroup = None
         self._orbits = []
         self._constraint_vectors = None
 
@@ -90,16 +88,16 @@ class ClusterSpace:
             return sum((len(orb.eigentensors) for orb in self.orbits))
 
     @property
-    def permutations(self):
-        return deepcopy(self._permutations)
-
-    @property
     def cutoffs(self):
         return deepcopy(self._cutoffs)
 
     @property
     def symprec(self):
         return self._symprec
+
+    @property
+    def sum_rules(self):
+        return self._sum_rules
 
     @property
     def length_scale(self):
@@ -110,12 +108,25 @@ class ClusterSpace:
         return self._prim.copy()
 
     @property
-    def sum_rules(self):
-        return self._sum_rules
+    def spacegroup(self):
+        return self._symmetry_dataset['international'] + ' ({})'.format(
+            self._symmetry_dataset['number'])
 
     @property
-    def spacegroup(self):
-        return self._spacegroup
+    def wyckoff_sites(self):
+        return self._prim.copy()
+
+    @property
+    def rotation_matrices(self):
+        return self._symmetry_dataset['rotations'].copy()
+
+    @property
+    def translation_vectors(self):
+        return (self._symmetry_dataset['translations'] % 1).copy()
+
+    @property
+    def permutations(self):
+        return deepcopy(self._permutations)
 
     @property
     def atom_list(self):
@@ -135,36 +146,33 @@ class ClusterSpace:
             contains information concerning e.g.,
 
             * the index of the orbit (`index`)
-            * the number of :term:`orientation families <orientation family>`
-              (`orientation families`)
-            * the prototypical cluster (`prototype index`, `prototype`)
             * the order of the force constant (`order`)
             * the geometric radius of the cluster (`radius`)
+            * the prototypical cluster (`prototype-cluster`)
         '''
         data = []
         p = 0
         for orbit_index, orbit in enumerate(self.orbits):
-            order = orbit.order
             d = {}
             d['index'] = orbit_index
-            d['orientation families'] = len(orbit.orientation_families)
-            d['prototype cluster index'] = orbit.prototype_index
-            d['prototype cluster atom indices'] = \
-                self.cluster_list[orbit.prototype_index]
+            d['order'] = orbit.order
+            d['radius'] = orbit.radius
+            d['maximum-distance'] = orbit.maximum_distance
+            d['number-of-clusters'] = len(orbit.orientation_families)
+            d['eigentensors'] = orbit.eigentensors
+
             types = []
             for a in self.cluster_list[orbit.prototype_index]:
-                types.append(self._prim.numbers[self._atom_list[a][0]])
-            d['prototype cluster atom types'] = types
-            d['parameter indices'] = np.arange(p, p + len(orbit.eigentensors))\
-                                       .tolist()
+                types.append(self.prim.numbers[self.atom_list[a][0]])
+            d['prototype-cluster'] = self.cluster_list[orbit.prototype_index]
+            d['prototype-atom-types'] = types
+
+            d['geometrical-order'] = len(set(d['prototype-cluster']))
+            d['parameter-indices'] = np.arange(p, p + len(orbit.eigentensors))
+
             p += len(orbit.eigentensors)
-            d['order'] = order
-            d['radius'] = orbit.radius
-            d['maximum distance'] = orbit.maximum_distance
-            d['geometrical order'] = \
-                len(set(d['prototype cluster atom indices']))
-            d['eigentensors'] = orbit.eigentensors
             data.append(d)
+
         return data
 
     def print_orbits(self):
@@ -175,14 +183,14 @@ class ClusterSpace:
         orbits = self.get_orbit_data()
 
         def repr_orbit(index, orbit):
-            elements = ' '.join(chemical_symbols[n] for n in orbit['prototype cluster atom types'])
+            elements = ' '.join(chemical_symbols[n] for n in orbit['prototype-atom-types'])
             fields = OrderedDict([
                 ('index',     '{:^3}'.format(index)),
                 ('order',     '{:^3}'.format(orbit['order'])),
                 ('elements',     '{:^}'.format(elements)),
                 ('radius',     '{:^8.5f}'.format(orbit['radius'])),
-                ('prototype',     '{:^}'.format(str(orbit['prototype cluster atom indices']))),
-                ('clusters',     '{:^4}'.format(orbit['orientation families'])),
+                ('prototype',     '{:^}'.format(str(orbit['prototype-cluster']))),
+                ('clusters',     '{:^4}'.format(orbit['number-of-clusters'])),
                 ('parameters',     '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
 
@@ -207,12 +215,10 @@ class ClusterSpace:
         orbits = self.get_orbit_data()
 
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
-        param_counts = Counter()
+        param_counts, cluster_counts = Counter(), Counter()
         for orbit in orbits:
-            param_counts.update([orbit['order']]*len(orbit['eigentensors']))
-        cluster_counts = defaultdict(lambda: 0)
-        for orbit in orbits:
-            cluster_counts[orbit['order']] += orbit['orientation families']
+            param_counts[orbit['order']] += len(orbit['eigentensors'])
+            cluster_counts[orbit['order']] += orbit['number-of-clusters']
         s = ''
         s += ('Spacegroup: {}\n'.format(self.spacegroup))
         s += ('Symprec: {}\n'.format(self.symprec))
@@ -251,7 +257,7 @@ class ClusterSpace:
         # Populate a list with all the different permutations possible from
         # order 2 up to the maximum order. Used as a lookup
         for order in self.cutoffs.keys():
-            for perm in it.permutations(range(order)):
+            for perm in itertools.permutations(range(order)):
                 self._permutations.append(list(perm))
 
         logger.debug('Finding primitive cell...')
@@ -279,11 +285,15 @@ class ClusterSpace:
             self._prim = Atoms(cell=spgPrim[0],
                                scaled_positions=basis,
                                numbers=spgPrim[2], pbc=True)
-        self._spacegroup = spg.get_spacegroup(self.prim, symprec=self.symprec)
+
+        logger.debug('Finding symmetry dataset with spglib...')
+        self._symmetry_dataset = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
         logger.info('Found Spacegroup: {}'.format(self.spacegroup))
         logger.debug('Cell:\n{}'.format(self._prim.cell))
         logger.debug('Basis: {}'.format(self._prim.basis))
         logger.debug('Numbers: {}'.format(self._prim.numbers))
+        logger.info('Found {} symmetry operations'
+                    ''.format(len(self.rotation_matrices)))
 
         # Populating the atom list with the center atoms
         for i in range(len(self.prim)):
@@ -327,30 +337,18 @@ class ClusterSpace:
                       scaled_positions=spos,
                       pbc=False)
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
-        count = defaultdict(lambda: 0)
-        for c in self._cluster_list:
-            count[len(c)] += 1
-        logger.info('Found {} clusters'
-                    .format(dict(count)))
-
-        logger.debug('Finding symmetries with spglib...')
-        symmetries = spg.get_symmetry_dataset(self.prim, symprec=self.symprec)
-        self._rotation_matrices = symmetries['rotations']
-        self._translation_vectors = symmetries['translations'] % 1
-        logger.info('Found {} symmetry operations'
-                    ''.format(len(self._rotation_matrices)))
+        count = Counter([len(c) for c in self._cluster_list])
+        logger.info('Found {} clusters'.format(dict(count)))
 
         logger.debug('Populating orbits...')
         # I.e. categorize the clusters
         self.orbits = get_orbits(self._cluster_list,
                                  self._atom_list,
-                                 self._rotation_matrices,
-                                 self._translation_vectors,
-                                 self._permutations,
-                                 self._prim)
-        count = defaultdict(lambda: 0)
-        for orb in self.orbits:
-            count[orb.order] += 1
+                                 self.rotation_matrices,
+                                 self.translation_vectors,
+                                 self.permutations,
+                                 self.prim)
+        count = Counter([orbit.order for orbit in self.orbits])
         logger.info('Found {} orbits'.format(dict(count)))
 
         logger.info('Finding eigentensors...')
@@ -365,7 +363,7 @@ class ClusterSpace:
                 R_list = []
                 p_list = []
                 for eigensymmetry in orbit.eigensymmetries:
-                    scaled_R = self._rotation_matrices[eigensymmetry[0]]
+                    scaled_R = self.rotation_matrices[eigensymmetry[0]]
                     R = rotation_to_cart_coord(scaled_R, self.prim.cell)
                     R_list.append(R)
                     p_list.append(self._permutations[eigensymmetry[1]])
@@ -458,7 +456,7 @@ class ClusterSpace:
 
         # First we need the rotations in cartesian coordinates
         R_cart = []
-        for R in self._rotation_matrices:
+        for R in self.rotation_matrices:
             R_rot = rotation_to_cart_coord(R, self.prim.cell)
             assert np.allclose(np.dot(R_rot, R_rot.T), np.eye(3)), R_rot
             R_cart.append(R_rot)

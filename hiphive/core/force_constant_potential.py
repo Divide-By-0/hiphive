@@ -1,17 +1,5 @@
 import numpy as np
-import itertools as it
-import spglib as spg
-import itertools
 from collections import Counter, defaultdict
-from scipy.linalg import lu
-from ase.neighborlist import NeighborList
-from hiphive.core.atoms import Atom, Atoms, atom_to_spos
-from hiphive.core.atom_list import AtomList
-from hiphive.core.get_clusters import get_clusters
-from hiphive.core.get_orbits import get_orbits
-from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
-from hiphive.io.logging import hiphive_logger
-from timeit import default_timer as timer
 from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
 from hiphive.core.orbit import Orbit
 from hiphive.core.orientation_family import OrientationFamily
@@ -43,16 +31,15 @@ class ForceConstantPotential:
                 new_of = OrientationFamily()
                 new_of.cluster_indices = of.cluster_indices.copy()
                 sym_ind = of.symmetry_index
-                R = rotation_to_cart_coord(cs._rotation_matrices[sym_ind],
+                R = rotation_to_cart_coord(cs.rotation_matrices[sym_ind],
                                            cs.prim.cell)
                 fc = rotate_tensor(new_orbit.force_constant, R.T)
-                perm_ind = of.permutation_indices[0]
-                perm = cs._permutations[of.permutation_indices[0]]
+                perm = cs.permutations[of.permutation_indices[0]]
                 new_of.force_constant = fc.transpose(perm)
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
             p += len(orb.eigentensors)
-        
+
     def get_orbit_data(self):
         '''Retrieve detailed information about the force constant potential.
 
@@ -70,34 +57,32 @@ class ForceConstantPotential:
             * the geometric radius of the cluster (`radius`)
         '''
         data = []
-        p = 0
         for orbit_index, orbit in enumerate(self.orbits):
             d = {}
             d['index'] = orbit_index
             d['order'] = orbit.order
-            d['orientation families'] = len(orbit.orientation_families)
-            d['prototype cluster index'] = orbit.prototype_index
-            d['prototype cluster atom indices'] = \
-                    self.cluster_list[orbit.prototype_index]
+            d['radius'] = orbit.radius
+            d['maximum-distance'] = orbit.maximum_distance
+            d['number-of-clusters'] = len(orbit.orientation_families)
+
             types = []
             for a in self.cluster_list[orbit.prototype_index]:
                 types.append(self.prim.numbers[self.atom_list[a][0]])
-            d['prototype cluster atom types'] = types
-            p += len(orbit.eigentensors)
-            d['radius'] = orbit.radius
-            d['maximum distance'] = orbit.maximum_distance
-            d['geometrical order'] = \
-                    len(set(d['prototype cluster atom indices']))
+            d['prototype-cluster'] = self.cluster_list[orbit.prototype_index]
+            d['prototype-atom-types'] = types
+
+            d['geometrical-order'] = len(set(d['prototype-cluster']))
             d['force constant'] = orbit.force_constant
+            d['force-constant-norm'] = np.linalg.norm(orbit.force_constant)
             data.append(d)
         return data
-    
+
     def print_summary(self):
         orbits = self.get_orbit_data()
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
-        cluster_counts = defaultdict(lambda: 0)
+        cluster_counts = Counter()
         for orbit in orbits:
-            cluster_counts[orbit['order']] += orbit['orientation families']
+            cluster_counts[orbit['order']] += orbit['number-of-clusters']
         print('Spacegroup {}'.format(self.spacegroup))
         for order in sorted(orbit_counts.keys()):
             print('Order {}, #orbits {}, #cluster {}'.format(

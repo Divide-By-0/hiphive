@@ -118,9 +118,9 @@ class ForceConstantModel:
         for spos in sc.basis:
             atom_list.append(spos_to_atom(spos, cs.prim.basis))
         sorted_cluster_list = ClusterList()
-        if hasattr(cs, '_rotation_matrices'):
+        if hasattr(cs, 'rotation_matrices'):
             rotations = []
-            for R in cs._rotation_matrices:
+            for R in cs.rotation_matrices:
                 rotations.append(rotation_to_cart_coord(R, cs.prim.cell))
 
         def get_atom_index(atom):

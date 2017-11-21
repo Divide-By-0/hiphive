@@ -1,6 +1,7 @@
+import numpy as np
 from ase.build import bulk
 from ase.calculators.emt import EMT
-from hiphive import ClusterSpace, StructureContainer
+from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 
 
 # Parameters
@@ -22,11 +23,12 @@ atoms2.calc = None
 # Setup HiPhive
 cs = ClusterSpace(atoms, cutoffs)
 sc = StructureContainer(cs)
+fcp = ForceConstantPotential(cs, np.random.random(cs.number_of_degrees_of_freedom))
 
 sc.add_structure(atoms2, user_tag='atoms2')
 sc.add_structure(atoms2, user_tag='rattled-atoms')
 sc.add_structure(atoms2, compute_fit_matrix=False)
 
-# train model
+# printing
 sc.print_structures()
 cs.print_orbits()
