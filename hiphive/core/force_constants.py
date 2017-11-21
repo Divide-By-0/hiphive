@@ -94,10 +94,27 @@ class ForceConstants:
         return len(self._fc_dict)
 
     def __str__(self):
-        return str(self._fc_dict)
+        s = []
+        if len(self) > 30:
+            for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))[:10]:
+                s.append(_repr_fc(c, self[c]))
+            s.append('...')
+            for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))[-10:]:
+                s.append(_repr_fc(c, self[c]))
+        else:
+            for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c)):
+                s.append(_repr_fc(c, self[c]))
+        return '\n'.join(s)
 
     def __repr__(self):
-        str(self)
+        return str(self)
+
+
+def _repr_fc(cluster, fc):
+    ''' representation for single cluster and its fc '''
+    s = 'Cluster {}\n'.format(cluster)
+    s += str(fc)
+    return s
 
 
 def get_permuted_fcs(cluster, fc):

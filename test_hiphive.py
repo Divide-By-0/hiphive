@@ -5,7 +5,7 @@ from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 
 
 # Parameters
-cutoffs = [4.2]
+cutoffs = [4.2, 4.0]
 
 # Setup supercells
 atoms = bulk('Al', cubic=True).repeat(3)
@@ -24,6 +24,8 @@ atoms2.calc = None
 cs = ClusterSpace(atoms, cutoffs)
 sc = StructureContainer(cs)
 fcp = ForceConstantPotential(cs, np.random.random(cs.number_of_degrees_of_freedom))
+fcs = fcp.get_force_constants(atoms)
+
 
 sc.add_structure(atoms2, user_tag='atoms2')
 sc.add_structure(atoms2, user_tag='rattled-atoms')
