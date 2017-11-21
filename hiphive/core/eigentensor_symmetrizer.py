@@ -189,7 +189,8 @@ def symmetrize_tensor(rotations, permutations, prototype):
     compress_mode = core_config.eigentensor_compress_mode
     integer_tolerance = core_config.integer_tolerance
     simplify_before_compress = core_config.eigentensor_simplify_before_compress
-    simplify_before_last_compress = core_config.eigentensor_simplify_before_last_compress
+    simplify_before_last_compress = \
+        core_config.eigentensor_simplify_before_last_compress
     compress_before_solve = core_config.eigentensor_compress_before_solve
     simplify_before_solve = core_config.eigentensor_simplify_before_solve
     solve_mode = core_config.eigentensor_solve_mode
