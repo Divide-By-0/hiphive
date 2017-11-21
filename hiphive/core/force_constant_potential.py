@@ -1,5 +1,5 @@
 import numpy as np
-from collections import Counter, defaultdict
+from collections import Counter
 from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
 from hiphive.core.orbit import Orbit
 from hiphive.core.orientation_family import OrientationFamily
