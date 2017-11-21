@@ -183,7 +183,7 @@ class StructureContainer:
 
     def __str__(self):
         s = []
-        s.append('ClusterSpace'.center(30, '-') + '\n' + str(self._cs))
+        s.append('ClusterSpace'.center(40, '=') + '\n' + str(self._cs))
         s.append(self._get_str_structure_list())
         return '\n\n'.join(s)
 
@@ -194,13 +194,13 @@ class StructureContainer:
         ''' Return formatted string of structure list '''
         def repr_structure(index, structure):
             fields = OrderedDict([
-                ('index',     '{:4}'.format(index)),
-                ('user_tag',  '{:24}'.format(structure.user_tag)),
-                ('numatoms',  '{:5}'.format(len(structure))),
-                ('fit_ready', '{:5}'.format(str(structure.fit_ready))),
-                ('avgdisp',   '{:7.4f}'.format(
+                ('index',     '{:^4}'.format(index)),
+                ('user-tag',  '{:^24}'.format(structure.user_tag)),
+                ('num-atoms',  '{:^5}'.format(len(structure))),
+                ('fit-ready', '{:^5}'.format(str(structure.fit_ready))),
+                ('avg-disp',   '{:7.4f}'.format(
                     np.mean(np.abs(structure.displacements)))),
-                ('avgforce',  '{:7.4f}'.format(
+                ('avg-force',  '{:7.4f}'.format(
                     np.mean(np.abs(structure.forces))))])
             s = []
             for name, value in fields.items():
@@ -214,8 +214,9 @@ class StructureContainer:
         str_structure_list = []
         dummy = self._structure_list[0]
         n = len(repr_structure(-1, dummy))
-        str_structure_list.append('{s:-^{n}}'.format(s=' Structures ', n=n))
+        str_structure_list.append('Structures'.center(n, '='))
         str_structure_list.append(repr_structure(-1, dummy))
+        str_structure_list.append(''.center(n, '-'))
 
         for i, structure in enumerate(self._structure_list):
             str_structure_list.append(repr_structure(i, structure))
