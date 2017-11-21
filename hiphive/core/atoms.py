@@ -197,7 +197,7 @@ def relate_structures(reference, target, symprec=None):
 
         if np.any(np.isclose(basis, 1)):
             logger.debug('Found ' + name + ' basis close to 1 when ' +
-                           'relating structures! Basis:\n{}'.format(basis))
+                         'relating structures! Basis:\n{}'.format(basis))
             basis = basis.round(8) % 1
             logger.debug('Wrapping to:\n{}'.format(basis))
         primitive_structures[name] = Atoms(cell=cell, scaled_positions=basis,
