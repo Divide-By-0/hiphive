@@ -566,7 +566,6 @@ class ClusterSpace:
                 M_aco = np.zeros((3**order, nParams), dtype=dtype)
                 cluster = list(prefix) + [None]
                 for i in range(len(self._atom_list)):
-
                     cluster[-1] = i
                     try:
                         ets, orbit_index = lookup[tuple(sorted(cluster))]
@@ -576,6 +575,7 @@ class ClusterSpace:
                     ets = [et.transpose(inv_argsort) for et in ets]
                     for et, col in zip(ets, params[order][orbit_index]):
                         M_aco[:, col] += et.flatten()
+                M_aco[np.abs(M_aco) < tol] = 0
                 if dtype is np.int64:
                     assert np.allclose(M_aco, M_aco.round(0))
                 if compress_mode == 'symbolic':
