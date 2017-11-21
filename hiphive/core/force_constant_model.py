@@ -1,17 +1,16 @@
 import numba
 import math
 import numpy as np
-from timeit import default_timer as timer
 import hiphive
 from hiphive.core.atom_list import AtomList
 from hiphive.core.atoms import Atom
 from hiphive.core.orbit import Orbit
 from hiphive.core.orientation_family import OrientationFamily
 from hiphive.core.atoms import (atom_to_spos, spos_to_atom,
-                                Atoms, align_super_cell)
+                                align_super_cell)
 from hiphive.core.cluster_list import ClusterList
 from hiphive.core.force_constants import ForceConstants
-from hiphive.core.utilities import check_HalfL, rotation_to_cart_coord, rotate_tensor
+from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
 from hiphive.io.logging import hiphive_logger
 from hiphive.core.utilities import Progress
 logger = hiphive_logger.getChild('fcm')
@@ -66,18 +65,20 @@ def func(positions, prefactors, numbers,
         F[a, 1] += f[1]
         F[a, 2] += f[2]
 
+
 def func2(positions, prefactors, numbers,
-         fc_tmp, fc, order,
-         disps,
-         cluster, f, F):
+          fc_tmp, fc, order,
+          disps,
+          cluster, f, F):
     fc = fc.reshape((3,)*order)
     for p, pf in zip(positions, prefactors):
         t = [fc, list(range(order))]
         for i, a in enumerate(cluster):
-            if i==p: continue
+            if i == p:
+                continue
             t.append(disps[a])
             t.append([i])
-        F[cluster[p],:] += pf * np.einsum(*t)
+        F[cluster[p], :] += pf * np.einsum(*t)
 
 
 class ForceConstantModel:
@@ -156,7 +157,8 @@ class ForceConstantModel:
                 new_orbit.eigentensors = ets
                 new_orbit.force_constant = np.zeros(ets[0].shape)
             else:
-                new_orbit.force_constant = rotate_tensor(orbit.force_constant, scR)
+                new_orbit.force_constant = rotate_tensor(orbit.force_constant,
+                                                         scR)
             cluster = cs.cluster_list[orbit.prototype_index]
             _, pos, counts = np.unique(np.array(cluster),
                                        return_index=True, return_counts=True)
@@ -176,7 +178,8 @@ class ForceConstantModel:
                     new_of.eigentensors = ets
                     new_of.force_constant = np.zeros(ets[0].shape)
                 else:
-                    new_of.force_constant = rotate_tensor(of.force_constant, scR)
+                    new_of.force_constant = rotate_tensor(of.force_constant,
+                                                          scR)
 
                 cluster = cs.cluster_list[of.cluster_indices[0]]
                 if isinstance(cs, hiphive.ClusterSpace):

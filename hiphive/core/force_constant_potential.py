@@ -90,7 +90,8 @@ class ForceConstantPotential:
             print('Order {}, #orbits {}, #cluster {}'.format(
                   order, orbit_counts[order], cluster_counts[order]))
         s = 'Total number of orbits {}, '.format(len(orbits))
-        s += 'total number of clusters {} '.format(sum(cluster_counts.values()))
+        s += ('total number of clusters {} '
+              .format(sum(cluster_counts.values())))
         print(s)
 
     def get_force_constants(self, atoms):

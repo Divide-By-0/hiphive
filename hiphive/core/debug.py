@@ -10,6 +10,7 @@ import itertools
 from ase.neighborlist import NeighborList
 from hiphive.core.atoms import atom_to_spos
 
+
 def debug_fcm_clusters(fcm, atoms, cutoffs):
     fcm_cluster_list = fcm.cluster_list
     debug_cluster_list = get_clusters(atoms, cutoffs, len(atoms))
@@ -21,16 +22,17 @@ def debug_fcm_clusters(fcm, atoms, cutoffs):
             assert False, str(c_fcm) + ' not in debug list'
         for j, c_fcm2 in enumerate(fcm_cluster_list):
             c_fcm2 = sorted(c_fcm2)
-            if i==j:
+            if i == j:
                 continue
-            assert c_fcm != c_fcm2, (i,j)
+            assert c_fcm != c_fcm2, (i, j)
     print('All clusters seem to be found!')
+
 
 def simple_test():
     prim = bulk('Al')
-    cs=hiphive.ClusterSpace(prim, [5,5])
+    cs = hiphive.ClusterSpace(prim, [5, 5])
     atoms = bulk('Al', cubic=True).repeat(3)
-    fcm=ForceConstantModel(atoms=atoms, cs=cs)
+    fcm = ForceConstantModel(atoms=atoms, cs=cs)
     atoms.calc = EMT()
     pos = atoms.positions.copy()
     atoms.rattle(0.01)
@@ -38,15 +40,15 @@ def simple_test():
     F = atoms.get_forces().flatten()
     M = fcm.compute_fit_matrix(disps)
     a = np.linalg.lstsq(M, F)[0]
-    plt.plot(F, np.dot(M, a), '.')
+    plt.plot(F, np.dot(M, a),  '.')
     plt.savefig('test.pdf')
+
 
 def validate_cs(cs):
 
     # Use spglib to try to find a primitive cell
     spg_prim = spg.standardize_cell(cs.prim, no_idealize=True,
-            to_primitive=True, symprec=cs.symprec)
-
+                                    to_primitive=True, symprec=cs.symprec)
 
     # is the cell a valid cell?
     det = np.linalg.det(cs.prim.cell.T)
@@ -85,7 +87,7 @@ def validate_cs(cs):
     # Is the first atoms in the atom list the center atoms?
     for i in range(len(cs.prim)):
         atom = cs.atom_list[i]
-        assert atom.site == i and tuple(atom.offset) == (0,0,0)
+        assert atom.site == i and tuple(atom.offset) == (0, 0, 0)
 
     # Does all clusters contain any of the center atoms?
     prim_set = set(range(len(cs.prim)))
@@ -124,13 +126,13 @@ def validate_cs(cs):
                 distances.append(distance)
             distances = sorted(distances)
             assert np.allclose(distances, prototype_distances)
-    
+
     nirred = cs.num_degrees_of_freedom
     irred = np.random.random(nirred)
     params = cs._map_parameters(irred)
-    #params = []
-    #for order in sorted(cs.cutoffs.keys()):
-    #    params.extend(list(cs._constraint_vectors[order][0]))
+#    params = []
+#    for order in sorted(cs.cutoffs.keys()):
+#       params.extend(list(cs._constraint_vectors[order][0]))
     i = 0
     for orb in cs.orbits:
         for of in orb.orientation_families:
@@ -166,13 +168,7 @@ def validate_cs(cs):
                             perm = cs.permutations[of.permutation_indices[ind]]
                             fc = of.force_constant.transpose(perm)
                 fc = fc.transpose(np.argsort(argsort))
-                if not np.any(fc): continue
+                if not np.any(fc):
+                    continue
                 FC += fc
-            assert np.allclose(FC,0), (cluster, FC)
-
-
-
-
-    
-
-
+            assert np.allclose(FC, 0), (cluster, FC)

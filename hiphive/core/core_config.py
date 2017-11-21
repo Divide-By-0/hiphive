@@ -42,9 +42,6 @@ eigentensor_simplify_before_solve = True
 eigentensor_solve_mode = 'symbolic'
 
 
-
-
-
 '''
 'symbolic', 'numeric'
 '''
@@ -54,9 +51,6 @@ sum_rule_constraint_mode = 'symbolic'
 True, False
 '''
 sum_rule_constraint_simplify = True
-
-
-
 
 
 '''
@@ -78,8 +72,3 @@ constraint_vectors_simplify_before_solve = True
 'symbolic', 'numeric'
 '''
 constraint_vectors_solve_mode = 'symbolic'
-
-
-
-
-
