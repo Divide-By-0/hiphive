@@ -39,6 +39,8 @@ run_tests:
 
 run_pyflakes_pep8:
   stage: test
+  dependencies:
+    - build_linux
   tags:
     - linux
   script:
