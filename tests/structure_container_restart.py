@@ -30,14 +30,14 @@ M_orig, f_orig = sc.get_fit_data()
 # write to file via filename
 try:
     sc.save_to_file(temporary_file)
-except:
+except Exception:
     assert False, 'Failed to write to file via filename'
 
 # write to file via file object
 try:
     f = open(temporary_file, 'wb')
     sc.save_to_file(f)
-except:
+except Exception:
     assert False, 'Failed to write to file via file object'
 
 # clean up
@@ -46,14 +46,14 @@ del sc
 # try to restart via filename
 try:
     sc = StructureContainer.load_from_file(temporary_file)
-except:
+except Exception:
     assert False, 'Failed to load from file via filename'
 
 # try to restart via file object
 try:
     f = open(temporary_file, 'rb')
     hp = StructureContainer.load_from_file(f)
-except:
+except Exception:
     assert False, 'Failed to load from file via file object'
 
 # compare data
@@ -66,5 +66,5 @@ assert np.all(np.abs(f_rst -
 try:
     import os
     os.remove(temporary_file)
-except:
+except Exception:
     pass
