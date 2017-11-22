@@ -1,7 +1,6 @@
 '''Test for the restart feature'''
 
 from hiphive import ClusterSpace, StructureContainer
-from hiphive.fitting import Optimizer
 from ase.build import bulk
 from ase.calculators.emt import EMT
 import numpy as np

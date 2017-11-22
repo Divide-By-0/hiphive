@@ -51,8 +51,9 @@ class CrossValidationEstimator(BaseOptimizer):
         rmse_train_split = []
         rmse_validation = []
         for train_rows, test_rows in self._splitter.split(self._A):
-            opt = Optimizer((self._A, self._y), self.fit_method, train_rows=train_rows,
-                            test_rows=test_rows, **self._fit_kwargs)
+            opt = Optimizer((self._A, self._y), self.fit_method,
+                            train_rows=train_rows, test_rows=test_rows,
+                            **self._fit_kwargs)
             opt.train()
 
             rmse_train_split.append(opt.rmse_train)

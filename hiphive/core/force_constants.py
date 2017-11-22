@@ -96,10 +96,11 @@ class ForceConstants:
     def __str__(self):
         s = []
         if len(self) > 30:
-            for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))[:10]:
+            c_list = sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
+            for c in c_list[:10]:
                 s.append(_repr_fc(c, self[c]))
             s.append('...')
-            for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))[-10:]:
+            for c in c_list[-10:]:
                 s.append(_repr_fc(c, self[c]))
         else:
             for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c)):

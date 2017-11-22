@@ -26,7 +26,8 @@ x_true = np.random.normal(0.0, 10.0, M)
 # generate outlier rows
 outliers = np.sort(np.random.choice(np.arange(N), N_outlier, replace=False))
 noise = np.random.normal(0.0, 1, N)
-noise[outliers] += np.random.choice([-1, 1], N_outlier) * np.random.normal(20, 1, N_outlier)
+noise[outliers] += (np.random.choice([-1, 1], N_outlier) *
+                    np.random.normal(20, 1, N_outlier))
 
 y = np.dot(A, x_true) + noise
 

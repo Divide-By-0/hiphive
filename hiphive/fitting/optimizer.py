@@ -50,7 +50,8 @@ class Optimizer(BaseOptimizer):
 
         # perform training
         print('Fit Method {}, N_params {}'.format(self.fit_method, self.Ncols))
-        print('Train size {}, Test size {} '.format(self.train_size, self.test_size))
+        print('Train size {}, Test size {} '
+              .format(self.train_size, self.test_size))
 
         self._parameters = self._optimizer_function(A_train, y_train,
                                                     **self._kwargs)
@@ -71,7 +72,8 @@ class Optimizer(BaseOptimizer):
             print('Test  RMSE  NaN')
         print('{s:-^{n}}'.format(s='Done', n=45))
 
-    def _setup_rows(self, train_fraction, test_fraction, train_rows, test_rows):
+    def _setup_rows(self, train_fraction, test_fraction, train_rows,
+                    test_rows):
         ''' Setup train and test rows depending on which arguments are
         specified and which are None.
 

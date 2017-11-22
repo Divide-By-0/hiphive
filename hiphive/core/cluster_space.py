@@ -207,7 +207,8 @@ class ClusterSpace:
                     s += ['{s:^{n}}'.format(s=value, n=n)]
             return ' | '.join(s)
 
-        width = max(len(repr_orbit(-1, orbits[-1])), len(repr_orbit(0, orbits[-1])))
+        width = max(len(repr_orbit(-1, orbits[-1])),
+                    len(repr_orbit(0, orbits[-1])))
         print(''.center(width, '-'))
         print(repr_orbit(-1, orbits[0]))
         print(''.center(width, '-'))

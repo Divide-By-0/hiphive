@@ -79,7 +79,7 @@ class StructureContainer:
         else:
             try:
                 return pickle.load(f)
-            except:
+            except Exception:
                 raise Exception('Failed loading from file.')
 
     def get_cluster_space(self):
@@ -100,7 +100,7 @@ class StructureContainer:
         else:
             try:
                 pickle.dump(self, f)
-            except:
+            except Exception:
                 raise Exception('Failed writing to file.')
 
     def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):

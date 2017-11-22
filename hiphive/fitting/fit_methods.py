@@ -14,7 +14,7 @@ try:
     from sklearn.model_selection import KFold
     # arrangement of logger assignments is owed to pep8 requirements
     logger = hiphive_logger.getChild('fit_methods')
-except:
+except Exception:
     logger = hiphive_logger.getChild('fit_methods')
     logger.warning('Filed to import scitkit-learn;'
                    ' several optimizers will fail')

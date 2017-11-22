@@ -40,11 +40,13 @@ class EnsembleOptimizer(BaseOptimizer):
             # select train and test rows
             train_rows = np.random.choice(
                 np.arange(self.Nrows), self.train_size, replace=self.bootstrap)
-            test_rows = np.array(list(set(np.arange(self.Nrows)) - set(train_rows)))
+            test_rows = np.array(list(set(np.arange(self.Nrows))
+                                      - set(train_rows)))
 
             # train
-            opt = Optimizer((self._A, self._y), self.fit_method, train_rows=train_rows,
-                            test_rows=test_rows, **self._kwargs)
+            opt = Optimizer((self._A, self._y), self.fit_method,
+                            train_rows=train_rows, test_rows=test_rows,
+                            **self._kwargs)
             opt.train()
             parameters_list.append(opt.parameters)
             train_rows_list.append(train_rows)

@@ -17,7 +17,7 @@ ch = logging.StreamHandler(sys.stdout)
 hiphive_logger.addHandler(ch)
 
 
-#continuous = True
+# continuous = True
 
 def set_config(filename=None, level=None, continuous=None):
 
@@ -25,7 +25,7 @@ def set_config(filename=None, level=None, continuous=None):
     if filename is not None:
         fh = logging.FileHandler(filename)
         hiphive_logger.addHandler(fh)
-    
+
     if level is not None:
         hiphive_logger.setLevel(level)
 
