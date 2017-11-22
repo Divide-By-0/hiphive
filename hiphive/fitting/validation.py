@@ -33,11 +33,11 @@ class CrossValidationEstimator(BaseOptimizer):
         self._validation_method = validation_method
         self._n_splits = n_splits
 
+        self._set_kwargs(kwargs)
+
         # data set splitting object
         self._splitter = validation_methods[validation_method](
-            n_splits=self._n_splits, random_state=seed)
-
-        self._set_kwargs(kwargs)
+            n_splits=self.n_splits, random_state=seed, **self._split_kwargs)
 
     def run(self):
         ''' Carry out cross-validation and final fit'''
@@ -50,7 +50,7 @@ class CrossValidationEstimator(BaseOptimizer):
         valid_target, valid_predicted = [], []
         rmse_train_split = []
         rmse_validation = []
-        for train_rows, test_rows in self._splitter.split(self._A, **self._split_kwargs):
+        for train_rows, test_rows in self._splitter.split(self._A):
             opt = Optimizer((self._A, self._y), self.fit_method, train_rows=train_rows,
                             test_rows=test_rows, **self._fit_kwargs)
             opt.train()
@@ -91,9 +91,20 @@ class CrossValidationEstimator(BaseOptimizer):
                 else:
                     self._fit_kwargs[key] = val
 
+    def __str__(self):
+        s = []
+        s.append('Validation method: {}'.format(self.validation_method))
+        s.append(super().__str__())
+        s.append('N_splits: {}'.format(self.n_splits))
+        return '\n'.join(s)
+
     @property
     def validation_method(self):
         return self._validation_method
+
+    @property
+    def n_splits(self):
+        return self._n_splits
 
     @property
     def rmse_train_final(self):
