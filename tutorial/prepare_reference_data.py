@@ -46,7 +46,7 @@ for k in range(number_of_structures):
 # write reference data to file
 try:
     os.makedirs('reference-data')
-except:
+except Exception:
     pass
 write('reference-data/training-configurations.xyz', structures)
 # End reference_forces
