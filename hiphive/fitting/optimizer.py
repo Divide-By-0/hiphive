@@ -2,7 +2,6 @@
 Optimizer
 '''
 import numpy as np
-from hiphive.fitting.tools import compute_rmse
 from sklearn.model_selection import train_test_split
 from hiphive.fitting.tools import ScatterData
 from hiphive.fitting.base_optimizer import BaseOptimizer
@@ -27,7 +26,7 @@ class Optimizer(BaseOptimizer):
         the specified value.
         '''
 
-        BaseOptimizer.__init__(self, fit_data, fit_method, seed)
+        super().__init__(fit_data, fit_method, seed)
 
         self._seed = seed
         self._kwargs = kwargs
@@ -137,6 +136,13 @@ class Optimizer(BaseOptimizer):
         info['rmse_test'] = self.rmse_test
         info['train_rows'] = self.train_rows
         info['test_rows'] = self.test_rows
+
+    def __str__(self):
+        s = []
+        s.append(super().__str__())
+        s.append('Train size: {}'.format(self.train_size))
+        s.append('Test  size: {}'.format(self.test_size))
+        return '\n'.join(s)
 
     @property
     def rmse_train(self):

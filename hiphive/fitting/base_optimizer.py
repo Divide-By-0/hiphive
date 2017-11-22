@@ -107,6 +107,15 @@ class BaseOptimizer:
         info['Ncols'] = self.Ncols
         return info
 
+    def __str__(self):
+        s = []
+        s.append('Fit method : {}'.format(self.fit_method))
+        s.append('Nrows, Ncols : ({}, {})'.format(self.Nrows, self.Ncols))
+        return '\n'.join(s)
+
+    def __repr__(self):
+        return(str(self))
+
     @property
     def fit_method(self):
         return self._fit_method

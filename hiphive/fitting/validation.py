@@ -36,7 +36,8 @@ class CrossValidationEstimator(BaseOptimizer):
         # data set splitting object
         self._splitter = validation_methods[validation_method](
             n_splits=self._n_splits, random_state=seed)
-        self._kwargs = kwargs
+
+        self._set_kwargs(kwargs)
 
     def run(self):
         ''' Carry out cross-validation and final fit'''
@@ -49,9 +50,9 @@ class CrossValidationEstimator(BaseOptimizer):
         valid_target, valid_predicted = [], []
         rmse_train_split = []
         rmse_validation = []
-        for train_rows, test_rows in self._splitter.split(self._A):
+        for train_rows, test_rows in self._splitter.split(self._A, **self._split_kwargs):
             opt = Optimizer((self._A, self._y), self.fit_method, train_rows=train_rows,
-                            test_rows=test_rows, **self._kwargs)
+                            test_rows=test_rows, **self._fit_kwargs)
             opt.train()
 
             rmse_train_split.append(opt.rmse_train)
@@ -66,11 +67,33 @@ class CrossValidationEstimator(BaseOptimizer):
 
     def _train(self):
         ''' Train the final model '''
-        opt = Optimizer((self._A, self._y), self.fit_method, train_fraction=1.0)
+        opt = Optimizer((self._A, self._y), self.fit_method,
+                        train_fraction=1.0, **self._fit_kwargs)
         opt.train()
         self._parameters = opt.parameters
         self._rmse_train_final = opt.compute_rmse(self._A, self._y)
         self.train_scatter_data = ScatterData(self._y, self.predict(self._A))
+
+    def _set_kwargs(self, kwargs):
+        ''' Sets up fit_kwargs and split_kwargs
+
+        The different split methods need different keywords
+        '''
+        self._fit_kwargs = {}
+        self._split_kwargs = {}
+
+        if self.validation_method == 'k-fold':
+            self._fit_kwargs = kwargs
+        elif self.validation_method == 'shuffle-split':
+            for key, val in kwargs.items():
+                if key in ['test_size', 'train_size']:
+                    self._split_kwargs[key] = val
+                else:
+                    self._fit_kwargs[key] = val
+
+    @property
+    def validation_method(self):
+        return self._validation_method
 
     @property
     def rmse_train_final(self):
