@@ -178,10 +178,7 @@ class ClusterSpace:
         return data
 
     def print_orbits(self):
-        ''' Prints a list of all orbits.
-
-        Todo add wyckoff sites
-        '''
+        ''' Prints a list of all orbits. '''
         orbits = self.get_orbit_data()
 
         def repr_orbit(index, orbit):
@@ -190,9 +187,9 @@ class ClusterSpace:
             fields = OrderedDict([
                 ('index',     '{:^3}'.format(index)),
                 ('order',     '{:^3}'.format(orbit['order'])),
-                ('elements',     '{:^17}'.format(elements)),
+                ('elements',     '{:^24}'.format(elements)),
                 ('radius',     '{:^8.5f}'.format(orbit['radius'])),
-                ('prototype',     '{:^17}'
+                ('prototype',     '{:^24}'
                  .format(str(orbit['prototype-cluster']))),
                 ('clusters',     '{:^4}'.format(orbit['number-of-clusters'])),
                 ('parameters',     '{:^3}'.format(len(orbit['eigentensors']))),
