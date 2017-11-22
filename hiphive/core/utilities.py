@@ -162,15 +162,15 @@ def get_maximum_distance(positions):
     Returns
     -------
     float
-        geometric size of point cloud
+        maximum distance betwee any two points
     '''
     if len(positions) == 0:
         return 0.0
-    size = 0.0
+    max_distance = 0.0
     for pt1 in positions[:-1]:
         for pt2 in positions[1:]:
-            size = max(size, np.linalg.norm(pt1 - pt2))
-    return size
+            max_distance = max(max_distance, np.linalg.norm(pt1 - pt2))
+    return max_distance
 
 
 def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
@@ -232,3 +232,27 @@ def symbolize_force_constant(fc, tol=1e-10):
             lookup_chars[val] = all_chars[len(lookup_chars.keys())]
             fc_chars[i] = lookup_chars[val]
     return fc_chars.reshape(fc_int.shape)
+
+
+def atoms_equals(atoms1, atoms2, tol=1e-10):
+    ''' Compare if two atoms are equals within some tolerance '''
+
+    # pbc
+    if not all(atoms1.pbc == atoms2.pbc):
+        return False
+
+    # cell
+    if not np.allclose(atoms1.cell, atoms2.cell, atol=tol, rtol=0.0):
+        return False
+
+    # arrays
+    if not len(atoms1.arrays.keys()) == len(atoms2.arrays.keys()):
+        return False
+    for key, array1 in atoms1.arrays.items():
+        if key not in atoms2.arrays.keys():
+            return False
+        if not np.allclose(array1, atoms2.arrays[key], atol=tol, rtol=0.0):
+            return False
+
+    # passed all test
+    return True

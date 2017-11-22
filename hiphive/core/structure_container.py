@@ -3,6 +3,7 @@ import numpy as np
 from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
 from hiphive.core.force_constant_model import ForceConstantModel
+from hiphive.core.utilities import atoms_equals
 from hiphive.io.logging import hiphive_logger
 logger = hiphive_logger.getChild('fit_job')
 
@@ -117,22 +118,28 @@ class StructureContainer:
             if True, fit_matrix is computed
         '''
 
+        for i, structure in enumerate(self._structure_list):
+            if atoms_equals(atoms, structure.atoms):
+                logger.warning('Skipping atoms, appears equal to structure'
+                               ' {}'.format(i))
+                return
+
         atoms_copy = atoms.copy()
         if 'displacements' not in atoms_copy.arrays.keys():
-            logger.warning('Skipping atoms object, no displacements found')
+            logger.warning('Skipping atoms, no displacements found')
             return
         if 'forces' not in atoms_copy.arrays.keys():
             if isinstance(atoms.calc, SinglePointCalculator):
                 atoms_copy.new_array('forces', atoms.get_forces())
             else:
-                logger.warning('Skipping atoms object, no forces found')
+                logger.warning('Skipping atoms, no forces found')
                 return
         structure = FitStructure(atoms_copy, user_tag)
 
+        logger.info('Adding atoms')
         if compute_fit_matrix:
             M = self._compute_fit_matrix(structure.atoms)
             structure.set_fit_matrix(M)
-
         self._structure_list.append(structure)
 
     def update_fit_data(self):
