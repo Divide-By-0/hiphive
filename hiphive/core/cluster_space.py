@@ -188,9 +188,9 @@ class ClusterSpace:
             fields = OrderedDict([
                 ('index',     '{:^3}'.format(index)),
                 ('order',     '{:^3}'.format(orbit['order'])),
-                ('elements',     '{:^}'.format(elements)),
+                ('elements',     '{:^17}'.format(elements)),
                 ('radius',     '{:^8.5f}'.format(orbit['radius'])),
-                ('prototype',     '{:^}'
+                ('prototype',     '{:^17}'
                  .format(str(orbit['prototype-cluster']))),
                 ('clusters',     '{:^4}'.format(orbit['number-of-clusters'])),
                 ('parameters',     '{:^3}'.format(len(orbit['eigentensors']))),
@@ -205,7 +205,7 @@ class ClusterSpace:
                     s += ['{s:^{n}}'.format(s=value, n=n)]
             return ' | '.join(s)
 
-        width = len(repr_orbit(-1, orbits[0]))
+        width = max(len(repr_orbit(-1, orbits[-1])), len(repr_orbit(0, orbits[-1])))
         print(''.center(width, '-'))
         print(repr_orbit(-1, orbits[0]))
         print(''.center(width, '-'))
