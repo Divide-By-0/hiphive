@@ -303,6 +303,7 @@ class ClusterSpace:
             self._atom_list.append(Atom(i, [0, 0, 0]))
 
         logger.debug('Finding neighbors...')
+        logger.info('Using cutoffs {}'.format(self.cutoffs))
         # Find all the atoms which is neighbors to the atoms in the center cell
         # The pair cutoff should be larger or equal than the others
         cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
