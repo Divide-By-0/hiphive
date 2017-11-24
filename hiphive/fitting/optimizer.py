@@ -96,21 +96,14 @@ class Optimizer(BaseOptimizer):
         self._test_rows = test_rows
 
     def _get_rows_via_fractions(self, train_fraction, test_fraction):
-        ''' Gets row via fractions
-
-        If one frac is None it is assigned to 1.0-other_frac
-        '''
+        ''' Gets row via fractions. '''
 
         if test_fraction is None and train_fraction is None:
             raise ValueError('Both train fraction and test fraction are None')
-        elif test_fraction is None:
-            test_fraction = 1.0 - train_fraction
-        elif train_fraction is None:
-            train_fraction = 1.0 - test_fraction
-        else:  # Both fractions are specified
+        elif test_fraction is not None and train_fraction is not None:
             assert train_fraction + test_fraction <= 1.0
 
-        if abs(1.0 - train_fraction) < 1e-8:
+        if abs(train_fraction - 1.0) < 1e-10:  # cannot pass this to tts
             train_rows = np.arange(self._A.shape[0])
             test_rows = None
         else:
@@ -119,6 +112,9 @@ class Optimizer(BaseOptimizer):
                 test_size=test_fraction, random_state=self.seed)
             if len(test_rows) == 0:
                 test_rows = None
+            if len(train_rows) == 0:
+                raise ValueError('train rows is empty, too small train_fraction')
+
         return train_rows, test_rows
 
     def _get_rows_via_rows(self, train_rows, test_rows):
