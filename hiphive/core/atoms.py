@@ -129,6 +129,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
     HiPhive Atom object
         supercell atom
     '''
+    # TODO: Fix tolerance
     # Loop over all sites in the basis
     for site, base in enumerate(basis):
         # If the scaled position belongs to this site, the offset is the
@@ -162,10 +163,12 @@ def relate_structures(reference, target, symprec=None):
 
     Parameters
     ----------
-    reference : atoms obj
+    reference : ASE Atoms
         The reference structure to be mapped
-    target : atoms obj
+    target : ASE Atoms
         The target structure
+    symprec: Float
+        Forwarded to spglib
 
     Returns
     -------
@@ -174,8 +177,9 @@ def relate_structures(reference, target, symprec=None):
     T : ndarray
         The translation vector in scaled coordinates
     '''
-
-    logger.info('Aligning supercell...')
+    # TODO
+    # Actually forward the symprec
+    # Should the symprec be fetched from core config?
 
     primitive_structures = {}
     for struct, name in zip([reference, target], ['ref', 'tar']):
@@ -195,45 +199,69 @@ def relate_structures(reference, target, symprec=None):
         logger.debug(name + ' primitive basis:\n{}'.format(basis))
         logger.debug(name + ' primitive numbers:\n{}'.format(numbers))
 
-        if np.any(np.isclose(basis, 1)):
+        # Check so that spglib doesnt return 0.9999... like basis
+        if np.any(np.isclose(basis, 1)):  # TODO: Fix random tol
             logger.debug('Found ' + name + ' basis close to 1 when ' +
                          'relating structures! Basis:\n{}'.format(basis))
-            basis = basis.round(8) % 1
+            basis = basis.round(8) % 1  # TODO: Fix random round
             logger.debug('Wrapping to:\n{}'.format(basis))
         primitive_structures[name] = Atoms(cell=cell, scaled_positions=basis,
                                            numbers=numbers, pbc=True)
-
     ref = primitive_structures['ref']
     tar = primitive_structures['tar']
 
-    I3 = np.eye(3)
-    rotations = []
-    logger.debug('Finding rotations...')
+    # Assert that the species match
+    ref_num = sorted(ref.numbers)
+    tar_num = sorted(tar.numbers)
+    assert_text = ('Atom species do not match. Ref:{}, Tar:{}'
+                   .format(ref_num, tar_num))
+    assert ref_num == tar_num, assert_text
+
+    # Assert cell size
+    ref_det = np.linalg.det(ref.cell)
+    tar_det = np.linalg.det(tar.cell)
+    assert_text = ('Cell sizes do not match. Check lattice constants!\n' +
+                   'Ref: det = {:.3f}, cell = \n{}\n' +
+                   'Tar: det = {:.3f}, cell = \n{}'
+                   .format(ref_det, ref.cell, tar_det, tar.cell))
+    assert np.isclose(ref_det, tar_det), assert_text  # TODO: tolerance
+
     # Test all the permutations of the cell transformation
+    logger.debug('Finding rotations...')
+    rotations = []
     for perm in itertools.permutations([0, 1, 2]):
         R = np.dot(tar.cell.T, np.linalg.inv(ref.cell[perm, :].T))
         # Make sure the improper rotations are included
         for perm2 in itertools.product([1, -1], repeat=3):
             R = np.dot(R, np.diag(perm2))
             # Make sure the rotation is orthonormal
-            if np.allclose(np.dot(R, R.T), I3):
+            if np.allclose(np.dot(R, R.T), np.eye(3)):  # TODO: fix tolerance
                 rotations.append(R)
-
     logger.debug('Found {} rotations'.format(len(rotations)))
 
-    if len(rotations) == 0:
-        raise Exception('Found no rotations! Reference cell:\n{}' +
-                        '\nTarget cell:\n{}'.format(ref.cell, tar.cell))
+    # Remove duplicate rotations
+    rotations_unique = []
+    for R in rotations:
+        for R_unique in rotations_unique:
+            if np.allclose(R, R_unique):
+                break
+        else:
+            rotations_unique.append(R)
+    rotations = rotations_unique
+    logger.debug('Found {} unique rotations'.format(len(rotations)))
+
+    assert_text = ('Found no rotations! Reference cell:\n{}' +
+                   '\nTarget cell:\n{}'.format(ref.cell, tar.cell))
+    assert rotations, assert_text
+
     logger.debug('Finding translations...')
     # Test all possible translations between the two basis sets
+    # TODO: Fix this mess
     for R in rotations:
-        new_ref_basis = []
         # This is the rotation matrix in scaled coordinates
         S = np.dot(np.linalg.inv(tar.cell.T), np.dot(R, ref.cell.T))
         # Rotate the ref basis with the rotation
-        for ref_base in ref.basis:
-            new_ref_base = np.dot(S, ref_base)
-            new_ref_basis.append(new_ref_base)
+        new_ref_basis = [np.dot(S, ref_base) for ref_base in ref.basis]
         # Try all the translations by using the diff from the first atom
         for tar_base in tar.basis:
             # This will map atom 0 in the ref base onto tar_base in the
@@ -243,6 +271,7 @@ def relate_structures(reference, target, symprec=None):
             for i, new_ref_base in enumerate(new_ref_basis):
                 new_translated_ref_base = np.add(new_ref_base, T)
                 # Eventually wrap into the cell again
+                # TODO: Fix random round
                 new_translated_ref_base = new_translated_ref_base.round(8) % 1
                 # Check that they match
                 for tar_base, tar_num in zip(tar.basis, tar.numbers):
@@ -266,7 +295,7 @@ def relate_structures(reference, target, symprec=None):
     else:
         raise Exception('Found no translation')
 
-    # Transform the translations to scaled coordinates
+    # Transform the translations to cart coordinates
     T = np.dot(T, tar.cell)
 
     logger.debug('Found rotation\n{}\nand translation\n{}'.format(R, T))
@@ -282,7 +311,7 @@ def align_super_cell(sc, prim, symprec=None):
     ----------
     sc : ASE Atoms object
         supercell configuration
-    prim : hiphive Atoms object
+    prim : ASE Atoms object
         target primitive configuration
     symprec : float
         precision parameter forwarded to spglib
