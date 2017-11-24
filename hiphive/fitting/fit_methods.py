@@ -9,6 +9,7 @@ Todo
 
 import numpy as np
 from hiphive.io.logging import hiphive_logger
+from hiphive.fitting.tools import compute_rmse
 try:
     from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
     from sklearn.model_selection import KFold
@@ -40,7 +41,7 @@ def fit_least_squares(X, y):
     return np.linalg.lstsq(X, y)[0]
 
 
-def fit_lasso(X, y, alpha=None, max_iter=500, **kwargs):
+def fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     the LASSO method as implemented in scitkit-learn.
 
@@ -59,8 +60,8 @@ def fit_lasso(X, y, alpha=None, max_iter=500, **kwargs):
         target array
     alpha : float
         alpha value
-    max_iter : int
-        maximum number of iterations for each alpha value
+    fit_intercept : bool
+        center data or not, forwarded to sklearn
 
     Returns
     ----------
@@ -68,14 +69,14 @@ def fit_lasso(X, y, alpha=None, max_iter=500, **kwargs):
         final parameters
     '''
     if alpha is None:
-        return fit_lasso_optimize_alpha(X, y, max_iter=max_iter, **kwargs)[0]
+        return fit_lasso_optimize_alpha(X, y, fit_intercept=fit_intercept, **kwargs)[0]
     else:
-        lasso = Lasso(alpha=alpha, max_iter=max_iter, **kwargs)
+        lasso = Lasso(alpha=alpha, fit_intercept=fit_intercept, **kwargs)
         lasso.fit(X, y)
         return lasso.coef_
 
 
-def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
+def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, fit_intercept=False,
                              verbose=False, **kwargs):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     the LASSO method as implemented in scitkit-learn.
@@ -93,8 +94,8 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
         alpha values to evaluate
     fold : int
         Number of times to fold dataset when computing test score
-    max_iter : int
-        maximum number of iterations for each alpha value
+    fit_intercept : bool
+        center data or not, forwarded to sklearn
     verbose : boolean
         if True additional information concerning the optimization process will
         be logged
@@ -113,10 +114,10 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
         alphas = np.logspace(-6, -0.3, 50)
 
     # Alpha grid search
-    lasso = Lasso(max_iter=max_iter, normalize=True, **kwargs)
+    lasso = Lasso(fit_intercept=fit_intercept, **kwargs)
     kf = KFold(n_splits=fold, shuffle=False)
 
-    MAE_path = []
+    RMSE_path = []
     for i, alpha in enumerate(alphas):
         lasso.alpha = alpha
         cv_fold = []
@@ -124,22 +125,22 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, max_iter=500,
             X_train, X_test = X[train], X[test]
             y_train, y_test = y[train], y[test]
             lasso.fit(X_train, y_train)
-            MAE = np.mean(np.abs(y_test - np.dot(X_test, lasso.coef_)))
-            cv_fold.append(MAE)
-        MAE_path.append(np.mean(cv_fold))
+            RMSE = compute_rmse(X_test, lasso.coef_, y_test)
+            cv_fold.append(RMSE)
+        RMSE_path.append(np.mean(cv_fold))
 
-    if np.argmin(MAE_path) == 0 or np.argmin(MAE_path) == len(alphas)-1:
+    if np.argmin(RMSE_path) == 0 or np.argmin(RMSE_path) == len(alphas)-1:
         logger.warning('alpha_min found at edge of grid search')
-    MAE_path = np.array(MAE_path)
-    alpha_min = alphas[np.argmin(MAE_path)]
+    RMSE_path = np.array(RMSE_path)
+    alpha_min = alphas[np.argmin(RMSE_path)]
 
     # Make final fit
     lasso.alpha = alpha_min
     lasso.fit(X, y)
-    return lasso.coef_, alpha_min, MAE_path
+    return lasso.coef_, alpha_min, RMSE_path
 
 
-def fit_bayesian_ridge(X, y, **kwargs):
+def fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     Bayesian ridge regression as implemented in scitkit-learn.
 
@@ -155,12 +156,12 @@ def fit_bayesian_ridge(X, y, **kwargs):
     a : array
         optimized parameters
     '''
-    brr = BayesianRidge(**kwargs)
+    brr = BayesianRidge(fit_intercept=fit_intercept, **kwargs)
     brr.fit(X, y)
     return brr.coef_
 
 
-def fit_ardr(X, y, threshold_lambda=1e8, **kwargs):
+def fit_ardr(X, y, threshold_lambda=1e8, fit_intercept=False, **kwargs):
     '''Return the solution `a` to the linear problem `Xa=y` obtained by using
     the automatic relevance determination regression (ARDR) method as
     implemented in scitkit-learn.
@@ -177,6 +178,6 @@ def fit_ardr(X, y, threshold_lambda=1e8, **kwargs):
     a : array
         optimized parameters
     '''
-    ardr = ARDRegression(threshold_lambda=threshold_lambda, **kwargs)
+    ardr = ARDRegression(threshold_lambda=threshold_lambda, fit_intercept=fit_intercept,**kwargs)
     ardr.fit(X, y)
     return ardr.coef_
