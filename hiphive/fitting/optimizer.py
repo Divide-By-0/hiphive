@@ -101,10 +101,13 @@ class Optimizer(BaseOptimizer):
         # Handle special cases
         if test_fraction is None and train_fraction is None:
             raise ValueError('Both train fraction and test fraction are None')
+        elif train_fraction is None and abs(test_fraction - 1.0) < 1e-10:
+            raise ValueError('No fit data avaiable for these fractions')
         elif test_fraction is None and abs(train_fraction - 1.0) < 1e-10:
             train_rows = np.arange(self._A.shape[0])
             test_rows = None
             return train_rows, test_rows
+
 
         # split
         train_rows, test_rows = train_test_split(
