@@ -150,6 +150,8 @@ def fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
         fit matrix
     y : array
         target array
+    fit_intercept : bool
+        center data or not, forwarded to sklearn
 
     Returns
     ----------
@@ -172,6 +174,10 @@ def fit_ardr(X, y, threshold_lambda=1e8, fit_intercept=False, **kwargs):
         fit matrix
     y : array
         target array
+    threshold_lambda : float
+        threshold lambda parameter forwarded to sklearn
+    fit_intercept : bool
+        center data or not, forwarded to sklearn
 
     Returns
     ----------
