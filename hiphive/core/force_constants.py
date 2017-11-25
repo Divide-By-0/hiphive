@@ -5,11 +5,36 @@ from itertools import permutations, product
 class ForceConstants:
     ''' Container class for force constants '''
 
-    def __init__(self, fc_dict):
+    def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None):
+        ''' Force constant init
 
-        self._fc_dict = fc_dict
+        If fc_dict is specified cluster_groups fc_list are ignored
+        If fc_dict is None then a sparse representation will be built from
+        cluster_groups and fc_list.
+        '''
+
+        if fc_dict is None:
+            self._setup_fc_dict(cluster_groups, fc_list)
+            self._sparse = True
+        else:
+            self._fc_dict = fc_dict
+            self._sparse = False
+
         self._orders = np.unique([len(c) for c in fc_dict.keys()]).tolist()
         self._natoms = np.max([ind for c in fc_dict.keys() for ind in c]) + 1
+
+    def _setup_fc_dict(self, cluster_groups, fc_list):
+        ''' Setup fc_dict from cluster_groups and fc_list '''
+        if cluster_groups is None or fc_list is None:
+            raise ValueError('Invalid input')
+        assert len(cluster_groups) == len(fc_list)
+
+        fc_dict = {}
+        for clusters, fc in zip(cluster_groups, fc_list):
+            for cluster in clusters:
+                assert cluster not in fc_dict.keys(), 'Duplicate cluster'
+                fc_dict[cluster] = fc
+        self._fc_dict = fc_dict
 
     def get_fc_array(self, order):
         ''' Return fcs in array format for specific order
@@ -24,10 +49,10 @@ class ForceConstants:
         numpy array
             numpy array with shape (Natoms,)*order + (3,)*order
         '''
-        if order not in self._orders:
+        if order not in self.orders:
             raise ValueError('Order not in orders')
 
-        fc_array = np.zeros((self._natoms,)*order + (3,)*order)
+        fc_array = np.zeros((self.natoms,)*order + (3,)*order)
         for c, fc in self.get_fc_dict(order=order, permutations=True).items():
             fc_array[c] = fc
         return fc_array
@@ -61,7 +86,7 @@ class ForceConstants:
                         fc_dict[c_perm] = fc_perm
                 return fc_dict
 
-        if order not in self._orders:
+        if order not in self.orders:
             raise ValueError('Order not in orders')
 
         # Return fcs for specific order
@@ -77,7 +102,7 @@ class ForceConstants:
 
     def __getitem__(self, cluster):
         if isinstance(cluster, (tuple, list)):
-            if len(cluster) not in self._orders:
+            if len(cluster) not in self.orders:
                 raise ValueError('Cluster order not in orders')
             try:
                 sorted_cluster = tuple(sorted(cluster))
@@ -89,6 +114,18 @@ class ForceConstants:
                 return np.zeros((3,)*len(cluster))
         else:
             raise ValueError('Cluster must be tuple or list')
+
+    @property
+    def natoms(self):
+        return self._natoms
+
+    @property
+    def orders(self):
+        return self._orders
+
+    @property
+    def sparse(self):
+        return self._sparse
 
     def __len__(self):
         return len(self._fc_dict)
