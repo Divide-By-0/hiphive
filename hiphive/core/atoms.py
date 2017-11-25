@@ -293,7 +293,8 @@ def relate_structures(reference, target, symprec=None):
         # We came here because all atoms had a match
         break
     else:
-        raise Exception('Found no translation')
+        raise Exception('Found no translation! Ref basis:\n{}\nTar basis:\n{}'
+                        .format(ref.basis, tar.basis))
 
     # Transform the translations to cart coordinates
     T = np.dot(T, tar.cell)
