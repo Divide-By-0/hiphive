@@ -24,7 +24,7 @@ class EnsembleOptimizer(BaseOptimizer):
         self._bootstrap = bootstrap
         self._kwargs = kwargs
 
-    def run(self):
+    def train(self):
         ''' Run ensemble fitting '''
         self._run_ensemble()
         self._construct_final_model()
@@ -40,8 +40,8 @@ class EnsembleOptimizer(BaseOptimizer):
             # select train and test rows
             train_rows = np.random.choice(
                 np.arange(self.Nrows), self.train_size, replace=self.bootstrap)
-            test_rows = np.array(list(set(np.arange(self.Nrows))
-                                      - set(train_rows)))
+            test_rows = np.array(list(set(np.arange(self.Nrows)) -
+                                      set(train_rows)))
 
             # train
             opt = Optimizer((self._A, self._y), self.fit_method,
@@ -58,7 +58,7 @@ class EnsembleOptimizer(BaseOptimizer):
 
     def _construct_final_model(self):
         ''' Construct final model '''
-        self._parameters = np.mean(self.parameters_set, axis=0)
+        self.fit_results['parameters'] = np.mean(self.parameters_set, axis=0)
 
     def get_error_matrix(self):
         ''' Get error matrix

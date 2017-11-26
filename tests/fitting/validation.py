@@ -12,7 +12,7 @@ y = np.dot(A, x_true) + np.random.normal(0.0, 0.2, N)
 
 # test CrossValidationEstimator
 cve = CrossValidationEstimator((A, y), validation_method='k-fold', n_splits=10)
-cve.run()
+cve.train()
 
 # Manual k-fold
 kf = KFold(n_splits=10)

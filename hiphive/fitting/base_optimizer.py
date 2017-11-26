@@ -49,7 +49,7 @@ class BaseOptimizer:
         self._fit_method = fit_method
         self._seed = seed
         self._optimizer_function = fit_methods[self.fit_method]
-        self._parameters = None
+        self.fit_results = {'parameters': None}
 
     def compute_rmse(self, A, y):
         ''' Comptues root mean square error for A, y with fitted parameters
@@ -122,10 +122,10 @@ class BaseOptimizer:
 
     @property
     def parameters(self):
-        if self._parameters is None:
+        if self.fit_results['parameters'] is None:
             return None
         else:
-            return self._parameters.copy()
+            return self.fit_results['parameters'].copy()
 
     @property
     def Nrows(self):

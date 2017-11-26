@@ -33,7 +33,7 @@ y = np.dot(A, x_true) + noise
 
 # run ensemble optimizer
 eopt = EnsembleOptimizer((A, y), n_splits=100)
-eopt.run()
+eopt.train()
 assert np.linalg.norm(eopt.parameters-x_true) < 5.0
 
 # find outliters
