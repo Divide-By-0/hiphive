@@ -215,16 +215,21 @@ class ForceConstantModel:
             indices comprising a cluster
         '''
 
-        fcs = {}
+        fcs = []
+        clusters = []
         for orbit in self.orbits:
             for of in orbit.orientation_families:
                 fc = of.force_constant
+                fcs.append(fc.copy())
+                of_clusters = []
                 for cluster_index in of.cluster_indices:
                     cluster = self.cluster_list[cluster_index]
-                    argsort = np.argsort(cluster)
-                    cluster = sorted(cluster)
-                    fcs[tuple(cluster)] = fc.transpose(argsort)
-        return ForceConstants(fcs)
+                    of_clusters.append(tuple(cluster))
+#                    argsort = np.argsort(cluster)
+#                    cluster = sorted(cluster)
+#                    fcs[tuple(cluster)] = fc.transpose(argsort)
+                clusters.append(of_clusters)
+        return ForceConstants(clusters, fcs)
 
     def set_parameters(self, parameters):
         self.parameters = parameters
