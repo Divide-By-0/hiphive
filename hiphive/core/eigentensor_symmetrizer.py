@@ -307,7 +307,7 @@ def symmetrize_tensor(rotations, permutations, prototype):
         # M_tmp will be the same type as the rotations
         M_tmp = _get_numpy_symmetry_constraint(perm, R)
         # Small elements might be introduced by einsum if rotations are not int
-        M_tmp[np.abs(M_tmp) < integer_tolerance] = 0  # TODO: Fix access to conf
+        M_tmp[np.abs(M_tmp) < integer_tolerance] = 0  # TODO: Fix conf
         # Compress (combine) the new constraint matrix with the previous
         M = _compress(M, M_tmp, compress_mode, simplify_before_compress)
 
