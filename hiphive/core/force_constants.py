@@ -174,6 +174,7 @@ def get_permuted_fcs(cluster, fc):
         constant
     '''
     fc_dict = {}
+    fc = fc.transpose(np.argsort(cluster))
     for perm_cluster in set(permutations(cluster)):
         inv_perm = np.argsort(np.argsort(perm_cluster))
         fc_perm = fc.transpose(inv_perm)
