@@ -19,9 +19,10 @@ class ForceConstants:
         else:
             self._fc_dict = fc_dict
             self._sparse = False
-
-        self._orders = np.unique([len(c) for c in fc_dict.keys()]).tolist()
-        self._natoms = np.max([ind for c in fc_dict.keys() for ind in c]) + 1
+        orders = np.unique([len(c) for c in self._fc_dict.keys()])
+        self._orders = orders.tolist()
+        atom_indices = [ind for c in self._fc_dict.keys() for ind in c]
+        self._natoms = np.max(atom_indices) + 1
 
     def _setup_fc_dict(self, cluster_groups, fc_list):
         ''' Setup fc_dict from cluster_groups and fc_list '''
@@ -173,6 +174,7 @@ def get_permuted_fcs(cluster, fc):
         constant
     '''
     fc_dict = {}
+    fc = fc.transpose(np.argsort(cluster))
     for perm_cluster in set(permutations(cluster)):
         inv_perm = np.argsort(np.argsort(perm_cluster))
         fc_perm = fc.transpose(inv_perm)

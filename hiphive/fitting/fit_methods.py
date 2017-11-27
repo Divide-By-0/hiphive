@@ -71,7 +71,8 @@ def fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
         final parameters
     '''
     if alpha is None:
-        return fit_lasso_optimize_alpha(X, y, fit_intercept=fit_intercept, **kwargs)
+        return fit_lasso_optimize_alpha(X, y, fit_intercept=fit_intercept,
+                                        **kwargs)
     else:
         lasso = Lasso(alpha=alpha, fit_intercept=fit_intercept, **kwargs)
         lasso.fit(X, y)
@@ -197,7 +198,8 @@ def fit_ardr(X, y, threshold_lambda=1e8, fit_intercept=False, **kwargs):
     a : array
         optimized parameters
     '''
-    ardr = ARDRegression(threshold_lambda=threshold_lambda, fit_intercept=fit_intercept,**kwargs)
+    ardr = ARDRegression(threshold_lambda=threshold_lambda,
+                         fit_intercept=fit_intercept, **kwargs)
     ardr.fit(X, y)
     results = {}
     results['parameters'] = ardr.coef_
