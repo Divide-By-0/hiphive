@@ -229,7 +229,7 @@ class ForceConstantModel:
 #                    cluster = sorted(cluster)
 #                    fcs[tuple(cluster)] = fc.transpose(argsort)
                 clusters.append(of_clusters)
-        return ForceConstants(clusters, fcs)
+        return ForceConstants(cluster_groups=clusters, fc_list=fcs)
 
     def set_parameters(self, parameters):
         self.parameters = parameters
