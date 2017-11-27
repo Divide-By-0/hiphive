@@ -38,7 +38,9 @@ def fit_least_squares(X, y):
     a : array
         optimized parameters
     '''
-    return np.linalg.lstsq(X, y)[0]
+    results = {}
+    results['parameters'] = np.linalg.lstsq(X, y)[0]
+    return results
 
 
 def fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
@@ -69,11 +71,13 @@ def fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
         final parameters
     '''
     if alpha is None:
-        return fit_lasso_optimize_alpha(X, y, fit_intercept=fit_intercept, **kwargs)[0]
+        return fit_lasso_optimize_alpha(X, y, fit_intercept=fit_intercept, **kwargs)
     else:
         lasso = Lasso(alpha=alpha, fit_intercept=fit_intercept, **kwargs)
         lasso.fit(X, y)
-        return lasso.coef_
+        results = {}
+        results['parameters'] = lasso.coef_
+        return results
 
 
 def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, fit_intercept=False,
@@ -137,7 +141,13 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, fit_intercept=False,
     # Make final fit
     lasso.alpha = alpha_min
     lasso.fit(X, y)
-    return lasso.coef_, alpha_min, RMSE_path
+
+    results = {}
+    results['parameters'] = lasso.coef_
+    results['RMSE-path'] = RMSE_path
+    results['alphas'] = alphas
+    results['alpha-optimal'] = alpha_min
+    return results
 
 
 def fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
@@ -160,7 +170,10 @@ def fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
     '''
     brr = BayesianRidge(fit_intercept=fit_intercept, **kwargs)
     brr.fit(X, y)
-    return brr.coef_
+    results = {}
+    results['parameters'] = brr.coef_
+    results['covariance-matrix'] = brr.sigma_
+    return results
 
 
 def fit_ardr(X, y, threshold_lambda=1e8, fit_intercept=False, **kwargs):
@@ -186,4 +199,7 @@ def fit_ardr(X, y, threshold_lambda=1e8, fit_intercept=False, **kwargs):
     '''
     ardr = ARDRegression(threshold_lambda=threshold_lambda, fit_intercept=fit_intercept,**kwargs)
     ardr.fit(X, y)
-    return ardr.coef_
+    results = {}
+    results['parameters'] = ardr.coef_
+    results['covariance-matrix'] = ardr.sigma_
+    return results
