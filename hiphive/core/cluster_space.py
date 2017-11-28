@@ -676,3 +676,9 @@ class ClusterSpace:
 
     def copy(self):
         return deepcopy(self)
+
+    def save_to_file(self, filename):
+        pass
+
+    def load_from_file(filename):
+        pass
