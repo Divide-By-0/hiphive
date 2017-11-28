@@ -145,8 +145,8 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, fit_intercept=False,
 
     results = {}
     results['parameters'] = lasso.coef_
-    results['RMSE-path'] = RMSE_path
-    results['alphas'] = alphas
+    results['rmse-path'] = RMSE_path
+    results['alpha-path'] = alphas
     results['alpha-optimal'] = alpha_min
     return results
 
