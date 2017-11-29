@@ -1,6 +1,7 @@
 import numpy as np
 import numbers
 import itertools
+import ase
 from ase import Atoms as aseAtoms
 import spglib as spg
 from hiphive.io.logging import hiphive_logger
@@ -90,6 +91,13 @@ class Atoms(aseAtoms):
     def basis(self):
         '''ndarray : scaled coordinates of the sites in the primitive basis'''
         return self.get_scaled_positions()
+
+    def save(self, fileobj):
+        ase.io.write(fileobj, self)
+
+    def load(fileobj):
+        atoms = ase.io.read(fileobj)
+        return Atoms(atoms)
 
 
 def atom_to_spos(atom, basis):
