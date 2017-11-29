@@ -8,6 +8,9 @@ from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
 from timeit import default_timer as timer
+import tarfile
+import pickle
+import tempfile
 
 import hiphive.core.core_config as core_config
 from hiphive.io.logging import hiphive_logger
@@ -135,6 +138,10 @@ class ClusterSpace:
     @property
     def cluster_list(self):
         return self._cluster_list
+
+    @property
+    def orbits(self):
+        return self._orbits
 
     def get_orbit_data(self):
         '''Retrieve detailed information about the force constant potential.
@@ -347,7 +354,7 @@ class ClusterSpace:
 
         logger.debug('Populating orbits...')
         # I.e. categorize the clusters
-        self.orbits = get_orbits(self._cluster_list,
+        self._orbits = get_orbits(self._cluster_list,
                                  self._atom_list,
                                  self.rotation_matrices,
                                  self.translation_vectors,
@@ -403,7 +410,7 @@ class ClusterSpace:
                 for i, et in enumerate(orb.eigentensors):
                     orb.eigentensors[i] = np.int64(et.round(0))
 
-        self.orbits = reduced_orbits
+        self._orbits = reduced_orbits
         if orbits_to_drop:
             logger.info('Found {} orbits after drop'.format(len(self.orbits)))
         # Print the total number of eigentensors found (the number of
@@ -683,7 +690,8 @@ class ClusterSpace:
 
         # Pickle
         attributes = ['_symprec', '_length_scale', '_sum_rules',
-                      '_symmetry_dataset', '_permutations']
+                      '_symmetry_dataset', '_permutations', '_atom_list',
+                      '_cluster_list']
         for attribute in attributes:
             temp_file = tempfile.TemporaryFile()
             pickle.dump(self.__getattribute__(attribute), temp_file)
@@ -695,10 +703,9 @@ class ClusterSpace:
         # iterrable of pickles
         attributes = ['_constraint_matrices', '_constraint_vectors']
         for attribute in attributes:
-            for order in range(2, len(max(self.cutoffs.keys())) + 1):
+            for order in range(2, max(self.cutoffs.keys()) + 1):
                 temp_file = tempfile.TemporaryFile()
-                pickle.dump(self.__getattribute__(attribute)[order],
-                            temp_file)
+                np.save(temp_file, self.__getattribute__(attribute)[order])
                 temp_file.seek(0)
                 tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
                                                fileobj=temp_file)
@@ -706,7 +713,7 @@ class ClusterSpace:
         
 
         # our custom which implements save
-        attributes = ['_atom_list', '_cluster_list', '_cutoffs', '_prim']
+        attributes = ['_cutoffs', '_prim']
         for attribute in attributes:
             temp_file = tempfile.TemporaryFile()
             self.__getattribute__(attribute).save(temp_file)
