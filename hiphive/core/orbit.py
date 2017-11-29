@@ -1,6 +1,7 @@
 import pickle
 import tarfile
 import tempfile
+import numpy as np
 
 class Orbit:
     '''This class serves as a container for storing data pertaining to an orbit
@@ -32,7 +33,7 @@ class Orbit:
     def save(self, fileobj):
         tar_file = tarfile.open(mode='w', fileobj=fileobj)
         
-        for i, et in self.eigentensors:
+        for i, et in enumerate(self.eigentensors):
             temp_file = tempfile.TemporaryFile()
             np.save(temp_file, et)
             temp_file.seek(0)
@@ -41,13 +42,13 @@ class Orbit:
             tar_file.addfile(tar_info, temp_file)
 
         temp_file = tempfile.TemporaryFile()
-        pickle.dump(eigensymmetries, temp_file)
+        pickle.dump(self.eigensymmetries, temp_file)
         temp_file.seek(0)
         tar_info = tar_file.gettarinfo(arcname='eigensymmetries',
                                        fileobj=temp_file)
         tar_file.addfile(tar_info, temp_file)
 
-        for i, of in self.orientation_families:
+        for i, of in enumerate(self.orientation_families):
             temp_file = tempfile.TemporaryFile()
             of.save(temp_file)
             temp_file.seek(0)
@@ -56,6 +57,10 @@ class Orbit:
             tar_file.addfile(tar_info, temp_file)
 
         tar_file.close()
+
+    def load(fileobj):
+        pass
+        
 
 
 
