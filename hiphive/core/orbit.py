@@ -33,6 +33,35 @@ class Orbit:
     def save(self, fileobj):
         tar_file = tarfile.open(mode='w', fileobj=fileobj)
         
+        eigentensors = np.array(self.eigentensors)
+        temp_file = tempfile.TemporaryFile()
+        np.save(temp_file, eigente)
+        temp_file.seek(0)
+        tar_info = tar_file.gettarinfo(arcname='eigentensors',
+                                       fileobj=temp_file)
+        tar_file.addfile(tar_info, temp_file)
+
+        temp_file = tempfile.TemporaryFile()
+        pickle.dump(self.eigensymmetries, temp_file)
+        temp_file.seek(0)
+        tar_info = tar_file.gettarinfo(arcname='eigensymmetries',
+                                       fileobj=temp_file)
+        tar_file.addfile(tar_info, temp_file)
+
+        for i, of in enumerate(self.orientation_families):
+            temp_file = tempfile.TemporaryFile()
+            of.save(temp_file)
+            temp_file.seek(0)
+            tar_info = tar_file.gettarinfo(arcname='of'+str(i),
+                                           fileobj=temp_file)
+            tar_file.addfile(tar_info, temp_file)
+
+        tar_file.close()
+
+    def load(fileobj):
+        tar_file = tarfile.open(mode='r', fileobj=fileobj)
+
+        
         for i, et in enumerate(self.eigentensors):
             temp_file = tempfile.TemporaryFile()
             np.save(temp_file, et)
@@ -55,12 +84,8 @@ class Orbit:
             tar_info = tar_file.gettarinfo(arcname='of'+str(i),
                                            fileobj=temp_file)
             tar_file.addfile(tar_info, temp_file)
-
-        tar_file.close()
-
-    def load(fileobj):
-        pass
-        
+       orb = Orbit()
+       
 
 
 
