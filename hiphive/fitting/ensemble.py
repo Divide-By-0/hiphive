@@ -11,7 +11,15 @@ from hiphive.fitting import Optimizer
 
 
 class EnsembleOptimizer(BaseOptimizer):
-    ''' Ensemble Optimizer a.k.a Bagging '''
+    ''' Ensemble Optimizer a.k.a Bagging
+
+    Attributes
+    -----------
+    n_splits : int
+    train_fraction : float
+    bootstrap : bool
+
+    '''
 
     def __init__(self, fit_data, fit_method='least-squares', n_splits=100,
                  train_fraction=0.7, bootstrap=True, seed=42, **kwargs):
@@ -70,7 +78,7 @@ class EnsembleOptimizer(BaseOptimizer):
             error_matrix[:, i] = np.dot(self._A, parameters) - self._y
         return error_matrix
 
-    def get_parameters_std(self):
+    def get_parameters_stds(self):
         ''' Get standard deviation of parameters '''
         return np.std(self.parameters_set, axis=0)
 
