@@ -5,6 +5,7 @@ import ase
 from ase import Atoms as aseAtoms
 import spglib as spg
 from hiphive.io.logging import hiphive_logger
+import pickle
 
 
 logger = hiphive_logger.getChild('align_supercell')
@@ -93,7 +94,11 @@ class Atoms(aseAtoms):
         return self.get_scaled_positions()
 
     def save(self, fileobj):
-        ase.io.write(fileobj, self)
+        data = {}
+        data['cell'] = self.cell
+        data['basis'] = self.basis
+        data['numbers'] = self.numbers
+        pickle.dump(data, fileobj)
 
     def load(fileobj):
         atoms = ase.io.read(fileobj)
