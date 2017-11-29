@@ -706,13 +706,26 @@ class ClusterSpace:
         
 
         # our custom which implements save
-        attributes = ['_atom_list', '_cluster_list', '_cutoffs',
-                      '_prim']
+        attributes = ['_atom_list', '_cluster_list', '_cutoffs', '_prim']
+        for attribute in attributes:
+            temp_file = tempfile.TemporaryFile()
+            self.__getattribute__(attribute).save(temp_file)
+            temp_file.seek(0)
+            tar_info = tar_file.gettarinfo(arcname=attribute,
+                                           fileobj=temp_file)
+            tar_file.addfile(tar_info, temp_file)
 
         # iterables of customs
-        attributes = []
-
-
+        attributes = ['_orbits','_dropped_orbits']
+        for attribute in attributes:
+            for i, orb in enumerate(self.__getattribute__(attribute)):
+                temp_file = tempfile.TemporaryFile()
+                orb.save(temp_file)
+                temp_file.seek(0)
+                tar_info = tar_file.gettarinfo(arcname=attribute+str(i),
+                                               fileobj=temp_file)
+                tar_file.addfile(tar_info, temp_file)
+        tar_file.close()
 
 
     def load(filename):
