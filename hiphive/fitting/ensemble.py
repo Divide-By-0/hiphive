@@ -16,8 +16,11 @@ class EnsembleOptimizer(BaseOptimizer):
     Attributes
     -----------
     n_splits : int
+        number of splits/fits
     train_fraction : float
+        fraction of the data tha goes into training, complement goes into test
     bootstrap : bool
+        whether to use replacement sampling or not
 
     '''
 
