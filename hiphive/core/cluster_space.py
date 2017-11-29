@@ -677,8 +677,43 @@ class ClusterSpace:
     def copy(self):
         return deepcopy(self)
 
-    def save_to_file(self, filename):
-        pass
+    def save(self, filename):
 
-    def load_from_file(filename):
+        tar_file = tarfile.open(filename, mode='w')
+
+        # Pickle
+        attributes = ['_symprec', '_length_scale', '_sum_rules',
+                      '_symmetry_dataset', '_permutations']
+        for attribute in attributes:
+            temp_file = tempfile.TemporaryFile()
+            pickle.dump(self.__getattribute__(attribute), temp_file)
+            temp_file.seek(0)
+            tar_info = tar_file.gettarinfo(arcname=attribute,
+                                           fileobj=temp_file)
+            tar_file.addfile(tar_info, temp_file)
+
+        # iterrable of pickles
+        attributes = ['_constraint_matrices', '_constraint_vectors']
+        for attribute in attributes:
+            for order in range(2, len(max(self.cutoffs.keys())) + 1):
+                temp_file = tempfile.TemporaryFile()
+                pickle.dump(self.__getattribute__(attribute)[order],
+                            temp_file)
+                temp_file.seek(0)
+                tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
+                                               fileobj=temp_file)
+                tar_file.addfile(tar_info, temp_file)
+        
+
+        # our custom which implements save
+        attributes = ['_atom_list', '_cluster_list', '_cutoffs',
+                      '_prim']
+
+        # iterables of customs
+        attributes = []
+
+
+
+
+    def load(filename):
         pass
