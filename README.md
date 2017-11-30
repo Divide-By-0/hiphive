@@ -1,8 +1,8 @@
 HiPhive
 =======
 
-[![Build status](https://gitlab.com/hiphive/hiphive/badges/master/build.svg)](https://gitlab.com/hiphive/hiphive/commits/master)
-[![Overall test coverage](https://gitlab.com/hiphive/hiphive/badges/master/coverage.svg)](https://hiphive.gitlab.io/hiphive/.test/coverage)
+[![Build status](https://gitlab.com/materials-modeling/hiphive/badges/master/build.svg)](https://gitlab.com/materials-modeling/hiphive/commits/master)
+[![Overall test coverage](https://gitlab.com/materials-modeling/hiphive/badges/master/coverage.svg)](https://materials-modeling.gitlab.io/hiphive/.test/coverage)
 
 **HiPhive** is a tool for efficiently extracting high order force constants
 from atomistic simulations, most commonly density functional theory
@@ -41,7 +41,7 @@ Please note that the dependency on
 [scikit-learn](http://scikit-learn.org/)
 is not enforced during installation via pip.
 Please consult the
-[user guide](https://hiphive.gitlab.io/hiphive/.test/userguide/installation.html)
+[user guide](https://materials-modeling.gitlab.io/hiphive/.test/userguide/installation.html)
 for details.
 
 
@@ -53,5 +53,5 @@ Authors
 
 **HiPhive** has been developed at Chalmers University of Technology in
 Gothenburg, Sweden in the
-[Materials and Surface Theory division](http://www.materialsmodeling.com) at the
-Department of Physics.
+[Materials and Surface Theory division](http://www.materialsmodeling.com)
+at the Department of Physics.

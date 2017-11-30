@@ -1,4 +1,4 @@
-image: registry.gitlab.com/hiphive/hiphive:latest
+image: registry.gitlab.com/materials-modeling/hiphive:latest
 
 build_linux:
   stage: build
