@@ -94,7 +94,7 @@ class Atom(list):
 class Atoms(aseAtoms):
     '''Minimally augmented version of the ASE Atoms class suitable for handling
     primitive cell information.
-    
+
     Saves and loads by pickle
     '''
     @property
