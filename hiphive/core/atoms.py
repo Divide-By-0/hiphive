@@ -220,7 +220,6 @@ def relate_structures(reference, target, symprec=None):
     # Assert cell size
     ref_det = np.linalg.det(ref.cell)
     tar_det = np.linalg.det(tar.cell)
-    print(ref_det)
     assert_text = ('Cell sizes do not match. Check lattice constants!\n'
                    'Ref: det = {:.3f}, cell = \n{}\n'
                    'Tar: det = {:.3f}, cell = \n{}'
