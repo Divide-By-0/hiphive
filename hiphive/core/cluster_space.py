@@ -22,6 +22,7 @@ from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
 from hiphive.core.utilities import Progress
 from hiphive.core.utilities import Cutoffs
+from hiphive.core.orbit import Orbit
 
 try:
     import sympy
@@ -710,7 +711,6 @@ class ClusterSpace:
                 tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
                                                fileobj=temp_file)
                 tar_file.addfile(tar_info, temp_file)
-        
 
         # our custom which implements save
         attributes = ['_cutoffs', '_prim']
@@ -723,17 +723,75 @@ class ClusterSpace:
             tar_file.addfile(tar_info, temp_file)
 
         # iterables of customs
-        attributes = ['_orbits','_dropped_orbits']
+        attributes = ['_orbits', '_dropped_orbits']
         for attribute in attributes:
+            temp_tar_file = tempfile.TemporaryFile()
+            orb_tar = tarfile.open(mode='w', fileobj=temp_tar_file)
             for i, orb in enumerate(self.__getattribute__(attribute)):
                 temp_file = tempfile.TemporaryFile()
                 orb.save(temp_file)
                 temp_file.seek(0)
-                tar_info = tar_file.gettarinfo(arcname=attribute+str(i),
-                                               fileobj=temp_file)
-                tar_file.addfile(tar_info, temp_file)
+                tar_info = orb_tar.gettarinfo(arcname='orb'+str(i)+'.tar',
+                                              fileobj=temp_file)
+                orb_tar.addfile(tar_info, temp_file)
+            orb_tar.close()
+            temp_tar_file.seek(0)
+            tar_info = tar_file.gettarinfo(arcname=attribute+'.tar',
+                                           fileobj=temp_tar_file)
+            tar_file.addfile(tar_info, temp_tar_file)
         tar_file.close()
 
-
     def load(filename):
-        pass
+
+        cs = ClusterSpace.__new__(ClusterSpace)
+
+        tar_file = tarfile.open(mode='r', name=filename)
+
+        attributes = ['_symprec', '_length_scale', '_sum_rules',
+                      '_symmetry_dataset', '_permutations', '_atom_list',
+                      '_cluster_list']
+        for att in attributes:
+            cs.__setattr__(att, pickle.load(tar_file.extractfile(att)))
+
+        i = 0
+        cs._constraint_matrices = {}
+        while True:
+            att = '_constraint_matrices'
+            try:
+                data = pickle.load(tar_file.extractfile(att + str(i)))
+                data = np.load(data)
+                cs.__getattribute__(att)[i] = data
+            except Exception:
+                break
+        i = 0
+        cs._constraint_vectors = {}
+        while True:
+            att = '_constraint_vectors'
+            try:
+                data = pickle.load(tar_file.extractfile(att + str(i)))
+                data = np.load(data)
+                cs.__getattribute__(att)[i] = data
+            except Exception:
+                break
+
+        fileobj = tar_file.extractfile('_cutoffs')
+        cutoffs = Cutoffs.load(fileobj)
+        cs._cutoffs = cutoffs
+
+        fileobj = tar_file.extractfile('_prim')
+        prim = Atoms.load(fileobj)
+        cs._prim = prim
+
+        attributes = ['_orbits', '_dropped_orbits']
+        for attribute in attributes:
+            orb_tar = tar_file.extractfile(attribute + '.tar')
+            orb_tar = tarfile.open(mode='r', fileobj=orb_tar)
+            names = orb_tar.getnames()
+            orbs = [None] * len(names)
+            for name in names:
+                i = int(name[3:-4])
+                orb = orb_tar.extractfile(name)
+                orb = Orbit.load(orb)
+                orbs[i] = orb
+            cs.__setattr__(attribute, orbs)
+        return cs

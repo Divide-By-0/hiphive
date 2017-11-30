@@ -102,11 +102,10 @@ class Atoms(aseAtoms):
 
     def load(fileobj):
         data = pickle.load(fileobj)
-        atoms = aseAtoms()
-        atoms.numbers = data['numbers']
-        atoms.cell = data['cell']
-        atoms.set_scaled_positions(data['basis'])
-        atoms.pbc = True
+        atoms = aseAtoms(numbers=data['numbers'],
+                         scaled_positions = data['basis'],
+                         cell = data['cell'],
+                         pbc=True)
         return Atoms(atoms)
 
 

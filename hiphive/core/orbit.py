@@ -32,7 +32,7 @@ class Orbit:
 
     def save(self, fileobj):
         tar_file = tarfile.open(mode='w', fileobj=fileobj)
-        
+
         eigentensors = np.array(self.eigentensors)
         temp_file = tempfile.TemporaryFile()
         np.save(temp_file, eigentensors)
@@ -63,24 +63,48 @@ class Orbit:
         tar_info = tar_file.gettarinfo(arcname='orientation_families.tar',
                                        fileobj=temp_file_tar)
         tar_file.addfile(tar_info, temp_file_tar)
+
+        meta = {}
+        meta['order'] = self.order
+        meta['radius'] = self.radius
+        meta['maximum_distance'] = self.maximum_distance
+        temp_file = tempfile.TemporaryFile()
+        pickle.dump(meta ,temp_file)
+        temp_file.seek(0)
+        tar_info = tar_file.gettarinfo(arcname='meta', fileobj=temp_file)
+        tar_file.addfile(tar_info, temp_file)
+        
         tar_file.close()
 
     def load(fileobj):
         orb = Orbit()
         tar_file = tarfile.open(mode='r', fileobj=fileobj)
 
-        eigentensors = tar_file.extractfile('eigentensors')
-        eigentensors = np.load(eigentensors)
-        orb.eigentensors = [et for et in eigentensors]
-
         eigensymmetries = tar_file.extractfile('eigensymmetries')
         orb.eigensymmetries = pickle.load(eigensymmetries)
 
-        tar_file = tar_file.extractfile('orientation_families.tar')
-        names = tar_file.getnames()
+        eigentensors = tar_file.extractfile('eigentensors')
+        temp_file = tempfile.TemporaryFile()
+        temp_file.write(eigentensors.read())
+        temp_file.seek(0)
+        eigentensors = np.load(temp_file)
+        orb.eigentensors = [et for et in eigentensors]
+
+
+        of_tar_file = tar_file.extractfile('orientation_families.tar')
+        of_tar_file = tarfile.open(mode='r', fileobj=of_tar_file)
+        names = of_tar_file.getnames()
         orb.orientation_families = [None] * len(names)
         for name in names:
             i = int(name[-1])
-            of = tar_file.extractfile(name)
+            of = of_tar_file.extractfile(name)
             of = pickle.load(of)
             orb.orientation_families[i] = of
+
+        meta = tar_file.extractfile('meta')
+        meta = pickle.load(meta)
+        orb.order = meta['order']
+        orb.radius = meta['radius']
+        orb.maximum_distance = meta['maximum_distance']
+
+        return orb
