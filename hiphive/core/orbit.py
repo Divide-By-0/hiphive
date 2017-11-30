@@ -96,7 +96,7 @@ class Orbit:
         names = of_tar_file.getnames()
         orb.orientation_families = [None] * len(names)
         for name in names:
-            i = int(name[-1])
+            i = int(name[2:])
             of = of_tar_file.extractfile(name)
             of = pickle.load(of)
             orb.orientation_families[i] = of
