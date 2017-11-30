@@ -685,34 +685,59 @@ class ClusterSpace:
     def copy(self):
         return deepcopy(self)
 
-    def save(self, filename):
+    def save(self, fileobj):
+        """ Saves to file or to a file-like object
 
-        tar_file = tarfile.open(filename, mode='w')
+        The instance is saved into a custom format based on tar-files. The
+        resulting file will be a valid tar file and can be browsed by by a tar
+        reader. The included objects are themself either pickles, npz or other
+        tars.
 
-        # Pickle
+        Parameters
+        ----------
+        fileobj : str or file-like obj
+            If the input is a string a tar archive will be created in the
+            current directory. If not a string the input must be a valid file
+            like obj.
+        """
+        # Create a tar archive
+        if type(fileobj) is str:
+            tar_file = tarfile.open(name=fileobj, mode='w')
+        else:
+            tar_file = tarfile.open(fileobj=fileobj, mode='w')
+
+
+        # These attributes will be pickled
         attributes = ['_symprec', '_length_scale', '_sum_rules',
                       '_symmetry_dataset', '_permutations', '_atom_list',
                       '_cluster_list']
         for attribute in attributes:
+            # Make a temporary file
             temp_file = tempfile.TemporaryFile()
+            # dump the attribute into the file
             pickle.dump(self.__getattribute__(attribute), temp_file)
+            # rewind the pointer to the beginning
             temp_file.seek(0)
+            # Create a tarinfo obj from the tarfile
             tar_info = tar_file.gettarinfo(arcname=attribute,
                                            fileobj=temp_file)
+            # Add the temporary file to the archive
             tar_file.addfile(tar_info, temp_file)
 
-        # iterrable of pickles
+        # numpy objects stored in dicts. See above for detailed description of process
         attributes = ['_constraint_matrices', '_constraint_vectors']
         for attribute in attributes:
             for order in range(2, max(self.cutoffs.keys()) + 1):
                 temp_file = tempfile.TemporaryFile()
-                np.save(temp_file, self.__getattribute__(attribute)[order])
+                data = self.__getattribute__(attribute)[order]
+                np.save(temp_file, data)
                 temp_file.seek(0)
+                # Name the attribut and append the order last
                 tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
                                                fileobj=temp_file)
                 tar_file.addfile(tar_info, temp_file)
 
-        # our custom which implements save
+        # our customs which implements save. See above for detailed description of process
         attributes = ['_cutoffs', '_prim']
         for attribute in attributes:
             temp_file = tempfile.TemporaryFile()
@@ -725,8 +750,10 @@ class ClusterSpace:
         # iterables of customs
         attributes = ['_orbits', '_dropped_orbits']
         for attribute in attributes:
+            # A bit special here. The orbits are stored in their own archive
             temp_tar_file = tempfile.TemporaryFile()
             orb_tar = tarfile.open(mode='w', fileobj=temp_tar_file)
+            # Add the orbits to the new archive
             for i, orb in enumerate(self.__getattribute__(attribute)):
                 temp_file = tempfile.TemporaryFile()
                 orb.save(temp_file)
@@ -735,38 +762,65 @@ class ClusterSpace:
                                               fileobj=temp_file)
                 orb_tar.addfile(tar_info, temp_file)
             orb_tar.close()
+            # add the new archive contained in the temp_tar_file tempfile
             temp_tar_file.seek(0)
             tar_info = tar_file.gettarinfo(arcname=attribute+'.tar',
                                            fileobj=temp_tar_file)
             tar_file.addfile(tar_info, temp_tar_file)
+
+        # Done!
         tar_file.close()
 
-    def load(filename):
+    def load(fileobj):
+        """Load a ClusterSpace from file
 
+        See the save func for more info.
+
+        Parameters
+        ----------
+        fileobj : str or file-like obj
+            If the input is a string a tar archive will be created in the
+            current directory. If not a string the input must be a valid file
+            like obj.
+        """
+        # Read save process for more info
+
+        # Instantiate empty cs obj.
         cs = ClusterSpace.__new__(ClusterSpace)
 
-        tar_file = tarfile.open(mode='r', name=filename)
+        # Load from file on disk or file-like
+        if type(fileobj) is str:
+            tar_file = tarfile.open(mode='r', name=fileobj)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=fileobj)
 
+        # These is saved in pickle format
         attributes = ['_symprec', '_length_scale', '_sum_rules',
                       '_symmetry_dataset', '_permutations', '_atom_list',
                       '_cluster_list']
         for att in attributes:
             cs.__setattr__(att, pickle.load(tar_file.extractfile(att)))
 
-        i = 0
+        # Load the constraint matrices into their dict
+        i = 2  # order 2 will always be present
         cs._constraint_matrices = {}
         while True:
             att = '_constraint_matrices'
+            # This will break when no higher order is available
             try:
                 data = pickle.load(tar_file.extractfile(att + str(i)))
-                data = np.load(data)
-                cs.__getattribute__(att)[i] = data
             except Exception:
                 break
-        i = 0
+            data = np.load(data)
+            cs.__getattribute__(att)[i] = data
+            i += 1
+
+        # Load the constraint vectors into their dict
+        i = 2  # order 2 will always be present
         cs._constraint_vectors = {}
         while True:
             att = '_constraint_vectors'
+            # This will break when no higher order is available
             try:
                 data = pickle.load(tar_file.extractfile(att + str(i)))
                 data = np.load(data)
@@ -774,6 +828,7 @@ class ClusterSpace:
             except Exception:
                 break
 
+        # Cutoffs and prim uses custom save funcs
         fileobj = tar_file.extractfile('_cutoffs')
         cutoffs = Cutoffs.load(fileobj)
         cs._cutoffs = cutoffs
@@ -782,6 +837,7 @@ class ClusterSpace:
         prim = Atoms.load(fileobj)
         cs._prim = prim
 
+        # Orbits are stored in a separate archive
         attributes = ['_orbits', '_dropped_orbits']
         for attribute in attributes:
             orb_tar = tar_file.extractfile(attribute + '.tar')
@@ -789,6 +845,7 @@ class ClusterSpace:
             names = orb_tar.getnames()
             orbs = [None] * len(names)
             for name in names:
+                # Extract the orbit index from the name
                 i = int(name[3:-4])
                 orb = orb_tar.extractfile(name)
                 orb = Orbit.load(orb)
