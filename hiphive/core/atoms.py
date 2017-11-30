@@ -1,17 +1,18 @@
 import numpy as np
 import numbers
 import itertools
-import ase
-from ase import Atoms as aseAtoms
-import spglib as spg
-from hiphive.io.logging import hiphive_logger
 import pickle
+import spglib as spg
+from ase import Atoms as aseAtoms
+from hiphive.io.logging import hiphive_logger
 
 
 logger = hiphive_logger.getChild('align_supercell')
 
 
 class Atom(list):
+    # TODO: This class should inherit some immutable to make it clear that
+    # there is no reference to any other obj
     '''Unique representation of an atom in a lattice with a basis
 
     Class for storing information about the position of an atom in a supercell
@@ -65,12 +66,17 @@ class Atom(list):
         else:
             raise TypeError
 
-        integral_error_text = 'Input must be integral type'
-        assert isinstance(site, numbers.Integral), integral_error_text
-        assert isinstance(offset_x, numbers.Integral), integral_error_text
-        assert isinstance(offset_y, numbers.Integral), integral_error_text
-        assert isinstance(offset_z, numbers.Integral), integral_error_text
-        super().__init__([site, offset_x, offset_y, offset_z])
+        atom_repr = [site, offset_x, offset_y, offset_z]
+
+        # Assert that the sites and offsets are integral types
+        integral_error_text = ('Input must be integral type, got {}'
+                               .format(atom_repr))
+        for number in atom_repr:
+            assert(isinstance(number, numbers.Integral)), integral_error_text
+
+        assert site >= 0, 'Site can not be negative, site: {}'.format(site)
+
+        super().__init__(atom_repr)
 
     @property
     def site(self):
@@ -79,7 +85,7 @@ class Atom(list):
 
     @property
     def offset(self):
-        '''list of floats : translational offset of the supercell site relative
+        '''list of ints : translational offset of the supercell site relative
         to the origin of the primitive cell in units of primitive lattice
         vectors'''
         return self[1:]
@@ -87,7 +93,10 @@ class Atom(list):
 
 class Atoms(aseAtoms):
     '''Minimally augmented version of the ASE Atoms class suitable for handling
-    primitive cell information.'''
+    primitive cell information.
+    
+    Saves and loads by pickle
+    '''
     @property
     def basis(self):
         '''ndarray : scaled coordinates of the sites in the primitive basis'''
@@ -103,8 +112,8 @@ class Atoms(aseAtoms):
     def load(fileobj):
         data = pickle.load(fileobj)
         atoms = aseAtoms(numbers=data['numbers'],
-                         scaled_positions = data['basis'],
-                         cell = data['cell'],
+                         scaled_positions=data['basis'],
+                         cell=data['cell'],
                          pbc=True)
         return Atoms(atoms)
 
@@ -158,7 +167,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
         # It should be close to the null vector if this is the correct site.
         if np.linalg.norm(diff) < tol:
             # If the difference is less than the tol make the offset integers
-            offset = np.round(offset, 0).astype(int).tolist()
+            offset = np.round(offset, 0).astype(int)
             # This should be the correct atom
             atom = Atom(site, offset)
             # Just to be sure we check that the atom actually produces the
@@ -169,13 +178,13 @@ def spos_to_atom(spos, basis, tol=1e-4):
             return atom
     # If no atom was found we throw an error
     s = '{} not compatible with {} and tolerance {}'.format(spos, basis, tol)
-    raise Exception(s)
+    raise Exception(s)  # Should we throw more explicit error?
 
 
 def relate_structures(reference, target, symprec=None):
     '''Finds a rotation and translation which aligns two structures with pbc
 
-    The rotations and translation in cartesian coordinates will map the
+    The rotation and translation in cartesian coordinates will map the
     reference structure onto the target
 
     Parameters
@@ -197,9 +206,11 @@ def relate_structures(reference, target, symprec=None):
     # TODO
     # Actually forward the symprec
     # Should the symprec be fetched from core config?
+    # Make sure the input is what we expect
 
+    # We start by finding the prim structures of the two inputs
     primitive_structures = {}
-    for struct, name in zip([reference, target], ['ref', 'tar']):
+    for struct, name in zip([reference, target], ['reference', 'target']):
 
         logger.debug(name + ' cell:\n{}'.format(struct.cell))
         logger.debug(name + ' spos:\n{}'.format(struct.get_scaled_positions()))
@@ -224,8 +235,8 @@ def relate_structures(reference, target, symprec=None):
             logger.debug('Wrapping to:\n{}'.format(basis))
         primitive_structures[name] = Atoms(cell=cell, scaled_positions=basis,
                                            numbers=numbers, pbc=True)
-    ref = primitive_structures['ref']
-    tar = primitive_structures['tar']
+    ref = primitive_structures['reference']
+    tar = primitive_structures['target']
 
     # Assert that the species match
     ref_num = sorted(ref.numbers)
@@ -257,6 +268,7 @@ def relate_structures(reference, target, symprec=None):
     logger.debug('Found {} rotations'.format(len(rotations)))
 
     # Remove duplicate rotations
+    # TODO: This type of operation is common. Break out into util func?
     rotations_unique = []
     for R in rotations:
         for R_unique in rotations_unique:
@@ -341,6 +353,8 @@ def align_super_cell(sc, prim, symprec=None):
         rotation matrix and the translation vector that related the input to
         the aligned supercell configuration.
     '''
+
+    # TODO: Make sure the input is what we expect
 
     R, T = relate_structures(sc, prim)
 
