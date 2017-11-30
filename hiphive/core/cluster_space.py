@@ -28,19 +28,21 @@ try:
 except ImportError:
     hiphive_logger.warning('Sympy not present')
 
-logger = hiphive_logger.getChild('cs')
+logger = hiphive_logger.getChild('cs')  # TODO: Give better name?
 
 
-class ClusterSpace:
-    '''This class provides functionality for instantiating force constant
-    potential (FCP) objects.
+class ClusterSpace:  # TODO: Inherit from base class to ease the use of FCP
+    # TODO: Is this type of docstring correct?
+    '''This class provides functionality for instantiating ClusterSpace (CS)
+    objects.
 
     Attributes
     ----------
     prototype_struture : ASE Atoms object
         prototype structure; If this is a valid primitive cell it will be used
-        else spglib will found a primitive cell based on the prototype
-    cutoffs : list
+        as the primitive cell. If not, spglib will be used to find a suitable
+        cell based on this structure.
+    cutoffs : list  # TODO: fix this when new Cutoffs obj is implemented
         cutoff radii for different orders starting with second order
     sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
@@ -65,6 +67,8 @@ class ClusterSpace:
     >>> prim = bulk('W', a=3.2)
     >>> fcp = ForceConstantPotential(prim, [5.3, 3.5])
     '''
+    # TODO: This probably need some more documentation and a reference to the
+    # thesis
 
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):
@@ -80,8 +84,13 @@ class ClusterSpace:
         self._prim = None
         self._orbits = []
         self._constraint_vectors = None
-
+        # TODO: How to handle the constraint matrices? SHould they even be
+        # stored
+        self._constraint_matrices = None
+        # Is this the best way or should the prim be instantiaded separately?
         self._build(prototype_structure)
+
+    # TODO: Should everything here be properties? deepcopy/ref etc.?
 
     @property
     def number_of_degrees_of_freedom(self):
@@ -125,6 +134,7 @@ class ClusterSpace:
 
     @property
     def translation_vectors(self):
+        # TODO: bug incoming!
         return (self._symmetry_dataset['translations'] % 1).copy()
 
     @property
@@ -140,11 +150,11 @@ class ClusterSpace:
         return self._cluster_list
 
     @property
-    def orbits(self):
+    def orbits(self):  # TODO: maybe implement a __getitem__ class?
         return self._orbits
 
-    def get_orbit_data(self):
-        '''Retrieve detailed information about the force constant potential.
+    def get_orbit_data(self):  # TODO: Pandas?
+        '''Retrieve detailed information about the cluster space orbits.
 
         Returns
         -------
@@ -185,7 +195,7 @@ class ClusterSpace:
         return data
 
     def print_orbits(self):
-        ''' Prints a list of all orbits. '''
+        ''' Prints a list of all orbits.'''
         orbits = self.get_orbit_data()
 
         def repr_orbit(index, orbit):
@@ -260,15 +270,19 @@ class ClusterSpace:
         5. Get all symmetries with spglib
         6. Categorize the orbits
         7. Finding the eigentensors of the orbits
+        # TODO: Fill in the rest and link to thesis
         '''
 
+        # TODO: state the difference between this and the permutation map
         logger.debug('Populating permutation list...')
         # Populate a list with all the different permutations possible from
-        # order 2 up to the maximum order. Used as a lookup
+        # order 2 up to the maximum order. Used as a lookup.
+        # TODO: Cutoffs could have this as a property
         for order in self.cutoffs.keys():
-            for perm in itertools.permutations(range(order)):
-                self._permutations.append(list(perm))
+            for permutation in itertools.permutations(range(order)):
+                self._permutations.append(list(permutation))
 
+        # TODO: Make new function of this
         logger.debug('Finding primitive cell...')
         # Uses spglib to find the standardized primitive cell of the structure
         spgPrim = spg.standardize_cell(prototype_structure,
@@ -284,13 +298,15 @@ class ClusterSpace:
             self._prim = Atoms(tmp)
         else:
             # Make sure that spglib does not give a strange primitive cell
+            # TODO: This is the same as a function in atoms.py
+            # (relate_structures)
             basis = spgPrim[1]
             if np.any(spgPrim[1] > (0.99)):
-                logger.warning('Found basis close to 1:\n' +
-                               ' {}'.format(str(spgPrim[1])))
+                logger.debug('Found basis close to 1:\n' +
+                             ' {}'.format(str(spgPrim[1])))
                 basis = spgPrim[1].round(8) % 1
-                logger.warning('Wrapping to:\n' +
-                               ' {}'.format(str(basis)))
+                logger.debug('Wrapping to:\n' +
+                             ' {}'.format(str(basis)))
             self._prim = Atoms(cell=spgPrim[0],
                                scaled_positions=basis,
                                numbers=spgPrim[2], pbc=True)
@@ -309,10 +325,12 @@ class ClusterSpace:
         for i in range(len(self.prim)):
             self._atom_list.append(Atom(i, [0, 0, 0]))
 
+        # TODO: Large scope, refactor!
         logger.debug('Finding neighbors...')
         logger.info('Using cutoffs {}'.format(self.cutoffs))
         # Find all the atoms which is neighbors to the atoms in the center cell
         # The pair cutoff should be larger or equal than the others
+        # TODO: fix how cutoffs access larges cutoff
         cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
         nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
                           bothways=True)
@@ -321,13 +339,17 @@ class ClusterSpace:
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
                 # Make sure a common neighbor is not added twice
+                # TODO: Can nl be initialized so this doesn't happen? Should
+                # atom_list take care of this i.g. atom_set
                 if atom not in self._atom_list:
                     self._atom_list.append(atom)
         # Do an extra run to see if near a new shell and throw warning if so
+        # TODO: Also why this should be refactored
+        # TODO: Fix random tol 0.01
         nl = NeighborList(
             cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
             * len(self.prim), skin=0, self_interaction=True,
-            bothways=True)
+            bothways=True)  # TODO: Fix this call
         nl.build(self.prim)
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
