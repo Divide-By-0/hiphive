@@ -1,10 +1,11 @@
 import numbers
 
 
-class ClusterList:
+class ClusterList:  # TODO: Should inherit some base class
+    # TODO: Fix what happens with duplicate clusters etc. sane check inputs
     '''A collection for handling a set of clusters.
 
-    See alse the AtomList for details
+    See the AtomList for details
     '''
 
     def __init__(self, bi_dir=True):
@@ -23,7 +24,7 @@ class ClusterList:
         cluster : list of ints
             cluster to be added
         '''
-        for i in cluster:
+        for i in cluster:  # TODO: partition
             assert isinstance(i, numbers.Integral)
         cluster = tuple(cluster)
         self._cluster_list.append(cluster)
@@ -67,9 +68,10 @@ class ClusterList:
             return self._cluster_list.index(cluster)
 
     def __getitem__(self, index):
+        # TODO: assert input
         return self._cluster_list[index]
 
-    def copy(self):
+    def copy(self):  # TODO: Use deepcopy
         cl = ClusterList()
         cl._cluster_list = self._cluster_list.copy()
         if self._bi_dir:
