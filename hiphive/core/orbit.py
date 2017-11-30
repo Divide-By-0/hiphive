@@ -3,6 +3,7 @@ import tarfile
 import tempfile
 import numpy as np
 
+
 class Orbit:
     '''This class serves as a container for storing data pertaining to an orbit
 
@@ -69,11 +70,11 @@ class Orbit:
         meta['radius'] = self.radius
         meta['maximum_distance'] = self.maximum_distance
         temp_file = tempfile.TemporaryFile()
-        pickle.dump(meta ,temp_file)
+        pickle.dump(meta, temp_file)
         temp_file.seek(0)
         tar_info = tar_file.gettarinfo(arcname='meta', fileobj=temp_file)
         tar_file.addfile(tar_info, temp_file)
-        
+
         tar_file.close()
 
     def load(fileobj):
@@ -89,7 +90,6 @@ class Orbit:
         temp_file.seek(0)
         eigentensors = np.load(temp_file)
         orb.eigentensors = [et for et in eigentensors]
-
 
         of_tar_file = tar_file.extractfile('orientation_families.tar')
         of_tar_file = tarfile.open(mode='r', fileobj=of_tar_file)

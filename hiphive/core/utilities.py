@@ -29,13 +29,12 @@ class Cutoffs(dict):
         cutoffs = []
         for key in sorted(self):
             cutoffs.append(self[key])
-        data = {'cutoffs':cutoffs}
+        data = {'cutoffs': cutoffs}
         pickle.dump(data, fileobj)
 
     def load(fileobj):
         data = pickle.load(fileobj)
         return Cutoffs(data['cutoffs'])
-        
 
 
 class Progress:
