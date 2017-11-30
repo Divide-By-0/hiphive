@@ -201,8 +201,8 @@ def relate_structures(reference, target, symprec=None):
 
         # Check so that spglib doesnt return 0.9999... like basis
         if np.any(np.isclose(basis, 1)):  # TODO: Fix random tol
-            logger.debug('Found ' + name + ' basis close to 1 when ' +
-                         'relating structures! Basis:\n{}'.format(basis))
+            logger.debug('Found {} basis close to 1 when '
+                         'relating structures! Basis:\n{}'.format(name, basis))
             basis = basis.round(8) % 1  # TODO: Fix random round
             logger.debug('Wrapping to:\n{}'.format(basis))
         primitive_structures[name] = Atoms(cell=cell, scaled_positions=basis,
@@ -220,8 +220,9 @@ def relate_structures(reference, target, symprec=None):
     # Assert cell size
     ref_det = np.linalg.det(ref.cell)
     tar_det = np.linalg.det(tar.cell)
-    assert_text = ('Cell sizes do not match. Check lattice constants!\n' +
-                   'Ref: det = {:.3f}, cell = \n{}\n' +
+    print(ref_det)
+    assert_text = ('Cell sizes do not match. Check lattice constants!\n'
+                   'Ref: det = {:.3f}, cell = \n{}\n'
                    'Tar: det = {:.3f}, cell = \n{}'
                    .format(ref_det, ref.cell, tar_det, tar.cell))
     assert np.isclose(ref_det, tar_det), assert_text  # TODO: tolerance
@@ -250,7 +251,7 @@ def relate_structures(reference, target, symprec=None):
     rotations = rotations_unique
     logger.debug('Found {} unique rotations'.format(len(rotations)))
 
-    assert_text = ('Found no rotations! Reference cell:\n{}' +
+    assert_text = ('Found no rotations! Reference cell:\n{}'
                    '\nTarget cell:\n{}'.format(ref.cell, tar.cell))
     assert rotations, assert_text
 
