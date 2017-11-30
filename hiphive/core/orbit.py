@@ -35,7 +35,7 @@ class Orbit:
         
         eigentensors = np.array(self.eigentensors)
         temp_file = tempfile.TemporaryFile()
-        np.save(temp_file, eigente)
+        np.save(temp_file, eigentensors)
         temp_file.seek(0)
         tar_info = tar_file.gettarinfo(arcname='eigentensors',
                                        fileobj=temp_file)
@@ -48,14 +48,21 @@ class Orbit:
                                        fileobj=temp_file)
         tar_file.addfile(tar_info, temp_file)
 
+        temp_file_tar = tempfile.TemporaryFile()
+        of_tar = tarfile.open(mode='w', fileobj=temp_file_tar)
         for i, of in enumerate(self.orientation_families):
             temp_file = tempfile.TemporaryFile()
             of.save(temp_file)
             temp_file.seek(0)
-            tar_info = tar_file.gettarinfo(arcname='of'+str(i),
-                                           fileobj=temp_file)
-            tar_file.addfile(tar_info, temp_file)
+            tar_info = of_tar.gettarinfo(arcname='of'+str(i),
+                                         fileobj=temp_file)
+            of_tar.addfile(tar_info, temp_file)
+        of_tar.close()
 
+        temp_file_tar.seek(0)
+        tar_info = tar_file.gettarinfo(arcname='orientation_families',
+                                       fileobj=temp_file)
+        tar_file.addfile(tar_info, temp_file)
         tar_file.close()
 
     def load(fileobj):
