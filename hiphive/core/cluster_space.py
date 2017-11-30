@@ -807,11 +807,13 @@ class ClusterSpace:
         while True:
             att = '_constraint_matrices'
             # This will break when no higher order is available
+            temp_file = tempfile.TemporaryFile()
             try:
-                data = pickle.load(tar_file.extractfile(att + str(i)))
-            except Exception:
+                temp_file.write(tar_file.extractfile(att + str(i)).read())
+            except KeyError:
                 break
-            data = np.load(data)
+            temp_file.seek(0)
+            data = np.load(temp_file)
             cs.__getattribute__(att)[i] = data
             i += 1
 
@@ -821,12 +823,15 @@ class ClusterSpace:
         while True:
             att = '_constraint_vectors'
             # This will break when no higher order is available
+            temp_file = tempfile.TemporaryFile()
             try:
-                data = pickle.load(tar_file.extractfile(att + str(i)))
-                data = np.load(data)
-                cs.__getattribute__(att)[i] = data
-            except Exception:
+                temp_file.write(tar_file.extractfile(att + str(i)).read())
+            except KeyError:
                 break
+            temp_file.seek(0)
+            data = np.load(temp_file)
+            cs.__getattribute__(att)[i] = data
+            i += 1
 
         # Cutoffs and prim uses custom save funcs
         fileobj = tar_file.extractfile('_cutoffs')
