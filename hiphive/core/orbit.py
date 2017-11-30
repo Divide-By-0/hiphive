@@ -60,41 +60,27 @@ class Orbit:
         of_tar.close()
 
         temp_file_tar.seek(0)
-        tar_info = tar_file.gettarinfo(arcname='orientation_families',
-                                       fileobj=temp_file)
-        tar_file.addfile(tar_info, temp_file)
+        tar_info = tar_file.gettarinfo(arcname='orientation_families.tar',
+                                       fileobj=temp_file_tar)
+        tar_file.addfile(tar_info, temp_file_tar)
         tar_file.close()
 
     def load(fileobj):
+        orb = Orbit()
         tar_file = tarfile.open(mode='r', fileobj=fileobj)
 
-        
-        for i, et in enumerate(self.eigentensors):
-            temp_file = tempfile.TemporaryFile()
-            np.save(temp_file, et)
-            temp_file.seek(0)
-            tar_info = tar_file.gettarinfo(arcname='et'+str(i),
-                                           fileobj=temp_file)
-            tar_file.addfile(tar_info, temp_file)
+        eigentensors = tar_file.extractfile('eigentensors')
+        eigentensors = np.load(eigentensors)
+        orb.eigentensors = [et for et in eigentensors]
 
-        temp_file = tempfile.TemporaryFile()
-        pickle.dump(self.eigensymmetries, temp_file)
-        temp_file.seek(0)
-        tar_info = tar_file.gettarinfo(arcname='eigensymmetries',
-                                       fileobj=temp_file)
-        tar_file.addfile(tar_info, temp_file)
+        eigensymmetries = tar_file.extractfile('eigensymmetries')
+        orb.eigensymmetries = pickle.load(eigensymmetries)
 
-        for i, of in enumerate(self.orientation_families):
-            temp_file = tempfile.TemporaryFile()
-            of.save(temp_file)
-            temp_file.seek(0)
-            tar_info = tar_file.gettarinfo(arcname='of'+str(i),
-                                           fileobj=temp_file)
-            tar_file.addfile(tar_info, temp_file)
-       orb = Orbit()
-       
-
-
-
-
-
+        tar_file = tar_file.extractfile('orientation_families.tar')
+        names = tar_file.getnames()
+        orb.orientation_families = [None] * len(names)
+        for name in names:
+            i = int(name[-1])
+            of = tar_file.extractfile(name)
+            of = pickle.load(of)
+            orb.orientation_families[i] = of
