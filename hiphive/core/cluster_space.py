@@ -19,10 +19,9 @@ from hiphive.core.atom_list import AtomList
 from hiphive.core.get_clusters import get_clusters
 from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
-from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
-from hiphive.core.utilities import Progress
-from hiphive.core.utilities import Cutoffs
 from hiphive.core.orbit import Orbit
+from hiphive.core.utilities import (rotation_to_cart_coord, rotate_tensor,
+                                    Progress, Cutoffs)
 
 try:
     import sympy
@@ -356,11 +355,11 @@ class ClusterSpace:
         logger.debug('Populating orbits...')
         # I.e. categorize the clusters
         self._orbits = get_orbits(self._cluster_list,
-                                 self._atom_list,
-                                 self.rotation_matrices,
-                                 self.translation_vectors,
-                                 self.permutations,
-                                 self.prim)
+                                  self._atom_list,
+                                  self.rotation_matrices,
+                                  self.translation_vectors,
+                                  self.permutations,
+                                  self.prim)
         count = Counter([orbit.order for orbit in self.orbits])
         logger.info('Found {} orbits'.format(dict(count)))
 
@@ -706,7 +705,6 @@ class ClusterSpace:
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-
         # These attributes will be pickled
         attributes = ['_symprec', '_length_scale', '_sum_rules',
                       '_symmetry_dataset', '_permutations', '_atom_list',
@@ -724,7 +722,8 @@ class ClusterSpace:
             # Add the temporary file to the archive
             tar_file.addfile(tar_info, temp_file)
 
-        # numpy objects stored in dicts. See above for detailed description of process
+        # numpy objects stored in dicts. See above for detailed description of
+        # process
         attributes = ['_constraint_matrices', '_constraint_vectors']
         for attribute in attributes:
             for order in range(2, max(self.cutoffs.keys()) + 1):
@@ -737,7 +736,8 @@ class ClusterSpace:
                                                fileobj=temp_file)
                 tar_file.addfile(tar_info, temp_file)
 
-        # our customs which implements save. See above for detailed description of process
+        # our customs which implements save. See above for detailed description
+        # of process
         attributes = ['_cutoffs', '_prim']
         for attribute in attributes:
             temp_file = tempfile.TemporaryFile()
