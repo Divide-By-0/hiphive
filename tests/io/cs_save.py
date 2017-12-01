@@ -4,7 +4,7 @@ import tempfile
 
 
 prim = bulk('Ti')
-cutoffs = [5,5]
+cutoffs = [5, 5]
 
 cs_original = hiphive.ClusterSpace(prim, cutoffs)
 
