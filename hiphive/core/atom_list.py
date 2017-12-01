@@ -3,10 +3,12 @@ import numpy as np
 
 
 class AtomList:
+    # TODO: Should inherit some better base class
     '''A collection for storing the atoms in a cell.
 
     Implements a minimal list interface and supports a bi-directional index
-    method implemented with a dict.
+    method implemented with a dict for a bit faster index lookup. This also
+    means that atoms can not be deleted from the list.
 
     Parameters
     ----------
@@ -40,13 +42,14 @@ class AtomList:
         atom : representation of an atom
             atom to be added, see examples
         '''
+        # TODO: This check is everywhere. refactor
         if type(atom[0]) is not Atom:
             atom = Atom(*atom)
         else:
             atom = atom[0]
         site = atom.site
         offset = atom.offset
-        representation = [site] + offset
+        representation = [site] + list(offset)
         self._atom_list.append(representation)
         if self._bi_dir is not None:
             self._atom_dict[tuple(representation)] = len(self) - 1
@@ -92,7 +95,7 @@ class AtomList:
             atom = atom[0]
         site = atom.site
         offset = atom.offset
-        representation = [site] + offset
+        representation = [site] + list(offset)
         if self._bi_dir:
             try:
                 return self._atom_dict[tuple(representation)]
@@ -119,7 +122,7 @@ class AtomList:
         raw = np.array(self._atom_list)
         return raw[:, 0], raw[:, 1:]
 
-    def copy(self):
+    def copy(self):  # TODO: Use deepcopy
         al = AtomList()
         al._atom_list = self._atom_list.copy()
         if self._bi_dir:

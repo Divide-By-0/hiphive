@@ -192,7 +192,8 @@ class ForceConstantModel:
                     new_cluster = get_mapped_cluster(cluster, offset)
                     sorted_new_cluster = sorted(new_cluster)
                     if sorted_new_cluster in sorted_cluster_list:
-                        raise Exception('Found cluster twice! Check cutoff!')
+                        raise Exception('Found cluster {} twice, check '
+                                        'cutoff!'.format(sorted_new_cluster))
                     sorted_cluster_list.append(sorted_new_cluster)
                     self.cluster_list.append(new_cluster)
                     new_cluster_index = len(self.cluster_list) - 1
@@ -215,16 +216,18 @@ class ForceConstantModel:
             indices comprising a cluster
         '''
 
-        fcs = {}
+        fcs = []
+        clusters = []
         for orbit in self.orbits:
             for of in orbit.orientation_families:
                 fc = of.force_constant
+                fcs.append(fc.copy())
+                of_clusters = []
                 for cluster_index in of.cluster_indices:
                     cluster = self.cluster_list[cluster_index]
-                    argsort = np.argsort(cluster)
-                    cluster = sorted(cluster)
-                    fcs[tuple(cluster)] = fc.transpose(argsort)
-        return ForceConstants(fcs)
+                    of_clusters.append(tuple(cluster))
+                clusters.append(of_clusters)
+        return ForceConstants(cluster_groups=clusters, fc_list=fcs)
 
     def set_parameters(self, parameters):
         self.parameters = parameters

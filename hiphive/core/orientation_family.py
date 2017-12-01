@@ -1,3 +1,6 @@
+import pickle
+
+
 class OrientationFamily:
     '''A container for storing information for a "family of orientations".
 
@@ -27,3 +30,10 @@ class OrientationFamily:
         self.symmetry_index = symmetry_index
         self.cluster_indices = []
         self.permutation_indices = []
+
+    def save(self, fileobj):
+        pickle.dump(self, fileobj)
+
+    def load(fileobj):
+        of = pickle.load(fileobj)
+        return of

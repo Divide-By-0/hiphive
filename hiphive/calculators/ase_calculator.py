@@ -32,11 +32,12 @@ class ASECalculator(Calculator):
         self.clusters = []
         self.clusters = []
         for cluster, fc in fcs.get_fc_dict().items():
-            assert cluster == tuple(sorted(cluster))
+            argsort = np.argsort(cluster)
+            cluster = tuple(sorted(cluster))
             assert cluster not in self.clusters
             self.clusters.append(cluster)
             assert fc.shape == (3,) * len(cluster)
-            self.force_constants.append(fc)
+            self.force_constants.append(fc.transpose(argsort))
             unique = np.unique(cluster, return_index=True, return_counts=True)
             self.unique_representation.append(unique)
             multiplicity = np.prod(list(map(math.factorial, unique[2])))
