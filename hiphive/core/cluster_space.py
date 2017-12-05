@@ -288,28 +288,19 @@ class ClusterSpace:  # TODO: Inherit from base class to ease the use of FCP
         spgPrim = spg.standardize_cell(prototype_structure,
                                        no_idealize=True, to_primitive=True,
                                        symprec=self.symprec)
-        # If the cell spglib finds has the same number of atoms as the one
-        # provided by the user, the user probably intended to give a primitive
-        # cell
-        if len(spgPrim[1]) == len(prototype_structure):
-            logger.info('Using prototype structure as primitive')
-            tmp = prototype_structure.copy()
-            tmp.wrap()
-            self._prim = Atoms(tmp)
-        else:
-            # Make sure that spglib does not give a strange primitive cell
-            # TODO: This is the same as a function in atoms.py
-            # (relate_structures)
-            basis = spgPrim[1]
-            if np.any(spgPrim[1] > (0.99)):
-                logger.debug('Found basis close to 1:\n' +
-                             ' {}'.format(str(spgPrim[1])))
-                basis = spgPrim[1].round(8) % 1
-                logger.debug('Wrapping to:\n' +
-                             ' {}'.format(str(basis)))
-            self._prim = Atoms(cell=spgPrim[0],
-                               scaled_positions=basis,
-                               numbers=spgPrim[2], pbc=True)
+        # Make sure that spglib does not give a strange primitive cell
+        # TODO: This is the same as a function in atoms.py
+        # (relate_structures)
+        basis = spgPrim[1]
+        if np.any(spgPrim[1] > (0.99)):
+            logger.debug('Found basis close to 1:\n' +
+                         ' {}'.format(str(spgPrim[1])))
+            basis = spgPrim[1].round(8) % 1
+            logger.debug('Wrapping to:\n' +
+                         ' {}'.format(str(basis)))
+        self._prim = Atoms(cell=spgPrim[0],
+                           scaled_positions=basis,
+                           numbers=spgPrim[2], pbc=True)
 
         logger.debug('Finding symmetry dataset with spglib...')
         self._symmetry_dataset = spg.get_symmetry_dataset(self.prim,
