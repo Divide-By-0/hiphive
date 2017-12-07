@@ -8,6 +8,9 @@ from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
 from timeit import default_timer as timer
+import tarfile
+import pickle
+import tempfile
 
 import hiphive.core.core_config as core_config
 from hiphive.io.logging import hiphive_logger
@@ -16,28 +19,30 @@ from hiphive.core.atom_list import AtomList
 from hiphive.core.get_clusters import get_clusters
 from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
-from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
-from hiphive.core.utilities import Progress
-from hiphive.core.utilities import Cutoffs
+from hiphive.core.orbit import Orbit
+from hiphive.core.utilities import (rotation_to_cart_coord, rotate_tensor,
+                                    Progress, Cutoffs)
 
 try:
     import sympy
 except ImportError:
     hiphive_logger.warning('Sympy not present')
 
-logger = hiphive_logger.getChild('cs')
+logger = hiphive_logger.getChild('cs')  # TODO: Give better name?
 
 
-class ClusterSpace:
-    '''This class provides functionality for instantiating force constant
-    potential (FCP) objects.
+class ClusterSpace:  # TODO: Inherit from base class to ease the use of FCP
+    # TODO: Is this type of docstring correct?
+    '''This class provides functionality for instantiating ClusterSpace (CS)
+    objects.
 
     Attributes
     ----------
     prototype_struture : ASE Atoms object
         prototype structure; If this is a valid primitive cell it will be used
-        else spglib will found a primitive cell based on the prototype
-    cutoffs : list
+        as the primitive cell. If not, spglib will be used to find a suitable
+        cell based on this structure.
+    cutoffs : list  # TODO: fix this when new Cutoffs obj is implemented
         cutoff radii for different orders starting with second order
     sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
@@ -62,6 +67,8 @@ class ClusterSpace:
     >>> prim = bulk('W', a=3.2)
     >>> fcp = ForceConstantPotential(prim, [5.3, 3.5])
     '''
+    # TODO: This probably need some more documentation and a reference to the
+    # thesis
 
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):
@@ -77,8 +84,13 @@ class ClusterSpace:
         self._prim = None
         self._orbits = []
         self._constraint_vectors = None
-
+        # TODO: How to handle the constraint matrices? SHould they even be
+        # stored
+        self._constraint_matrices = None
+        # Is this the best way or should the prim be instantiaded separately?
         self._build(prototype_structure)
+
+    # TODO: Should everything here be properties? deepcopy/ref etc.?
 
     @property
     def number_of_degrees_of_freedom(self):
@@ -122,6 +134,7 @@ class ClusterSpace:
 
     @property
     def translation_vectors(self):
+        # TODO: bug incoming!
         return (self._symmetry_dataset['translations'] % 1).copy()
 
     @property
@@ -136,8 +149,12 @@ class ClusterSpace:
     def cluster_list(self):
         return self._cluster_list
 
-    def get_orbit_data(self):
-        '''Retrieve detailed information about the force constant potential.
+    @property
+    def orbits(self):  # TODO: maybe implement a __getitem__ class?
+        return self._orbits
+
+    def get_orbit_data(self):  # TODO: Pandas?
+        '''Retrieve detailed information about the cluster space orbits.
 
         Returns
         -------
@@ -178,7 +195,7 @@ class ClusterSpace:
         return data
 
     def print_orbits(self):
-        ''' Prints a list of all orbits. '''
+        ''' Prints a list of all orbits.'''
         orbits = self.get_orbit_data()
 
         def repr_orbit(index, orbit):
@@ -253,40 +270,37 @@ class ClusterSpace:
         5. Get all symmetries with spglib
         6. Categorize the orbits
         7. Finding the eigentensors of the orbits
+        # TODO: Fill in the rest and link to thesis
         '''
 
+        # TODO: state the difference between this and the permutation map
         logger.debug('Populating permutation list...')
         # Populate a list with all the different permutations possible from
-        # order 2 up to the maximum order. Used as a lookup
+        # order 2 up to the maximum order. Used as a lookup.
+        # TODO: Cutoffs could have this as a property
         for order in self.cutoffs.keys():
-            for perm in itertools.permutations(range(order)):
-                self._permutations.append(list(perm))
+            for permutation in itertools.permutations(range(order)):
+                self._permutations.append(list(permutation))
 
+        # TODO: Make new function of this
         logger.debug('Finding primitive cell...')
         # Uses spglib to find the standardized primitive cell of the structure
         spgPrim = spg.standardize_cell(prototype_structure,
                                        no_idealize=True, to_primitive=True,
                                        symprec=self.symprec)
-        # If the cell spglib finds has the same number of atoms as the one
-        # provided by the user, the user probably intended to give a primitive
-        # cell
-        if len(spgPrim[1]) == len(prototype_structure):
-            logger.info('Using prototype structure as primitive')
-            tmp = prototype_structure.copy()
-            tmp.wrap()
-            self._prim = Atoms(tmp)
-        else:
-            # Make sure that spglib does not give a strange primitive cell
-            basis = spgPrim[1]
-            if np.any(spgPrim[1] > (0.99)):
-                logger.warning('Found basis close to 1:\n' +
-                               ' {}'.format(str(spgPrim[1])))
-                basis = spgPrim[1].round(8) % 1
-                logger.warning('Wrapping to:\n' +
-                               ' {}'.format(str(basis)))
-            self._prim = Atoms(cell=spgPrim[0],
-                               scaled_positions=basis,
-                               numbers=spgPrim[2], pbc=True)
+        # Make sure that spglib does not give a strange primitive cell
+        # TODO: This is the same as a function in atoms.py
+        # (relate_structures)
+        basis = spgPrim[1]
+        if np.any(spgPrim[1] > (0.99)):
+            logger.debug('Found basis close to 1:\n' +
+                         ' {}'.format(str(spgPrim[1])))
+            basis = spgPrim[1].round(8) % 1
+            logger.debug('Wrapping to:\n' +
+                         ' {}'.format(str(basis)))
+        self._prim = Atoms(cell=spgPrim[0],
+                           scaled_positions=basis,
+                           numbers=spgPrim[2], pbc=True)
 
         logger.debug('Finding symmetry dataset with spglib...')
         self._symmetry_dataset = spg.get_symmetry_dataset(self.prim,
@@ -302,10 +316,12 @@ class ClusterSpace:
         for i in range(len(self.prim)):
             self._atom_list.append(Atom(i, [0, 0, 0]))
 
+        # TODO: Large scope, refactor!
         logger.debug('Finding neighbors...')
         logger.info('Using cutoffs {}'.format(self.cutoffs))
         # Find all the atoms which is neighbors to the atoms in the center cell
         # The pair cutoff should be larger or equal than the others
+        # TODO: fix how cutoffs access larges cutoff
         cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
         nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
                           bothways=True)
@@ -314,17 +330,24 @@ class ClusterSpace:
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
                 # Make sure a common neighbor is not added twice
+                # TODO: Can nl be initialized so this doesn't happen? Should
+                # atom_list take care of this i.g. atom_set
                 if atom not in self._atom_list:
                     self._atom_list.append(atom)
         # Do an extra run to see if near a new shell and throw warning if so
+        # TODO: Also why this should be refactored
+        # TODO: Fix random tol 0.01
         nl = NeighborList(
             cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
             * len(self.prim), skin=0, self_interaction=True,
-            bothways=True)
+            bothways=True)  # TODO: Fix these ugly lines
         nl.build(self.prim)
+        # TODO: Get rid of breaks and continues
+        # Do the same thing again...
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
+                # ... and check that no new atom is found
                 if atom not in self._atom_list:
                     logger.warning('Found atoms within 0.01 of cutoff')
                     break
@@ -336,35 +359,48 @@ class ClusterSpace:
                             -len(self.prim) + len(self._atom_list)))
 
         logger.debug('Creating cluster list...')
-        spos = [atom_to_spos(atom, self.prim.basis) for atom in
-                self._atom_list]
+        # Convert the atom list from site/offset to scaled positions
+        spos = [atom_to_spos(a, self.prim.basis) for a in self._atom_list]
+        # Make an atoms obect out of the scaled positions
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
+        # Pass atoms and cutoffs to function which generates the clusters
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
+        # TODO: This functionality could be implemented in the cluster list
         count = Counter([len(c) for c in self._cluster_list])
         logger.info('Found {} clusters'.format(dict(count)))
 
         logger.debug('Populating orbits...')
         # I.e. categorize the clusters
-        self.orbits = get_orbits(self._cluster_list,
-                                 self._atom_list,
-                                 self.rotation_matrices,
-                                 self.translation_vectors,
-                                 self.permutations,
-                                 self.prim)
+        self._orbits = get_orbits(self._cluster_list,
+                                  self._atom_list,
+                                  self.rotation_matrices,
+                                  self.translation_vectors,
+                                  self.permutations,
+                                  self.prim)
+        # The count is used later too
         count = Counter([orbit.order for orbit in self.orbits])
         logger.info('Found {} orbits'.format(dict(count)))
 
         logger.info('Finding eigentensors...')
-        # Some orbits may not be allowed due to symmetry
+        # Some orbits may not be allowed due to symmetry. However we still want
+        # to keep them for the sake for completeness
         orbits_to_drop = []
+        # TODO: Refactor
+        # For each order...
         for order in self.cutoffs.keys():
             logger.info('Order {}'.format(order))
+            # Init the progress bar
             bar = Progress(count[order])
+            # ... loop over all orbits
             for orbit_index, orbit in enumerate(self.orbits):
+                # skip the orbits not in the present order
+                # (They should be in order) TODO: Assert this perhaps?
                 if orbit.order != order:
                     continue
+                # Now assemble the lists with rotation matrices and
+                # permutations vectors
                 R_list = []
                 p_list = []
                 for eigensymmetry in orbit.eigensymmetries:
@@ -373,37 +409,51 @@ class ClusterSpace:
                     R_list.append(R)
                     p_list.append(self._permutations[eigensymmetry[1]])
                 cluster = self._cluster_list[orbit.prototype_index]
+                # Send in the eigensymmetries for the cluster and get the
+                # eigentensors
                 ets = symmetrize_tensor(R_list, p_list, cluster)
                 orbit.eigentensors = ets
-                # If only the zero tensor make sure to add the orbit to the
-                # drop list
+                # If the returned eigentensor list is empty, add the orbit to
+                # the drop list
                 if not ets:
                     orbits_to_drop.append(orbit_index)
+                # Update the progress bar
                 bar.tick()
+            # Close the progress bar (and print time)
             bar.close()
         # Temporary list of orbits to store the ones not to drop
         reduced_orbits = []
-        self._dropped_orbits = []
+        self._dropped_orbits = []  # This list will keep the dropped orbits
+        # TODO: refactor
         # Loop over the orbits and notify the user if it will be dropped
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
                 cluster = self._cluster_list[self.orbits[i].prototype_index]
                 logger.info('  Dropping orbit {}: {}. Keeping clusters'.
                             format(i, cluster))
+                # Either it is archived
                 self._dropped_orbits.append(self.orbits[i])
             else:
+                # or kept
                 reduced_orbits.append(self.orbits[i])
+        # TODO: refactor and log
+        # Check if the eigentensors became integer tensors. Assume yes
         integer_ets = True
         for orbit in self.orbits:
             for et in orbit.eigentensors:
+                # Check that the et is close to it's rounded value
                 if not np.allclose(et, et.round(0)):
+                    # If not set flag to False
                     integer_ets = False
+                    # TODO: break in a nice way
+        # If the eigentensors are integer we make them explicit integer
+        # ndarrays
         if integer_ets:
             for orb in self.orbits:
                 for i, et in enumerate(orb.eigentensors):
                     orb.eigentensors[i] = np.int64(et.round(0))
 
-        self.orbits = reduced_orbits
+        self._orbits = reduced_orbits
         if orbits_to_drop:
             logger.info('Found {} orbits after drop'.format(len(self.orbits)))
         # Print the total number of eigentensors found (the number of
@@ -411,13 +461,17 @@ class ClusterSpace:
         nEts = sum((len(orb.eigentensors) for orb in self.orbits))
         logger.info('Found {} eigentensors'.format(nEts))
 
+        # If the sum rules should be enforced calculate the constraint matrices
+        # and find their null space to give the constraint vectors
         if self.sum_rules:
             M = self.get_sum_rule_constraint_matrices()
             self._constraint_matrices = M
-            self._constraint_vectors = self._get_constraint_vectors(M)
-
-        # Here is the rescaling
+            cvs = self._get_constraint_vectors(M)
+            self._constraint_vectors = cvs
+        # Here is the rescaling.
+        # TODO: refactor
         for orbit in self.orbits:
+            # This is an arbitrary choise which seem to work
             rescale = self.length_scale**(orbit.order - 1)
             for eigentensor in orbit.eigentensors:
                 if eigentensor.dtype == int:
@@ -425,7 +479,6 @@ class ClusterSpace:
                     eigentensor *= max(int(1/rescale), 1)
                 else:
                     eigentensor /= rescale
-
             if self.sum_rules:
                 for of in orbit.orientation_families:
                     for eigentensor in of.eigentensors:
@@ -438,6 +491,10 @@ class ClusterSpace:
         logger.info('Number of degrees of freedom: {}'
                     .format(self.number_of_degrees_of_freedom))
 
+    # TODO: refactor
+    # TODO: fix how we want to use the config
+    # TODO: fix translational, rotational etc
+    # TODO: Make private
     def get_sum_rule_constraint_matrices(self, symbolic=True,
                                          rotational=False):
         '''Return the constraint matrices needed for imposing the
@@ -447,7 +504,7 @@ class ClusterSpace:
         -------
         dict
             dictionary of constraint matrices, where the key is the order of
-            the respective force constants objects
+            the respective constraint matrix
 
         '''
 
@@ -660,6 +717,9 @@ class ClusterSpace:
         return cvs
 
     def _map_parameters(self, parameters):
+        """ Maps irreducible parameters to the real parameters associated with
+        the eigentensors
+        """
         txt = ('Please provide {} parameters'
                .format(self.number_of_degrees_of_freedom))
         assert len(parameters) == self.number_of_degrees_of_freedom, txt
@@ -676,3 +736,177 @@ class ClusterSpace:
 
     def copy(self):
         return deepcopy(self)
+
+    def save(self, fileobj):
+        """ Saves to file or to a file-like object
+
+        The instance is saved into a custom format based on tar-files. The
+        resulting file will be a valid tar file and can be browsed by by a tar
+        reader. The included objects are themself either pickles, npz or other
+        tars.
+
+        Parameters
+        ----------
+        fileobj : str or file-like obj
+            If the input is a string a tar archive will be created in the
+            current directory. If not a string the input must be a valid file
+            like obj.
+        """
+        # Create a tar archive
+        if type(fileobj) is str:
+            tar_file = tarfile.open(name=fileobj, mode='w')
+        else:
+            tar_file = tarfile.open(fileobj=fileobj, mode='w')
+
+        # These attributes will be pickled
+        attributes = ['_symprec', '_length_scale', '_sum_rules',
+                      '_symmetry_dataset', '_permutations', '_atom_list',
+                      '_cluster_list']
+        for attribute in attributes:
+            # Make a temporary file
+            temp_file = tempfile.TemporaryFile()
+            # dump the attribute into the file
+            pickle.dump(self.__getattribute__(attribute), temp_file)
+            # rewind the pointer to the beginning
+            temp_file.seek(0)
+            # Create a tarinfo obj from the tarfile
+            tar_info = tar_file.gettarinfo(arcname=attribute,
+                                           fileobj=temp_file)
+            # Add the temporary file to the archive
+            tar_file.addfile(tar_info, temp_file)
+
+        # numpy objects stored in dicts. See above for detailed description of
+        # process
+        attributes = ['_constraint_matrices', '_constraint_vectors']
+        for attribute in attributes:
+            for order in range(2, max(self.cutoffs.keys()) + 1):
+                temp_file = tempfile.TemporaryFile()
+                data = self.__getattribute__(attribute)[order]
+                np.save(temp_file, data)
+                temp_file.seek(0)
+                # Name the attribut and append the order last
+                tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
+                                               fileobj=temp_file)
+                tar_file.addfile(tar_info, temp_file)
+
+        # our customs which implements save. See above for detailed description
+        # of process
+        attributes = ['_cutoffs', '_prim']
+        for attribute in attributes:
+            temp_file = tempfile.TemporaryFile()
+            self.__getattribute__(attribute).save(temp_file)
+            temp_file.seek(0)
+            tar_info = tar_file.gettarinfo(arcname=attribute,
+                                           fileobj=temp_file)
+            tar_file.addfile(tar_info, temp_file)
+
+        # iterables of customs
+        attributes = ['_orbits', '_dropped_orbits']
+        for attribute in attributes:
+            # A bit special here. The orbits are stored in their own archive
+            temp_tar_file = tempfile.TemporaryFile()
+            orb_tar = tarfile.open(mode='w', fileobj=temp_tar_file)
+            # Add the orbits to the new archive
+            for i, orb in enumerate(self.__getattribute__(attribute)):
+                temp_file = tempfile.TemporaryFile()
+                orb.save(temp_file)
+                temp_file.seek(0)
+                tar_info = orb_tar.gettarinfo(arcname='orb'+str(i)+'.tar',
+                                              fileobj=temp_file)
+                orb_tar.addfile(tar_info, temp_file)
+            orb_tar.close()
+            # add the new archive contained in the temp_tar_file tempfile
+            temp_tar_file.seek(0)
+            tar_info = tar_file.gettarinfo(arcname=attribute+'.tar',
+                                           fileobj=temp_tar_file)
+            tar_file.addfile(tar_info, temp_tar_file)
+
+        # Done!
+        tar_file.close()
+
+    def load(fileobj):
+        """Load a ClusterSpace from file
+
+        See the save func for more info.
+
+        Parameters
+        ----------
+        fileobj : str or file-like obj
+            If the input is a string a tar archive will be created in the
+            current directory. If not a string the input must be a valid file
+            like obj.
+        """
+        # Read save process for more info
+
+        # Instantiate empty cs obj.
+        cs = ClusterSpace.__new__(ClusterSpace)
+
+        # Load from file on disk or file-like
+        if type(fileobj) is str:
+            tar_file = tarfile.open(mode='r', name=fileobj)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=fileobj)
+
+        # These is saved in pickle format
+        attributes = ['_symprec', '_length_scale', '_sum_rules',
+                      '_symmetry_dataset', '_permutations', '_atom_list',
+                      '_cluster_list']
+        for att in attributes:
+            cs.__setattr__(att, pickle.load(tar_file.extractfile(att)))
+
+        # Load the constraint matrices into their dict
+        i = 2  # order 2 will always be present
+        cs._constraint_matrices = {}
+        while True:
+            att = '_constraint_matrices'
+            # This will break when no higher order is available
+            temp_file = tempfile.TemporaryFile()
+            try:
+                temp_file.write(tar_file.extractfile(att + str(i)).read())
+            except KeyError:
+                break
+            temp_file.seek(0)
+            data = np.load(temp_file)
+            cs.__getattribute__(att)[i] = data
+            i += 1
+
+        # Load the constraint vectors into their dict
+        i = 2  # order 2 will always be present
+        cs._constraint_vectors = {}
+        while True:
+            att = '_constraint_vectors'
+            # This will break when no higher order is available
+            temp_file = tempfile.TemporaryFile()
+            try:
+                temp_file.write(tar_file.extractfile(att + str(i)).read())
+            except KeyError:
+                break
+            temp_file.seek(0)
+            data = np.load(temp_file)
+            cs.__getattribute__(att)[i] = data
+            i += 1
+
+        # Cutoffs and prim uses custom save funcs
+        fileobj = tar_file.extractfile('_cutoffs')
+        cutoffs = Cutoffs.load(fileobj)
+        cs._cutoffs = cutoffs
+
+        fileobj = tar_file.extractfile('_prim')
+        prim = Atoms.load(fileobj)
+        cs._prim = prim
+
+        # Orbits are stored in a separate archive
+        attributes = ['_orbits', '_dropped_orbits']
+        for attribute in attributes:
+            orb_tar = tar_file.extractfile(attribute + '.tar')
+            orb_tar = tarfile.open(mode='r', fileobj=orb_tar)
+            names = orb_tar.getnames()
+            orbs = [None] * len(names)
+            for name in names:
+                # Extract the orbit index from the name
+                i = int(name[3:-4])
+                orb = orb_tar.extractfile(name)
+                orb = Orbit.load(orb)
+                orbs[i] = orb
+            cs.__setattr__(attribute, orbs)
+        return cs

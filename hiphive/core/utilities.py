@@ -4,6 +4,7 @@ from string import ascii_lowercase, ascii_uppercase
 from ase.neighborlist import NeighborList
 import ase
 from timeit import default_timer as timer
+import pickle
 
 
 class Cutoffs(dict):
@@ -23,6 +24,17 @@ class Cutoffs(dict):
         _cutoffs = {order + 2: cutoff for order, cutoff in
                     enumerate(cutoffs)}
         self.update(_cutoffs)
+
+    def save(self, fileobj):
+        cutoffs = []
+        for key in sorted(self):
+            cutoffs.append(self[key])
+        data = {'cutoffs': cutoffs}
+        pickle.dump(data, fileobj)
+
+    def load(fileobj):
+        data = pickle.load(fileobj)
+        return Cutoffs(data['cutoffs'])
 
 
 class Progress:
