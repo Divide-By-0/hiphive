@@ -1,6 +1,10 @@
 '''This module provides simplified interfaces for vaiours linear model
 regression methods.
 
+More information about the sklearn regression can be found at
+http://scikit-learn.org/stable/modules/linear_model.html
+
+
 Todo
 ----
 * add HuberRegression robust vs outliers
