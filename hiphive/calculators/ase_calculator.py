@@ -3,7 +3,7 @@ import math
 
 from ase.calculators.calculator import Calculator, all_changes
 from ase.geometry import find_mic
-
+from hiphive.calculators.numba_calc import cluster_force_contribution
 
 class ASECalculator(Calculator):
     '''This class provides an ASE calculator that can be used in conjunction
@@ -83,19 +83,21 @@ class ASECalculator(Calculator):
 
         E = 0.0
         forces = np.zeros((len(self.atoms), 3))
+        f = np.zeros(3)
+        forces_tmp = np.zeros(forces.shape)
         for unique_repr, fc, multiplicity, cluster in \
                 zip(self.unique_representation, self.force_constants,
                     self.multiplicities, self.clusters):
             order = len(cluster)
-            Q = [fc, list(range(order))]
-            for index, pos, count in zip(*unique_repr):
-                q = []
-                for i, a in enumerate(cluster):
-                    if i == pos:
-                        continue
-                    q.append(self.displacements[a])
-                    q.append((i,))
-                force = - count / multiplicity * np.einsum(*Q, *q)
-                E += - np.dot(self.displacements[index], force) / order
-                forces[index] += force
+            fc = fc.flatten()
+            fc_tmp = np.zeros(len(fc))
+            indices, positions, counts = unique_repr
+            prefactors = np.array([-count/multiplicity for count in counts])
+            cluster_force_contribution(positions, prefactors, len(prefactors),
+                                       fc_tmp, fc, order,
+                                       self.displacements,
+                                       cluster, f, forces_tmp)
+            for i in set(cluster):
+                E += - np.dot(self.displacements[i], forces_tmp[i]) / order
+            forces += forces_tmp
         return E, forces
