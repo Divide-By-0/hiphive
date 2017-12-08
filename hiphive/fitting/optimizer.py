@@ -78,8 +78,6 @@ class Optimizer(BaseOptimizer):
         specified and which are None.
 
         if train_rows and test_rows are none then fractions are used.
-            if train_fraction
-
         '''
 
         if train_rows is None and test_rows is None:  # get rows from fraction
@@ -136,6 +134,9 @@ class Optimizer(BaseOptimizer):
         info['rmse_test'] = self.rmse_test
         info['train_rows'] = self.train_rows
         info['test_rows'] = self.test_rows
+        info['train_size'] = self.train_size
+        info['test_size'] = self.test_size
+        return info
 
     def __str__(self):
         s = []
