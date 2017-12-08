@@ -134,10 +134,11 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, fit_intercept=False,
             cv_fold.append(RMSE)
         RMSE_path.append(np.mean(cv_fold))
 
-    if np.argmin(RMSE_path) == 0 or np.argmin(RMSE_path) == len(alphas)-1:
-        logger.warning('alpha_min {} at edge of grid search'.format(alpha_min))
     RMSE_path = np.array(RMSE_path)
     alpha_min = alphas[np.argmin(RMSE_path)]
+
+    if np.argmin(RMSE_path) == 0 or np.argmin(RMSE_path) == len(alphas)-1:
+        logger.warning('alpha_min {} at edge of grid search'.format(alpha_min))
 
     # Make final fit
     lasso.alpha = alpha_min
