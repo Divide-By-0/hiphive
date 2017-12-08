@@ -118,12 +118,6 @@ class StructureContainer:
             if True, fit_matrix is computed
         '''
 
-        for i, structure in enumerate(self._structure_list):
-            if atoms_equals(atoms, structure.atoms):
-                logger.warning('Skipping atoms, appears equal to structure'
-                               ' {}'.format(i))
-                return
-
         atoms_copy = atoms.copy()
         if 'displacements' not in atoms_copy.arrays.keys():
             logger.warning('Skipping atoms, no displacements found')
@@ -134,6 +128,13 @@ class StructureContainer:
             else:
                 logger.warning('Skipping atoms, no forces found')
                 return
+
+        for i, structure in enumerate(self._structure_list):
+            if atoms_equals(atoms_copy, structure.atoms):
+                logger.warning('Skipping atoms, appears equal to structure'
+                               ' {}'.format(i))
+                return
+
         structure = FitStructure(atoms_copy, user_tag)
 
         logger.info('Adding atoms')
