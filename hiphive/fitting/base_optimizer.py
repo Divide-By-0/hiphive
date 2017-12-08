@@ -32,8 +32,8 @@ class BaseOptimizer:
         fit method name
     optimizer_function : function
         optimizer function to be called when training
-    parameters : numpy array
-        fitted parameters
+    fit_results : dict
+        all fit reusults
 
     '''
 
@@ -49,7 +49,7 @@ class BaseOptimizer:
         self._fit_method = fit_method
         self._seed = seed
         self._optimizer_function = fit_methods[self.fit_method]
-        self.fit_results = {'parameters': None}
+        self._fit_results = {'parameters': None}
 
     def compute_rmse(self, A, y):
         ''' Comptues root mean square error for A, y with fitted parameters
@@ -138,3 +138,7 @@ class BaseOptimizer:
     @property
     def seed(self):
         return self._seed
+
+    @property
+    def fit_results(self):
+        return self._fit_results

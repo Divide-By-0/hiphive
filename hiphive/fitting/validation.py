@@ -68,8 +68,8 @@ class CrossValidationEstimator(BaseOptimizer):
 
     def _construct_final_model(self):
         ''' Train the final model '''
-        self.fit_results = self._optimizer_function(self._A, self._y,
-                                                    **self._fit_kwargs)
+        self._fit_results = self._optimizer_function(self._A, self._y,
+                                                     **self._fit_kwargs)
         self._rmse_train_final = self.compute_rmse(self._A, self._y)
         self.train_scatter_data = ScatterData(self._y, self.predict(self._A))
 

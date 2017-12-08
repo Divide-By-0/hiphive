@@ -53,7 +53,7 @@ class Optimizer(BaseOptimizer):
         print('Train size {}, Test size {} '
               .format(self.train_size, self.test_size))
 
-        self.fit_results = self._optimizer_function(A_train, y_train,
+        self._fit_results = self._optimizer_function(A_train, y_train,
                                                     **self._kwargs)
         self._rmse_train = self.compute_rmse(A_train, y_train)
         self.train_scatter_data = ScatterData(y_train, self.predict(A_train))

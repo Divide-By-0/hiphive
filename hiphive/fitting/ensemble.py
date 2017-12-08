@@ -69,7 +69,7 @@ class EnsembleOptimizer(BaseOptimizer):
 
     def _construct_final_model(self):
         ''' Construct final model '''
-        self.fit_results['parameters'] = np.mean(self.parameters_set, axis=0)
+        self._fit_results['parameters'] = np.mean(self.parameters_set, axis=0)
 
     def get_error_matrix(self):
         ''' Get error matrix
