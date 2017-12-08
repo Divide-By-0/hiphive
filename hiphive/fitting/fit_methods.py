@@ -39,8 +39,8 @@ def fit_least_squares(X, y):
 
     Returns
     ----------
-    a : array
-        optimized parameters
+    results : dict
+        dict containing parameters
     '''
     results = {}
     results['parameters'] = np.linalg.lstsq(X, y)[0]
@@ -71,8 +71,8 @@ def fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
 
     Returns
     ----------
-    a : array
-        final parameters
+    results : dict
+        dict containing parameters
     '''
     if alpha is None:
         return fit_lasso_optimize_alpha(X, y, fit_intercept=fit_intercept,
@@ -111,12 +111,11 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, fit_intercept=False,
 
     Returns
     ----------
-    a : array
-        final parameters for optimal alpha
-    alpha_min : float
-        alpha value that minimizes the mean absolute error
-    mae_path : array
-        mean absolute error for each alpha value
+    results : dict
+        dict containing parameters,
+        alpha-path (all tested alpha values),
+        rmse-path (rmse for validation set for each alpha),
+        alpha-optimal (the alpha value with lowest rmse validation)
     '''
 
     if alphas is None:
@@ -171,8 +170,8 @@ def fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
 
     Returns
     ----------
-    a : array
-        optimized parameters
+    results : dict
+        dict containing parameters, covariance matrix
     '''
     brr = BayesianRidge(fit_intercept=fit_intercept, **kwargs)
     brr.fit(X, y)
@@ -200,8 +199,8 @@ def fit_ardr(X, y, threshold_lambda=1e8, fit_intercept=False, **kwargs):
 
     Returns
     ----------
-    a : array
-        optimized parameters
+    results : dict
+        dict containing parameters, covariance matrix
     '''
     ardr = ARDRegression(threshold_lambda=threshold_lambda,
                          fit_intercept=fit_intercept, **kwargs)
