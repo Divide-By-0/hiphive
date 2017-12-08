@@ -5,6 +5,7 @@ from ase.calculators.calculator import Calculator, all_changes
 from ase.geometry import find_mic
 from hiphive.calculators.numba_calc import cluster_force_contribution
 
+
 class ASECalculator(Calculator):
     '''This class provides an ASE calculator that can be used in conjunction
     with integrators and optimizers with the `atomic simulation environment

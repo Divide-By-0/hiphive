@@ -1,6 +1,6 @@
 import numba
 import numpy as np
-from timeit import default_timer as timer
+
 
 @numba.jit(nopython=True)
 def tvl(fc, v, order):
@@ -67,4 +67,3 @@ def cluster_force_contribution_einsum(positions, prefactors, numbers,
             t.append(disps[a])
             t.append([i])
         F[cluster[p], :] += pf * np.einsum(*t)
-

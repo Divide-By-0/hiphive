@@ -1,4 +1,3 @@
-import numba
 import math
 import numpy as np
 import hiphive
@@ -196,10 +195,11 @@ class ForceConstantModel:
                 fc_tmp = fc.copy()
                 for cluster_index in of.cluster_indices:
                     cluster = self.cluster_list[cluster_index]
-                    cluster_force_contribution(positions, prefactors, len(prefactors),
-                         fc_tmp, fc, order,
-                         displacements,
-                         cluster, f, F)
+                    cluster_force_contribution(
+                            positions, prefactors, len(prefactors),
+                            fc_tmp, fc, order,
+                            displacements,
+                            cluster, f, F)
         return F
 
     def get_fit_matrix(self, displacements):
