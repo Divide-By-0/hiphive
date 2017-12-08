@@ -1,7 +1,8 @@
-from __future__ import print_function
 import os
+import sys
 import unittest
 from glob import glob
+from hiphive.io.logging import hiphive_logger
 
 
 class ScriptTestCase(unittest.TestCase):
@@ -50,6 +51,18 @@ def find_script_tests(suite, script_dir):
 
 
 if __name__ == "__main__":
-    suite = unittest.TestLoader().discover('unittests', pattern="*.py")
-    find_script_tests(suite, 'script_tests')
-    unittest.TextTestRunner(verbosity=2).run(suite)
+
+    # Remove all hiphive output
+    hiphive_logger.setLevel(120)  # argh
+
+    # Find testing dirs
+    main_dir = os.path.dirname(__file__)
+    unittest_dir = os.path.join(main_dir, 'unittests')
+    integration_dir = os.path.join(main_dir, 'integration_tests')
+
+    # Collect tests
+    suite = unittest.TestLoader().discover(unittest_dir, pattern="*.py")
+    find_script_tests(suite, integration_dir)
+
+    # Run tests
+    unittest.TextTestRunner(stream=sys.stdout, verbosity=1).run(suite)
