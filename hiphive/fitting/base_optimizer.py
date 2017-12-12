@@ -142,5 +142,5 @@ class BaseOptimizer:
 
     @property
     def fit_results(self):
-        ''' dict : Dictionary containing all results obtained from fitting '''
+        ''' dict : Dictionary containing results obtained from fitting '''
         return self._fit_results
