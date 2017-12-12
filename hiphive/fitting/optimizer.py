@@ -12,6 +12,12 @@ class Optimizer(BaseOptimizer):
     Optimizer for single Ax = y fit
 
 
+    Attributes
+    ----------
+    train_scatter_data : ScatterData object (namedtuple)
+        contains target and predicted value for each row in the training set
+    test_scatter_data : ScatterData object (namedtuple)
+        contains target and predicted value for each row in the test set
     '''
 
     def __init__(self, fit_data, fit_method='least-squares',
@@ -147,34 +153,42 @@ class Optimizer(BaseOptimizer):
 
     @property
     def rmse_train(self):
+        ''' float : Root mean squared error for training set '''
         return self._rmse_train
 
     @property
     def rmse_test(self):
+        ''' float : Root mean squared error for test set '''
         return self._rmse_test
 
     @property
     def train_rows(self):
+        ''' list : Indices for the rows included in training '''
         return self._train_rows
 
     @property
     def test_rows(self):
+        ''' list : Indices for the rows included in testing '''
         return self._test_rows
 
     @property
     def train_fraction(self):
+        ''' float : Fraction of the total data included in training '''
         return len(self._train_rows)/self.Nrows
 
     @property
     def test_fraction(self):
+        ''' float : Fraction of the total data included in testing '''
         return len(self._test_rows)/self.Nrows
 
     @property
     def train_size(self):
+        ''' int : Number of rows included in training '''
         return len(self.train_rows)
 
     @property
     def test_size(self):
+        ''' int : Number of rows included in testing '''
         if self.test_rows is None:
             return 0
         return len(self.test_rows)
