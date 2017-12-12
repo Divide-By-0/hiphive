@@ -28,12 +28,8 @@ class BaseOptimizer:
         fit matrix
     y : numpy array
         target values
-    fit_method : str
-        fit method name
     optimizer_function : function
         optimizer function to be called when training
-    fit_results : dict
-        all fit reusults
 
     '''
 
@@ -84,7 +80,7 @@ class BaseOptimizer:
         return np.dot(A, self.parameters)
 
     def contribution(self, A):
-        ''' computes the average contribution from each column
+        ''' computes the average contribution from each column (parameter)
 
         Parameters
         ----------
@@ -118,10 +114,12 @@ class BaseOptimizer:
 
     @property
     def fit_method(self):
+        ''' str : Fit method name '''
         return self._fit_method
 
     @property
     def parameters(self):
+        ''' np.ndarry : Copy of the parameters '''
         if self.fit_results['parameters'] is None:
             return None
         else:
@@ -129,16 +127,20 @@ class BaseOptimizer:
 
     @property
     def Nrows(self):
+        ''' int : Number of rows in the A matrix '''
         return self._A.shape[0]
 
     @property
     def Ncols(self):
+        ''' int : Number of columns in the A matrix '''
         return self._A.shape[1]
 
     @property
     def seed(self):
+        ''' int : Random seed '''
         return self._seed
 
     @property
     def fit_results(self):
+        ''' dict : Dictionary containing all results obtained from fitting '''
         return self._fit_results
