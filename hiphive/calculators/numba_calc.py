@@ -1,4 +1,19 @@
 import numpy as np
+
+def cluster_force_contribution_einsum(positions, prefactors, numbers,
+                                      fc_tmp, fc, order,
+                                      disps,
+                                      cluster, f, F):
+    fc = fc.reshape((3,)*order)
+    for p, pf in zip(positions, prefactors):
+        t = [fc, list(range(order))]
+        for i, a in enumerate(cluster):
+            if i == p:
+                continue
+            t.append(disps[a])
+            t.append([i])
+        F[cluster[p], :] += pf * np.einsum(*t)
+
 try:
     import numba
 
@@ -37,10 +52,10 @@ try:
 
 
     @numba.jit(nopython=True)
-    def cluster_force_contribution(positions, prefactors, numbers,
-                                   fc_tmp, fc, order,
-                                   disps,
-                                   cluster, f, F):
+    def cluster_force_contribution_numba(positions, prefactors, numbers,
+                                         fc_tmp, fc, order,
+                                         disps,
+                                         cluster, f, F):
         for i in range(numbers):
             pos = positions[i]
             prefac = prefactors[i]
@@ -53,18 +68,8 @@ try:
             F[a, 1] += f[1]
             F[a, 2] += f[2]
 
-except ModuleNotFoundError:
+    cluster_force_contribution = cluster_force_contribution_numba
 
-    def cluster_force_contribution(positions, prefactors, numbers,
-                                   fc_tmp, fc, order,
-                                   disps,
-                                   cluster, f, F):
-        fc = fc.reshape((3,)*order)
-        for p, pf in zip(positions, prefactors):
-            t = [fc, list(range(order))]
-            for i, a in enumerate(cluster):
-                if i == p:
-                    continue
-                t.append(disps[a])
-                t.append([i])
-            F[cluster[p], :] += pf * np.einsum(*t)
+except ModuleNotFoundError:
+    
+    cluster_force_contribution = cluster_force_contribution_numba
