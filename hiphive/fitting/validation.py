@@ -21,6 +21,12 @@ class CrossValidationEstimator(BaseOptimizer):
     This optimizer carries out cross validation and computes the final model
     with the full data set.
 
+
+    train_scatter_data : ScatterData object (namedtuple)
+        contains target and predicted value for the final training set
+    validation_scatter_data : ScatterData object (namedtuple)
+        contains target and predicted value for each row in each validation set
+
     '''
 
     def __init__(self, fit_data, fit_method='least-squares',
@@ -68,8 +74,8 @@ class CrossValidationEstimator(BaseOptimizer):
 
     def _construct_final_model(self):
         ''' Train the final model '''
-        self.fit_results = self._optimizer_function(self._A, self._y,
-                                                    **self._fit_kwargs)
+        self._fit_results = self._optimizer_function(self._A, self._y,
+                                                     **self._fit_kwargs)
         self._rmse_train_final = self.compute_rmse(self._A, self._y)
         self.train_scatter_data = ScatterData(self._y, self.predict(self._A))
 
@@ -99,24 +105,32 @@ class CrossValidationEstimator(BaseOptimizer):
 
     @property
     def validation_method(self):
+        ''' str : Validation method name '''
         return self._validation_method
 
     @property
     def n_splits(self):
+        ''' str : Number of splits (folds) for cross validation calculation '''
         return self._n_splits
 
     @property
     def rmse_train_final(self):
+        ''' float : Root mean squared error for the final training set '''
         return self._rmse_train_final
 
     @property
     def rmse_train(self):
+        ''' list : All root mean squared training errors obtained during
+                   cross validation calculation '''
         return self._rmse_train_split
 
     @property
     def rmse_validation(self):
+        ''' list : All root mean squared validation errors obtained during
+                   cross validation calculation '''
         return self._rmse_validation
 
     @property
     def validation_score(self):
+        ''' float : Average root mean squared validation error '''
         return np.mean(self._rmse_validation)
