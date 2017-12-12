@@ -27,7 +27,7 @@ class EnsembleOptimizer(BaseOptimizer):
 
         BaseOptimizer.__init__(self, fit_data, fit_method, seed)
         self._n_splits = n_splits
-        self._train_size = int(np.round(self._train_fraction * self.Nrows))
+        self._train_size = int(np.round(train_fraction * self.Nrows))
 
         self._bootstrap = bootstrap
         self._kwargs = kwargs
