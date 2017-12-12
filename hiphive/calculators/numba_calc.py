@@ -71,4 +71,4 @@ try:
 
 except ImportError:
 
-    cluster_force_contribution = cluster_force_contribution_numba
+    cluster_force_contribution = cluster_force_contribution_einsum
