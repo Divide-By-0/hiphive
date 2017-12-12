@@ -3,9 +3,9 @@ from hiphive.calculators.numba_calc import (cluster_force_contribution_einsum,
 import numpy as np
 import itertools
 
-N=5
+N = 5
 f = np.zeros(3)
-F_einsum = np.zeros((N,3))
+F_einsum = np.zeros((N, 3))
 F_numba = np.zeros(F_einsum.shape)
 for cluster in itertools.combinations_with_replacement(range(N), r=N):
     f *= 0
@@ -15,7 +15,7 @@ for cluster in itertools.combinations_with_replacement(range(N), r=N):
     prefactors = np.random.random(numbers)
     fc = np.random.random((3,) * N).flatten()
     fc_tmp = fc.copy()
-    disps = np.random.random((N,3))
+    disps = np.random.random((N, 3))
     f *= 0
     cluster_force_contribution_einsum(positions, prefactors, numbers,
                                       fc_tmp, fc, N,
@@ -27,8 +27,3 @@ for cluster in itertools.combinations_with_replacement(range(N), r=N):
                                      disps, cluster, f, F_numba)
 
 assert np.allclose(F_einsum, F_numba)
-
-
-
-    
-

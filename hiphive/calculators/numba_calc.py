@@ -1,5 +1,6 @@
 import numpy as np
 
+
 def cluster_force_contribution_einsum(positions, prefactors, numbers,
                                       fc_tmp, fc, order,
                                       disps,
@@ -14,6 +15,7 @@ def cluster_force_contribution_einsum(positions, prefactors, numbers,
             t.append([i])
         F[cluster[p], :] += pf * np.einsum(*t)
 
+
 try:
     import numba
 
@@ -27,13 +29,11 @@ try:
         fc[2*t:3*t] *= v[2]
         fc[0:t] = fc[0:t] + fc[t:2*t] + fc[2*t:3*t]
 
-
     @numba.jit(nopython=True)
     def tvr(fc, v, order):
         for i in range(3**(order-1)):
             t = 3*i
             fc[i] = fc[t]*v[0]+fc[t+1]*v[1]+fc[t+2]*v[2]
-
 
     @numba.jit(nopython=True)
     def contraction(fc, d, cluster, pos, order, prefac, f):
@@ -49,7 +49,6 @@ try:
         f[0] = fc[0] * prefac
         f[1] = fc[1] * prefac
         f[2] = fc[2] * prefac
-
 
     @numba.jit(nopython=True)
     def cluster_force_contribution_numba(positions, prefactors, numbers,
@@ -71,5 +70,5 @@ try:
     cluster_force_contribution = cluster_force_contribution_numba
 
 except ModuleNotFoundError:
-    
+
     cluster_force_contribution = cluster_force_contribution_numba

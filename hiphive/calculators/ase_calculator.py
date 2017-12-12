@@ -33,9 +33,6 @@ class ASECalculator(Calculator):
         self.clusters = []
         self.clusters = []
         for cluster, fc in fcs.get_fc_dict().items():
-            #argsort = np.argsort(cluster)
-            #cluster = tuple(sorted(cluster))
-            #assert cluster not in self.clusters
             self.clusters.append(tuple(cluster))
             assert fc.shape == (3,) * len(cluster)
             self.force_constants.append(fc)
