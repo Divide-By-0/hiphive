@@ -13,15 +13,13 @@ from hiphive.fitting import Optimizer
 class EnsembleOptimizer(BaseOptimizer):
     ''' Ensemble Optimizer a.k.a Bagging
 
-    Attributes
-    -----------
-    n_splits : int
-        number of splits/fits
-    train_fraction : float
-        fraction of the data tha goes into training, complement goes into test
-    bootstrap : bool
-        whether to use replacement sampling or not
+    This optimizers carries out an ensemble of fits using a fraction of the
+    available fit data.
 
+    Todo
+    ----
+    Potentially an ensemble estimate of the rmse_train and rmse_test could be
+    added to this class. (ScatterData might be too much for this optimizer)
     '''
 
     def __init__(self, fit_data, fit_method='least-squares', n_splits=100,
@@ -29,7 +27,6 @@ class EnsembleOptimizer(BaseOptimizer):
 
         BaseOptimizer.__init__(self, fit_data, fit_method, seed)
         self._n_splits = n_splits
-        self._train_fraction = train_fraction
         self._train_size = int(np.round(self._train_fraction * self.Nrows))
 
         self._bootstrap = bootstrap
@@ -87,16 +84,26 @@ class EnsembleOptimizer(BaseOptimizer):
 
     @property
     def parameters_set(self):
+        ''' list : list of all obtained parameters '''
         return self._parameters_set
 
     @property
     def n_splits(self):
+        ''' int : Number of fits (size of ensemble) '''
         return self._n_splits
 
     @property
+    def bootstrap(self):
+        ''' bool : Boolean dictating if sampling with replacement or not '''
+        return self._bootstrap
+
+    @property
     def train_size(self):
+        ''' int : Number of columns included in each fit '''
         return self._train_size
 
     @property
-    def bootstrap(self):
-        return self._bootstrap
+    def train_fraction(self):
+        ''' float : Training fraction (note this might differ slightly from the
+                    value set in the __init__) '''
+        return self.train_size/self.Nrows
