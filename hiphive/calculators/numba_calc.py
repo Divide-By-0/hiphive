@@ -69,6 +69,6 @@ try:
 
     cluster_force_contribution = cluster_force_contribution_numba
 
-except ModuleNotFoundError:
+except ImportError:
 
     cluster_force_contribution = cluster_force_contribution_numba
