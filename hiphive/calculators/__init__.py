@@ -1,3 +1,3 @@
-from .ase_calculator import ASECalculator
+from .ase_calculator import ForceConstantCalculator
 
-__all__ = ['ASECalculator']
+__all__ = ['ForceConstantCalculator']

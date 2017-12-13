@@ -146,7 +146,7 @@ as a mapping of a FCP onto a supercell of the underlying primitive cell). It
 can be used to predict the forces for any displacement pattern imposed on the
 supercell. Accordingly, it is for example suitable for running molecular
 dynamics (MD) simulations via the :class:`ASE calculator
-<ase_calculator.ASECalculator>`.
+<ase_calculator.ForceConstantCalculator>`.
 
 Fit job
 -------

@@ -6,7 +6,7 @@ from hiphive import ClusterSpace
 from hiphive.core.force_constant_model import ForceConstantModel
 import numpy as np
 from ase.build import bulk
-from hiphive.calculators import ASECalculator
+from hiphive.calculators import ForceConstantCalculator
 
 
 # Setup prim, atoms and fcp, fcm
@@ -21,7 +21,7 @@ fcm.set_parameters(params)
 
 # setup ase calc
 fcs = fcm.get_force_constants()
-ase_calc = ASECalculator(atoms, fcs)
+ase_calc = ForceConstantCalculator(atoms, fcs)
 
 # generate displacements
 displacements = np.random.normal(0.0, 0.1, atoms.positions.shape)
