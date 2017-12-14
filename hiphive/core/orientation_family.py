@@ -1,4 +1,6 @@
-# TODO: Module docstring
+"""Module contains the OrientationFamily class which acts like a struct
+containing info about a set of equal clusters of equal orientation in space
+"""
 import pickle
 
 
@@ -22,11 +24,14 @@ class OrientationFamily:
 
     Attributes
     ----------
+    symmetry_index : int
+        The index of the symmetry corresponding to spglibs symmetry
     cluster_indices : list if ints
         The indices of the clusters belonging to this family
     permutation_indices : list of ints
         The indices of the permutation vector
     '''
+
     def __init__(self, symmetry_index=None):
         self.symmetry_index = symmetry_index
         self.cluster_indices = []
