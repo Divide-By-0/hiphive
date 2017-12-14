@@ -1,3 +1,9 @@
+""" This module contains functions and variables to control HiPhive's logging
+
+* `hiphive_logger` - the module logger
+* set_config - function to control level and logfile
+"""
+
 import logging
 import sys
 
@@ -19,7 +25,16 @@ hiphive_logger.addHandler(ch)
 
 # continuous = True
 
-def set_config(filename=None, level=None, continuous=None):
+def set_config(filename=None, level=None):  #, continuous=None):
+    """ Alters the way logging is handled
+
+    Parameters
+    ----------
+    filename : str
+        The name of the file the log should be put
+    level : int
+        The loglevel. See the Python logging library for details
+    """
 
     # If a filename is provided a logfile will be created
     if filename is not None:
