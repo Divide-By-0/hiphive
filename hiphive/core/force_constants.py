@@ -1,26 +1,45 @@
-# TODO: Docstring
+'''
+This module provides functionality for storing and handling of force constants
+'''
 import numpy as np
 from itertools import permutations, product
 
 
 class ForceConstants:
-    ''' Container class for force constants '''
+    ''' Container class for force constants
+
+    Attributes
+    ----------
+    _fc_dict : dict
+        dict which holds all forceconstants with clusters as keys and the
+        respective forceconstant as value
+     '''
 
     def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None):
-        # TODO: Add Parameters section
         ''' Force constant init
 
-        If fc_dict is specified cluster_groups fc_list are ignored
-        If fc_dict is None then a sparse representation will be built from
-        cluster_groups and fc_list.
+        Either specify fc_dict or both cluster_groups and fc_list.
+
+        Parameters
+        ----------
+        fc_dict : dict
+            dict which holds all forceconstants with clusters as keys and the
+            respective forceconstant as value
+        cluster_groups : list
+            list of groups of clusters, clusters in the same group should have
+            identical force constants.
+        fc_list : list
+            list of force constants, one force constant for each cluster group
         '''
 
+        # setup fc_dict
         if fc_dict is None:
             self._setup_fc_dict(cluster_groups, fc_list)
             self._sparse = True
         else:
             self._fc_dict = fc_dict
             self._sparse = False
+
         orders = np.unique([len(c) for c in self._fc_dict.keys()])
         self._orders = orders.tolist()
         atom_indices = [ind for c in self._fc_dict.keys() for ind in c]
@@ -118,17 +137,20 @@ class ForceConstants:
         else:
             raise ValueError('Cluster must be tuple or list')
 
-    # TODO: Docstrings
     @property
     def natoms(self):
+        ''' int : Number of atoms (maximum index in a cluster +1) '''
         return self._natoms
 
     @property
     def orders(self):
+        ''' list : List of the orders for which force constants exists '''
         return self._orders
 
     @property
     def sparse(self):
+        ''' bool : If true means that the object was initialized with sparse
+        data '''
         return self._sparse
 
     def __len__(self):
