@@ -44,7 +44,7 @@ class StructureContainer:
         self._old_fcm = None
         self._old_atoms = None
 
-        # Add atomic structures
+        # Add atoms from atoms_list
         self._structure_list = []
         if atoms_list is not None:
             if not isinstance(atoms_list, list):
@@ -136,6 +136,8 @@ class StructureContainer:
         '''
 
         atoms_copy = atoms.copy()
+
+        # atoms object must contain displacements and forces
         if 'displacements' not in atoms_copy.arrays.keys():
             logger.warning('Skipping atoms, no displacements found')
             return
@@ -146,15 +148,15 @@ class StructureContainer:
                 logger.warning('Skipping atoms, no forces found')
                 return
 
+        # check if an identical atoms object already exists in container
         for i, structure in enumerate(self._structure_list):
             if atoms_equals(atoms_copy, structure.atoms):
                 logger.warning('Skipping atoms, appears equal to structure'
                                ' {}'.format(i))
                 return
 
-        structure = FitStructure(atoms_copy, user_tag)
-
         logger.info('Adding atoms')
+        structure = FitStructure(atoms_copy, user_tag)
         if compute_fit_matrix:
             M = self._compute_fit_matrix(structure.atoms)
             structure.set_fit_matrix(M)
