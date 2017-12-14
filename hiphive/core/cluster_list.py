@@ -1,11 +1,16 @@
+"""Contains the cluster list class which is a list like container for clusters
+"""
 import numbers
 
 
-class ClusterList:  # TODO: Should inherit some base class
-    # TODO: Fix what happens with duplicate clusters etc. sane check inputs
+class ClusterList:
+    # TODO: Should inherit some base class
+    # TODO: Fix what happens with duplicate clusters etc.
+    # TODO: sane check inputs
     '''A collection for handling a set of clusters.
 
-    See the AtomList for details
+    See the AtomList for details since the functionality is the basically the
+    same
     '''
 
     def __init__(self, bi_dir=True):
