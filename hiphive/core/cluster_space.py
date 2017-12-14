@@ -1,4 +1,5 @@
-# TODO: docstring
+""" Contains the ClusterSpace object central to HiPhive
+"""
 import itertools
 import numpy as np
 import spglib as spg
@@ -97,6 +98,11 @@ class ClusterSpace:
     # TODO: Docstrings for properties
     @property
     def number_of_degrees_of_freedom(self):
+        """int : The number of free parameters in the model
+        
+        If the sum rules are not enforced the number of DOF is the same as the
+        total number of eigentensors in all orbits
+        """
         if self.sum_rules:
             return sum((len(cv) for cv in self._constraint_vectors.values()))
         else:
@@ -104,56 +110,69 @@ class ClusterSpace:
 
     @property
     def cutoffs(self):
+        """ Cutoffs obj : The cutoffs used to construct the cluster space"""
         return deepcopy(self._cutoffs)
 
     @property
     def symprec(self):
+        """ float : The symprec used when constructing the cluster space"""
         return self._symprec
 
     @property
     def sum_rules(self):
+        """ bool : whether the sum rules are enforced"""
         return self._sum_rules
 
     @property
     def length_scale(self):
+        """ float : The normalization of the force constants"""
         return self._length_scale
 
     @property
     def prim(self):
+        """ Atoms : the structure of the lattice"""
         return self._prim.copy()
 
     @property
     def spacegroup(self):
+        """ str : The space group of the lattice obtained from spglib"""
         return self._symmetry_dataset['international'] + ' ({})'.format(
             self._symmetry_dataset['number'])
 
     @property
     def wyckoff_sites(self):
+        """ The wyckoff sites in the primitive cell"""
         return self._symmetry_dataset['equivalent_atoms']
 
     @property
     def rotation_matrices(self):
+        """ list of 3x3 matrices : The rotation for each symmetry"""
         return self._symmetry_dataset['rotations'].copy()
 
     @property
     def translation_vectors(self):
+        """ list of 3-vectors : the translation for each symmetry"""
         # TODO: bug incoming!
         return (self._symmetry_dataset['translations'] % 1).copy()
 
     @property
     def permutations(self):
+        """ list of vectors : lookup for permutation references"""
         return deepcopy(self._permutations)
 
     @property
     def atom_list(self):
+        """ AtomList : The atoms within the cutoff from the center cell"""
         return self._atom_list
 
     @property
     def cluster_list(self):
+        """ ClusterList : Contains the clusters possible within the cutoff"""
         return self._cluster_list
 
     @property
     def orbits(self):  # TODO: maybe implement a __getitem__ class?
+        """ list of Orbit : The orbits of the structure"""
         return self._orbits
 
     def get_orbit_data(self):  # TODO: Pandas?
@@ -262,6 +281,7 @@ class ClusterSpace:
     def __repr__(self):
         return str(self)
 
+    # TODO: Fix this mess
     def _build(self, prototype_structure):
         '''This internal method builds the cluster space
 
