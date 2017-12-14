@@ -1,3 +1,7 @@
+# TODO: Docstring all functions
+""" This module aims to collect debug functions for various parts of the core
+
+"""
 from hiphive.core.get_clusters import get_clusters
 import hiphive
 from hiphive.core.force_constant_model import ForceConstantModel
