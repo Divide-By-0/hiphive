@@ -1,3 +1,23 @@
+"""This module contains various functions and classes with utility like uses
+
+Classes
+-------
+* Cutoffs - Handles orders and cutoffs for clusters/force constants
+* Progress - Implements a progress bar like functionality
+
+Functions
+---------
+* rotate_tensor - rotates a tensor into a different basis
+* check_halfL - checks whether a given cutoff can be contained within a cell
+* rotation_to_cart_coord - Rotates a force constant to Carteesian coordinates
+* get_wrapped_displacements - Computes the displacements of atoms from lattice
+* get_geometrical_radius - Gets the geometrical radius of a cluster
+* get_maximum_distance - Gets the maximum distance within a cluster
+* find_pos_in_array - finds a position within a list of positions
+* symbolize_force_constant - Makes a numerical force constant symbolic
+* atoms_equals - Compares two atoms objects in varius ways
+
+"""
 import numpy as np
 from ase.geometry import find_mic
 from string import ascii_lowercase, ascii_uppercase
