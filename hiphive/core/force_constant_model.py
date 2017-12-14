@@ -1,4 +1,6 @@
-# TODO: Add docstring
+""" Contains the force constant modell (FCM) which handles cluster and force
+constant information of a super cell object.
+"""
 import math
 import numpy as np
 import hiphive
@@ -38,6 +40,7 @@ class ForceConstantModel:
         self.cs = cs
         self._populate_orbits(atoms)
 
+    # TODO: refactor
     def _populate_orbits(self, atoms):
         '''Map the orbits from the underlying force constant potential onto the
         supercell structure associated with this force constant model.
@@ -149,7 +152,7 @@ class ForceConstantModel:
 
         Returns
         -------
-        ForceConstants
+        force constants : ForceConstants obj 
             the complete set of force constants
         '''
 
