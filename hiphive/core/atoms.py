@@ -1,3 +1,4 @@
+# TODO: Missing docstring
 import numpy as np
 import numbers
 import itertools
@@ -6,7 +7,7 @@ import spglib as spg
 from ase import Atoms as aseAtoms
 from hiphive.io.logging import hiphive_logger
 
-
+# TODO: Rename logger
 logger = hiphive_logger.getChild('align_supercell')
 
 
@@ -21,6 +22,8 @@ class Atom(list):
     derived thereof.
     '''
     def __init__(self, *args):
+        # TODO: Decide how to socstring classes!
+        # TODO: Explicit init rather than implicit init.
         '''Initialize self
 
         An :class:`Atom` object can be initialized by providing either
@@ -95,7 +98,11 @@ class Atoms(aseAtoms):
     '''Minimally augmented version of the ASE Atoms class suitable for handling
     primitive cell information.
 
-    Saves and loads by pickle
+    Saves and loads by pickle.
+
+    NOTE
+    ----
+        Only the cell, basis and numbers are stored!
     '''
     @property
     def basis(self):
@@ -159,7 +166,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
     # Loop over all sites in the basis
     for site, base in enumerate(basis):
         # If the scaled position belongs to this site, the offset is the
-        # difference in scaled coordnates and should be integer
+        # difference in scaled coordinates and should be integer
         offset = np.subtract(spos, base)
         # The diff is the difference between the offset vector and the nearest
         # integer vector.
@@ -178,9 +185,10 @@ def spos_to_atom(spos, basis, tol=1e-4):
             return atom
     # If no atom was found we throw an error
     s = '{} not compatible with {} and tolerance {}'.format(spos, basis, tol)
-    raise Exception(s)  # Should we throw more explicit error?
+    # TODO: Should we throw more explicit error?
+    raise Exception(s)
 
-
+# TODO: This large function maybe deserve its own module?
 def relate_structures(reference, target, symprec=None):
     '''Finds a rotation and translation which aligns two structures with pbc
 
@@ -198,15 +206,14 @@ def relate_structures(reference, target, symprec=None):
 
     Returns
     -------
-    R : ndarray
+    R : (3, 3) ndarray
         The rotation matrix in cartesian coordinates
-    T : ndarray
-        The translation vector in scaled coordinates
+    T : (3) ndarray
+        The translation vector in cartesian coordinates
     '''
-    # TODO
-    # Actually forward the symprec
-    # Should the symprec be fetched from core config?
-    # Make sure the input is what we expect
+    # TODO: Actually forward the symprec
+    # TODO: Should the symprec be fetched from core config?
+    # TODO: Make sure the input is what we expect
 
     # We start by finding the prim structures of the two inputs
     primitive_structures = {}
