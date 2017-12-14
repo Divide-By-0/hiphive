@@ -19,6 +19,7 @@ except ImportError:
     # default core_config assumes sympy exist.
     hiphive_logger.warning('Sympy not present! Check core config!')
 
+# TODO: give better name
 logger = hiphive_logger.getChild('etsym')  # This is the module logger
 
 
