@@ -1,3 +1,4 @@
+#TODO: Module docstring
 from hiphive.core.atom_list import AtomList
 from hiphive.core.atoms import Atom, atom_to_spos, spos_to_atom
 from hiphive.core.orbit import Orbit
@@ -10,7 +11,7 @@ from hiphive.core.utilities import Progress
 
 logger = hiphive_logger.getChild('get_orbits')
 
-
+# TODO: refactor
 def get_orbits(cluster_list, atom_list, rotation_matrices,
                translation_vectors, permutations, prim):
     '''Generate a list of the orbits for the clusters in a supercell
