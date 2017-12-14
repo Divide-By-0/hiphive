@@ -1,3 +1,7 @@
+"""Contains a calculator which given an arbitrary list of clusters and
+associated force constants can calculate the energy and forces of a displaced
+system
+"""
 import numpy as np
 import math
 
@@ -32,6 +36,8 @@ class ForceConstantCalculator(Calculator):
         self.multiplicities = []
         self.clusters = []
         self.clusters = []
+        # The main idea is to precompute the prefactor and multiplicities of
+        # belonging to each cluster
         for cluster, fc in fcs.get_fc_dict().items():
             self.clusters.append(tuple(cluster))
             assert fc.shape == (3,) * len(cluster)
@@ -81,7 +87,7 @@ class ForceConstantCalculator(Calculator):
 
         E = 0.0
         forces = np.zeros((len(self.atoms), 3))
-        f = np.zeros(3)
+        f = np.zeros(3)  # Temporary storage of single force
         forces_tmp = np.zeros(forces.shape)
         for unique_repr, fc, multiplicity, cluster in \
                 zip(self.unique_representation, self.force_constants,
