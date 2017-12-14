@@ -1,3 +1,4 @@
+# TODO: Add docstring
 import math
 import numpy as np
 import hiphive
@@ -17,15 +18,17 @@ logger = hiphive_logger.getChild('fcm')
 
 
 class ForceConstantModel:
-    '''This class provides functionality for instantiating force constant
-    model (FCM) objects.
+    '''Transfers a cluster space onto a super structure
 
-    Attributes
+    Contains the full description of all clusters and the force constants within
+    a super cell with periodic boundary conditions.
+
+    Parameters
     ----------
     atoms : ASE atoms object
-        configuration to which the force constant potential is to be applied
-    cs : :class:`ForceConstantPotential` object
-        a force constant potential
+        configuration to which the cluster space is to be applied
+    cs : :class:`ClusterSpace` object
+        a cluster space compatible with the structure of the atoms
     '''
     def __init__(self, atoms, cs):
 
@@ -39,10 +42,8 @@ class ForceConstantModel:
         '''Map the orbits from the underlying force constant potential onto the
         supercell structure associated with this force constant model.
 
-        Todo
-        ----
-        This function *must* be commented.
         '''
+        # TODO: Comment function
         atom_lookup = {}
         cs = self.cs
 
@@ -141,14 +142,15 @@ class ForceConstantModel:
             self.parameters = np.zeros(self.cs.number_of_degrees_of_freedom)
 
     def get_force_constants(self):
-        '''Obtain the force constants in the form of a dictionary, which can be
-        used to set up for example a :class:`calculator` object.
+        '''Obtain the force constants of the super cell
+        
+        The force constants are given in a dict-like format and can be used to
+        set up for example a :class:`calculator` object.
 
         Returns
         -------
-        dict
-            the complete set of force constants; the key is a tuple of the atom
-            indices comprising a cluster
+        ForceConstants
+            the complete set of force constants
         '''
 
         fcs = []
@@ -165,6 +167,9 @@ class ForceConstantModel:
         return ForceConstants(cluster_groups=clusters, fc_list=fcs)
 
     def set_parameters(self, parameters):
+        """ Sets the parameters of the model
+        """
+        # TODO: Property of this?
         self.parameters = parameters
         mapped_parameters = self.cs._map_parameters(parameters)
         p = 0
@@ -179,9 +184,19 @@ class ForceConstantModel:
             p += len(orb.eigentensors)
 
     def get_parameters(self):
+        # TODO: Property of this?
         return self.parameters
 
     def get_forces(self, displacements):
+        """ Return the forces in the system given displacements.
+
+        The parameters of the model must be set to get any result
+
+        Paramters
+        ---------
+        displacements : (N, 3) ndarray
+            The displacements of each atom in the supercell
+        """
         F = np.zeros(displacements.shape)
         f = np.zeros(3)
         for orbit in self.orbits:
@@ -203,6 +218,15 @@ class ForceConstantModel:
         return F
 
     def get_fit_matrix(self, displacements):
+        """ Returns the matrix used to fit the parameters.
+
+        Represent the linear relation between the parameters and the forces
+
+        Paramters
+        ---------
+        displacements : (N, 3) ndarray
+            The displacements of each atom in the supercell
+        """
 
         M = np.zeros((displacements.shape[0] * 3,
                       len(self.parameters)))
