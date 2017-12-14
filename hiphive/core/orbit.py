@@ -9,7 +9,7 @@ import numpy as np
 class Orbit:
     '''This class serves as a container for storing data pertaining to an orbit
 
-    Parameters
+    Attributes
     ----------
     orientation_families : list of OrientationFamily objs
         The orientation families of the orbit
@@ -20,6 +20,7 @@ class Orbit:
         The decomposition of the force constant into symmetry elements
     '''
 
+    # TODO: Make properties of the parameters
     def __init__(self):
         self.orientation_families = []
         self.eigensymmetries = []
