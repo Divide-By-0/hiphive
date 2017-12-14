@@ -1,4 +1,6 @@
-#TODO: Module docstring
+"""Contains the get_orbits function which categorizes clusters into orbits and
+orientation families
+"""
 from hiphive.core.atom_list import AtomList
 from hiphive.core.atoms import Atom, atom_to_spos, spos_to_atom
 from hiphive.core.orbit import Orbit
