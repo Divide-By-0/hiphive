@@ -5,7 +5,7 @@ from ase.calculators.singlepoint import SinglePointCalculator
 from hiphive.core.force_constant_model import ForceConstantModel
 from hiphive.core.utilities import atoms_equals
 from hiphive.io.logging import hiphive_logger
-logger = hiphive_logger.getChild('fit_job')
+logger = hiphive_logger.getChild('structure_container')
 
 
 class StructureContainer:
@@ -14,19 +14,27 @@ class StructureContainer:
 
     Attributes
     -----------
-    cs : :class:`hiphive.ClusterSpace` object
+    _cs : :class:`hiphive.ClusterSpace`
         ClusterSpace object which is the basis for the container
-    structure_list : list
-        List of all FitStructures in StructureContainer
-    old_fcm : :class:`hiphive.ForceConstantModel`
+    _structure_list : list
+        List of all :class:`hiphive.core.structure_container.FitStructure`
+    _old_fcm : :class:`hiphive.core.force_constant_model.ForceConstantModel`
         old fcm object used for last fit_matrix calculation
-    old_atoms: ASE-atoms-object
+    _old_atoms: ASE-atoms-object
         old atoms object used in last fit_matrix calculation, is used to
         decided if old_fcm can be used for a new structure or not.
 
     '''
 
     def __init__(self, cs, atoms_list=None):
+        '''
+        Parameters
+        -----------
+        cs : :class:`hiphive.ClusterSpace`
+            ClusterSpace object which is the basis for the container
+        atoms_list : list
+            list with atoms object which will be added to the container
+        '''
         self._cs = cs.copy()
 
         self._old_fcm = None
@@ -63,7 +71,7 @@ class StructureContainer:
 
     @staticmethod
     def load_from_file(f):
-        '''Load a HiPhive object from a pickle file.
+        '''Load a StructureContainer object from a pickle file.
 
         Parameters
         ----------
@@ -72,7 +80,7 @@ class StructureContainer:
 
         Returns
         -------
-        HiPhive object
+        StructureContainer object
             the original object as stored in the file
         '''
         if isinstance(f, str):
@@ -84,12 +92,17 @@ class StructureContainer:
                 raise Exception('Failed loading from file.')
 
     def get_cluster_space(self):
-        ''' Returns a copy of the ClusterSpace object. '''
+        ''' Returns a copy of the ClusterSpace object.
+
+        Returns
+        -------
+        :class:`hiphive.ClusterSpace`
+            copy of the ClusterSpace object in the container
+        '''
         return self._cs.copy()
 
     def save_to_file(self, f):
-        '''Save a HiPhive instance to a pickle file, e.g., for restarting a job
-        at a later time.
+        '''Save a StructureContainer instance to a pickle file.
 
         Parameters
         ----------
@@ -105,7 +118,7 @@ class StructureContainer:
                 raise Exception('Failed writing to file.')
 
     def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):
-        '''Add a structure to the training set.
+        '''Add a structure to the container.
 
         Parameters
         ----------
@@ -152,20 +165,19 @@ class StructureContainer:
                 structure.set_fit_matrix(M)
 
     def get_fit_data(self, structures=None):
-        '''Return fit data for all structures. The sampling matrices (`M`) and
-        target forces for all structures are stacked into numpy arrays.
+        '''Return fit data for structures. The fit matrices and target forces
+        for the structures are stacked into numpy arrays.
 
         Parameters
         ----------
-        structures: list, tuple, int
+        structures: list, tuple
             list of integers corresponding to structure indicies. Defaults to
             None and in that case returns all fit data available.
 
         Returns
         -------
         numpy array, numpy array
-            sampling (cluster) matrices and target forces for all structures
-            stacked into single arrays, respectively
+            stacked fit matrices, stacked target forces for the structures
         '''
         if structures is None:
             M_list = [s.fit_matrix
@@ -199,7 +211,7 @@ class StructureContainer:
         return str(self)
 
     def _get_str_structure_list(self):
-        ''' Return formatted string of structure list '''
+        ''' Return formatted string of the structure list '''
         def repr_structure(index, structure):
             fields = OrderedDict([
                 ('index',     '{:^4}'.format(index)),
@@ -231,6 +243,7 @@ class StructureContainer:
         return '\n'.join(str_structure_list)
 
     def _compute_fit_matrix(self, atoms):
+        ''' Compute fit matrix for a single atoms object '''
         logger.info('Computing fit matrix')
         if atoms != self._old_atoms:
             logger.info('  Building new FCM object')
@@ -242,19 +255,22 @@ class StructureContainer:
 
 
 class FitStructure:
-    '''This class holds a supercell with displacements and forces as well as
+    '''This class holds an atoms object with displacements and forces as well as
     the fit matrix.
 
-    Attributes
-    ----------
-    atoms : ASE Atoms object
-        supercell structure
-    user_tag : str
-        custom user tag
-    fit_matrix : numpy array
-        fit matrix; numpy array with `shape[0] = 3 * len(atoms)`
+
     '''
     def __init__(self, atoms, user_tag=None, fit_matrix=None):
+        '''
+        Parameters
+        ----------
+        atoms : ASE Atoms object
+            supercell structure
+        user_tag : str
+            custom user tag
+        fit_matrix : numpy array
+            fit matrix; numpy array with `shape[0] = 3 * len(atoms)`
+        '''
         self._fit_ready = False
         self._atoms = atoms
         self._user_tag = user_tag

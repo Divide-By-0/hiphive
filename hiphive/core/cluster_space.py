@@ -39,9 +39,8 @@ class ClusterSpace:  # TODO: Inherit from base class to ease the use of FCP
     Attributes
     ----------
     prototype_struture : ASE Atoms object
-        prototype structure; If this is a valid primitive cell it will be used
-        as the primitive cell. If not, spglib will be used to find a suitable
-        cell based on this structure.
+        prototype structure; spglib will be used to find a suitable cell based
+        on this structure.
     cutoffs : list  # TODO: fix this when new Cutoffs obj is implemented
         cutoff radii for different orders starting with second order
     sum_rules : bool
@@ -657,6 +656,7 @@ class ClusterSpace:  # TODO: Inherit from base class to ease the use of FCP
             M = M_dict
         return M
 
+    # TODO: This can be refactored to a new module since it is general
     def _get_constraint_vectors(self, constraint_matrices, tol=1e-11):
         '''Constructs the map from irreducible parameters to the real parameters
         '''
@@ -737,6 +737,7 @@ class ClusterSpace:  # TODO: Inherit from base class to ease the use of FCP
     def copy(self):
         return deepcopy(self)
 
+    # TODO: Refactor!
     def save(self, fileobj):
         """ Saves to file or to a file-like object
 

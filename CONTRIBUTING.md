@@ -257,4 +257,5 @@ characters *per* line.
 Hint: If you are using emacs you can use ``Meta``+``q``
 [shortcut](https://shortcutworld.com/en/Emacs/23.2.1/linux/all) to
 "reflow the text". In sublime you can achieve a similar effect by using
-``Alt``+``q`` (on Linux)/ ``Alt``+``Cmd``+``q`` (on MacOSX).
+``Alt``+``q`` (on Linux)/ ``Alt``+``Cmd``+``q`` (on MacOSX). In VIM, the command
+is gq.

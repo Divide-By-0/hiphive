@@ -6,7 +6,7 @@ from lammps_tools.ase_calculators import get_single_calculator
 from hiphive import StructureContainer
 from hiphive.fitting import Optimizer
 from hiphive import ForceConstantPotential
-from hiphive.calculators import ASECalculator
+from hiphive.calculators import ForceConstantCalculator
 from hiphive.io.phonopy import read_phonopy_fc2, read_phonopy_fc3
 
 atoms_phono3py = read('phono3py_calculation/SPOSCAR')
@@ -72,9 +72,9 @@ potential_file = '/home/erikfr/projects/lammps_potentials/Si.tersoff'
 calcs = {}
 calcs['tersoff'] = get_single_calculator(potential_file, 'Si', 'tersoff',
                                          pair_coeff_tag='Si(B)')
-calcs['Model 2'] = ASECalculator(atoms_phono3py, fcs_model2)
-calcs['Model 3'] = ASECalculator(atoms_phono3py, fcs_model3)
-calcs['Model 4'] = ASECalculator(atoms_phono3py, fcs_model4)
+calcs['Model 2'] = ForceConstantCalculator(atoms_phono3py, fcs_model2)
+calcs['Model 3'] = ForceConstantCalculator(atoms_phono3py, fcs_model3)
+calcs['Model 4'] = ForceConstantCalculator(atoms_phono3py, fcs_model4)
 
 
 energy_data = {}
