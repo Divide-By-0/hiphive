@@ -1,3 +1,4 @@
+#TODO: Missing module docstring
 from hiphive.core.atoms import Atom
 import numpy as np
 
@@ -16,7 +17,7 @@ class AtomList:
         If True the Atom list will contain and use a dictionary for lookup for
         fast index and contains methods
     '''
-
+    # TODO: When would we not want the bi-dir functionality?
     def __init__(self, bi_dir=True):
         self._atom_list = []
         self._bi_dir = bi_dir
@@ -25,6 +26,7 @@ class AtomList:
         else:
             self._atom_dict = None
 
+    # TODO: Explicit is bettet than implicit. Use kws?
     def append(self, *atom):
         '''Append an atom.
 
@@ -71,13 +73,12 @@ class AtomList:
         else:
             return representation in self._atom_list
 
+    # TODO: Missing docstring
     def __len__(self):
         return len(self._atom_list)
 
     def index(self, atom):
         '''Return index of given atom.
-
-        See append for format of atom
 
         Parameters
         ----------
@@ -104,9 +105,11 @@ class AtomList:
         else:
             return self._atom_list.index(representation)
 
+    # TODO: docstring
     def __getitem__(self, index):
         return Atom(self._atom_list[index])
 
+    # TODO: Is this a 1% use-case?
     def get_raw_data(self):
         '''Returns a copy of the raw data stored internally.
 
@@ -122,7 +125,8 @@ class AtomList:
         raw = np.array(self._atom_list)
         return raw[:, 0], raw[:, 1:]
 
-    def copy(self):  # TODO: Use deepcopy
+    # TODO: Use deepcopy?
+    def copy(self):
         al = AtomList()
         al._atom_list = self._atom_list.copy()
         if self._bi_dir:
