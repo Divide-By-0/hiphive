@@ -1,4 +1,5 @@
-#TODO: Missing module docstring
+""" Contains the AtomList class which is a list container for Atom objects
+"""
 from hiphive.core.atoms import Atom
 import numpy as np
 
@@ -57,10 +58,6 @@ class AtomList:
             self._atom_dict[tuple(representation)] = len(self) - 1
 
     def __contains__(self, *atom):
-        '''Return atom in self.
-
-        See append for format of atom
-        '''
         if type(atom[0]) is not Atom:
             atom = Atom(*atom)
         else:
@@ -73,7 +70,6 @@ class AtomList:
         else:
             return representation in self._atom_list
 
-    # TODO: Missing docstring
     def __len__(self):
         return len(self._atom_list)
 
@@ -105,7 +101,6 @@ class AtomList:
         else:
             return self._atom_list.index(representation)
 
-    # TODO: docstring
     def __getitem__(self, index):
         return Atom(self._atom_list[index])
 
