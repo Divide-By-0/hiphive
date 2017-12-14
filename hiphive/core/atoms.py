@@ -1,4 +1,18 @@
-# TODO: Missing docstring
+"""Atom related functions and classes
+
+Classes
+-------
+* Atom - Representing an atom in a lattice
+* Atoms - Wrapper around ASE Atoms.
+
+Functions
+---------
+* atom_to_spos - Gets the scaled position of the atom
+* spos_to_atom - Creates an Atom from a scaled position and a basis
+* relate_structures - Finds the rotation and translation mapping one structure
+onto another
+* align_supercell - aligns a supercell to fit onto the cluster space structure
+"""
 import numpy as np
 import numbers
 import itertools
@@ -22,7 +36,7 @@ class Atom(list):
     derived thereof.
     '''
     def __init__(self, *args):
-        # TODO: Decide how to socstring classes!
+        # TODO: Decide how to docstring classes!
         # TODO: Explicit init rather than implicit init.
         '''Initialize self
 
@@ -100,9 +114,6 @@ class Atoms(aseAtoms):
 
     Saves and loads by pickle.
 
-    NOTE
-    ----
-        Only the cell, basis and numbers are stored!
     '''
     @property
     def basis(self):
@@ -110,6 +121,16 @@ class Atoms(aseAtoms):
         return self.get_scaled_positions()
 
     def save(self, fileobj):
+        """ save the object onto the given fileobj
+        
+        NOTE
+        ----
+            Only the cell, basis and numbers are stored!
+
+        Parameters
+        ----------
+        fileobj : file like obj
+        """
         data = {}
         data['cell'] = self.cell
         data['basis'] = self.basis
@@ -117,6 +138,18 @@ class Atoms(aseAtoms):
         pickle.dump(data, fileobj)
 
     def load(fileobj):
+        """ Load an Atoms obj from a file
+
+        Parameters
+        ----------
+        fileobj : file like obj
+            The object to save the Atom to
+
+        Returns
+        -------
+        Atoms : HiPhive Atoms obj
+        """
+
         data = pickle.load(fileobj)
         atoms = aseAtoms(numbers=data['numbers'],
                          scaled_positions=data['basis'],
@@ -160,7 +193,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
     Returns
     -------
     HiPhive Atom object
-        supercell atom
+         supercell atom
     '''
     # TODO: Fix tolerance
     # Loop over all sites in the basis
