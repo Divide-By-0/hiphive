@@ -1,3 +1,4 @@
+# TODO: Docstring
 import numpy as np
 from itertools import permutations, product
 
@@ -6,6 +7,7 @@ class ForceConstants:
     ''' Container class for force constants '''
 
     def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None):
+        # TODO: Add Parameters section
         ''' Force constant init
 
         If fc_dict is specified cluster_groups fc_list are ignored
@@ -116,6 +118,7 @@ class ForceConstants:
         else:
             raise ValueError('Cluster must be tuple or list')
 
+    # TODO: Docstrings
     @property
     def natoms(self):
         return self._natoms
