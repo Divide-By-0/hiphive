@@ -1,4 +1,5 @@
-# TODO: module docstring
+"""Contains the Orbit class which hold onformation about equivalent clusters
+"""
 import pickle
 import tarfile
 import tempfile
@@ -8,7 +9,7 @@ import numpy as np
 class Orbit:
     '''This class serves as a container for storing data pertaining to an orbit
 
-    Attributes
+    Parameters
     ----------
     orientation_families : list of OrientationFamily objs
         The orientation families of the orbit
