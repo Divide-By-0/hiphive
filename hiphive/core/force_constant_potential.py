@@ -1,4 +1,6 @@
-# TODO: Docstring
+"""This module contains the ForceConstantPotential object which acts as the
+finalized force constant model.
+"""
 import numpy as np
 from collections import Counter
 from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
@@ -10,6 +12,16 @@ from hiphive.core.force_constant_model import ForceConstantModel
 # TODO: Docstring
 # TODO: Fix the relation with clusterspace
 class ForceConstantPotential:
+    """A finalized force constant model. Can produce force constants for any
+    compatible atoms object.
+
+    Parameters
+    ----------
+    cs : ClusterSpace
+        The cluster space the model is based upon
+    paramters : array
+        The fitted paramteres
+    """
 
     def __init__(self, cs, parameters):
 
@@ -19,6 +31,8 @@ class ForceConstantPotential:
         self.orbits = []
         self.spacegroup = cs.spacegroup
 
+        # Extract the eigentensors from the cluster space and use the paramters
+        # to construct the finalized force constants
         parameters = cs._map_parameters(parameters)
         p = 0
         for orb in cs.orbits:
@@ -80,6 +94,7 @@ class ForceConstantPotential:
         return data
 
     def print_summary(self):
+        """ prints a summary of the model"""
         orbits = self.get_orbit_data()
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
         cluster_counts = Counter()
@@ -98,4 +113,15 @@ class ForceConstantPotential:
         print(s)
 
     def get_force_constants(self, atoms):
+        """ Returns the force constants of a compatible atoms obj
+
+        Paramters
+        ---------
+        atoms : ASE Atoms
+        
+        Returns
+        -------
+        force constants : ForceConstants
+
+        """
         return ForceConstantModel(atoms, self).get_force_constants()
