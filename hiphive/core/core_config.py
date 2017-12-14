@@ -1,3 +1,7 @@
+"""This module contains the various variables used as tolerances and similar
+throughout the code
+"""
+
 '''This is the tolerance used when the rotation matrices and similar are tested
 if they are integers.
 '''
