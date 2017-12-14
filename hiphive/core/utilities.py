@@ -27,6 +27,7 @@ from timeit import default_timer as timer
 import pickle
 
 
+# TODO: Finish this class
 class Cutoffs(dict):
     '''This is the start of a container hold info related to cutoffs
 
@@ -56,7 +57,7 @@ class Cutoffs(dict):
         data = pickle.load(fileobj)
         return Cutoffs(data['cutoffs'])
 
-
+# TODO: Fix this class
 class Progress:
     '''Progress bar like functionality
     '''
