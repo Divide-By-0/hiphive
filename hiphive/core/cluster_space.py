@@ -1,3 +1,4 @@
+# TODO: docstring
 import itertools
 import numpy as np
 import spglib as spg
@@ -31,10 +32,10 @@ except ImportError:
 logger = hiphive_logger.getChild('cs')  # TODO: Give better name?
 
 
-class ClusterSpace:  # TODO: Inherit from base class to ease the use of FCP
+class ClusterSpace:
+    # TODO: Inherit from base class to ease the use of FCP
     # TODO: Is this type of docstring correct?
-    '''This class provides functionality for instantiating ClusterSpace (CS)
-    objects.
+    '''Primitive object handling cluster and force constants for a structure.
 
     Attributes
     ----------
@@ -56,41 +57,44 @@ class ClusterSpace:  # TODO: Inherit from base class to ease the use of FCP
 
     Examples
     --------
-    To instantiate a FCP object, one has to specify a prototype structure and
+    To instantiate a CS object, one has to specify a prototype structure and
     cutoff radii for each cluster order to be included. For example the
     following snippet will set up a FCP object for a BCC structure including
     second order terms up to a distance of 5.3 A and third order terms up to
     a size of 3.5 A.
 
     >>> from ase.build import bulk
-    >>> prim = bulk('W', a=3.2)
+    >>> prim = bulk('W', a=3.2)  # Tungsten is bcc
     >>> fcp = ForceConstantPotential(prim, [5.3, 3.5])
     '''
-    # TODO: This probably need some more documentation and a reference to the
-    # thesis
+    # TODO: This class probably need some more documentation and a reference to
+    # the thesis
 
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):
-
+        # TODO: Docstring
         self._symprec = symprec
         self._length_scale = length_scale
         self._sum_rules = sum_rules
         self._cutoffs = Cutoffs(cutoffs)
+
         self._atom_list = AtomList()
         self._cluster_list = None
         self._symmetry_dataset = None
         self._permutations = []
         self._prim = None
         self._orbits = []
+
         self._constraint_vectors = None
-        # TODO: How to handle the constraint matrices? SHould they even be
-        # stored
+        # TODO: How to handle the constraint matrices? Should they even be
+        # stored?
         self._constraint_matrices = None
-        # Is this the best way or should the prim be instantiaded separately?
+        # Is this the best way or should the prim be instantiated separately?
+ 
         self._build(prototype_structure)
 
     # TODO: Should everything here be properties? deepcopy/ref etc.?
-
+    # TODO: Docstrings for properties
     @property
     def number_of_degrees_of_freedom(self):
         if self.sum_rules:
@@ -276,7 +280,8 @@ class ClusterSpace:  # TODO: Inherit from base class to ease the use of FCP
         logger.debug('Populating permutation list...')
         # Populate a list with all the different permutations possible from
         # order 2 up to the maximum order. Used as a lookup.
-        # TODO: Cutoffs could have this as a property
+        # TODO: Cutoffs could have this as a property (e.g.
+        # for order in cutoffs.orders)
         for order in self.cutoffs.keys():
             for permutation in itertools.permutations(range(order)):
                 self._permutations.append(list(permutation))
