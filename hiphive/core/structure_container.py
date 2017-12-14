@@ -1,3 +1,8 @@
+'''
+This module provides functionality for storing structures and their fit
+matrices together with target forces and displacements
+'''
+
 import pickle
 import numpy as np
 from collections import OrderedDict
@@ -23,7 +28,6 @@ class StructureContainer:
     _old_atoms: ASE-atoms-object
         old atoms object used in last fit_matrix calculation, is used to
         decided if old_fcm can be used for a new structure or not.
-
     '''
 
     def __init__(self, cs, atoms_list=None):
