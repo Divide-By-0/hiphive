@@ -1,3 +1,4 @@
+# TODO: Docstring
 import numpy as np
 from collections import Counter
 from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
@@ -6,6 +7,8 @@ from hiphive.core.orientation_family import OrientationFamily
 from hiphive.core.force_constant_model import ForceConstantModel
 
 
+# TODO: Docstring
+# TODO: Fix the relation with clusterspace
 class ForceConstantPotential:
 
     def __init__(self, cs, parameters):
