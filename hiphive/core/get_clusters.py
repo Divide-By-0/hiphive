@@ -1,4 +1,5 @@
-#TODO: Modulle docstring
+""" Contains the get_clusters function which generates clusters
+"""
 from hiphive.core.cluster_list import ClusterList
 import numpy as np
 from ase.neighborlist import NeighborList
@@ -8,7 +9,7 @@ from hiphive.core.utilities import Progress
 
 logger = hiphive_logger.getChild('get_clusters')
 
-
+# TODO: This function could be made a bit more general
 def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
                  use_geometrical_order=False):
     '''Generate a list of all clusters in the atoms object which includes the
