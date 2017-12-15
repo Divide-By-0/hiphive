@@ -84,7 +84,7 @@ class ForceConstants:
 
         Parameters
         ----------
-        order : int (default False)
+        order : int
             fcs returned for this order
         permutations : bool
             if True returns all permutations of cluster, else only force
