@@ -13,17 +13,19 @@ from timeit import default_timer as timer
 import tarfile
 import pickle
 import tempfile
+import functools
 
 import hiphive.core.core_config as core_config
 from hiphive.io.logging import hiphive_logger
 from hiphive.core.atoms import Atom, Atoms, atom_to_spos
 from hiphive.core.atom_list import AtomList
+from hiphive.core.cluster_list import ClusterList
 from hiphive.core.get_clusters import get_clusters
 from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 from hiphive.core.orbit import Orbit
 from hiphive.core.utilities import (rotation_to_cart_coord, rotate_tensor,
-                                    Progress, Cutoffs)
+                                    Progress, Cutoffs, get_maximum_distance)
 
 try:
     import sympy
@@ -389,8 +391,70 @@ class ClusterSpace:
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
                       pbc=False)
+
+        positions = atoms.positions
+        argsort_z = np.argsort(positions[:,2], kind='merge')
+        positions = positions[argsort_z]
+        argsort_y = np.argsort(positions[:,1], kind='merge')
+        positions = positions[argsort_y]
+        argsort_x = np.argsort(positions[:,0], kind='merge')
+        positions = positions[argsort_x]
+
+        spos = np.array(spos)
+        spos = spos[argsort_z]
+        spos = spos[argsort_y]
+        spos = spos[argsort_x]
+
+        atoms = Atoms(cell=self.prim.cell,
+                      scaled_positions=spos,
+                      pbc=False)
+
+        new_order = np.arange(len(atoms), dtype=int)
+        new_order = new_order[argsort_z]
+        new_order = new_order[argsort_y]
+        new_order = new_order[argsort_x]
+
+        distance_to_center_atoms = np.zeros((len(self.prim), len(atoms)))
+        for i in range(len(self.prim)):
+            j = new_order.tolist().index(i)
+            distance_to_center_atoms[i,:] = atoms.get_distances(j, [...])
+        distance_to_center_atoms = np.min(distance_to_center_atoms, axis=0)
+        argsort_d = np.argsort(distance_to_center_atoms, kind='merge')
+
+        new_order = new_order[argsort_d]
+
+        new_atom_list = AtomList()
+        for i in new_order:
+            new_atom_list.append(self._atom_list[i])
+        self._atom_list = new_atom_list
+
+            
+        spos = [atom_to_spos(a, self.prim.basis) for a in self._atom_list]
+
+
+        # Make an atoms obect out of the scaled positions
+        atoms = Atoms(cell=self.prim.cell,
+                      scaled_positions=spos,
+                      pbc=False)
+
+        # TODO: Assert sorting
+
+
         # Pass atoms and cutoffs to function which generates the clusters
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
+
+        new_cluster_list = []
+        for c in self._cluster_list:
+            new_cluster_list.append(tuple(c))
+        new_cluster_list.sort(key= lambda c : get_maximum_distance(atoms.positions[c, :]))
+        new_cluster_list.sort(key= lambda c : len(c))
+
+        self._cluster_list = ClusterList()
+        for c in new_cluster_list:
+            self._cluster_list.append(c)
+
+
+
         # TODO: This functionality could be implemented in the cluster list
         count = Counter([len(c) for c in self._cluster_list])
         logger.info('Found {} clusters'.format(dict(count)))
