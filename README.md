@@ -1,14 +1,14 @@
 HiPhive
 =======
 
-[![Build status](https://gitlab.com/materials-modeling/hiphive/badges/master/build.svg)](https://gitlab.com/materials-modeling/hiphive/commits/master)
-[![Overall test coverage](https://gitlab.com/materials-modeling/hiphive/badges/master/coverage.svg)](https://materials-modeling.gitlab.io/hiphive/.test/coverage)
+[![pipeline](https://gitlab.com/materials-modeling/hiphive/badges/master/build.svg)](https://gitlab.com/materials-modeling/hiphive/commits/master)
+[![coverage](https://gitlab.com/materials-modeling/hiphive/badges/master/coverage.svg)](https://materials-modeling.gitlab.io/hiphive/.test/coverage)
 
 **HiPhive** is a tool for efficiently extracting high order force constants
 from atomistic simulations, most commonly density functional theory
 calculations. A detailed description of the functionality provided as well as an
 extensive tutorial can be found in the
-[user guide](https://hiphive.gitlab.io/hiphive/.test/userguide/).
+[user guide](https://materials-modeling.gitlab.io/hiphive/.test/userguide/).
 
 **HiPhive** is written in Python, which allows
 easy integration with countless first-principles codes and analysis tools
