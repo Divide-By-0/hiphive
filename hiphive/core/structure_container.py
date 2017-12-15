@@ -263,8 +263,6 @@ class StructureContainer:
 class FitStructure:
     '''This class holds an atoms object with displacements and forces as well as
     the fit matrix.
-
-
     '''
     def __init__(self, atoms, user_tag=None, fit_matrix=None):
         '''
