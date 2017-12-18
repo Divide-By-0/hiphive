@@ -24,17 +24,27 @@ class BaseOptimizer:
 
     Attributes
     ----------
-    A : numpy array
+    _A : numpy array
         fit matrix
-    y : numpy array
+    _y : numpy array
         target values
-    optimizer_function : function
+    _optimizer_function : function
         optimizer function to be called when training
 
     '''
 
     def __init__(self, fit_data, fit_method, seed):
+        ''' BaseOptimizer init
 
+        Parameters
+        ----------
+        fit_data : tuple
+            tuple of A and y
+        fit_method : fit_methods
+            describing what fit method to use
+        seed : int
+            random seed to be used for random processes
+        '''
         if fit_method not in fit_methods.keys():
             raise ValueError('Fit method not available')
 

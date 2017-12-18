@@ -27,9 +27,22 @@ class Optimizer(BaseOptimizer):
 
         Either specify train_fraction/test_fraction or train_rows/test_rows,
         these can not be used together.
+        If either train rows or test rows (or both) is specified the fractions
+        are ignored.
 
         Note that Optimizer.train_fraction will be slightly different than
         the specified value.
+
+        Parameters
+        ----------
+        train_fraction : float
+            fraction of rows to be included in training set
+        test_fraction : float
+            fraction of rows to be included in test set
+        train_rows : list
+            rows to be included in training set
+        test_rows : list
+            rows to be included in test set
         '''
 
         super().__init__(fit_data, fit_method, seed)

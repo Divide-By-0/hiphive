@@ -1,5 +1,10 @@
 '''
-Optimizer with cross validation score
+CrossValidationEstimator
+
+This class implements ways to construct a cross-validation score via methods
+like k-fold and shuffle-split.
+
+The final model is constructed using all data.
 '''
 
 import numpy as np
@@ -31,7 +36,15 @@ class CrossValidationEstimator(BaseOptimizer):
 
     def __init__(self, fit_data, fit_method='least-squares',
                  validation_method='k-fold', n_splits=10, seed=42, **kwargs):
+        ''' CrossValidationEstimator init
 
+        Parameters
+        ----------
+        validation_method : str
+            which method to use for cross-valdation
+        n_splits : int
+            How many splits to use for the cross-validation
+        '''
         BaseOptimizer.__init__(self, fit_data, fit_method, seed)
 
         if validation_method not in validation_methods.keys():

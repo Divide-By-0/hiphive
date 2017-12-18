@@ -84,7 +84,7 @@ def compute_correlation_matrix(A):
     Returns
     -------
     array
-        Correlation matrix
+        Correlation matrix, C[i, j] is the correlation between row i and j
     '''
     N = A.shape[0]
     C = np.zeros((N, N))

@@ -24,7 +24,17 @@ class EnsembleOptimizer(BaseOptimizer):
 
     def __init__(self, fit_data, fit_method='least-squares', n_splits=100,
                  train_fraction=0.7, bootstrap=True, seed=42, **kwargs):
+        ''' EnsembleOptimizer init
 
+        Parameters
+        ----------
+        n_splits : int
+            Number of fits to carry out
+        train_fraction : float
+            Number of rows to be included in the training set
+        bootstrap : bool
+            Boolean dictating if sampling with replacement or not
+        '''
         BaseOptimizer.__init__(self, fit_data, fit_method, seed)
         self._n_splits = n_splits
         self._train_size = int(np.round(train_fraction * self.Nrows))
