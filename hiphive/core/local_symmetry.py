@@ -164,13 +164,16 @@ def structures_equal(pos1, num1, pos2, num2):
     assert length == len(num2)
     assert sorted(num1) == sorted(num2)
 
-    for p1, n1 in zip(pos1, num1):
-        for p2, n2 in zip(pos2, num2):
+    argsort = [None] * length
+
+    for i1, (p1, n1) in enumerate(zip(pos1, num1)):
+        for i2, (p2, n2) in enumerate(zip(pos2, num2)):
             if n1 == n2 and np.allclose(p1, p2):
+                argsort[i2] = i1
                 break
         else:
             return False
-    return True
+    return argsort
 
 def basic_check(pos, num, pos2, num2):
     assert len(pos) == len(num)
@@ -379,45 +382,93 @@ def is_equivalent(pos, num, pos2, num2):
 #    return R_list
 
 
+class Orbit:
+    def __init__(self):
+        self.neighborhood = []
+        self.prototype = None
+        self.clusters = []
+        self.rotations = []
+        self.eigensymmetries = []
 
+def categorize_clusters(atoms, clusters, nl):
 
-def categorize_clusters(atoms, clusters, sites, nl, distance_matrix):
-
-    environs = []
-    prototypes = []
     orbits = []
-    rotations = []
-    for iCluster, cluster in enumerate(clusters):
-        print('{} of {} clusters categorized'.format(iCluster, len(clusters)),
-              end='\r', flush=True)
 
-        pos1, num1 = extract_local_environment(atoms, cluster, nl)
-        pos1 -= find_geometrical_center(pos1)
+    for cluster_index, cluster in enumerate(clusters):
 
-        for iProto, proto in enumerate(prototypes):
-            proto_cluster = clusters[proto]
+        neighborhood = get_neighborhood(atoms, cluster, nl)
 
-            pos2, num2 = environs[iProto]
-            if not basic_sanity_check(pos1, num1, pos2, num2):
-                continue
-            if not sanity_check_sites(cluster, proto_cluster, sites):
-                continue
-            if not sanity_check_distances(cluster, proto_cluster,
-                                          distance_matrix):
-                continue
-            if not sanity_check_shells(pos1, num1, pos2, num2):
-                continue
+        neighborhood_positions = atoms.positions[neighborhood]
+        neighborhood_numbers = atoms.numbers[neighborhood]
+        neighborhood_center = find_geometrical_center(neighborhood_positions)
+        neighborhood_centered_positions = \
+                neighborhood_positions - neighborhood_center
 
-            R_list = get_rot(pos1, num1, pos2, num2, return_one=True)
-            
-            if R_list:
-                orbits.append(iProto)
-                rotations.append(R_list[0])
-                break
-        else:
-            orbits.append(len(prototypes))
-            prototypes.append(iCluster)
-            environs.append((pos1, num1))
-            rotations.append(np.eye(3))
-    return environs, prototypes, orbits, rotations
+        cluster_positions = atoms.positions[cluster]
+        cluster_numbers = atoms.numbers[cluster]
+        cluster_center = find_geometrical_center(cluster_positions)
+        cluster_centered_positions = cluster_positions - cluster_center
+
+        for orbit in orbits:
+
+            prototype_cluster = clusters[orbit.prototype]
+
+            orbit_positions = atoms.positions[orbit.neighborhood]
+            orbit_number = atoms.numbers[orbit.neighborhood]
+            orbit_center = find_geometrical_center(orbit_positions)
+            orbit_centered_positions = orbit_positions - orbit_center
+
+            prototype_positions = atoms.positions[prototype_cluster]
+            prototype_numbers = atoms.numbers[prototype_cluster]
+            prototype_center = find_geometrical_center(prototype_positions)
+            prototype_centered_positions = \
+                    prototype_positions - prototype_center
+
+
+            args = [orbit_positions - prototype_center
+                    orbit_numbers,
+                    neighborhood_positions - cluster_center,
+                    neighborhood_numbers]
+
+            for R in generate_rotations(*args):
+
+                pos1 = prototype_positions - prototype_center
+                pos1 = np.dot(R, pos1.T).T
+                num1 = prototype_numbers
+
+                pos2 = cluster_positions - cluster_center
+                num2 = cluster_numbers
+
+                permutation = []
+                for p2, n2 in zip(pos2, num2):
+                    for i, (p1, n1) in enumerate(zip(pos1, num1)):
+                        if n1 == n2 and np.allclose(p1, p2):
+                            permutation.append(i)
+                            break
+                    else:  # Found no match
+                        # Try new rotation
+                        break
+                else:  # Found match for all
+                    # Add cluster to orbit and try new cluster
+                    break
+            else:  # No rotation matched
+                # Try new orbit
+                continue
+            break  # Try new cluster since we found matching orbit
+
+        else:  # No orbit matched
+            orb = Orbit()
+            orb.neighborhood = neighborhood
+            orb.prototype = cluster_index
+            orbits.append(orb)
+
+    for orb in orbits:
+
+
+    return orbits
+
+
+def get_permutation(pos1, num1, pos2, num2):
+
+
 
