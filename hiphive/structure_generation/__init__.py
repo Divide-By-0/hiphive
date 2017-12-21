@@ -3,7 +3,7 @@ Module for generating displaced structures
 
 TODO
 ----
-Add harmonic phonon displacement method
+Add harmonic phonon eigenmode displacement method
 '''
 
 from hiphive.structure_generation.rattle import \
