@@ -155,6 +155,10 @@ class Optimizer(BaseOptimizer):
         info['test_rows'] = self.test_rows
         info['train_size'] = self.train_size
         info['test_size'] = self.test_size
+
+        info['train_scatter_data'] = self.train_scatter_data
+        info['test_scatter_data'] = self.test_scatter_data
+
         return info
 
     def __str__(self):
