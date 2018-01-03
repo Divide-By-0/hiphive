@@ -1,12 +1,17 @@
 '''
 Generate rattle structures using two methods normal-rattle and
 monte-carlo-rattle.
+
+This parameters in this example is setup in such a way as to generate similar
+magnitude of the displacements using both methods.
+
+This may take a few minutes to runs
 '''
 
 from ase.build import bulk
 from ase.io import write
-from hiphive.structure_generation import (get_rattled_structures,
-                                          get_mc_rattled_structures)
+from hiphive.structure_generation import (generate_rattled_structures,
+                                          generate_mc_rattled_structures)
 
 
 # parameters
@@ -21,8 +26,9 @@ supercell = prim.repeat(size)
 reference_positions = supercell.get_positions()
 
 # rattle
-structures_rattle = get_rattled_structures(supercell, n_configs, rattle_std)
-structures_mc_rattle = get_mc_rattled_structures(
+structures_rattle = generate_rattled_structures(
+    supercell, n_configs, rattle_std)
+structures_mc_rattle = generate_mc_rattled_structures(
     supercell, n_configs, rattle_std/4, min_distance, N_iter=30)
 
 # write structures
