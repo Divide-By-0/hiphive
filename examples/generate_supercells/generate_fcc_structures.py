@@ -5,8 +5,8 @@ monte-carlo-rattle.
 
 from ase.build import bulk
 from ase.io import write
-from hiphive.structure_generation import get_rattled_structures, \
-    get_mc_rattled_structures
+from hiphive.structure_generation import (get_rattled_structures,
+                                          get_mc_rattled_structures)
 
 
 # parameters
