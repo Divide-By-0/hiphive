@@ -11,6 +11,9 @@ from ase.neighborlist import NeighborList
 def generate_rattled_structures(atoms, n_structures, rattle_std):
     ''' Return list of rattled configs
 
+    Displacements are drawn from normal distributions in x,y,z directions for
+    each atom independently.
+
     Parameters
     ----------
     atoms : ASE Atoms object
