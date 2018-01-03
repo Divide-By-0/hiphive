@@ -13,7 +13,7 @@ def get_rattled_structures(atoms, n_structures, rattle_std):
 
     Parameters
     ----------
-    atoms : ASE atoms object
+    atoms : ASE Atoms object
         prototype ase atoms object
     n_structures : int
         number of structures to generate
@@ -31,18 +31,21 @@ def get_rattled_structures(atoms, n_structures, rattle_std):
 
 
 def get_mc_rattled_structures(atoms, n_configs, rattle_std, d_min, **kwargs):
-    ''' Return list of monte carlo rattled configs
+    ''' Return list of Monte Carlo rattled configs
 
-    Rattling atom `i` is a monte-carlo move and is accepted with a probability.
+    Rattling atom `i` is a Monte Carlo move and is accepted with a probability.
     The probability is determined from the minimum interatomic distance `d_ij`.
-    If min(d_ij) is smaller than `d_min`  then move is accepted with a low
+    If `min(d_ij)` is smaller than `d_min`  then move is accepted with a low
     probability.
+
+    This process is repeated for each atom a number of times meaning the
+    magnitude of the final displacements are not connected to `rattle_std`
 
     kwargs will be forwarded to mc_rattle
 
     Parameters
     ----------
-    atoms : ASE atoms object
+    atoms : ASE Atoms object
         prototype ase atoms object
     n_structures : int
         number of structures to generate
@@ -64,18 +67,26 @@ def get_mc_rattled_structures(atoms, n_configs, rattle_std, d_min, **kwargs):
 
 
 def _probability_mc_rattle(d, d_min, width):
+    ''' Monte Carlo probability function as an error function.
+
+    Parameters
+    ----------
+    d_min : float
+        center value for the error function
+    width : float
+        width of error function
+    '''
+
     return (erf((d-d_min)/width) + 1.0) / 2
 
 
 def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
               max_attempts=5000, max_disp=2.0):
-    ''' Generate displacements using the monte carlo rattle method
-
-    Probability function is an error function of min(d_ij)
+    ''' Generate displacements using the Monte Carlo rattle method
 
     Parameters
     ----------
-    atoms : ASE atoms object
+    atoms : ASE Atoms object
         prototype ase atoms object
     rattle_std : float
         rattle amplitude (standard deviation in normal distribution)
@@ -85,7 +96,7 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
     width : float
         width of the error function
     N_iter : int
-        Number of monte carlo cycle
+        Number of Monte Carlo cycle
     max_disp : float
         rattle moves that yields a displacement larger than max_disp will
         always be rejected. This rarley occurs and is more used as a safety net
@@ -101,7 +112,7 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
                             self_interaction=False, bothways=True)
     nbr_list.build(atoms_rattle)
 
-    # run monte carlo
+    # run Monte Carlo
     for _ in range(N_iter):
         for i in range(len(atoms_rattle)):
             i_nbrs = nbr_list.get_neighbors(i)[0]
