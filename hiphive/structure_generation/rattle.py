@@ -8,7 +8,7 @@ from scipy.special import erf
 from ase.neighborlist import NeighborList
 
 
-def get_rattled_structures(atoms, n_structures, rattle_std):
+def generate_rattled_structures(atoms, n_structures, rattle_std):
     ''' Return list of rattled configs
 
     Parameters
@@ -30,7 +30,8 @@ def get_rattled_structures(atoms, n_structures, rattle_std):
     return atoms_list
 
 
-def get_mc_rattled_structures(atoms, n_configs, rattle_std, d_min, **kwargs):
+def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
+                                   **kwargs):
     ''' Return list of Monte Carlo rattled configs
 
     Rattling atom `i` is a Monte Carlo move and is accepted with a probability.
