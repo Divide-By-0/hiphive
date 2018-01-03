@@ -20,6 +20,8 @@ def get_histogram_data(data, bins=100):
 
 
 def get_distributions(structure_list, ref_pos, calc):
+    ''' Get disitrbution of interatomic distances, displacements
+    using ref_pos, and forces using calc '''
     distances, displacements, forces = [], [], []
     for atoms in structure_list:
         distances.extend(atoms.get_all_distances(mic=True).flatten())
@@ -28,7 +30,8 @@ def get_distributions(structure_list, ref_pos, calc):
         forces.extend(np.linalg.norm(atoms.get_forces(), axis=1))
     distributions = {}
     distributions['distance'] = get_histogram_data(distances, bins['distance'])
-    distributions['displacement'] = get_histogram_data(displacements, bins['displacement'])
+    distributions['displacement'] = get_histogram_data(
+        displacements, bins['displacement'])
     distributions['force'] = get_histogram_data(forces, bins['force'])
     return distributions
 
@@ -42,7 +45,8 @@ calc = EMT()
 
 # generate distributions
 rattle_distributions = get_distributions(rattle_structures, ref_pos, calc)
-mc_rattle_distributions = get_distributions(mc_rattle_structures, ref_pos, calc)
+mc_rattle_distributions = get_distributions(
+    mc_rattle_structures, ref_pos, calc)
 
 # plot
 fs = 14
