@@ -55,7 +55,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
     # Create one neighbor matrix for each order
     for order, cutoff in cutoffs.items():
         nl = NeighborList([cutoff / 2] * nAtoms, skin=0, bothways=True)
-        nl.build(atoms)
+        nl.update(atoms)
         neighbor_matrix = np.zeros((nAtoms, nAtoms), dtype=bool)
         for i in range(nAtoms):
             indices, _ = nl.get_neighbors(i)

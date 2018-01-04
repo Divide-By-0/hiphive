@@ -351,7 +351,7 @@ class ClusterSpace:
         cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
         nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
                           bothways=True)
-        nl.build(self.prim)
+        nl.update(self.prim)
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
@@ -367,7 +367,7 @@ class ClusterSpace:
             cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
             * len(self.prim), skin=0, self_interaction=True,
             bothways=True)  # TODO: Fix these ugly lines
-        nl.build(self.prim)
+        nl.update(self.prim)
         # TODO: Get rid of breaks and continues
         # Do the same thing again...
         for i in range(len(self.prim)):
