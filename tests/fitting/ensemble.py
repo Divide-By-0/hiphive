@@ -32,12 +32,12 @@ noise[outliers] += (np.random.choice([-1, 1], N_outlier) *
 y = np.dot(A, x_true) + noise
 
 # run ensemble optimizer
-eopt = EnsembleOptimizer((A, y), n_splits=100)
+eopt = EnsembleOptimizer((A, y), ensemble_size=100)
 eopt.train()
-assert np.linalg.norm(eopt.parameters-x_true) < 5.0
+assert np.linalg.norm(eopt.parameters - x_true) < 5.0
 
 # find outliters
-E = eopt.get_error_matrix()
+E = eopt.get_errors()
 E_ave = np.mean(np.abs(E), axis=1)
 predicted_outliers = find_outliers(E_ave)
 

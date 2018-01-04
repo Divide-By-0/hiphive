@@ -11,7 +11,9 @@ x_true = np.random.normal(0.0, 10.0, M)
 y = np.dot(A, x_true) + np.random.normal(0.0, 0.2, N)
 
 # test CrossValidationEstimator
-cve = CrossValidationEstimator((A, y), validation_method='k-fold', n_splits=10)
+cve = CrossValidationEstimator((A, y),
+                               validation_method='k-fold',
+                               number_of_splits=10)
 cve.train()
 
 # Manual k-fold
@@ -30,7 +32,7 @@ cv_folds = np.array(cv_folds)
 final_parameters = np.linalg.lstsq(A, y)[0]
 
 # assert results is the same
-assert np.allclose(cve.rmse_validation, cv_folds)
+assert np.allclose(cve.rmse_validation_splits, cv_folds)
 assert np.allclose(cve.parameters, final_parameters)
 
 assert np.allclose(cve.validation_scatter_data.target, target)
