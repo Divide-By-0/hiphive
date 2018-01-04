@@ -4,9 +4,11 @@ BaseOptimizer serves as base for all optimizers in HiPhive
 
 import numpy as np
 from collections import OrderedDict
-from hiphive.fitting.tools import compute_rmse
-from hiphive.fitting.fit_methods import fit_least_squares, fit_lasso, \
-    fit_bayesian_ridge, fit_ardr
+from .tools import compute_rmse
+from .fit_methods import (fit_least_squares,
+                          fit_lasso,
+                          fit_bayesian_ridge,
+                          fit_ardr)
 
 
 fit_methods = OrderedDict([
@@ -18,33 +20,38 @@ fit_methods = OrderedDict([
 
 
 class BaseOptimizer:
-    ''' BaseOptimizer class
+    '''
+    BaseOptimizer class.
 
-    Serves as base for all Optimizers solving  Ax = y
+    Serves as base class for all Optimizers solving `Ax = y`.
 
-    Attributes
+    Parameters
     ----------
-    _A : numpy array
-        fit matrix
-    _y : numpy array
-        target values
-    _optimizer_function : function
-        optimizer function to be called when training
-
+    fit_data : tuple of NumPy (N, M) array and NumPy (N) array
+        the first element of the tuple represents the fit matrix `A`
+        whereas the second element represents the vector of target
+        values `y`; here `N` (=rows of `A`, elements of `y`) equals the number
+        of target values and `M` (=columns of `A`) equals the number of
+        parameters
+    fit_method : string
+        method to be used for training; possible choice are
+        "least-squares", "lasso", "bayesian-ridge", "ardr"
+    seed : int
+        seed for pseudo random number generator
     '''
 
     def __init__(self, fit_data, fit_method, seed):
-        ''' BaseOptimizer init
-
-        Parameters
-        ----------
-        fit_data : tuple
-            tuple of A and y
-        fit_method : fit_methods
-            describing what fit method to use
-        seed : int
-            random seed to be used for random processes
         '''
+        Attributes
+        ----------
+        _A : NumPy (N, M) array
+            fit matrix
+        _y : NumPy (N) array
+            target values
+        _optimizer_function : function
+            optimizer function to be called when training
+        '''
+
         if fit_method not in fit_methods.keys():
             raise ValueError('Fit method not available')
 
@@ -52,20 +59,26 @@ class BaseOptimizer:
             raise ValueError('Invalid fit data, shape did not match')
 
         self._A, self._y = fit_data
+        self._Nrows = self._A.shape[0]
+        self._Ncols = self._A.shape[1]
         self._fit_method = fit_method
         self._seed = seed
         self._optimizer_function = fit_methods[self.fit_method]
         self._fit_results = {'parameters': None}
 
     def compute_rmse(self, A, y):
-        ''' Comptues root mean square error for A, y with fitted parameters
+        '''
+        Compute the root mean square error using the `A`, `y`, and the
+        vector of fitted parameters `x` corresponding to `||Ax-y||_2`.
 
         Parameters
         ----------
-        A : numpy array
-            matrix
-        y : numpu array
-            target values
+        A : NumPy (N, M) array
+            fit matrix where `N` (=rows of `A`, elements of `y`) equals the
+            number of target values and `M` (=columns of `A`) equals the number
+            of parameters (=elements of `x`)
+        y : NumPy (N) array
+            vector of target values
 
         Returns
         -------
@@ -75,48 +88,62 @@ class BaseOptimizer:
         return compute_rmse(A, self.parameters, y)
 
     def predict(self, A):
-        ''' Predict values for A
+        '''
+        Predict data given an input matrix `A`, i.e., `Ax`, where `x` is
+        the vector of the fitted parameters.
 
         Parameters
         ----------
-        A : numpy array
-            matrix
+        A : NumPy (N, M) array
+            fit matrix where `N` (=rows of `A`, elements of `y`) equals the
+            number of target values and `M` (=columns of `A`) equals the number
+            of parameters
 
         Returns
         -------
-        array
-            prediction for each row in A
+        NumPy (N) array
+            vector of predicted values
         '''
         return np.dot(A, self.parameters)
 
-    def contribution(self, A):
-        ''' computes the average contribution from each column (parameter)
+    def get_contributions(self, A):
+        '''
+        Compute the average contribution to the predicted values from each
+        element of the parameter vector.
 
         Parameters
         ----------
-        A : numpy array
-            matrix
+        A : NumPy (N, M) array
+            fit matrix where `N` (=rows of `A`, elements of `y`) equals the
+            number of target values and `M` (=columns of `A`) equals the number
+            of parameters
 
         Returns
         -------
-        array
-            average contribution from each column
+        NumPy (N, M) array
+            average contribution for each row of `A` from each parameter
         '''
         return np.mean(np.abs(np.multiply(A, self.parameters)), axis=0)
 
     def get_info(self):
-        ''' Get a dict containing all information about optimizer '''
+        ''' Get comprehensive information concerning the optimization process.
+
+        Returns
+        -------
+        dict
+        '''
         info = dict()
         info['parameters'] = self.parameters
-        info['fit_method'] = self.fit_method
-        info['Nrows'] = self.Nrows
-        info['Ncols'] = self.Ncols
+        info['fit-method'] = self.fit_method
+        info['number-of-target-values'] = self.number_of_target_values
+        info['number-of-parameters'] = self.number_of_parameters
         return info
 
     def __str__(self):
         s = []
-        s.append('Fit method : {}'.format(self.fit_method))
-        s.append('Nrows, Ncols : ({}, {})'.format(self.Nrows, self.Ncols))
+        for key, value in self.get_info().items():
+            if type(value) in [str, int, float]:
+                s.append('{:25} : {}'.format(key, value))
         return '\n'.join(s)
 
     def __repr__(self):
@@ -124,33 +151,33 @@ class BaseOptimizer:
 
     @property
     def fit_method(self):
-        ''' str : Fit method name '''
+        ''' string : fit method '''
         return self._fit_method
 
     @property
     def parameters(self):
-        ''' np.ndarry : Copy of the parameters '''
+        ''' NumPy array : copy of parameter vector '''
         if self.fit_results['parameters'] is None:
             return None
         else:
             return self.fit_results['parameters'].copy()
 
     @property
-    def Nrows(self):
-        ''' int : Number of rows in the A matrix '''
-        return self._A.shape[0]
+    def number_of_target_values(self):
+        ''' int : number of target values (=rows in `A` matrix) '''
+        return self._Nrows
 
     @property
-    def Ncols(self):
-        ''' int : Number of columns in the A matrix '''
-        return self._A.shape[1]
+    def number_of_parameters(self):
+        ''' int : number of parameters (=columns in `A` matrix) '''
+        return self._Ncols
 
     @property
     def seed(self):
-        ''' int : Random seed '''
+        ''' int : seed used to initialize pseudo random number of generator '''
         return self._seed
 
     @property
     def fit_results(self):
-        ''' dict : Dictionary containing results obtained from fitting '''
+        ''' dict : results obtained during training '''
         return self._fit_results

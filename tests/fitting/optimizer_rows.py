@@ -30,19 +30,20 @@ assert abs(opt.train_fraction - train_frac) < tol
 assert abs(opt.test_fraction - test_frac) < tol
 
 
-# Only specify train_rows
+# Only specify training_set
 train_frac = 0.3
-train_rows = np.random.choice(np.arange(N), int(N * train_frac), replace=False)
-opt = Optimizer((A, y), train_rows=train_rows)
-assert np.all(opt.train_rows == train_rows)
+training_set = np.random.choice(np.arange(N),
+                                int(N * train_frac), replace=False)
+opt = Optimizer((A, y), training_set=training_set)
+assert np.all(opt.training_set == training_set)
 assert abs(opt.train_fraction - train_frac) < tol
 assert abs(opt.test_fraction - 1.0 + train_frac) < tol
 
-# Only specify test_rows
+# Only specify test_set
 test_frac = 0.1
-test_rows = np.random.choice(np.arange(N), int(N * test_frac), replace=False)
-opt = Optimizer((A, y), test_rows=test_rows)
-assert np.all(opt.test_rows == test_rows)
+test_set = np.random.choice(np.arange(N), int(N * test_frac), replace=False)
+opt = Optimizer((A, y), test_set=test_set)
+assert np.all(opt.test_set == test_set)
 assert abs(opt.test_fraction - test_frac) < tol
 assert abs(opt.train_fraction - 1.0 + test_frac) < tol
 
@@ -50,9 +51,10 @@ assert abs(opt.train_fraction - 1.0 + test_frac) < tol
 # Specify both rows
 train_frac = 0.6
 test_frac = 0.2
-train_rows = np.random.choice(np.arange(N), int(N * train_frac), replace=False)
-test_rows = np.random.choice(np.arange(N), int(N * test_frac), replace=False)
-opt = Optimizer((A, y), train_rows=train_rows, test_rows=test_rows)
-assert np.all(opt.train_rows == train_rows)
-assert np.all(opt.test_rows == test_rows)
+training_set = np.random.choice(np.arange(N),
+                                int(N * train_frac), replace=False)
+test_set = np.random.choice(np.arange(N), int(N * test_frac), replace=False)
+opt = Optimizer((A, y), training_set=training_set, test_set=test_set)
+assert np.all(opt.training_set == training_set)
+assert np.all(opt.test_set == test_set)
 opt.train()

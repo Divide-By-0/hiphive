@@ -1,4 +1,5 @@
-'''This module provides simplified interfaces for vaiours linear model
+'''
+This module provides simplified interfaces for vaiours linear model
 regression methods.
 
 More information about the sklearn regression can be found at
@@ -12,8 +13,8 @@ Todo
 '''
 
 import numpy as np
-from hiphive.io.logging import logger
-from hiphive.fitting.tools import compute_rmse
+from ..io.logging import logger
+from .tools import compute_rmse
 try:
     from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
     from sklearn.model_selection import KFold
@@ -21,14 +22,15 @@ try:
     logger = logger.getChild('fit_methods')
 except Exception:
     logger = logger.getChild('fit_methods')
-    logger.warning('Filed to import scitkit-learn;'
+    logger.warning('Failed to import scitkit-learn;'
                    ' several optimizers will fail')
 
 
 def fit_least_squares(X, y):
-    '''Return the least-squares solution `a` to the linear problem `Xa=y`.
+    '''
+    Return the least-squares solution `a` to the linear problem `Xa=y`.
 
-    This function is a wrapper to the `linalg.lstsq` function in numpy.
+    This function is a wrapper to the `linalg.lstsq` function in NumPy.
 
     Parameters
     -----------
@@ -48,15 +50,16 @@ def fit_least_squares(X, y):
 
 
 def fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
-    '''Return the solution `a` to the linear problem `Xa=y` obtained by using
+    '''
+    Return the solution `a` to the linear problem `Xa=y` obtained by using
     the LASSO method as implemented in scitkit-learn.
 
     LASSO optimizes the following problem::
 
         (1 / (2 * n_samples)) * ||y - Xw||^2_2 + alpha * ||w||_1
 
-    If `alpha is None` this function will conduct a grid search for an optimal
-    alpha value.
+    If `alpha` is `None` this function will conduct a grid search for an
+    optimal alpha value.
 
     Parameters
     -----------
@@ -72,7 +75,7 @@ def fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
     Returns
     ----------
     results : dict
-        dict containing parameters
+        dictionary containing parameters
     '''
     if alpha is None:
         return fit_lasso_optimize_alpha(X, y, fit_intercept=fit_intercept,
@@ -87,7 +90,8 @@ def fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
 
 def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, fit_intercept=False,
                              verbose=False, **kwargs):
-    '''Return the solution `a` to the linear problem `Xa=y` obtained by using
+    '''
+    Return the solution `a` to the linear problem `Xa=y` obtained by using
     the LASSO method as implemented in scitkit-learn.
 
     The `alpha` parameter is optimized via grid search and the test score is
@@ -112,7 +116,7 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, fit_intercept=False,
     Returns
     ----------
     results : dict
-        dict containing parameters,
+        dictionary containing parameters,
         alpha-path (all tested alpha values),
         rmse-path (rmse for validation set for each alpha),
         alpha-optimal (the alpha value with lowest rmse validation)
@@ -156,7 +160,8 @@ def fit_lasso_optimize_alpha(X, y, alphas=None, fold=10, fit_intercept=False,
 
 
 def fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
-    '''Return the solution `a` to the linear problem `Xa=y` obtained by using
+    '''
+    Return the solution `a` to the linear problem `Xa=y` obtained by using
     Bayesian ridge regression as implemented in scitkit-learn.
 
     Parameters
@@ -182,7 +187,8 @@ def fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
 
 
 def fit_ardr(X, y, threshold_lambda=1e8, fit_intercept=False, **kwargs):
-    '''Return the solution `a` to the linear problem `Xa=y` obtained by using
+    '''
+    Return the solution `a` to the linear problem `Xa=y` obtained by using
     the automatic relevance determination regression (ARDR) method as
     implemented in scitkit-learn.
 
@@ -200,7 +206,7 @@ def fit_ardr(X, y, threshold_lambda=1e8, fit_intercept=False, **kwargs):
     Returns
     ----------
     results : dict
-        dict containing parameters, covariance matrix
+        dictionary containing parameters, covariance matrix
     '''
     ardr = ARDRegression(threshold_lambda=threshold_lambda,
                          fit_intercept=fit_intercept, **kwargs)
