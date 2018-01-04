@@ -8,10 +8,10 @@ from hiphive.core.orientation_family import OrientationFamily
 from hiphive.core.utilities import (get_geometrical_radius,
                                     get_maximum_distance)
 import numpy as np
-from hiphive.io.logging import hiphive_logger
+from hiphive.io.logging import logger
 from hiphive.core.utilities import Progress
 
-logger = hiphive_logger.getChild('get_orbits')
+logger = logger.getChild('get_orbits')
 
 # TODO: refactor
 def get_orbits(cluster_list, atom_list, rotation_matrices,

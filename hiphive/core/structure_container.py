@@ -9,8 +9,8 @@ from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
 from hiphive.core.force_constant_model import ForceConstantModel
 from hiphive.core.utilities import atoms_equals
-from hiphive.io.logging import hiphive_logger
-logger = hiphive_logger.getChild('structure_container')
+from hiphive.io.logging import logger
+logger = logger.getChild('structure_container')
 
 
 class StructureContainer:

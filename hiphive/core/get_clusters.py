@@ -4,10 +4,10 @@ from hiphive.core.cluster_list import ClusterList
 import numpy as np
 from ase.neighborlist import NeighborList
 import itertools as it
-from hiphive.io.logging import hiphive_logger
+from hiphive.io.logging import logger
 from hiphive.core.utilities import Progress
 
-logger = hiphive_logger.getChild('get_clusters')
+logger = logger.getChild('get_clusters')
 
 # TODO: This function could be made a bit more general
 def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,

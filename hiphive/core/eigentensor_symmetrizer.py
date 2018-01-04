@@ -7,20 +7,20 @@ import numpy as np
 import itertools
 from scipy.linalg import lu  # Used for the numeric compression
 import numbers  # Used to assert certain numbers are of integer like
-from hiphive.io.logging import hiphive_logger
+from hiphive.io.logging import logger
 import hiphive.core.core_config as core_config
 
 # Try to import the non standard library sympy.
 try:
     import sympy
-    hiphive_logger.debug('Sympy present.')
+    logger.debug('Sympy present.')
 except ImportError:
     # TODO: This is now only a warning but should be handled better. The
     # default core_config assumes sympy exist.
-    hiphive_logger.warning('Sympy not present! Check core config!')
+    logger.warning('Sympy not present! Check core config!')
 
 # TODO: give better name
-logger = hiphive_logger.getChild('etsym')  # This is the module logger
+logger = logger.getChild('etsym')  # This is the module logger
 
 
 def _get_multiplicity_constraint(cluster):
