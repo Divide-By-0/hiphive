@@ -19,10 +19,10 @@ import itertools
 import pickle
 import spglib as spg
 from ase import Atoms as aseAtoms
-from hiphive.io.logging import hiphive_logger
+from hiphive.io.logging import logger
 
 # TODO: Rename logger
-logger = hiphive_logger.getChild('align_supercell')
+logger = logger.getChild('align_supercell')
 
 
 class Atom(list):

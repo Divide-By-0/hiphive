@@ -16,7 +16,7 @@ import tempfile
 import functools
 
 import hiphive.core.core_config as core_config
-from hiphive.io.logging import hiphive_logger
+from hiphive.io.logging import logger
 from hiphive.core.atoms import Atom, Atoms, atom_to_spos
 from hiphive.core.atom_list import AtomList
 from hiphive.core.cluster_list import ClusterList
@@ -30,9 +30,9 @@ from hiphive.core.utilities import (rotation_to_cart_coord, rotate_tensor,
 try:
     import sympy
 except ImportError:
-    hiphive_logger.warning('Sympy not present')
+    logger.warning('Sympy not present')
 
-logger = hiphive_logger.getChild('cs')  # TODO: Give better name?
+logger = logger.getChild('cs')  # TODO: Give better name?
 
 
 class ClusterSpace:

@@ -12,15 +12,15 @@ Todo
 '''
 
 import numpy as np
-from hiphive.io.logging import hiphive_logger
+from hiphive.io.logging import logger
 from hiphive.fitting.tools import compute_rmse
 try:
     from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression
     from sklearn.model_selection import KFold
     # arrangement of logger assignments is owed to pep8 requirements
-    logger = hiphive_logger.getChild('fit_methods')
+    logger = logger.getChild('fit_methods')
 except Exception:
-    logger = hiphive_logger.getChild('fit_methods')
+    logger = logger.getChild('fit_methods')
     logger.warning('Filed to import scitkit-learn;'
                    ' several optimizers will fail')
 

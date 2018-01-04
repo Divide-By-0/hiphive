@@ -7,9 +7,9 @@ import h5py
 import numpy as np
 from itertools import product
 from hiphive import ForceConstants
-from hiphive.io.logging import hiphive_logger
+from hiphive.io.logging import logger
 
-logger = hiphive_logger.getChild('io_phonopy')
+logger = logger.getChild('io_phonopy')
 
 
 def _filename_to_format(filename):

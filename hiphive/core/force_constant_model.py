@@ -13,10 +13,10 @@ from hiphive.core.atoms import (atom_to_spos, spos_to_atom,
 from hiphive.core.cluster_list import ClusterList
 from hiphive.core.force_constants import ForceConstants
 from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
-from hiphive.io.logging import hiphive_logger
+from hiphive.io.logging import logger
 from hiphive.core.utilities import Progress
 from hiphive.calculators.numba_calc import cluster_force_contribution
-logger = hiphive_logger.getChild('fcm')
+logger = logger.getChild('fcm')
 
 
 class ForceConstantModel:
