@@ -75,7 +75,7 @@ def validate_cs(cs):
     cutoff = cs.cutoffs[2]
     nl = NeighborList([cutoff/2] * len(cs.prim), skin=0, self_interaction=True,
                       bothways=True)
-    nl.build(cs.prim)
+    nl.update(cs.prim)
     atom_list = []
     for i in range(len(cs.prim)):
         for site, offset in zip(*nl.get_neighbors(i)):

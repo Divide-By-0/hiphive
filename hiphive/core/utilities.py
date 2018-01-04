@@ -118,7 +118,7 @@ def check_HalfL(cell, cutoff):
     atoms = ase.Atoms(cell=cell, positions=[[0, 0, 0]], pbc=True)
     nl = NeighborList(cutoffs=[cutoff], skin=0, self_interaction=True,
                       bothways=True)
-    nl.build(atoms)
+    nl.update(atoms)
     print(nl.get_neighbors(0))
     if len(nl.get_neighbors(0)[0]) == 2:
         return True
