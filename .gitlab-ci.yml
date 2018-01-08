@@ -37,14 +37,14 @@ run_tests:
       - tests/htmlcov
     expire_in: 14 days
 
-run_pyflakes_pep8:
+run_flake8:
   stage: test
   tags:
     - linux
   script:
     - export PATH=${PATH}:${HOME}/.local/bin
     - cd tests
-    - python3 check_pep8_pyflakes__.py
+    - python3 check_flake8__.py
   allow_failure: true
 
 pages:

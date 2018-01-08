@@ -118,7 +118,7 @@ class ForceConstantPotential:
         Paramters
         ---------
         atoms : ASE Atoms
-        
+
         Returns
         -------
         force constants : ForceConstants

@@ -22,8 +22,8 @@ logger = logger.getChild('fcm')
 class ForceConstantModel:
     '''Transfers a cluster space onto a super structure
 
-    Contains the full description of all clusters and the force constants within
-    a super cell with periodic boundary conditions.
+    Contains the full description of all clusters and the force constants
+    within a super cell with periodic boundary conditions.
 
     Parameters
     ----------
@@ -146,13 +146,13 @@ class ForceConstantModel:
 
     def get_force_constants(self):
         '''Obtain the force constants of the super cell
-        
+
         The force constants are given in a dict-like format and can be used to
         set up for example a :class:`calculator` object.
 
         Returns
         -------
-        force constants : ForceConstants obj 
+        force constants : ForceConstants obj
             the complete set of force constants
         '''
 

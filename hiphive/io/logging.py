@@ -25,7 +25,7 @@ logger.addHandler(ch)
 
 # continuous = True
 
-def set_config(filename=None, level=None):  #, continuous=None):
+def set_config(filename=None, level=None):  # , continuous=None):
     """ Alters the way logging is handled
 
     Parameters
