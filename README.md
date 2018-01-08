@@ -4,7 +4,7 @@ HiPhive
 [![pipeline](https://gitlab.com/materials-modeling/hiphive/badges/master/build.svg)](https://gitlab.com/materials-modeling/hiphive/commits/master)
 [![coverage](https://gitlab.com/materials-modeling/hiphive/badges/master/coverage.svg)](https://hiphive.materialsmodeling.org/coverage)
 
-**HiPhive** is a tool for efficiently extracting high order force constants
+**HiPhive** is a tool for efficiently extracting high-order force constants
 from atomistic simulations, most commonly density functional theory
 calculations. A detailed description of the functionality provided as well as an
 extensive tutorial can be found in the
