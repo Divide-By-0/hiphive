@@ -45,7 +45,13 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
     This process is repeated for each atom a number of times meaning the
     magnitude of the final displacements are not connected to `rattle_std`
 
-    kwargs will be forwarded to mc_rattle
+
+    Notes
+    ------
+    Note that this might not generate a symmetric distribution for the
+    displacements
+    kwargs will be forwarded to mc_rattle (see doc for this function for
+    detailed explanation)
 
     Parameters
     ----------
@@ -114,12 +120,12 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
     reference_positions = atoms_rattle.get_positions()
     nbr_list = NeighborList([d_min]*len(atoms_rattle), skin=0.0,
                             self_interaction=False, bothways=True)
-    nbr_list.build(atoms_rattle)
+    nbr_list.update(atoms_rattle)
 
     # run Monte Carlo
     for _ in range(N_iter):
         for i in range(len(atoms_rattle)):
-            i_nbrs = nbr_list.get_neighbors(i)[0]
+            i_nbrs = np.setdiff1d(nbr_list.get_neighbors(i)[0], [i])
             for n in range(max_attempts):
                 delta_disp = np.random.normal(0.0, rattle_std, 3)
                 atoms_rattle.positions[i] += delta_disp
