@@ -122,7 +122,7 @@ class Atoms(aseAtoms):
 
     def save(self, fileobj):
         """ save the object onto the given fileobj
-        
+
         NOTE
         ----
             Only the cell, basis and numbers are stored!
@@ -220,6 +220,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
     s = '{} not compatible with {} and tolerance {}'.format(spos, basis, tol)
     # TODO: Should we throw more explicit error?
     raise Exception(s)
+
 
 # TODO: This large function maybe deserve its own module?
 def relate_structures(reference, target, symprec=None):

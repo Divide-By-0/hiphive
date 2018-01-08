@@ -57,6 +57,7 @@ class Cutoffs(dict):
         data = pickle.load(fileobj)
         return Cutoffs(data['cutoffs'])
 
+
 # TODO: Fix this class
 class Progress:
     '''Progress bar like functionality
