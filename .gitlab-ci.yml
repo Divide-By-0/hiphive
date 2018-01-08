@@ -31,7 +31,6 @@ run_tests:
     #- coverage report -m
     # generate html version of detailed coverage report
     #- coverage html
-  allow_failure: true
   coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
   artifacts:
     paths:
@@ -65,7 +64,7 @@ pages:
     # build user guide
     - sphinx-build doc/userguide/source/ public/userguide/
     # code coverage report
-    - cp -dr tests/htmlcov/ public/coverage/
+    #- cp -dr tests/htmlcov/ public/coverage/
     # letsencrypt setup
     - fname=`awk '{split($0, s, "."); print s[1]}' doc/homepage/letsencrypt-setup.html`
     - mkdir -p public/.well-known/acme-challenge/
