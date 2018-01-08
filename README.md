@@ -53,5 +53,5 @@ Authors
 
 **HiPhive** has been developed at Chalmers University of Technology in
 Gothenburg, Sweden in the
-[Materials and Surface Theory division](http://www.materialsmodeling.com)
+[Materials and Surface Theory division](http://www.materialsmodeling.org)
 at the Department of Physics.
