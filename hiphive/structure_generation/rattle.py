@@ -126,12 +126,14 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
                 disp_i = atoms_rattle.positions[i] - reference_positions[i]
                 if np.linalg.norm(disp_i) > max_disp:
                     continue
-                min_distance = np.min(atoms_rattle.get_distances(i, i_nbrs, mic=True))
-                if _probability_mc_rattle(min_distance, d_min, width) > np.random.random():  # accept disp
+                min_distance = np.min(atoms_rattle.get_distances(i, i_nbrs,
+                                                                 mic=True))
+                if _probability_mc_rattle(min_distance, d_min, width) > \
+                        np.random.random():  # accept disp_i
                     break
-                else:  # revert disp
+                else:  # revert disp_i
                     atoms_rattle[i].position -= delta_disp
             else:
-                raise Exception('Reached maxmium attempts for atom {}'.format(i))
+                raise Exception('Maxmium attempts for atom {}'.format(i))
     displacements = atoms_rattle.positions - reference_positions
     return displacements
