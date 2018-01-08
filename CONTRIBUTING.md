@@ -112,7 +112,7 @@ compliant.)
 Any functions/functionality *must* be properly documented. This includes
 [docstrings](https://en.wikipedia.org/wiki/Docstring) for functions, classes,
 and modules that clearly describe the task performed, the interface (where
-necessary), the output, and if possible an example. atomicrex uses [NumPy Style
+necessary), the output, and if possible an example. This code uses [NumPy Style
 Python Docstrings](http://sphinxcontrib-
 napoleon.readthedocs.io/en/latest/example_numpy.html).
 
@@ -148,73 +148,73 @@ The following [workflow](https://xkcd.com/1172/) is *strongly* encouraged:
 __Preparation phase:__
 
 As an issue reporter:
-* Create an issue in the Backlog. 
-   * When creating an issue for a __feature request__, it is good practise to 
-     describe who the issue is to be developed for, what should be achieved, 
-     and ensure that implementation of the feature result in user value. 
-     Good practise is to write a 
-     [user story](https://www.mountaingoatsoftware.com/agile/user-stories), 
+* Create an issue in the Backlog.
+   * When creating an issue for a __feature request__, it is good practise to
+     describe who the issue is to be developed for, what should be achieved,
+     and ensure that implementation of the feature result in user value.
+     Good practise is to write a
+     [user story](https://www.mountaingoatsoftware.com/agile/user-stories),
      e.g.:
-         1. _As a user at a neutron source, I would like to be able to compare_ 
+         1. _As a user at a neutron source, I would like to be able to compare_
             _my acquired powder diffraction data with `icet` simulations, so that_
             _I can explain my temperature dependent observations._
          2. _As a developer, I would like to easily figure out how to best_
             _contribute to the `icet` project._
 
-         For a discussion of good user stories, see 
+         For a discussion of good user stories, see
      [discussion on Mountain Goat's homepage](https://www.mountaingoatsoftware.com/agile/user-stories)
-     It is also a good idea to describe how a succesful implementation can be 
+     It is also a good idea to describe how a succesful implementation can be
      demonstrated. For example for the above user stories we can write:
          1. DEMO: Demonstrate that a user via Python can;
-             1. Import neutron powder diffraction data 
+             1. Import neutron powder diffraction data
              2. Carry out an `icet`/`mchammer` simulation at finite temperature
-             3. Calculate the scattering curves from the ensemble obtained from 
+             3. Calculate the scattering curves from the ensemble obtained from
                 the `icet`/`mchammer` simulation
              4. Plot experimental data and simulation data in the same widget
          2. DEMO: A potential developer, rather than an actual developer, can
-            1. find the contribution guidelines when pointed to the `icet` 
+            1. find the contribution guidelines when pointed to the `icet`
                homepage
             2. Contribute successfully to the code (i.e. pass a review) after
                having read the guidelines.
-               
-   * When creating a __bug report__, it is important to describe how the bug can 
+
+   * When creating a __bug report__, it is important to describe how the bug can
      be reproduced.
 * Invite comments from users, developers, and the [product
-  owner](https://en.wikipedia.org/wiki/Scrum_(software_development)#Product_owner) 
-  and other stakeholders via the GitLab interface (e.g., use `@username` to 
+  owner](https://en.wikipedia.org/wiki/Scrum_(software_development)#Product_owner)
+  and other stakeholders via the GitLab interface (e.g., use `@username` to
   address specific team members in issue descriptions, messages, or discussions)
-* Review the input and make adjustments according to input. If the issue is 
-  considered to take more than five days to complete, try to split it into 
+* Review the input and make adjustments according to input. If the issue is
+  considered to take more than five days to complete, try to split it into
   smaller ones, each with their own user story.
-* Once the issue is ready for development, the product owner and *only* the 
-  product owner (or a person appointed by the product owner) can move the issue 
-  to the `To Do` column. The product owner may choose to assign the issue to a 
+* Once the issue is ready for development, the product owner and *only* the
+  product owner (or a person appointed by the product owner) can move the issue
+  to the `To Do` column. The product owner may choose to assign the issue to a
   developer or let it be up for grasp for anyone interested.
 
 __Development phase:__
 
 As a developer:
-* If the issue is not already assigned to you, assign it to yourself. Move the 
+* If the issue is not already assigned to you, assign it to yourself. Move the
   issue to the `Doing` column.
-* Create a branch from the issue via the GitLab interface. Ensure that other 
-  people can see from the issue which branch you are working on. 
+* Create a branch from the issue via the GitLab interface. Ensure that other
+  people can see from the issue which branch you are working on.
 * Once the work on the issue has been completed *first* clean up your code and
   review the [items that will be covered during review (see
-  below)](http://commadot.com/wtf-per-minute/). Make sure that the described 
+  below)](http://commadot.com/wtf-per-minute/). Make sure that the described
   demonstration can be done, that there are unit tests (or regression tests in
-  case of bug fixes), and developer and user documentation. 
-* Move the issue to the column `Review`. Reassign the issue to [*another* 
-  developer](https://www.xkcd.com/1833/) or leave the issue unassigned and thus 
+  case of bug fixes), and developer and user documentation.
+* Move the issue to the column `Review`. Reassign the issue to [*another*
+  developer](https://www.xkcd.com/1833/) or leave the issue unassigned and thus
   up for grasp by *another* developer
 
 __Review phase:__
 
 As a reviewer:
-* If the issue up for review is not already assigned to you, assign it to 
-  yourself. 
+* If the issue up for review is not already assigned to you, assign it to
+  yourself.
 
 * The development related to the issue must be reviewed for
-  * sufficient test coverage. 
+  * sufficient test coverage.
   * code passes all existing tests
   * functionality
   * performance
@@ -224,9 +224,9 @@ As a reviewer:
   * demonstration is fulfilled
 
 * If the code review is successful the code is merged into master by the
-  reviewer. If the review is unsuccesful, the reviewer's comments are added as a 
-  comment to the issue. Reviewer moves the issue back to the `To Do` column and 
-  reassigns the issue to the developer. 
+  reviewer. If the review is unsuccesful, the reviewer's comments are added as a
+  comment to the issue. Reviewer moves the issue back to the `To Do` column and
+  reassigns the issue to the developer.
   The responsibility for making the code compliant resides with
   the developer *not* the reviewer.
 For almost all issues, the time from creating a branch to merging into master

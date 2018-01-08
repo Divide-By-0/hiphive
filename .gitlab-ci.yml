@@ -61,12 +61,12 @@ pages:
     # prepare main homepage
     - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
     - unzip master.zip
-    - mv cayman-theme-master public/.test/
-    - cp doc/homepage/index.html public/.test/index.html
+    - mv cayman-theme-master public/
+    - cp doc/homepage/index.html public/index.html
     # build user guide
-    - sphinx-build doc/userguide/source/ public/.test/userguide/
+    - sphinx-build doc/userguide/source/ public/userguide/
     # code coverage report
-    - cp -dr tests/htmlcov/ public/.test/coverage/
+    - cp -dr tests/htmlcov/ public/coverage/
   artifacts:
     paths:
       - public
