@@ -146,13 +146,13 @@ class ForceConstantModel:
 
     def get_force_constants(self):
         '''Obtain the force constants of the super cell
-        
+
         The force constants are given in a dict-like format and can be used to
         set up for example a :class:`calculator` object.
 
         Returns
         -------
-        force constants : ForceConstants obj 
+        force constants : ForceConstants obj
             the complete set of force constants
         '''
 
@@ -177,13 +177,20 @@ class ForceConstantModel:
         mapped_parameters = self.cs._map_parameters(parameters)
         p = 0
         for orb in self.orbits:
+            fc_is_zero = np.allclose(orb.force_constant, 0)
+            params_is_zero = np.allclose(
+                mapped_parameters[p: p+len(orb.eigentensors)], 0)
+            if fc_is_zero and params_is_zero:
+                continue
             orb.force_constant *= 0
-            for et, a in zip(orb.eigentensors, mapped_parameters[p:]):
-                orb.force_constant += et * a
+            if not params_is_zero:
+                for et, a in zip(orb.eigentensors, mapped_parameters[p:]):
+                    orb.force_constant += et * a
             for of in orb.orientation_families:
                 of.force_constant *= 0
-                for et, a in zip(of.eigentensors, mapped_parameters[p:]):
-                    of.force_constant += et * a
+                if not params_is_zero:
+                    for et, a in zip(of.eigentensors, mapped_parameters[p:]):
+                        of.force_constant += et * a
             p += len(orb.eigentensors)
 
     def get_parameters(self):
