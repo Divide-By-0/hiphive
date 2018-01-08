@@ -55,14 +55,12 @@ pages:
   script:
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
-    # prepare public directory
-    - mkdir -p public/
-    - cp doc/homepage/robots.txt public/
     # prepare main homepage
     - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
     - unzip master.zip
     - mv cayman-theme-master public/
     - cp doc/homepage/index.html public/index.html
+    - cp doc/homepage/robots.txt public/
     # build user guide
     - sphinx-build doc/userguide/source/ public/userguide/
     # code coverage report
