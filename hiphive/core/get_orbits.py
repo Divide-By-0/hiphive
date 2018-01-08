@@ -13,6 +13,7 @@ from hiphive.core.utilities import Progress
 
 logger = logger.getChild('get_orbits')
 
+
 # TODO: refactor
 def get_orbits(cluster_list, atom_list, rotation_matrices,
                translation_vectors, permutations, prim):

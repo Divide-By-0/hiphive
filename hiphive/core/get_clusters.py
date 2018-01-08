@@ -9,6 +9,7 @@ from hiphive.core.utilities import Progress
 
 logger = logger.getChild('get_clusters')
 
+
 # TODO: This function could be made a bit more general
 def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
                  use_geometrical_order=False):

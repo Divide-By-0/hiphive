@@ -13,7 +13,6 @@ from timeit import default_timer as timer
 import tarfile
 import pickle
 import tempfile
-import functools
 
 import hiphive.core.core_config as core_config
 from hiphive.io.logging import logger
@@ -93,7 +92,7 @@ class ClusterSpace:
         # stored?
         self._constraint_matrices = None
         # Is this the best way or should the prim be instantiated separately?
- 
+
         self._build(prototype_structure)
 
     # TODO: Should everything here be properties? deepcopy/ref etc.?
@@ -101,7 +100,7 @@ class ClusterSpace:
     @property
     def number_of_degrees_of_freedom(self):
         """int : The number of free parameters in the model
-        
+
         If the sum rules are not enforced the number of DOF is the same as the
         total number of eigentensors in all orbits
         """
@@ -393,11 +392,11 @@ class ClusterSpace:
                       pbc=False)
 
         positions = atoms.positions
-        argsort_z = np.argsort(positions[:,2], kind='merge')
+        argsort_z = np.argsort(positions[:, 2], kind='merge')
         positions = positions[argsort_z]
-        argsort_y = np.argsort(positions[:,1], kind='merge')
+        argsort_y = np.argsort(positions[:, 1], kind='merge')
         positions = positions[argsort_y]
-        argsort_x = np.argsort(positions[:,0], kind='merge')
+        argsort_x = np.argsort(positions[:, 0], kind='merge')
         positions = positions[argsort_x]
 
         spos = np.array(spos)
@@ -417,7 +416,7 @@ class ClusterSpace:
         distance_to_center_atoms = np.zeros((len(self.prim), len(atoms)))
         for i in range(len(self.prim)):
             j = new_order.tolist().index(i)
-            distance_to_center_atoms[i,:] = atoms.get_distances(j, [...])
+            distance_to_center_atoms[i, :] = atoms.get_distances(j, [...])
         distance_to_center_atoms = np.min(distance_to_center_atoms, axis=0)
         argsort_d = np.argsort(distance_to_center_atoms, kind='merge')
 
@@ -428,9 +427,7 @@ class ClusterSpace:
             new_atom_list.append(self._atom_list[i])
         self._atom_list = new_atom_list
 
-            
         spos = [atom_to_spos(a, self.prim.basis) for a in self._atom_list]
-
 
         # Make an atoms obect out of the scaled positions
         atoms = Atoms(cell=self.prim.cell,
@@ -439,21 +436,19 @@ class ClusterSpace:
 
         # TODO: Assert sorting
 
-
         # Pass atoms and cutoffs to function which generates the clusters
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
 
         new_cluster_list = []
         for c in self._cluster_list:
             new_cluster_list.append(tuple(c))
-        new_cluster_list.sort(key= lambda c : get_maximum_distance(atoms.positions[c, :]))
-        new_cluster_list.sort(key= lambda c : len(c))
+        new_cluster_list.sort(
+                key=lambda c: get_maximum_distance(atoms.positions[c, :]))
+        new_cluster_list.sort(key=lambda c: len(c))
 
         self._cluster_list = ClusterList()
         for c in new_cluster_list:
             self._cluster_list.append(c)
-
-
 
         # TODO: This functionality could be implemented in the cluster list
         count = Counter([len(c) for c in self._cluster_list])

@@ -22,8 +22,8 @@ logger = logger.getChild('fcm')
 class ForceConstantModel:
     '''Transfers a cluster space onto a super structure
 
-    Contains the full description of all clusters and the force constants within
-    a super cell with periodic boundary conditions.
+    Contains the full description of all clusters and the force constants
+    within a super cell with periodic boundary conditions.
 
     Parameters
     ----------

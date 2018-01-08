@@ -1,0 +1,145 @@
+'''
+Module for generating rattled structures. Rattle refers to displacing atoms
+with a normal distribution with zero mean and some standard deviation.
+'''
+
+import numpy as np
+from scipy.special import erf
+from ase.neighborlist import NeighborList
+
+
+def generate_rattled_structures(atoms, n_structures, rattle_std):
+    ''' Return list of rattled configs
+
+    Displacements are drawn from normal distributions in x,y,z directions for
+    each atom independently.
+
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+        prototype ase atoms object
+    n_structures : int
+        number of structures to generate
+    rattle_std : float
+        rattle amplitude (standard deviation in normal distribution)
+    '''
+    N = len(atoms)
+    atoms_list = []
+    for _ in range(n_structures):
+        atoms_tmp = atoms.copy()
+        displacements = np.random.normal(0.0, rattle_std, (N, 3))
+        atoms_tmp.positions += displacements
+        atoms_list.append(atoms_tmp)
+    return atoms_list
+
+
+def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
+                                   **kwargs):
+    ''' Return list of Monte Carlo rattled configs
+
+    Rattling atom `i` is a Monte Carlo move and is accepted with a probability.
+    The probability is determined from the minimum interatomic distance `d_ij`.
+    If `min(d_ij)` is smaller than `d_min`  then move is accepted with a low
+    probability.
+
+    This process is repeated for each atom a number of times meaning the
+    magnitude of the final displacements are not connected to `rattle_std`
+
+
+    Notes
+    ------
+    Note that this might not generate a symmetric distribution for the
+    displacements
+    kwargs will be forwarded to mc_rattle (see doc for this function for
+    detailed explanation)
+
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+        prototype ase atoms object
+    n_structures : int
+        number of structures to generate
+    rattle_std : float
+        rattle amplitude (standard deviation in normal distribution). Note this
+        value is not connected to the final average displacement for the
+        structures.
+    d_min : float
+        interatomic distance used for computing the probability for each rattle
+        move.
+    '''
+    atoms_list = []
+    for _ in range(n_configs):
+        atoms_tmp = atoms.copy()
+        displacements = mc_rattle(atoms_tmp, rattle_std, d_min, **kwargs)
+        atoms_tmp.positions += displacements
+        atoms_list.append(atoms_tmp)
+    return atoms_list
+
+
+def _probability_mc_rattle(d, d_min, width):
+    ''' Monte Carlo probability function as an error function.
+
+    Parameters
+    ----------
+    d_min : float
+        center value for the error function
+    width : float
+        width of error function
+    '''
+
+    return (erf((d-d_min)/width) + 1.0) / 2
+
+
+def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
+              max_attempts=5000, max_disp=2.0):
+    ''' Generate displacements using the Monte Carlo rattle method
+
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+        prototype ase atoms object
+    rattle_std : float
+        rattle amplitude (standard deviation in normal distribution)
+    d_min : float
+        interatomic distance used for computing the probability for each rattle
+        move. Center position of the error function
+    width : float
+        width of the error function
+    N_iter : int
+        Number of Monte Carlo cycle
+    max_disp : float
+        rattle moves that yields a displacement larger than max_disp will
+        always be rejected. This rarley occurs and is more used as a safety net
+        for not generating structures where two or more have swapped positions.
+    max_attempts : int
+        limit for how many attempted rattle moves are allowed a single atom.
+        If this limit is reached an `Exception` is raised.
+    '''
+
+    atoms_rattle = atoms.copy()
+    reference_positions = atoms_rattle.get_positions()
+    nbr_list = NeighborList([d_min]*len(atoms_rattle), skin=0.0,
+                            self_interaction=False, bothways=True)
+    nbr_list.update(atoms_rattle)
+
+    # run Monte Carlo
+    for _ in range(N_iter):
+        for i in range(len(atoms_rattle)):
+            i_nbrs = np.setdiff1d(nbr_list.get_neighbors(i)[0], [i])
+            for n in range(max_attempts):
+                delta_disp = np.random.normal(0.0, rattle_std, 3)
+                atoms_rattle.positions[i] += delta_disp
+                disp_i = atoms_rattle.positions[i] - reference_positions[i]
+                if np.linalg.norm(disp_i) > max_disp:
+                    continue
+                min_distance = np.min(atoms_rattle.get_distances(i, i_nbrs,
+                                                                 mic=True))
+                if _probability_mc_rattle(min_distance, d_min, width) > \
+                        np.random.random():  # accept disp_i
+                    break
+                else:  # revert disp_i
+                    atoms_rattle[i].position -= delta_disp
+            else:
+                raise Exception('Maxmium attempts for atom {}'.format(i))
+    displacements = atoms_rattle.positions - reference_positions
+    return displacements
