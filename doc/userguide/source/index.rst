@@ -1,7 +1,7 @@
-:program:`HiPhive` — high order force constants for the masses
+:program:`HiPhive` — High-order force constants for the masses
 **************************************************************
 
-:program:`HiPhive` is a tool for efficiently extracting high order force constant
+:program:`HiPhive` is a tool for efficiently extracting high-order force constant
 matrices (FCMs) from atomistic simulations, most commonly density functional
 theory calculations. It has been implemented in the form of a Python library,
 which allows it to be readily integrated with countless first-principles codes
