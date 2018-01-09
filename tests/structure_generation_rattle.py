@@ -22,7 +22,7 @@ def check_structure_displacements(atoms_prototype, atoms, max_disp):
     assert np.max(disps) < max_disp
 
 
-atoms_prototype = bulk('Si', 'diamond', a=4.05).repeat(5)
+atoms_prototype = bulk('Si', 'diamond', a=5.5).repeat(5)
 
 rattle_std = 0.1
 max_disp = 0.5
