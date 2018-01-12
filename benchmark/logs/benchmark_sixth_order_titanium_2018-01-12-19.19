@@ -1,0 +1,34 @@
+2018-01-12 19:19:38.452      Starting to build ClusterSpace
+2018-01-12 19:19:38.453      --------------------------------------------------
+2018-01-12 19:19:39.464      Found Spacegroup: Im-3m (229)
+2018-01-12 19:19:39.467      Found 48 symmetry operations
+2018-01-12 19:19:39.468      Starting to find neighbors...
+2018-01-12 19:19:39.468      Using cutoffs {2: 3.0}
+2018-01-12 19:19:39.474      Finished finding neighbors
+2018-01-12 19:19:39.475      Found 1 center atoms with 8 images totaling 9 atoms
+2018-01-12 19:19:39.480      Generating clusters...
+2018-01-12 19:19:39.480      Order 2
+2018-01-12 19:19:39.481      Found {2: 9} clusters
+2018-01-12 19:19:39.481      Starting categorizing clusters
+2018-01-12 19:19:39.688      Finished categorizing clusters
+2018-01-12 19:19:39.688      Found {2: 2} orbits
+2018-01-12 19:19:39.688      Starting finding eigentensors
+2018-01-12 19:19:39.688      Order 2
+2018-01-12 19:19:39.956      Finished finding eigentensors
+2018-01-12 19:19:39.957      Found 3 eigentensors
+2018-01-12 19:19:39.957      Starting constructing constraint matrices
+2018-01-12 19:19:39.983      Order 2: 
+2018-01-12 19:19:39.988      Finished constructing constraint matrices
+2018-01-12 19:19:39.989      Starting constructing constraint vectors
+2018-01-12 19:19:39.989      Order 2
+2018-01-12 19:19:39.995      Finished constructing constraint vectors
+2018-01-12 19:19:39.995      Number of degrees of freedom: 2
+2018-01-12 19:19:39.996      Finished building ClusterSpace      1.54258 seconds
+
+
+2018-01-12 19:19:39.996      Starting to build ForceConstantModel
+2018-01-12 19:19:39.996      --------------------------------------------------
+2018-01-12 19:19:41.352      Populating orbits
+2018-01-12 19:19:48.786      Finished building ForceConstantModel      8.78952 seconds
+
+
