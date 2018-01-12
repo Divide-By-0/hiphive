@@ -35,22 +35,25 @@ if __name__ == '__main__':
         fmt='%(asctime)s.%(msecs)03d      %(message)s',datefmt='%Y-%m-%d %H:%M:%S')
     logger.handlers[1].setFormatter(formatter)
 
-    # setup
+    # setup system
     atoms = read('structures/Ti_6x6x6_rattled.extxyz')
     displacements = atoms.get_array('displacements')
     cutoffs = [3.0]
 
     # ClusterSpace
-    logger.info('Starting to build ClusterSpace')
+    logger.info('Starting building ClusterSpace')
     logger.info('-'*50)
-    cs, cs_time = build_cluster_space(atoms, cutoffs)
-    logger.info('Finished building ClusterSpace {:12.5f} seconds\n\n'.format(cs_time))
+    cs = build_cluster_space(atoms, cutoffs)
+    logger.info('Finished building ClusterSpace\n\n')
 
     # ForceConstantModel
-    logger.info('Starting to build ForceConstantModel')
+    logger.info('Starting building ForceConstantModel')
     logger.info('-'*50)
-    fcm, fcm_time = build_force_constant_model(atoms, cs)
-    logger.info('Finished building ForceConstantModel {:12.5f} seconds\n\n'.format(fcm_time))
-    
+    fcm = build_force_constant_model(atoms, cs)
+    logger.info('Finished building ForceConstantModel\n\n')
+
     # Fit Matrix
-    fit_matrix, fit_matrix_time = compute_fit_matrix(fcm, displacements)
+    logger.info('Starting computing fit matrix')
+    logger.info('-'*50)
+    fit_matrix = compute_fit_matrix(fcm, displacements)
+    logger.info('Finished computing fit matrix')
