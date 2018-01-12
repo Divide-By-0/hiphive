@@ -42,18 +42,15 @@ if __name__ == '__main__':
 
     # ClusterSpace
     logger.info('Starting building ClusterSpace')
-    logger.info('-'*50)
     cs = build_cluster_space(atoms, cutoffs)
     logger.info('Finished building ClusterSpace\n\n')
 
     # ForceConstantModel
     logger.info('Starting building ForceConstantModel')
-    logger.info('-'*50)
     fcm = build_force_constant_model(atoms, cs)
     logger.info('Finished building ForceConstantModel\n\n')
 
     # Fit Matrix
     logger.info('Starting computing fit matrix')
-    logger.info('-'*50)
     fit_matrix = compute_fit_matrix(fcm, displacements)
     logger.info('Finished computing fit matrix')
