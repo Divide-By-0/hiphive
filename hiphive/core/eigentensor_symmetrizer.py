@@ -9,6 +9,7 @@ from scipy.linalg import lu  # Used for the numeric compression
 import numbers  # Used to assert certain numbers are of integer like
 from hiphive.io.logging import logger
 import hiphive.core.core_config as core_config
+from hiphive.core.utilities import rotate_tensor
 
 # Try to import the non standard library sympy.
 try:
@@ -257,6 +258,51 @@ def _prepare_rotations(rotations, tol):
                      .format(max_diff, tol))
     return rotations
 
+def init_M(cluster):
+    ets = []
+    order = len(cluster)
+    multiplicities = np.unique(cluster, return_counts=True)[1]
+    d = {}
+    for multi_index in itertools.product([0, 1, 2], repeat=order):
+        sorted_multi_index = []
+        j = 0
+        for m in multiplicities:
+            sorted_multi_index.extend(sorted(multi_index[j:j + m]))
+            j += m
+        sorted_multi_index = tuple(sorted_multi_index)
+        if sorted_multi_index not in d:
+            d[sorted_multi_index] = np.zeros([3]*order, dtype=np.int64)
+        d[sorted_multi_index][multi_index] = 1
+    for et in d.values():
+        ets.append(et)
+    return ets
+
+def _sym(ets, R, p):
+    dim = 3**len(ets[0].shape)
+    M = np.zeros((dim, len(ets)))
+    for i, et in enumerate(ets):
+        tmp = rotate_tensor(et.transpose(p), R)
+        tmp = et - tmp
+        M[:, i] = tmp.flatten()
+    M[np.abs(M) < 1e-12] = 0
+    M_sym = sympy.SparseMatrix.zeros(*M.shape)
+    if R.dtype is np.float64:
+        for i, j in zip(*M.nonzero()):
+            M_sym[i, j] = sympy.nsimplify(M[i, j])
+    else:
+        for i, j in zip(*M.nonzero()):
+            M_sym[i, j] = M[i, j]
+    nullspace = M_sym.nullspace()
+    new_ets = []
+    for col in nullspace:
+        eigvec = np.zeros(dim)
+        for i, num in enumerate(col):
+            eigvec[i] = np.float64(num)
+        new_et = np.zeros(ets[0].shape)
+        for i, et in zip(eigvec, ets):
+            new_et += i * et
+        new_ets.append(new_et)
+    return new_ets
 
 def symmetrize_tensor(rotations, permutations, prototype):
     # TODO: Sane check inputs?
@@ -298,13 +344,16 @@ def symmetrize_tensor(rotations, permutations, prototype):
     # TODO: Should the rotation matrices be double checked here?
 
     # Get the constraint matrix encoding the multiplicity symmetry
-    M = _get_multiplicity_constraint(prototype)  # M is integer matrix
+    ets = init_M(prototype)
     # TODO: Should the constraint matrix be double checked?
 
-    if compress_mode == 'symbolic':
-        M = sympy.SparseMatrix(M)
-
     for R, perm in zip(rotations, permutations):
+        if np.allclose(R, np.eye(3)) and list(perm) == sorted(perm):
+            continue
+        ets = _sym(ets, R, perm)
+        if not ets:
+            return ets
+        continue
         # M_tmp will be the same type as the rotations
         M_tmp = _get_numpy_symmetry_constraint(perm, R)
         # Small elements might be introduced by einsum if rotations are not int
@@ -313,6 +362,7 @@ def symmetrize_tensor(rotations, permutations, prototype):
         M = _compress(M, M_tmp, compress_mode, simplify_before_compress)
 
     # TODO: Sane check assembled constraint matrix
+    return ets
 
     if simplify_before_last_compress:
         M = _nsimplify(M)
