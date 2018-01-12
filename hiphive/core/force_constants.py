@@ -54,8 +54,11 @@ class ForceConstants:
         fc_dict = {}
         for clusters, fc in zip(cluster_groups, fc_list):
             for cluster in clusters:
+                permutation = np.argsort(cluster)
+                cluster = tuple(sorted(cluster))
                 assert cluster not in fc_dict.keys(), 'Duplicate cluster'
-                fc_dict[cluster] = fc
+                fc_dict[cluster] = fc.transpose(permutation)
+
         self._fc_dict = fc_dict
 
     def get_fc_array(self, order):
