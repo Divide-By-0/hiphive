@@ -181,6 +181,7 @@ class ForceConstantModel:
             params_is_zero = np.allclose(
                 mapped_parameters[p: p+len(orb.eigentensors)], 0)
             if fc_is_zero and params_is_zero:
+                p += len(orb.eigentensors)
                 continue
             orb.force_constant *= 0
             if not params_is_zero:
