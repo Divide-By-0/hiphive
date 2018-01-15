@@ -132,7 +132,6 @@ class ForceConstants:
                 raise ValueError('Cluster order not in orders')
             if len(self._allowed_atoms.intersection(set(cluster))) != \
                     len(set(cluster)):
-                print(cluster, self._allowed_atoms)
                 raise ValueError('Cluster outside range of atomic indices')
 
             try:
