@@ -44,6 +44,7 @@ class ForceConstants:
         self._orders = orders.tolist()
         atom_indices = [ind for c in self._fc_dict.keys() for ind in c]
         self._natoms = np.max(atom_indices) + 1
+        self._allowed_atoms = set(range(self.natoms))
 
     def _setup_fc_dict(self, cluster_groups, fc_list):
         ''' Setup fc_dict from cluster_groups and fc_list '''
@@ -129,6 +130,11 @@ class ForceConstants:
         if isinstance(cluster, (tuple, list)):
             if len(cluster) not in self.orders:
                 raise ValueError('Cluster order not in orders')
+            if len(self._allowed_atoms.intersection(set(cluster))) != \
+                    len(set(cluster)):
+                print(cluster, self._allowed_atoms)
+                raise ValueError('Cluster outside range of atomic indices')
+
             try:
                 sorted_cluster = tuple(sorted(cluster))
                 if cluster == sorted_cluster:
