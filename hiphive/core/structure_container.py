@@ -210,7 +210,8 @@ class StructureContainer:
     def __str__(self):
         s = []
         s.append('ClusterSpace'.center(40, '=') + '\n' + str(self._cs))
-        s.append(self._get_str_structure_list())
+        if len(self._structure_list) > 0:
+            s.append(self._get_str_structure_list())
         return '\n\n'.join(s)
 
     def __repr__(self):
