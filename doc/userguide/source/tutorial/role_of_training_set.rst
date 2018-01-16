@@ -2,7 +2,7 @@
 .. highlight:: python
 .. index::
    single: Tutorial; Role of training set
-   single: Tutorial; Higher-order FCP
+   single: Tutorial; High-order FCP
 
 Role of training set
 ====================
