@@ -275,7 +275,7 @@ def relate_structures(reference, target, symprec=None):
             basis = basis.round(8) % 1  # TODO: Fix random round
             logger.debug('Wrapping to:\n{}'.format(basis))
         prims[name] = Atoms(cell=cell, scaled_positions=basis,
-                                           numbers=numbers, pbc=True)
+                            numbers=numbers, pbc=True)
     ref = prims['reference']
     tar = prims['target']
 
