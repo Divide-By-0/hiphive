@@ -23,9 +23,9 @@ class StructureContainer:
         ClusterSpace object which is the basis for the container
     _structure_list : list
         List of all :class:`hiphive.core.structure_container.FitStructure`
-    _old_fcm : :class:`hiphive.core.force_constant_model.ForceConstantModel`
+    _previous_fcm : :class:`hiphive.core.force_constant_model.ForceConstantModel`
         old fcm object used for last fit_matrix calculation
-    _old_atoms: ASE-atoms-object
+    _previous_atoms: ASE-atoms-object
         old atoms object used in last fit_matrix calculation, is used to
         decided if old_fcm can be used for a new structure or not.
     '''
@@ -41,8 +41,8 @@ class StructureContainer:
         '''
         self._cs = cs.copy()
 
-        self._old_fcm = None
-        self._old_atoms = None
+        self._previous_fcm = None
+        self._previous_atoms = None
 
         # Add atoms from atoms_list
         self._structure_list = []
@@ -252,13 +252,13 @@ class StructureContainer:
     def _compute_fit_matrix(self, atoms):
         ''' Compute fit matrix for a single atoms object '''
         logger.info('Computing fit matrix')
-        if atoms != self._old_atoms:
+        if atoms != self._previous_atoms:
             logger.info('  Building new FCM object')
-            self._old_atoms = atoms.copy()
-            self._old_fcm = ForceConstantModel(atoms, self._cs)
+            self._previous_atoms = atoms.copy()
+            self._previous_fcm = ForceConstantModel(atoms, self._cs)
         else:
             logger.info('  Reusing old FCM object')
-        return self._old_fcm.get_fit_matrix(atoms.get_array('displacements'))
+        return self._previous_fcm.get_fit_matrix(atoms.get_array('displacements'))
 
 
 class FitStructure:
