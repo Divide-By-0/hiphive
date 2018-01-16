@@ -4,7 +4,7 @@ matrices together with target forces and displacements
 '''
 
 import pickle
-import NumPy as np
+import numpy as np
 from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
 from hiphive.core.force_constant_model import ForceConstantModel

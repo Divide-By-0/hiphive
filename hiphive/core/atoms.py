@@ -10,7 +10,7 @@ Functions
 * atom_to_spos - Gets the scaled position of the atom
 * spos_to_atom - Creates an Atom from a scaled position and a basis
 * relate_structures - Finds the rotation and translation mapping one structure
-onto another
+  onto another
 * align_supercell - aligns a supercell to fit onto the cluster space structure
 """
 import numpy as np
