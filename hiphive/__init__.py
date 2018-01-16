@@ -5,14 +5,18 @@ from hiphive.core.force_constants import ForceConstants
 
 
 '''
-HiPhive module
+HiPhive module.
 '''
 
 __description__ = 'High-order force constants for the masses'
-__authors__ = 'Fredrik Eriksson, Erik Fransson, Paul Erhart'
+__authors__ = ['Fredrik Eriksson',
+               'Erik Fransson',
+               'Paul Erhart']
 __copyright__ = ''
 __license__ = ''
-__credits__ = ['Fredrik Eriksson', 'Erik Fransson', 'Paul Erhart']
+__credits__ = ['Fredrik Eriksson',
+               'Erik Fransson',
+               'Paul Erhart']
 __version__ = '0.1'
 __all__ = ['ClusterSpace',
            'StructureContainer',
