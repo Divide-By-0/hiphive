@@ -132,7 +132,7 @@ class ClusterSpace:
         return self._length_scale
 
     @property
-    def primitive_structure(self):
+    def prim(self):
         ''' Atoms : the structure of the lattice'''
         return self._prim.copy()
 
@@ -205,7 +205,8 @@ class ClusterSpace:
 
             types, wyckoff_sites = [], []
             for a in self.cluster_list[orbit.prototype_index]:
-                types.append(self.prim.numbers[self.atom_list[a][0]])
+                types.append(self.prim.numbers[
+                                 self.atom_list[a][0]])
                 wyckoff_sites.append(self.wyckoff_sites[self.atom_list[a][0]])
             d['prototype-cluster'] = self.cluster_list[orbit.prototype_index]
             d['prototype-atom-types'] = tuple(types)

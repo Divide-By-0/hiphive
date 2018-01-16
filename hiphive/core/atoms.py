@@ -250,7 +250,7 @@ def relate_structures(reference, target, symprec=None):
     # TODO: Make sure the input is what we expect
 
     # We start by finding the prim structures of the two inputs
-    primitive_structures = {}
+    prims = {}
     for struct, name in zip([reference, target], ['reference', 'target']):
 
         logger.debug(name + ' cell:\n{}'.format(struct.cell))
@@ -274,10 +274,10 @@ def relate_structures(reference, target, symprec=None):
                          'relating structures! Basis:\n{}'.format(name, basis))
             basis = basis.round(8) % 1  # TODO: Fix random round
             logger.debug('Wrapping to:\n{}'.format(basis))
-        primitive_structures[name] = Atoms(cell=cell, scaled_positions=basis,
+        prims[name] = Atoms(cell=cell, scaled_positions=basis,
                                            numbers=numbers, pbc=True)
-    ref = primitive_structures['reference']
-    tar = primitive_structures['target']
+    ref = prims['reference']
+    tar = prims['target']
 
     # Assert that the species match
     ref_num = sorted(ref.numbers)
