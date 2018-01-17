@@ -1,8 +1,7 @@
 import os
 import sys
 import unittest
-from glob import glob
-from hiphive.io.logging import hiphive_logger
+from hiphive.io.logging import set_config
 
 
 class ScriptTestCase(unittest.TestCase):
@@ -23,11 +22,12 @@ class ScriptTestCase(unittest.TestCase):
             else:
                 raise
 
+    @property
     def id(self):
-        return self.filename
+        return self.filename.split('tests')[-1]
 
     def __str__(self):
-        return self.filename.split('test/')[-1]
+        return self.id
 
     def __repr__(self):
         return "ScriptTestCase(filename='%s')" % self.filename
@@ -35,34 +35,34 @@ class ScriptTestCase(unittest.TestCase):
 
 def find_script_tests(suite, script_dir):
 
-    files = glob(script_dir + '/*')
     tests = []
-    for f in files:
-        if f.endswith('.py'):
-            tests.append(f)
+    for root, dirs, files in os.walk(script_dir):
+        for f in files:
+            if f.endswith('.py'):
+                tests.append(os.path.join(root, f))
 
     tests.sort()
     for test in tests:
         if test.endswith('__.py'):
             continue
-        test = ScriptTestCase(filename=os.path.abspath(test))
+        test = ScriptTestCase(filename=test)
         print(test)
         suite.addTest(test)
 
 
 if __name__ == "__main__":
 
-    # Remove all hiphive output
-    hiphive_logger.setLevel(120)  # argh
+    set_config(level=40)
 
     # Find testing dirs
     main_dir = os.path.dirname(__file__)
     unittest_dir = os.path.join(main_dir, 'unittests')
-    integration_dir = os.path.join(main_dir, 'integration_tests')
+    integration_dir = os.path.join(main_dir, 'integration')
 
     # Collect tests
     suite = unittest.TestLoader().discover(unittest_dir, pattern="*.py")
     find_script_tests(suite, integration_dir)
 
     # Run tests
-    unittest.TextTestRunner(stream=sys.stdout, verbosity=1).run(suite)
+    ttr = unittest.TextTestRunner(stream=sys.stdout, verbosity=2)
+    ttr.run(suite)
