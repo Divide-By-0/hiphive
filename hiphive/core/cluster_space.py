@@ -39,7 +39,7 @@ class ClusterSpace:
     # TODO: Is this type of docstring correct?
     '''Primitive object handling cluster and force constants for a structure.
 
-    Attributes
+    Parameters
     ----------
     prototype_struture : ASE Atoms object
         prototype structure; spglib will be used to find a suitable cell based
@@ -71,6 +71,7 @@ class ClusterSpace:
     '''
     # TODO: This class probably need some more documentation and a reference to
     # the thesis
+    # TODO: Fix doc for n-body cutoff
 
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):

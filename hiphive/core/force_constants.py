@@ -8,6 +8,19 @@ from itertools import permutations, product
 class ForceConstants:
     ''' Container class for force constants
 
+    Either specify fc_dict or both cluster_groups and fc_list.
+
+    Parameters
+    ----------
+    fc_dict : dict
+        dict which holds all forceconstants with clusters as keys and the
+        respective forceconstant as value
+    cluster_groups : list
+        list of groups of clusters, clusters in the same group should have
+        identical force constants.
+    fc_list : list
+        list of force constants, one force constant for each cluster group
+
     Attributes
     ----------
     _fc_dict : dict
@@ -16,21 +29,6 @@ class ForceConstants:
      '''
 
     def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None):
-        ''' Force constant init
-
-        Either specify fc_dict or both cluster_groups and fc_list.
-
-        Parameters
-        ----------
-        fc_dict : dict
-            dict which holds all forceconstants with clusters as keys and the
-            respective forceconstant as value
-        cluster_groups : list
-            list of groups of clusters, clusters in the same group should have
-            identical force constants.
-        fc_list : list
-            list of force constants, one force constant for each cluster group
-        '''
 
         # setup fc_dict
         if fc_dict is None:

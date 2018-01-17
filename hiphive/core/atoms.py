@@ -34,13 +34,12 @@ class Atom(list):
     relative to the origin of the underlying primitive cell. This class is used
     for handling the relationship between a primitive cell and supercells
     derived thereof.
-    '''
-    def __init__(self, *args):
-        # TODO: Decide how to docstring classes!
-        # TODO: Explicit init rather than implicit init.
-        '''Initialize self
+    Initialize self
 
-        An :class:`Atom` object can be initialized by providing either
+    Parameters
+    ----------
+    site/offset:
+        An Atom object can be initialized by providing either
 
         * four elements which is interpreted as
           `site`, `offset_x`, `offset_y`, `offset_z`
@@ -61,7 +60,10 @@ class Atom(list):
         >>> atom = Atom(1, 0, 0, 3)
         >>> atom = Atom(1, [0, 0, 3])
         >>> atom = Atom([1, 0, 0, 3])
-        '''
+    '''
+    def __init__(self, *args):
+        # TODO: Decide how to docstring classes!
+        # TODO: Explicit init rather than implicit init.
         # If only one argument it must be a list (#3 in examples)
         if len(args) == 1:
             site = args[0][0]
