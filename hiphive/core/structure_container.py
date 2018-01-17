@@ -204,14 +204,19 @@ class StructureContainer:
             return np.array([]), np.array([])
         return np.vstack(M_list), np.hstack(f_list)
 
-    def print_overview(self):
-        ''' Print basic information concerning the structure container and
-        its components '''
-        s = []
-        s.append(str(self._cs))
-        if len(self._structure_list) > 0:
-            s.append(self._get_str_structure_list())
-        print('\n\n'.join(s))
+    def print_cluster_space(self, include_orbits=False):
+        '''Print information concerning the cluster space this structure
+        container is based on.
+
+        Parameters
+        ----------
+        include_orbits : boolean
+            if True also print the list of orbits associated with the
+            cluster space
+        '''
+        print(self._cs)
+        if include_orbits:
+            self._cs.print_orbits()
 
     def __str__(self):
         if len(self._structure_list) > 0:

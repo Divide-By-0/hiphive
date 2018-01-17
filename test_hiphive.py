@@ -40,5 +40,5 @@ fcp = ForceConstantPotential(cs, opt.parameters)
 fcs = fcp.get_force_constants(atoms)
 
 # printing
-sc.print_overview()
-cs.print_orbits()
+sc.print_cluster_space()
+sc.print_cluster_space(True)
