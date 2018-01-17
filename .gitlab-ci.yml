@@ -27,7 +27,7 @@ run_tests:
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     - cd tests
     # run tests via coverage
-    - coverage run --source $INSTDIR __init__.py
+    - coverage run --source $INSTDIR main.py
     - coverage report -m
     # generate html version of detailed coverage report
     - coverage html
