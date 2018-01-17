@@ -1,5 +1,47 @@
-"""This module contains the various variables used as tolerances and similar
-throughout the code
+#This module contains the various variables used as tolerances and similar
+# throughout the code in the core functionality.
+
+
+[eigensymmetries]
+rotation integer tolerance = 1e-12
+
+# 'iterative' or 'normal'
+method = 'iterative'
+
+    [iterative]
+
+
+    [normal]
+        [compress loop]
+        integer tolerance = 1e-12
+        simplify = False
+        simplify tolerance = None
+        # 'lu' or 'svd' or 'symbolic' or None
+        method = None
+
+        [intermediate]
+        simplify = False
+        simplify tolerance = None
+        # 'symbolic', 'numeric' or None
+        method = None
+
+        [solve]
+        simplify  = True
+        simplify tolerance = None
+        # 'symbolic' or 'numeric'
+        method = 'symbolic'
+
+
+
+
+
+simplify before solve = True
+simplify before solve tolerance = None
+
+# 'symbolic' or 'numeric'
+solve mode = 'symbolic'
+
+
 """
 
 '''This is the tolerance used when the rotation matrices and similar are tested
