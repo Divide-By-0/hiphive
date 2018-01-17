@@ -25,7 +25,9 @@ atoms4.arrays['forces'] *= 1.01
 
 # Setup HiPhive
 cs = ClusterSpace(atoms, cutoffs)
+print(cs)
 sc = StructureContainer(cs)
+print(sc)
 sc.add_structure(atoms2, user_tag='atoms2')
 sc.add_structure(atoms3, user_tag='rattled-atoms')
 sc.add_structure(atoms4, compute_fit_matrix=False)
@@ -38,5 +40,5 @@ fcp = ForceConstantPotential(cs, opt.parameters)
 fcs = fcp.get_force_constants(atoms)
 
 # printing
-sc.print_structures()
+sc.print_overview()
 cs.print_orbits()

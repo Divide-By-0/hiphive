@@ -224,18 +224,18 @@ class ClusterSpace:
         ''' Prints a list of all orbits.'''
         orbits = self.get_orbit_data()
 
-        def repr_orbit(index, orbit):
+        def str_orbit(index, orbit):
             elements = ' '.join(chemical_symbols[n] for n in
                                 orbit['prototype-atom-types'])
             fields = OrderedDict([
-                ('index',     '{:^3}'.format(index)),
-                ('order',     '{:^3}'.format(orbit['order'])),
+                ('index',        '{:^3}'.format(index)),
+                ('order',        '{:^3}'.format(orbit['order'])),
                 ('elements',     '{:^24}'.format(elements)),
-                ('radius',     '{:^8.5f}'.format(orbit['radius'])),
-                ('prototype',     '{:^24}'
+                ('radius',       '{:^8.5f}'.format(orbit['radius'])),
+                ('prototype',    '{:^24}'
                  .format(str(orbit['prototype-cluster']))),
                 ('clusters',     '{:^4}'.format(orbit['number-of-clusters'])),
-                ('parameters',     '{:^3}'.format(len(orbit['eigentensors']))),
+                ('parameters',   '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
 
             s = []
@@ -247,40 +247,77 @@ class ClusterSpace:
                     s += ['{s:^{n}}'.format(s=value, n=n)]
             return ' | '.join(s)
 
-        width = max(len(repr_orbit(-1, orbits[-1])),
-                    len(repr_orbit(0, orbits[-1])))
-        print(''.center(width, '-'))
-        print(repr_orbit(-1, orbits[0]))
+        # table header
+        width = max(len(str_orbit(-1, orbits[-1])),
+                    len(str_orbit(0, orbits[-1])))
+        print(' List of Orbits '.center(width, '='))
+        print(str_orbit(-1, orbits[0]))
         print(''.center(width, '-'))
 
+        # table body
         for i, orbit in enumerate(orbits):
-            print(repr_orbit(i, orbit))
+            print(str_orbit(i, orbit))
+        print(''.center(width, '='))
 
     def __str__(self):
-        orbits = self.get_orbit_data()
 
-        orbit_counts = Counter([orbit['order'] for orbit in orbits])
-        param_counts, cluster_counts = Counter(), Counter()
+        def str_order(order, header=False):
+            formats = {'order':        '{:2}',
+                       'num-orbits':   '{:5}',
+                       'num-params':   '{:5}',
+                       'num-clusters': '{:5}'}
+            s = []
+            for name, value in order.items():
+                str_repr = formats[name].format(value)
+                n = max(len(name), len(str_repr))
+                if header:
+                    s += ['{s:^{n}}'.format(s=name, n=n)]
+                else:
+                    s += ['{s:^{n}}'.format(s=str_repr, n=n)]
+            return ' | '.join(s)
+
+        # collect data
+        orbits = self.get_orbit_data()
+        orders = OrderedDict()
         for orbit in orbits:
-            param_counts[orbit['order']] += len(orbit['eigentensors'])
-            cluster_counts[orbit['order']] += orbit['number-of-clusters']
-        s = ''
-        s += ('Spacegroup: {}\n'.format(self.spacegroup))
-        s += ('Symprec: {}\n'.format(self.symprec))
-        s += ('Sum rules: {}\n'.format(self.sum_rules))
-        s += ('length scale {}\n'.format(self.length_scale))
-        s += ('Cutoffs {:}\n'.format(self.cutoffs))
-        s += ('Cell:\n{}\n'.format(self.prim.cell))
-        s += ('Basis: {}\n'.format(self.prim.basis))
-        s += ('Numbers: {}\n'.format(self.prim.numbers))
-        for order in sorted(orbit_counts.keys()):
-            s += ('Order {}, #orbits {}, #params {}, #cluster {}\n'.format(
-                  order, orbit_counts[order], param_counts[order],
-                  cluster_counts[order]))
-        s += 'Total number of orbits {}, '.format(len(orbits))
-        s += 'total number of params {}, '.format(sum(param_counts.values()))
-        s += 'total number of clusters {}'.format(sum(cluster_counts.values()))
-        return s
+            k = orbit['order']
+            orders[k] = Counter()
+            orders[k]['order'] = k
+            orders[k]['num-orbits'] += 1
+            orders[k]['num-params'] += len(orbit['eigentensors'])
+            orders[k]['num-clusters'] += orbit['number-of-clusters']
+
+        # basic information
+        prototype = orders[list(orders.keys())[-1]]
+        n = len(str_order(prototype))
+        s = []
+        s.append(' Cluster Space '.center(n, '='))
+        data = [('Spacegroup',                 self.spacegroup),
+                ('Symprec',                    self.symprec),
+                ('Length scale',               self.length_scale),
+                ('Cutoffs',                    self.cutoffs),
+                ('Cell',                       self.prim.cell),
+                ('Basis',                      self.prim.basis),
+                ('Numbers',                    self.prim.numbers),
+                ('Total number of orbits',     len(orbits)),
+                ('Total number of parameters',
+                 sum([order['num-params'] for order in orders.values()])),
+                ('Total number of clusters',
+                 sum([order['num-clusters'] for order in orders.values()]))]
+        for field, value in data:
+            if str(value).count('\n') > 1:
+                s.append('{:26} :\n{}'.format(field, value))
+            else:
+                s.append('{:26} : {}'.format(field, value))
+
+        # table header
+        s.append(''.center(n, '-'))
+        s.append(str_order(prototype, header=True))
+        s.append(''.center(n, '-'))
+        for order in orders.values():
+            s.append(str_order(order).rstrip())
+        s.append(''.center(n, '='))
+        return '\n'.join(s)
 
     def __repr__(self):
         return str(self)

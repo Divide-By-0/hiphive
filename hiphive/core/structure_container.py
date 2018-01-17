@@ -204,9 +204,14 @@ class StructureContainer:
             return np.array([]), np.array([])
         return np.vstack(M_list), np.hstack(f_list)
 
-    def print_structures(self):
-        ''' Print basic information about each structure in structure list '''
-        print(self._get_str_structure_list())
+    def print_overview(self):
+        ''' Print basic information concerning the structure container and
+        its components '''
+        s = []
+        s.append(str(self._cs))
+        if len(self._structure_list) > 0:
+            s.append(self._get_str_structure_list())
+        print('\n\n'.join(s))
 
     def __str__(self):
         if len(self._structure_list) > 0:
@@ -219,7 +224,7 @@ class StructureContainer:
 
     def _get_str_structure_list(self):
         ''' Return formatted string of the structure list '''
-        def repr_structure(index, structure):
+        def str_structure(index, structure):
             fields = OrderedDict([
                 ('index',     '{:^4}'.format(index)),
                 ('user-tag',  '{:^24}'.format(structure.user_tag)),
@@ -238,16 +243,23 @@ class StructureContainer:
                     s += ['{s:^{n}}'.format(s=value, n=n)]
             return ' | '.join(s)
 
-        str_structure_list = []
+        # table width
         dummy = self._structure_list[0]
-        n = len(repr_structure(-1, dummy))
-        str_structure_list.append('StructureContainer'.center(n, '='))
-        str_structure_list.append(repr_structure(-1, dummy))
-        str_structure_list.append(''.center(n, '-'))
+        n = len(str_structure(-1, dummy))
 
+        # table header
+        s = []
+        s.append(' Structure Container '.center(n, '='))
+        s += ['{:22} : {}'.format('Total number of structures', len(self))]
+        s.append(''.center(n, '-'))
+        s.append(str_structure(-1, dummy))
+        s.append(''.center(n, '-'))
+
+        # table body
         for i, structure in enumerate(self._structure_list):
-            str_structure_list.append(repr_structure(i, structure))
-        return '\n'.join(str_structure_list)
+            s.append(str_structure(i, structure))
+        s.append(''.center(n, '='))
+        return '\n'.join(s)
 
     def _compute_fit_matrix(self, atoms):
         ''' Compute fit matrix for a single atoms object '''
