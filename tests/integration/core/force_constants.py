@@ -1,3 +1,6 @@
+'''
+Test of ForceConstants and the various ways of accessing FCs
+'''
 import numpy as np
 from numpy.linalg import norm
 from hiphive import ForceConstants
