@@ -18,13 +18,13 @@ import hiphive.core.core_config as core_config
 from hiphive.io.logging import logger
 from hiphive.core.atoms import Atom, Atoms, atom_to_spos
 from hiphive.core.atom_list import AtomList
-from hiphive.core.cluster_list import ClusterList
 from hiphive.core.get_clusters import get_clusters
 from hiphive.core.get_orbits import get_orbits
 from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
 from hiphive.core.orbit import Orbit
-from hiphive.core.utilities import (rotation_to_cart_coord, rotate_tensor,
-                                    Progress, Cutoffs, get_maximum_distance)
+from hiphive.core.utilities import (rotation_to_cart_coord,
+                                    rotate_tensor,
+                                    Progress, Cutoffs)
 
 try:
     import sympy
@@ -59,15 +59,15 @@ class ClusterSpace:
 
     Examples
     --------
-    To instantiate a CS object, one has to specify a prototype structure and
-    cutoff radii for each cluster order to be included. For example the
-    following snippet will set up a FCP object for a BCC structure including
-    second order terms up to a distance of 5.3 A and third order terms up to
-    a size of 3.5 A.
+    To instantiate a ClusterSpace object one has to specify a prototype
+    structure and cutoff radii for each cluster order that should be included.
+    For example the following snippet will set up a ClusterSpace object for a
+    BCC structure including second order terms up to a distance of 5 A and
+    third order terms up to a distance of 4 A.
 
     >>> from ase.build import bulk
-    >>> prim = bulk('W', a=3.2)  # Tungsten is bcc
-    >>> fcp = ForceConstantPotential(prim, [5.3, 3.5])
+    >>> prim = bulk('W')
+    >>> fcp = ForceConstantPotential(prim, [5.0, 4.0])
     '''
     # TODO: This class probably need some more documentation and a reference to
     # the thesis
