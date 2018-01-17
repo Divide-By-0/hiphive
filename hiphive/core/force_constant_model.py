@@ -171,6 +171,10 @@ class ForceConstantModel:
 
     def set_parameters(self, parameters):
         """ Sets the parameters of the model
+
+        Parameters
+        ----------
+        parameters : list
         """
         # TODO: Property of this?
         self.parameters = parameters
