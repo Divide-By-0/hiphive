@@ -268,8 +268,7 @@ def assert_acoustic_sum_rules(fcs, order=None, atom_index=None, tol=1e-6):
         orders = fcs.orders
     else:
         if order not in fcs.orders:
-            print('Order not available in FCS')
-            return None
+            raise ValueError('Order not available in FCS')
         orders = [order]
 
     # setup check_indices (indices to be checked)
@@ -278,8 +277,7 @@ def assert_acoustic_sum_rules(fcs, order=None, atom_index=None, tol=1e-6):
         check_indices = atomic_indices
     else:
         if atom_index not in atomic_indices:
-            print('Atom index not available in FCS')
-            return None
+            raise ValueError('Atom index not available in FCS')
         check_indices = [atom_index]
 
     assert_msg = 'Acoustic sum rule order {} not enforced for atom {}'
