@@ -17,6 +17,13 @@ class StructureContainer:
     '''This class serves as a container for ase-atoms objects, their fit
     properties and their fit_matrix
 
+    Parameters
+    -----------
+    cs : :class:`hiphive.ClusterSpace`
+        ClusterSpace object which is the basis for the container
+    atoms_list : list
+        list with atoms object which will be added to the container
+
     Attributes
     -----------
     _cs : :class:`hiphive.ClusterSpace`
@@ -31,14 +38,6 @@ class StructureContainer:
     '''
 
     def __init__(self, cs, atoms_list=None):
-        '''
-        Parameters
-        -----------
-        cs : :class:`hiphive.ClusterSpace`
-            ClusterSpace object which is the basis for the container
-        atoms_list : list
-            list with atoms object which will be added to the container
-        '''
         self._cs = cs.copy()
 
         self._old_fcm = None
@@ -210,7 +209,8 @@ class StructureContainer:
     def __str__(self):
         s = []
         s.append('ClusterSpace'.center(40, '=') + '\n' + str(self._cs))
-        s.append(self._get_str_structure_list())
+        if len(self._structure_list) > 0:
+            s.append(self._get_str_structure_list())
         return '\n\n'.join(s)
 
     def __repr__(self):

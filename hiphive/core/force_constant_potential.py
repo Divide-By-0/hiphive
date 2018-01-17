@@ -1,6 +1,7 @@
 """This module contains the ForceConstantPotential object which acts as the
 finalized force constant model.
 """
+import pickle
 import numpy as np
 from collections import Counter
 from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
@@ -56,6 +57,44 @@ class ForceConstantPotential:
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
             p += len(orb.eigentensors)
+
+    @staticmethod
+    def load_from_file(f):
+        '''Load a ForceConstantPotential object from a pickle file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
+
+        Returns
+        -------
+        ForceConstantPotential object
+            the original object as stored in the file
+        '''
+        if isinstance(f, str):
+            return pickle.load(open(f, 'rb'))
+        else:
+            try:
+                return pickle.load(f)
+            except Exception:
+                raise Exception('Failed loading from file.')
+
+    def save_to_file(self, f):
+        '''Save a ForceConstantPotential instance to a pickle file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
+        '''
+        if isinstance(f, str):
+            pickle.dump(self, open(f, 'wb'))
+        else:
+            try:
+                pickle.dump(self, f)
+            except Exception:
+                raise Exception('Failed writing to file.')
 
     def get_orbit_data(self):
         '''Retrieve detailed information about the force constant potential.
