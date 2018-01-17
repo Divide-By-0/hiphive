@@ -1,8 +1,8 @@
 from hiphive.core.atoms import Atom
-from unittest import TestCase
+import unittest
 
 
-class AtomTest(TestCase):
+class AtomTest(unittest.TestCase):
 
     def setUp(self):
         self.orginal_list = [5, 2, 3, 4]
@@ -13,3 +13,7 @@ class AtomTest(TestCase):
 
     def test_offset(self):
         self.assertEqual(self.orginal_list[1:], self.atom.offset)
+
+
+if __name__ == '__main__':
+    unittest.main()
