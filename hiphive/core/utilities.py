@@ -87,6 +87,16 @@ class Progress:
             print('.', end='', flush=True)
 
 
+def get_einsum_path(indices_list, optimize='optimal'):
+    contr = []
+    for indices in indices_list:
+        arr = np.random.random((3,)*len(indices))
+        contr.append(arr)
+        contr.append(list(indices))
+    path = np.einsum_path(*contr, optimize=optimize)
+    return path[0]
+
+
 def rotate_tensor(T, R):
     '''Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ...
     '''

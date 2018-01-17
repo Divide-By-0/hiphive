@@ -19,10 +19,10 @@ class StructureContainer:
 
     Parameters
     -----------
-    cs : ClusterSpace
-        ClusterSpace object which is the basis for the container
-    atoms_list : list
-        list with atoms object which will be added to the container
+    cs : ClusterSpace object
+        cluster space that is the basis for the container
+    atoms_list : list of ASE Atoms objects
+         structures to be added to the container
     '''
 
     def __init__(self, cs, atoms_list=None):

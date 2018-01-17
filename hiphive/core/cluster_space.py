@@ -39,7 +39,7 @@ class ClusterSpace:
     # TODO: Is this type of docstring correct?
     '''Primitive object handling cluster and force constants for a structure.
 
-    Attributes
+    Parameters
     ----------
     prototype_struture : ASE Atoms object
         prototype structure; spglib will be used to find a suitable cell based
@@ -71,6 +71,7 @@ class ClusterSpace:
     '''
     # TODO: This class probably need some more documentation and a reference to
     # the thesis
+    # TODO: Fix doc for n-body cutoff
 
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):
@@ -431,64 +432,64 @@ class ClusterSpace:
                       scaled_positions=spos,
                       pbc=False)
 
-        positions = atoms.positions
-        argsort_z = np.argsort(positions[:, 2], kind='merge')
-        positions = positions[argsort_z]
-        argsort_y = np.argsort(positions[:, 1], kind='merge')
-        positions = positions[argsort_y]
-        argsort_x = np.argsort(positions[:, 0], kind='merge')
-        positions = positions[argsort_x]
-
-        spos = np.array(spos)
-        spos = spos[argsort_z]
-        spos = spos[argsort_y]
-        spos = spos[argsort_x]
-
-        atoms = Atoms(cell=self.prim.cell,
-                      scaled_positions=spos,
-                      pbc=False)
-
-        new_order = np.arange(len(atoms), dtype=int)
-        new_order = new_order[argsort_z]
-        new_order = new_order[argsort_y]
-        new_order = new_order[argsort_x]
-
-        distance_to_center_atoms = np.zeros((len(self.prim), len(atoms)))
-        for i in range(len(self.prim)):
-            j = new_order.tolist().index(i)
-            distance_to_center_atoms[i, :] = atoms.get_distances(j, [...])
-        distance_to_center_atoms = np.min(distance_to_center_atoms, axis=0)
-        argsort_d = np.argsort(distance_to_center_atoms, kind='merge')
-
-        new_order = new_order[argsort_d]
-
-        new_atom_list = AtomList()
-        for i in new_order:
-            new_atom_list.append(self._atom_list[i])
-        self._atom_list = new_atom_list
-
-        spos = [atom_to_spos(a, self.prim.basis) for a in self._atom_list]
-
-        # Make an atoms obect out of the scaled positions
-        atoms = Atoms(cell=self.prim.cell,
-                      scaled_positions=spos,
-                      pbc=False)
-
-        # TODO: Assert sorting
+#        positions = atoms.positions
+#        argsort_z = np.argsort(positions[:, 2], kind='merge')
+#        positions = positions[argsort_z]
+#        argsort_y = np.argsort(positions[:, 1], kind='merge')
+#        positions = positions[argsort_y]
+#        argsort_x = np.argsort(positions[:, 0], kind='merge')
+#        positions = positions[argsort_x]
+#
+#        spos = np.array(spos)
+#        spos = spos[argsort_z]
+#        spos = spos[argsort_y]
+#        spos = spos[argsort_x]
+#
+#        atoms = Atoms(cell=self.prim.cell,
+#                      scaled_positions=spos,
+#                      pbc=False)
+#
+#        new_order = np.arange(len(atoms), dtype=int)
+#        new_order = new_order[argsort_z]
+#        new_order = new_order[argsort_y]
+#        new_order = new_order[argsort_x]
+#
+#        distance_to_center_atoms = np.zeros((len(self.prim), len(atoms)))
+#        for i in range(len(self.prim)):
+#            j = new_order.tolist().index(i)
+#            distance_to_center_atoms[i, :] = atoms.get_distances(j, [...])
+#        distance_to_center_atoms = np.min(distance_to_center_atoms, axis=0)
+#        argsort_d = np.argsort(distance_to_center_atoms, kind='merge')
+#
+#        new_order = new_order[argsort_d]
+#
+#        new_atom_list = AtomList()
+#        for i in new_order:
+#            new_atom_list.append(self._atom_list[i])
+#        self._atom_list = new_atom_list
+#
+#        spos = [atom_to_spos(a, self.prim.basis) for a in self._atom_list]
+#
+#        # Make an atoms obect out of the scaled positions
+#        atoms = Atoms(cell=self.prim.cell,
+#                      scaled_positions=spos,
+#                      pbc=False)
+#
+#        # TODO: Assert sorting
 
         # Pass atoms and cutoffs to function which generates the clusters
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
 
-        new_cluster_list = []
-        for c in self._cluster_list:
-            new_cluster_list.append(tuple(c))
-        new_cluster_list.sort(
-                key=lambda c: get_maximum_distance(atoms.positions[c, :]))
-        new_cluster_list.sort(key=lambda c: len(c))
-
-        self._cluster_list = ClusterList()
-        for c in new_cluster_list:
-            self._cluster_list.append(c)
+#        new_cluster_list = []
+#        for c in self._cluster_list:
+#            new_cluster_list.append(tuple(c))
+#        new_cluster_list.sort(
+#                key=lambda c: get_maximum_distance(atoms.positions[c, :]))
+#        new_cluster_list.sort(key=lambda c: len(c))
+#
+#        self._cluster_list = ClusterList()
+#        for c in new_cluster_list:
+#            self._cluster_list.append(c)
 
         # TODO: This functionality could be implemented in the cluster list
         count = Counter([len(c) for c in self._cluster_list])
