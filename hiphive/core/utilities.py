@@ -18,13 +18,14 @@ Functions
 * atoms_equals - Compares two atoms objects in varius ways
 
 """
-import numpy as np
-from ase.geometry import find_mic
-from string import ascii_lowercase, ascii_uppercase
-from ase.neighborlist import NeighborList
 import ase
-from timeit import default_timer as timer
 import pickle
+import numpy as np
+from string import ascii_lowercase, ascii_uppercase
+from timeit import default_timer as timer
+from itertools import product
+from ase.geometry import find_mic
+from ase.neighborlist import NeighborList
 
 
 # TODO: Finish this class
@@ -242,6 +243,53 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
     else:
         print('Could not find pos in array')
         return None
+
+
+def assert_acoustic_sum_rules(fcs, order=None, atom_index=None, tol=1e-6):
+    ''' Asserts that acoustic sum rules are enforced for fcs
+
+    Parameters
+    ----------
+    fcs : ForceConstants object
+        force constants
+    order : int, Optional
+        specifies which order to check, if None all are checked
+    atom_index : int, Optional
+        specifies a specific atom for which the sum rules are checked, if None
+        all are checked
+
+    Asserts
+    -------
+    This will yield assert error if sum rules are not enforced.
+    '''
+
+    # setup orders
+    if order is None:
+        orders = fcs.orders
+    else:
+        if order not in fcs.orders:
+            print('Order not available in FCS')
+            return None
+        orders = [order]
+
+    # setup check_indices (indices to be checked)
+    atomic_indices = range(fcs.natoms)
+    if atom_index is None:
+        check_indices = atomic_indices
+    else:
+        if atom_index not in atomic_indices:
+            print('Atom index not available in FCS')
+            return None
+        check_indices = [atom_index]
+
+    assert_msg = 'Acoustic sum rule order {} not enforced for atom {}'
+    for order in orders:
+        for i in check_indices:
+            fc_sum_i = np.zeros((3, )*order)
+            for jkl in product(*[atomic_indices]*(order-1)):
+                cluster = (i, ) + jkl
+                fc_sum_i += fcs[cluster]
+            assert np.linalg.norm(fc_sum_i) < tol, assert_msg.format(order, i)
 
 
 def symbolize_force_constant(fc, tol=1e-10):
