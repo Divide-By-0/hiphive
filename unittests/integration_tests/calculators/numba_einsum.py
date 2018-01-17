@@ -1,3 +1,8 @@
+'''
+Tests that normal einsum force calculation and numba implementation yields the
+same forces
+'''
+
 from hiphive.calculators.numba_calc import (cluster_force_contribution_einsum,
                                             cluster_force_contribution_numba)
 import numpy as np
