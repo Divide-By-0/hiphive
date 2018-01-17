@@ -46,7 +46,6 @@ def find_script_tests(suite, script_dir):
         if test.endswith('__.py'):
             continue
         test = ScriptTestCase(filename=test)
-        print(test)
         suite.addTest(test)
 
 
