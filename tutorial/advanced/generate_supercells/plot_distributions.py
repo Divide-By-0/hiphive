@@ -74,7 +74,7 @@ for ax, key in zip([ax1, ax2, ax3], ['displacement', 'distance', 'force']):
     ax.set_xlim([np.min(bins[key]), np.max(bins[key])])
     ax.set_ylim(bottom=0.0)
     ax.tick_params(labelsize=fs)
-    ax.legend()
+    ax.legend(fontsize=fs)
 
 ax1.set_ylabel('Distribution', fontsize=fs)
 plt.tight_layout()
