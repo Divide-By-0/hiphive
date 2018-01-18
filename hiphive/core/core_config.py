@@ -1,16 +1,19 @@
 # This module contains the various variables used as tolerances and similar
 # throughout the code in the core functionality.
 
+
 class core_config:
     class eigensymmetries:
         rotation_integer_tolerance = 1e-12
         method = 'iterative'
         crystal_symmetries = True
+
         class iterative:
             zero_tolerance = 1e-12
             simplify = True
             simplify_tolerance = None
             method = 'symbolic'
+
 
 '''This is the tolerance used when the rotation matrices and similar are tested
 if they are integers.

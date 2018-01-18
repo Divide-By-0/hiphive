@@ -5,8 +5,7 @@ is called symmetrize_tensor.
 
 import numpy as np
 import itertools
-from scipy.linalg import lu  # Used for the numeric compression
-import numbers  # Used to assert certain numbers are of integer like
+# from scipy.linalg import lu  # Used for the numeric compression
 from hiphive.io.logging import logger
 from hiphive.core.utilities import rotate_tensor
 from hiphive.core.core_config import core_config
@@ -23,6 +22,7 @@ except ImportError:
 
 # TODO: give better name
 logger = logger.getChild('eigensymmetries')  # This is the module logger
+
 
 def symmetrize_tensor(rotations, permutations, prototype):
     # TODO: Sane check inputs?
@@ -58,8 +58,9 @@ def symmetrize_tensor(rotations, permutations, prototype):
     args = (rotations, permutations, prototype)
     if method == 'iterative':
         return iterative_symmetrization(*args)
-    elif method == 'normal':
-        return normal_symmetrization(*args)
+#    elif method == 'normal':
+#        return normal_symmetrization(*args)
+
 
 def _prepare_rotations(rotations):
     # TODO: More docstrings?
@@ -83,9 +84,10 @@ def _prepare_rotations(rotations):
     else:
         logger.debug('Rotations not close to integer, ' +
                      'Diff:{}, Tol:{}'
-                     .format(max_diff, tol))
+                     .format(max_diff, config.rotation_integer_tolerance))
         assert all(R.dtype == np.float64 for R in rotations)
     return rotations
+
 
 def iterative_symmetrization(rotations, permutations, prototype):
     ets = init_ets_from_label_symmetry(prototype)
@@ -122,7 +124,7 @@ def init_ets_from_label_symmetry(cluster):
 
 
 def apply_symmetry_to_ets(ets, R, p):
-    
+
     conf = config.iterative
     dim = 3**len(ets[0].shape)
     if ets[0].dtype is np.float64 or R.dtype is np.float64:
@@ -135,11 +137,11 @@ def apply_symmetry_to_ets(ets, R, p):
         tmp = rotate_tensor(et.transpose(p), R)
         tmp = et - tmp
         M[:, i] = tmp.flatten()
-    
+
     M[np.abs(M) < conf.zero_tolerance] = 0
-    
+
     M_sym = sympy.SparseMatrix.zeros(*M.shape)
-    
+
     if conf.simplify:
         if dtype is np.float64:
             tol = conf.simplify_tolerance
@@ -177,7 +179,6 @@ def apply_symmetry_to_ets(ets, R, p):
     return new_ets
 
 
-
 def _nsimplify(M, tol=None):
     """ Simplifies a matrix with sympy.
     """
@@ -191,10 +192,7 @@ def _nsimplify(M, tol=None):
     return M_simplify
 
 
-
-
-
-
+'''
 def normal_symmetrization(rotations, permutations, prototype, config):
     # Get the constraint matrix encoding the multiplicity symmetry
     ets = init_(prototype)
@@ -361,7 +359,4 @@ def _get_eigentensors(eigvecs, eigvals, tol):
             eigentensors.append(eigentensor)
     # TODO: Sane check eigentensors here or elswhere
     return eigentensors
-
-
-
-
+'''
