@@ -75,7 +75,6 @@ for ax, key in zip([ax1, ax2, ax3], ['displacement', 'distance', 'force']):
     ax.plot(*mc_rattle_distributions[key], label='mc-rattle', linewidth=lw)
     ax.plot(*md_distributions[key], label='md-rattle', linewidth=lw)
 
-
     ax.set_xlabel(key.title(), fontsize=fs)
     ax.set_xlim([np.min(bins[key]), np.max(bins[key])])
     ax.set_ylim(bottom=0.0)
