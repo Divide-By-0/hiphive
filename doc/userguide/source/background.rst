@@ -98,7 +98,7 @@ libraries to carry out further analysis, including but not limited to
 * the
   `atomic simulation environment <https://wiki.fysik.dtu.dk/ase/index.html>`_
   (e.g., for molecular dynamics simulations)
-* `dynasor <https://dynasor.gitlab.io/dynasor/.test/userguide>`_ (e.g., for
+* `dynasor <https://dynasor.materialsmodeling.org>`_ (e.g., for
   obtaining temperature dependent phonon frequencies and life times)
 * `phonopy <https://atztogo.github.io/phonopy/>`_ (for analyzing harmonic
   phonons properties)
