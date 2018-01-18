@@ -57,7 +57,8 @@ The :func:`generate_mc_rattled_structures
 provides a means to overcome this issue. It implements a simple Monte Carlo
 procedure, which enforces a lower limit on any interatomic distance in the
 final structure (``minimum_distance``). Here, it is used to generate structures
-with randomized displacements.
+with randomized displacements. A more detailed discussion of this subject can
+be found :ref:`here <advanced_structure_generation>`.
 
 For each randomized structure we then use the effective medium theory (EMT)
 calculator from :program:`ASE` to compute the atomic forces. The final set of

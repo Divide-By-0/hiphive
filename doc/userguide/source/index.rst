@@ -8,11 +8,11 @@ which allows it to be readily integrated with countless first-principles codes
 and analysis tools accessible in Python.
 
 :program:`HiPhive`, which requires in Python3, invokes functionality from
-several external libraries including the `atomic simulation
-environment (ASE) <https://wiki.fysik.dtu.dk/ase>`_ and `spglib
-<https://atztogo.github.io/spglib/>`_.  It can furthermore handle
-select data files from `phonopy <https://atztogo.github.io/phonopy/>`_,
-`phono3py <https://atztogo.github.io/phono3py/>`_, and `shengBTE
+several external libraries including the `atomic simulation environment (ASE)
+<https://wiki.fysik.dtu.dk/ase>`_ and `spglib
+<https://atztogo.github.io/spglib/>`_.  It can furthermore handle select data
+files from `phonopy <https://atztogo.github.io/phonopy/>`_, `phono3py
+<https://atztogo.github.io/phono3py/>`_, and `shengBTE
 <http://www.shengbte.org/>`_.
 
 .. toctree::
@@ -23,7 +23,7 @@ select data files from `phonopy <https://atztogo.github.io/phonopy/>`_,
    background
    installation
    tutorial/index
-   examples/index
+   advanced/index
    moduleref/index
 
    bibliography
