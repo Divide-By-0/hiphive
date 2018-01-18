@@ -89,7 +89,7 @@ def _prepare_rotations(rotations):
 
 def iterative_symmetrization(rotations, permutations, prototype):
     ets = init_ets_from_label_symmetry(prototype)
-    if not config.eigensymmetries.crystal_symmetries:
+    if not config.crystal_symmetries:
         return ets
     for R, perm in zip(rotations, permutations):
         if np.allclose(R, np.eye(3)) and list(perm) == sorted(perm):
