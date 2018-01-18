@@ -34,8 +34,8 @@ class Cutoffs(dict):
     Right now it only checks that lower order cutoffs are larger than higher
     order cutoffs.
 
-    Paramters
-    ---------
+    Parameters
+    ----------
     cutoffs : list
         list of cutoffs
     '''
@@ -85,6 +85,16 @@ class Progress:
     def _print_points(self, diff):
         for i in range(diff):
             print('.', end='', flush=True)
+
+
+def get_einsum_path(indices_list, optimize='optimal'):
+    contr = []
+    for indices in indices_list:
+        arr = np.random.random((3,)*len(indices))
+        contr.append(arr)
+        contr.append(list(indices))
+    path = np.einsum_path(*contr, optimize=optimize)
+    return path[0]
 
 
 def rotate_tensor(T, R):
