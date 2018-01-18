@@ -1,4 +1,6 @@
-'''Test for the restart feature'''
+'''
+Test the save/load functionality for StructureContainer
+'''
 
 from hiphive import ClusterSpace, StructureContainer
 from ase.build import bulk
