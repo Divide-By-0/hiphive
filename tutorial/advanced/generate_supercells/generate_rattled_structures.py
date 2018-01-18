@@ -16,12 +16,12 @@ from hiphive.structure_generation import (generate_rattled_structures,
 
 # parameters
 size = 6
-n_configs = 50
-rattle_std = 0.3
-min_distance = 2.4
+n_configs = 5
+rattle_std = 0.12
+min_distance = 2.3
 
 # atoms objects
-prim = bulk('Al', 'fcc', a=4.05)
+prim = bulk('Ni')
 supercell = prim.repeat(size)
 reference_positions = supercell.get_positions()
 

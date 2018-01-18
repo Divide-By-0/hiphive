@@ -8,9 +8,9 @@ from ase.io import read
 from ase.calculators.emt import EMT
 
 
-bins = {'displacement': np.linspace(0.0, 2.0, 80),
-        'distance': np.linspace(1.0, 7.5, 150),
-        'force': np.linspace(0.0, 5.0, 50)}
+bins = {'displacement': np.linspace(0.0, 0.7, 80),
+        'distance': np.linspace(1.0, 4.5, 150),
+        'force': np.linspace(0.0, 7.5, 50)}
 
 
 def get_histogram_data(data, bins=100):
@@ -47,16 +47,20 @@ def get_distributions(structure_list, ref_pos, calc):
 
 
 # read atoms
+temperature = 800
 reference_structure = read('reference_structure.xyz')
 ref_pos = reference_structure.get_positions()
 rattle_structures = read('structures_rattle.extxyz@:')
 mc_rattle_structures = read('structures_mc_rattle.extxyz@:')
+md_structures = read('md_trajectory_T{}.traj@:'.format(temperature))
+
 calc = EMT()
 
 # generate distributions
 rattle_distributions = get_distributions(rattle_structures, ref_pos, calc)
 mc_rattle_distributions = get_distributions(
     mc_rattle_structures, ref_pos, calc)
+md_distributions = get_distributions(md_structures, ref_pos, calc)
 
 # plot
 fs = 14
@@ -69,6 +73,8 @@ ax3 = fig.add_subplot(1, 3, 3)
 for ax, key in zip([ax1, ax2, ax3], ['displacement', 'distance', 'force']):
     ax.plot(*rattle_distributions[key], label='rattle', linewidth=lw)
     ax.plot(*mc_rattle_distributions[key], label='mc-rattle', linewidth=lw)
+    ax.plot(*md_distributions[key], label='md-rattle', linewidth=lw)
+
 
     ax.set_xlabel(key.title(), fontsize=fs)
     ax.set_xlim([np.min(bins[key]), np.max(bins[key])])
