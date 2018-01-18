@@ -34,8 +34,8 @@ class Cutoffs(dict):
     Right now it only checks that lower order cutoffs are larger than higher
     order cutoffs.
 
-    Paramters
-    ---------
+    Parameters
+    ----------
     cutoffs : list
         list of cutoffs
     '''

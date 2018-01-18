@@ -23,7 +23,7 @@ __all__ = ['ClusterSpace',
            'StructureContainer',
            'ForceConstantPotential',
            'ForceConstants']
-__maintainer__ = 'Fredrik Eriksson'
-__email__ = 'freeriks@student.chalmers.se'
+__maintainer__ = 'The HiPhive developers team'
+__email__ = 'hiphive@materialsmodeling.org'
 __status__ = 'beta-version'
 __url__ = 'http://hiphive.materialsmodeling.org/'
