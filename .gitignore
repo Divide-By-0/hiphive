@@ -2,6 +2,8 @@
 *~
 local/
 tmp*
+*.*xyz
+log.*
 
 # data files that should not be included
 reference-data/
