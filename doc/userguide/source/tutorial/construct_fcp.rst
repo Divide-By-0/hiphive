@@ -174,8 +174,8 @@ follows::
   print('RMSE train : {:.4f}'.format(opt.rmse_training))
   print('RMSE test  : {:.4f}'.format(opt.rmse_test))
 
-Construction of force constant potential
-----------------------------------------
+Set up force constant potential
+-------------------------------
 
 Finally, we join the final parameters from the optimization step with the
 orbits of the cluster space into a :class:`ForceConstantPotential
