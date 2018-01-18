@@ -245,7 +245,7 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
         return None
 
 
-def assert_acoustic_sum_rules(fcs, order=None, atom_index=None, tol=1e-6):
+def assert_acoustic_sum_rules(fcs, order=None, tol=1e-6):
     ''' Asserts that acoustic sum rules are enforced for fcs
 
     Parameters
@@ -254,9 +254,6 @@ def assert_acoustic_sum_rules(fcs, order=None, atom_index=None, tol=1e-6):
         force constants
     order : int, Optional
         specifies which order to check, if None all are checked
-    atom_index : int, Optional
-        specifies a specific atom for which the sum rules are checked, if None
-        all are checked
 
     Asserts
     -------
@@ -271,23 +268,16 @@ def assert_acoustic_sum_rules(fcs, order=None, atom_index=None, tol=1e-6):
             raise ValueError('Order not available in FCS')
         orders = [order]
 
-    # setup check_indices (indices to be checked)
     atomic_indices = range(fcs.natoms)
-    if atom_index is None:
-        check_indices = atomic_indices
-    else:
-        if atom_index not in atomic_indices:
-            raise ValueError('Atom index not available in FCS')
-        check_indices = [atom_index]
-
     assert_msg = 'Acoustic sum rule order {} not enforced for atom {}'
     for order in orders:
-        for i in check_indices:
-            fc_sum_i = np.zeros((3, )*order)
-            for jkl in product(*[atomic_indices]*(order-1)):
-                cluster = (i, ) + jkl
-                fc_sum_i += fcs[cluster]
-            assert np.linalg.norm(fc_sum_i) < tol, assert_msg.format(order, i)
+        for ijk in product(*[atomic_indices]*(order-1)):
+            fc_sum_ijk = np.zeros((3, )*order)
+            for l in atomic_indices:
+                cluster = ijk + (l, )
+                fc_sum_ijk += fcs[cluster]
+            assert np.linalg.norm(fc_sum_ijk) < tol, \
+                assert_msg.format(order, ijk)
 
 
 def symbolize_force_constant(fc, tol=1e-10):
