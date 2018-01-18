@@ -16,9 +16,9 @@ from hiphive.structure_generation import (generate_rattled_structures,
 
 # parameters
 size = 6
-n_configs = 5
+n_configs = 25
 rattle_std = 0.12
-min_distance = 2.3
+min_distance = 2.35
 
 # atoms objects
 prim = bulk('Ni')
