@@ -231,9 +231,9 @@ class ClusterSpace:
             fields = OrderedDict([
                 ('index',        '{:^3}'.format(index)),
                 ('order',        '{:^3}'.format(orbit['order'])),
-                ('elements',     '{:^24}'.format(elements)),
-                ('radius',       '{:^8.5f}'.format(orbit['radius'])),
-                ('prototype',    '{:^24}'
+                ('elements',     '{:^18}'.format(elements)),
+                ('radius',       '{:^8.4f}'.format(orbit['radius'])),
+                ('prototype',    '{:^18}'
                  .format(str(orbit['prototype-cluster']))),
                 ('clusters',     '{:^4}'.format(orbit['number-of-clusters'])),
                 ('parameters',   '{:^3}'.format(len(orbit['eigentensors']))),
@@ -290,11 +290,11 @@ class ClusterSpace:
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
-        n = len(str_order(prototype))
+        n = max(len(str_order(prototype)), 54)
         s = []
         s.append(' Cluster Space '.center(n, '='))
         data = [('Spacegroup',                 self.spacegroup),
-                ('Symprec',                    self.symprec),
+                ('symprec',                    self.symprec),
                 ('Length scale',               self.length_scale),
                 ('Cutoffs',                    self.cutoffs),
                 ('Cell',                       self.prim.cell),
@@ -420,9 +420,13 @@ class ClusterSpace:
             else:
                 continue
             break
-        logger.info('Found {0} center atoms with {2} images totaling {1} atoms'
-                    .format(len(self.prim), len(self._atom_list),
-                            -len(self.prim) + len(self._atom_list)))
+        logger.info('Found {0} center atom{3}'
+                    ' with {1} images'
+                    ' totaling {2} atoms'
+                    .format(len(self.prim),
+                            len(self._atom_list) - len(self.prim),
+                            len(self._atom_list),
+                            's' if len(self.prim) > 1 else ''))
 
         logger.debug('Creating cluster list...')
         # Convert the atom list from site/offset to scaled positions

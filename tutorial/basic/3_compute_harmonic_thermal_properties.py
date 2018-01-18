@@ -15,7 +15,7 @@ from phonopy.structure.atoms import PhonopyAtoms
 
 
 def get_band(q_start, q_stop, N):
-    """ Return path between q_start and q_stop """
+    ''' Return path between q_start and q_stop '''
     return np.array([q_start + (q_stop-q_start)*i/(N-1) for i in range(N)])
 
 
@@ -27,7 +27,7 @@ mesh = [32, 32, 32]  # q-point mesh for MSD calculation
 temperatures = [600, 1200]  # temperatures for evaluating MSD
 
 # get force constants
-fcp = ForceConstantPotential.load_from_file('force_constant_potential')
+fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
 prim = bulk('Ni')
 atoms_dim = prim.repeat(dim)
 fcs = fcp.get_force_constants(atoms_dim)

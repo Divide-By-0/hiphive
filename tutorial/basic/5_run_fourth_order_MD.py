@@ -32,7 +32,7 @@ atoms = bulk('Ni').repeat(cell_size)
 reference_positions = atoms.get_positions()
 
 # get force constant calculator
-fcp = ForceConstantPotential.load_from_file('force_constant_potential')
+fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
 fcs = fcp.get_force_constants(atoms)
 calc = ForceConstantCalculator(atoms, fcs)
 atoms.set_calculator(calc)

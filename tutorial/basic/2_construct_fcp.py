@@ -7,24 +7,28 @@ from ase.io import read
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 from hiphive.fitting import Optimizer
 
-# parameters
-cutoffs = [5.0, 4.0, 4.0]
-
 # read structures containing displacements and forces
 structures = read('structures/rattled_structures.extxyz@:')
 
+# parameters
+cutoffs = [5.0, 4.0, 4.0]
+
 # set up cluster space
 cs = ClusterSpace(structures[0], cutoffs)
+print(cs)
+cs.print_orbits()
+
+# ... and structure container
 sc = StructureContainer(cs)
 for structure in structures:
     sc.add_structure(structure)
+print(sc)
 
 # train model
 opt = Optimizer(sc.get_fit_data())
 opt.train()
-print('RMSE train : {:.4f}'.format(opt.rmse_training))
-print('RMSE test  : {:.4f}'.format(opt.rmse_test))
+print(opt)
 
 # construct force constant potential
 fcp = ForceConstantPotential(cs, opt.parameters)
-fcp.save_to_file('force_constant_potential')
+fcp.save_to_file('fcc-nickel.fcp')

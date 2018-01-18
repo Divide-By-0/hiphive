@@ -4,6 +4,7 @@ Monte Carlo rattle approach for generating displacements.
 
 Runs in approximately 10 seconds on an Intel Core i5-4670K CPU.
 '''
+
 import os
 from ase.io import write
 from ase.build import bulk
@@ -28,8 +29,8 @@ structures = generate_mc_rattled_structures(
 for structure in structures:
     structure.set_calculator(calc)
     forces = structure.get_forces()
-    displacements = structure.positions - atoms_ideal.get_positions()
 
+    displacements = structure.positions - atoms_ideal.get_positions()
     structure.new_array('displacements', displacements)
     structure.new_array('forces', forces)
 
