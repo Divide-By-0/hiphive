@@ -1,5 +1,6 @@
 '''
-Tests that all calculators using the same parameters return the same forces
+Tests that the ForceConstantCalculator and ForceConstantModel yield the same
+forces.
 '''
 
 from hiphive import ClusterSpace
