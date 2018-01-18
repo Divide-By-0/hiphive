@@ -35,7 +35,7 @@ After importing necessary functions and classes from :program:`ASE` and
 section <tutorial_prepare_reference_data>`.
 
 .. literalinclude:: ../../../../tutorial/basic/2_construct_fcp.py
-   :end-before: # parameters
+   :end-before: # set up cluster space
 
 Preparation of cluster space
 ----------------------------
@@ -48,7 +48,7 @@ the cutoffs are set to 5, 4, and 4 Å for pairs, triplets, and quadruplets,
 respectively.
 
 .. literalinclude:: ../../../../tutorial/basic/2_construct_fcp.py
-   :start-after: # parameters
+   :start-after: # set up cluster space
    :end-before: # ... and structure container
 
 As with many other :program:`HiPhive` objects, it is possible to print core
@@ -138,22 +138,25 @@ We can print a concise summary of the :class:`StructureContainer
 Training of parameters
 ----------------------
 
-The :class:`StructureContainer <hiphive.StructureContainer>` object created in
-the previous section contains all the information required for constructing an
-FCP. The next step is thus to train the parameters using the target data. More
-precisely, the goal is to achieve the best possible agreement with a set of
-training data, which represent a subset of all the data stored in the
-:class:`StructureContainer <hiphive.StructureContainer>`. In practice, this is
-a two step process that involves the initiation of an :class:`Optimizer
-<hiphive.fitting.Optimizer>` object with the a list of target properties
+The :class:`StructureContainer <hiphive.StructureContainer>` object
+created in the previous section contains all the information required
+for constructing an FCP. The next step is thus to train the parameters
+using the target data. More precisely, the goal is to achieve the best
+possible agreement with a set of training data, which represent a
+subset of all the data stored in the :class:`StructureContainer
+<hiphive.StructureContainer>`. In practice, this is a two step process
+that involves (1) the initiation of an :class:`Optimizer
+<hiphive.fitting.Optimizer>` object with the list of target properties
 produced by the :func:`StructureContainer.get_fit_data
-<hiphive.StructureContainer.get_fit_data>` method as input argument.
+<hiphive.StructureContainer.get_fit_data>` method as input argument,
+and (2) calling the :func:`train <hiphive.fitting.Optimizer.train>`
+function of the optimizer object.
 
 .. literalinclude:: ../../../../tutorial/basic/2_construct_fcp.py
    :start-after: # train model
    :end-before: # construct force constant potential
 
-A concise overview state of the optimizer after training is obtained via
+A concise overview of state of the optimizer after training is obtained via
 ``print(opt)``::
 
   ===================== Optimizer ======================
@@ -168,7 +171,7 @@ A concise overview state of the optimizer after training is obtained via
 
 Various data can also be accessed directly as attributes of the
 :class:`Optimizer <hiphive.fitting.Optimizer>` object. For example one can
-access the root-mean-squared error (RMSE) over the training and testing sets as
+access the root-mean-squared errors (RMSE) over the training and testing sets as
 follows::
 
   print('RMSE train : {:.4f}'.format(opt.rmse_training))
