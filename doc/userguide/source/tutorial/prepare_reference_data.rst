@@ -45,12 +45,19 @@ distribution of forces observed in molecular dynamics simulations.
     insert figure with force distributions from standard rattle, MC rattle, and
     MD
 
+.. figure:: _static/force_distributions.svg
+
+  Distribution of forces for structures obtained by molecular dynamics (MD)
+  simulation, standard rattle, as well as the Monte Carlo rattle procedure
+  implemented by the :func:`generate_mc_rattled_structures
+  <hiphive.structure_generation.generate_mc_rattled_structures>` function.
+
 The :func:`generate_mc_rattled_structures
-<hiphive.structure_generation.generate_mc_rattled_structures>` provides a means
-to overcome this issue. It implements a simple Monte Carlo procedure, which
-enforces a lower limit on any interatomic distance in the final structure
-(``minimum_distance``). Here, it is used to generate structures with randomized
-displacements.
+<hiphive.structure_generation.generate_mc_rattled_structures>` function
+provides a means to overcome this issue. It implements a simple Monte Carlo
+procedure, which enforces a lower limit on any interatomic distance in the
+final structure (``minimum_distance``). Here, it is used to generate structures
+with randomized displacements.
 
 For each randomized structure we then use the effective medium theory (EMT)
 calculator from :program:`ASE` to compute the atomic forces. The final set of
