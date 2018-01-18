@@ -46,6 +46,9 @@ extensions = [
     'sphinx.ext.autosummary',
     'sphinx.ext.napoleon']
 
+html_logo = "logo.png"
+html_favicon = "logo.ico"
+
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
 
@@ -68,7 +71,7 @@ author = 'The HiPhive developer team'
 # built documents.
 #
 # The short X.Y version.
-version = ''
+version = '0.1'
 # The full version, including alpha/beta/rc tags.
 release = ''
 

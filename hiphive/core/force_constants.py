@@ -8,6 +8,19 @@ from itertools import permutations, product
 class ForceConstants:
     ''' Container class for force constants
 
+    Either specify fc_dict or both cluster_groups and fc_list.
+
+    Parameters
+    ----------
+    fc_dict : dict
+        dict which holds all forceconstants with clusters as keys and the
+        respective forceconstant as value
+    cluster_groups : list
+        list of groups of clusters, clusters in the same group should have
+        identical force constants.
+    fc_list : list
+        list of force constants, one force constant for each cluster group
+
     Attributes
     ----------
     _fc_dict : dict
@@ -16,21 +29,6 @@ class ForceConstants:
      '''
 
     def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None):
-        ''' Force constant init
-
-        Either specify fc_dict or both cluster_groups and fc_list.
-
-        Parameters
-        ----------
-        fc_dict : dict
-            dict which holds all forceconstants with clusters as keys and the
-            respective forceconstant as value
-        cluster_groups : list
-            list of groups of clusters, clusters in the same group should have
-            identical force constants.
-        fc_list : list
-            list of force constants, one force constant for each cluster group
-        '''
 
         # setup fc_dict
         if fc_dict is None:
@@ -44,6 +42,7 @@ class ForceConstants:
         self._orders = orders.tolist()
         atom_indices = [ind for c in self._fc_dict.keys() for ind in c]
         self._natoms = np.max(atom_indices) + 1
+        self._allowed_atoms = set(range(self.natoms))
 
     def _setup_fc_dict(self, cluster_groups, fc_list):
         ''' Setup fc_dict from cluster_groups and fc_list '''
@@ -54,8 +53,11 @@ class ForceConstants:
         fc_dict = {}
         for clusters, fc in zip(cluster_groups, fc_list):
             for cluster in clusters:
+                permutation = np.argsort(cluster)
+                cluster = tuple(sorted(cluster))
                 assert cluster not in fc_dict.keys(), 'Duplicate cluster'
-                fc_dict[cluster] = fc
+                fc_dict[cluster] = fc.transpose(permutation)
+
         self._fc_dict = fc_dict
 
     def get_fc_array(self, order):
@@ -126,6 +128,10 @@ class ForceConstants:
         if isinstance(cluster, (tuple, list)):
             if len(cluster) not in self.orders:
                 raise ValueError('Cluster order not in orders')
+            if len(self._allowed_atoms.intersection(set(cluster))) != \
+                    len(set(cluster)):
+                raise ValueError('Cluster outside range of atomic indices')
+
             try:
                 sorted_cluster = tuple(sorted(cluster))
                 if cluster == sorted_cluster:

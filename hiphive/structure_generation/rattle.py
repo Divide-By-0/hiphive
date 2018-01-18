@@ -9,7 +9,7 @@ from ase.neighborlist import NeighborList
 
 
 def generate_rattled_structures(atoms, n_structures, rattle_std):
-    ''' Return list of rattled configs
+    ''' Return list of rattled configurations.
 
     Displacements are drawn from normal distributions in x,y,z directions for
     each atom independently.
@@ -35,15 +35,15 @@ def generate_rattled_structures(atoms, n_structures, rattle_std):
 
 def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
                                    **kwargs):
-    ''' Return list of Monte Carlo rattled configs
+    ''' Return list of Monte Carlo rattled configurations.
 
-    Rattling atom `i` is a Monte Carlo move and is accepted with a probability.
-    The probability is determined from the minimum interatomic distance `d_ij`.
-    If `min(d_ij)` is smaller than `d_min`  then move is accepted with a low
+    Rattling atom `i` is a Monte Carlo move and is accepted with a probability
+    that is determined from the minimum interatomic distance `d_ij`.
+    If `min(d_ij)` is smaller than `d_min` the move is only accepted with a low
     probability.
 
     This process is repeated for each atom a number of times meaning the
-    magnitude of the final displacements are not connected to `rattle_std`
+    magnitude of the final displacements are not connected to `rattle_std`.
 
 
     Notes

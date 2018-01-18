@@ -27,7 +27,7 @@ run_tests:
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     - cd tests
     # run tests via coverage
-    - coverage run --source $INSTDIR __init__.py
+    - coverage run --source $INSTDIR main.py
     - coverage report -m
     # generate html version of detailed coverage report
     - coverage html
@@ -53,23 +53,20 @@ pages:
     - build_linux
     - run_tests
   script:
-    - INSTDIR=$PWD/opt/lib/python
-    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
-    # prepare main homepage
-    - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
-    - unzip master.zip
-    - mv cayman-theme-master public/
-    - cp doc/homepage/index.html public/index.html
+    # prepare homepage
+    - mkdir public
     - cp doc/homepage/robots.txt public/
-    # build user guide
-    - sphinx-build doc/userguide/source/ public/userguide/
-    # code coverage report
-    - cp -dr tests/htmlcov/ public/coverage/
     # letsencrypt setup
     - fname=`awk '{split($0, s, "."); print s[1]}' doc/homepage/letsencrypt-setup.html`
     - mkdir -p public/.well-known/acme-challenge/
     - mv doc/homepage/letsencrypt-setup.html public/.well-known/acme-challenge/$fname
     - ls -l public/.well-known/acme-challenge/
+    # code coverage report
+    - cp -dr tests/htmlcov/ public/coverage/
+    # build user guide
+    - INSTDIR=$PWD/opt/lib/python
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    - sphinx-build doc/userguide/source/ public/
   artifacts:
     paths:
       - public

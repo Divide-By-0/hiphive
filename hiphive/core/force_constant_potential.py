@@ -1,6 +1,9 @@
-"""This module contains the ForceConstantPotential object which acts as the
+'''
+This module introduces the ForceConstantPotential object which acts as the
 finalized force constant model.
-"""
+'''
+
+import pickle
 import numpy as np
 from collections import Counter
 from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
@@ -10,18 +13,18 @@ from hiphive.core.force_constant_model import ForceConstantModel
 
 
 # TODO: Docstring
-# TODO: Fix the relation with clusterspace
+# TODO: Fix the relation with cluster space
 class ForceConstantPotential:
-    """A finalized force constant model. Can produce force constants for any
-    compatible atoms object.
+    ''' A finalized force constant model. Can produce force constants for any
+    structure compatible with the structure for which the model was set up.
 
     Parameters
     ----------
-    cs : ClusterSpace
+    cs : ClusterSpace object
         The cluster space the model is based upon
-    paramters : array
+    parameters : array
         The fitted paramteres
-    """
+    '''
 
     def __init__(self, cs, parameters):
 
@@ -57,8 +60,46 @@ class ForceConstantPotential:
             self.orbits.append(new_orbit)
             p += len(orb.eigentensors)
 
+    @staticmethod
+    def load_from_file(f):
+        '''Load a ForceConstantPotential object from a pickle file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
+
+        Returns
+        -------
+        ForceConstantPotential object
+            the original object as stored in the file
+        '''
+        if isinstance(f, str):
+            return pickle.load(open(f, 'rb'))
+        else:
+            try:
+                return pickle.load(f)
+            except Exception:
+                raise Exception('Failed loading from file.')
+
+    def save_to_file(self, f):
+        '''Save a ForceConstantPotential instance to a pickle file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
+        '''
+        if isinstance(f, str):
+            pickle.dump(self, open(f, 'wb'))
+        else:
+            try:
+                pickle.dump(self, f)
+            except Exception:
+                raise Exception('Failed writing to file.')
+
     def get_orbit_data(self):
-        '''Retrieve detailed information about the force constant potential.
+        ''' Retrieve detailed information about the force constant potential.
 
         Returns
         -------
@@ -94,7 +135,7 @@ class ForceConstantPotential:
         return data
 
     def print_summary(self):
-        """ prints a summary of the model"""
+        ''' Print a summary of the model. '''
         orbits = self.get_orbit_data()
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
         cluster_counts = Counter()
@@ -113,15 +154,15 @@ class ForceConstantPotential:
         print(s)
 
     def get_force_constants(self, atoms):
-        """ Returns the force constants of a compatible atoms obj
+        ''' Return the force constants of a compatible structure.
 
-        Paramters
-        ---------
-        atoms : ASE Atoms
+        Parameters
+        ----------
+        atoms : ASE Atoms object
+            input structure
 
         Returns
         -------
-        force constants : ForceConstants
-
-        """
+        ForceConstants object
+        '''
         return ForceConstantModel(atoms, self).get_force_constants()
