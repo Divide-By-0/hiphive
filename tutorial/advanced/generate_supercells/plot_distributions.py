@@ -73,7 +73,8 @@ ax3 = fig.add_subplot(1, 3, 3)
 for ax, key in zip([ax1, ax2, ax3], ['displacement', 'distance', 'force']):
     ax.plot(*rattle_distributions[key], label='rattle', linewidth=lw)
     ax.plot(*mc_rattle_distributions[key], label='mc-rattle', linewidth=lw)
-    ax.plot(*md_distributions[key], label='md-rattle', linewidth=lw)
+    ax.plot(*md_distributions[key], label='MD {}K'.format(temperature),
+            linewidth=lw)
 
     ax.set_xlabel(key.title(), fontsize=fs)
     ax.set_xlim([np.min(bins[key]), np.max(bins[key])])
