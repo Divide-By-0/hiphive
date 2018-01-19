@@ -12,8 +12,8 @@ the atomic forces can be readily computed, typically using methods such as
 density functional theory (DFT).
 
 It is, however, essential that the configurations in the training and
-validation sets represent a distribution of displacements (and ultimately)
-forces that resemble configurations that are observed under dynamic conditions.
+validation sets represent a distribution of displacements (and ultimately
+forces) that resemble configurations that are observed under dynamic conditions.
 While it is of course possible to run (*ab-initio*) molecular dynamics (MD)
 simulations to generate such configurations, it is computationally desirable to
 limit the number of such calculations.
