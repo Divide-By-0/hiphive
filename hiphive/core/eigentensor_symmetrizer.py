@@ -94,8 +94,8 @@ def iterative_symmetrization(rotations, permutations, prototype):
     if not config.crystal_symmetries:
         return ets
     for R, perm in zip(rotations, permutations):
-#        if np.allclose(R, np.eye(3)) and list(perm) == sorted(perm):
-#            continue
+        if np.allclose(R, np.eye(3)) and list(perm) == sorted(perm):
+            continue
         ets = apply_symmetry_to_ets(ets, R, perm)
         if not ets:
             return ets
