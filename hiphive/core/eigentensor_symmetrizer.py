@@ -94,8 +94,8 @@ def iterative_symmetrization(rotations, permutations, prototype):
     if not config.crystal_symmetries:
         return ets
     for R, perm in zip(rotations, permutations):
-        if np.allclose(R, np.eye(3)) and list(perm) == sorted(perm):
-            continue
+#        if np.allclose(R, np.eye(3)) and list(perm) == sorted(perm):
+#            continue
         ets = apply_symmetry_to_ets(ets, R, perm)
         if not ets:
             return ets
@@ -127,7 +127,7 @@ def apply_symmetry_to_ets(ets, R, p):
 
     conf = config.iterative
     dim = 3**len(ets[0].shape)
-    if ets[0].dtype is np.float64 or R.dtype is np.float64:
+    if ets[0].dtype == np.float64 or R.dtype == np.float64:
         dtype = np.float64
     else:
         dtype = np.int64
@@ -146,7 +146,7 @@ def apply_symmetry_to_ets(ets, R, p):
         if dtype is np.float64:
             tol = conf.simplify_tolerance
             for i, j in zip(*M.nonzero()):
-                M_sym = sympy.nsimplify(M[i, j], tol)
+                M_sym[i, j] = sympy.nsimplify(M[i, j], tolerance=tol)
         elif dtype is np.int64:
             for i, j in zip(*M.nonzero()):
                 M_sym[i, j] = M[i, j]
