@@ -279,11 +279,10 @@ class ClusterSpace:
 
         # collect data
         orbits = self.get_orbit_data()
-        orders = OrderedDict()
+        orders = OrderedDict(
+            (order, Counter(order=order)) for order in self.cutoffs.keys())
         for orbit in orbits:
             k = orbit['order']
-            orders[k] = Counter()
-            orders[k]['order'] = k
             orders[k]['num-orbits'] += 1
             orders[k]['num-params'] += len(orbit['eigentensors'])
             orders[k]['num-clusters'] += orbit['number-of-clusters']

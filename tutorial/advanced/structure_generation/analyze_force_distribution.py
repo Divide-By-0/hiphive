@@ -1,16 +1,16 @@
 '''
-Script plot the distributions for the genrated structures.
-Forces are calculated using an EMT calculator
+Generate and plot distributions of displacements, distances, and forces.
+Forces are calculated using the EMT calculator.
 '''
 import numpy as np
 import matplotlib.pyplot as plt
+from collections import OrderedDict
 from ase.io import read
 from ase.calculators.emt import EMT
 
-
 bins = {'displacement': np.linspace(0.0, 0.7, 80),
         'distance': np.linspace(1.0, 4.5, 150),
-        'force': np.linspace(0.0, 7.5, 50)}
+        'force': np.linspace(0.0, 8.0, 50)}
 
 
 def get_histogram_data(data, bins=100):
@@ -20,17 +20,16 @@ def get_histogram_data(data, bins=100):
 
 
 def get_distributions(structure_list, ref_pos, calc):
-    ''' Get distributions of interatomic distances, displacements
-    using ref_pos, and forces using calc
+    ''' Get distributions of interatomic distances, and displacements.
 
     Parameters
     ----------
-    structure_list : list
-        List of Ase Atoms object used for computing distributions
+    structure_list : list of ASE Atoms objects
+        list of structures used for computing distributions
     ref_pos : Numpy array (N, 3)
-        reference positions used to compute the displacements
-    calc : Ase Calculator object
-        Calculator used for computing forces
+        reference positions used for computing the displacements
+    calc : ASE Calculator object
+        calculator used for computing forces
     '''
     distances, displacements, forces = [], [], []
     for atoms in structure_list:
@@ -70,13 +69,14 @@ ax1 = fig.add_subplot(1, 3, 1)
 ax2 = fig.add_subplot(1, 3, 2)
 ax3 = fig.add_subplot(1, 3, 3)
 
-for ax, key in zip([ax1, ax2, ax3], ['displacement', 'distance', 'force']):
+units = OrderedDict(displacement='A', distance='A', force='eV/A')
+for ax, key in zip([ax1, ax2, ax3], units.keys()):
     ax.plot(*rattle_distributions[key], label='rattle', linewidth=lw)
     ax.plot(*mc_rattle_distributions[key], label='mc-rattle', linewidth=lw)
     ax.plot(*md_distributions[key], label='MD {}K'.format(temperature),
             linewidth=lw)
 
-    ax.set_xlabel(key.title(), fontsize=fs)
+    ax.set_xlabel('{} ({})'.format(key.title(), units[key]), fontsize=fs)
     ax.set_xlim([np.min(bins[key]), np.max(bins[key])])
     ax.set_ylim(bottom=0.0)
     ax.tick_params(labelsize=fs)

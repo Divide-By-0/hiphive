@@ -1,5 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
+import matplotlib.cm as cmx
 
 from ase.build import bulk
 from ase.io import read
@@ -19,17 +21,14 @@ def get_band(q_start, q_stop, N):
 # parameters
 THz2meV = 4.13567
 cutoffs = [4.2]
-
-T1 = 100
-T2 = 1000
-
+temperatures = range(200, 1401, 600)
 dim = 3
 prim = bulk('Ni')
 atoms_dim = prim.repeat(dim)
 
 # ------------------------------
 
-# setup phonon dispersion
+# set up phonon dispersion
 Nq = 51
 G2X = get_band(np.array([0, 0, 0]), np.array([0.5, 0.5, 0]), Nq)
 X2K2G = get_band(np.array([0.5, 0.5, 1.0]), np.array([0, 0, 0]), Nq)
@@ -38,23 +37,26 @@ bands = [G2X, X2K2G, G2L]
 
 
 band_structures = []
-for T in [T1, T2]:
+for temperature in temperatures:
 
-    # Read data and setup atoms objects
-    atoms_md = read('md_runs/MD_config_T{:}.xyz'.format(T))
+    # read data and setup atoms objects
+    structures = read('md_runs/snapshots_T{:}.xyz@:'.format(temperature))
 
-    # Setup FCP and HiPhive
+    # set up FCP and HiPhive
     cs = ClusterSpace(prim, cutoffs)
-    sc = StructureContainer(cs)
-    sc.add_structure(atoms_md)
+    print(cs)
+    cs.print_orbits()
+    sc = StructureContainer(cs, structures)
+    print(sc)
     opt = Optimizer(sc.get_fit_data())
     opt.train()
+    print(opt)
 
-    # Get FCs
+    # get FCs
     fcp = ForceConstantPotential(cs, opt.parameters)
     fcs = fcp.get_force_constants(atoms_dim)
 
-    # Run phonopy
+    # run phonopy
     atoms_phonopy = PhonopyAtoms(symbols=prim.get_chemical_symbols(),
                                  scaled_positions=prim.get_scaled_positions(),
                                  cell=prim.cell)
@@ -62,10 +64,10 @@ for T in [T1, T2]:
                       primitive_matrix=None)
     phonopy.set_force_constants(fcs.get_fc_array(order=2))
 
-    # get phonon bands
+    # get phonon dispersion
     phonopy.set_band_structure(bands)
     qvecs, qnorms, freqs, _ = phonopy.get_band_structure()
-    band_structures.append([T, qnorms, freqs])
+    band_structures.append([temperature, qnorms, freqs])
 
 
 # -----------------------------------------
@@ -79,10 +81,17 @@ orange = '#ff7f0e'
 kpts = [0.0, qnorms[0][-1], qnorms[1][-1], qnorms[2][-1]]
 kpts_labels = ['$\\Gamma$', 'X', '$\\Gamma$', 'L']
 
+cm = plt.get_cmap('coolwarm')
+cNorm = mcolors.Normalize(vmin=0, vmax=1)
+scalarMap = cmx.ScalarMappable(norm=cNorm, cmap=cm)
+colors = [scalarMap.to_rgba(float(k) / (len(band_structures) - 1))
+          for k in range(len(band_structures))]
+
+
 plt.axvline(x=kpts[1], color='k', linewidth=0.9)
 plt.axvline(x=kpts[2], color='k', linewidth=0.9)
 
-for color, (T, qnorms, freqs) in zip([blue, orange], band_structures):
+for color, (T, qnorms, freqs) in zip(colors, band_structures):
 
     for q, freq, in zip(qnorms, freqs):
         plt.plot(q, freq * THz2meV, color=color, linewidth=lw)
@@ -96,4 +105,5 @@ plt.ylim([0.0, 50.0])
 
 plt.legend()
 plt.tight_layout()
+plt.savefig('phonon_dispersions_from_effective_harmonic_models.svg')
 plt.show()
