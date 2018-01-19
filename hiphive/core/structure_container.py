@@ -232,7 +232,7 @@ class StructureContainer:
         def str_structure(index, structure):
             fields = OrderedDict([
                 ('index',     '{:^4}'.format(index)),
-                ('user-tag',  '{:^24}'.format(structure.user_tag)),
+                ('user-tag',  '{:^16}'.format(structure.user_tag)),
                 ('num-atoms', '{:^5}'.format(len(structure))),
                 ('fit-ready', '{:^5}'.format(str(structure.fit_ready))),
                 ('avg-disp',  '{:7.4f}'.format(

@@ -11,7 +11,7 @@ User interface
    :caption: Contents:
 
    cluster_space
-   structure_container
+   structures
    force_constants
    fitting
    io

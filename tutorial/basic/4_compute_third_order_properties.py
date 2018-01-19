@@ -16,7 +16,7 @@ from hiphive import ForceConstantPotential
 dim = 5
 
 # get force constants
-fcp = ForceConstantPotential.load_from_file('force_constant_potential')
+fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
 prim = bulk('Ni')
 atoms_dim = prim.repeat(dim)
 fcs = fcp.get_force_constants(atoms_dim)

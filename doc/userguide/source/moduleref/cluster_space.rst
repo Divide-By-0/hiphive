@@ -2,8 +2,8 @@
    single: Function reference; ClusterSpace
    single: Class reference; ClusterSpace
 
-ClusterSpace
-============
+Cluster space
+=============
 
 .. module:: hiphive
 
