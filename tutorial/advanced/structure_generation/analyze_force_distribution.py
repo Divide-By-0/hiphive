@@ -72,7 +72,7 @@ ax3 = fig.add_subplot(1, 3, 3)
 units = OrderedDict(displacement='A', distance='A', force='eV/A')
 for ax, key in zip([ax1, ax2, ax3], units.keys()):
     ax.plot(*rattle_distributions[key], label='rattle', linewidth=lw)
-    ax.plot(*mc_rattle_distributions[key], label='mc-rattle', linewidth=lw)
+    ax.plot(*mc_rattle_distributions[key], label='Monte Carlo rattle', linewidth=lw)
     ax.plot(*md_distributions[key], label='MD {}K'.format(temperature),
             linewidth=lw)
 
@@ -84,5 +84,4 @@ for ax, key in zip([ax1, ax2, ax3], units.keys()):
 
 ax1.set_ylabel('Distribution', fontsize=fs)
 plt.tight_layout()
-plt.savefig('distributions.png')
-plt.show()
+plt.savefig('structure_generation_distributions.svg')
