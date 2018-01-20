@@ -84,4 +84,4 @@ for ax, key in zip([ax1, ax2, ax3], units.keys()):
 
 ax1.set_ylabel('Distribution', fontsize=fs)
 plt.tight_layout()
-plt.savefig('structure_generation_distributions.svg')
+plt.savefig('structure_generation_distributions.pdf')
