@@ -48,6 +48,7 @@ for temperature in temperatures:
     dyn.run(number_of_MD_steps)
 
 # compute mean-square displacement from MD trajectories
+md_msd = []
 for temperature in temperatures:
     traj_reader = Trajectory(traj_file.format(temperature), 'r')
     msd = []
@@ -55,3 +56,6 @@ for temperature in temperatures:
         displacements = atoms.positions - reference_positions
         msd.append(np.mean(np.sum(displacements**2, axis=1)))
     print('T = {:4d}    MSD = {:.5f} A**2'.format(temperature, np.mean(msd)))
+    md_msd.append((temperature, np.mean(msd)))
+md_msd = np.array(md_msd)
+np.savetxt('msd_emt', md_msd)
