@@ -37,8 +37,9 @@ reference method.
 
 .. figure:: _static/structure_generation_distributions.svg
 
-  Distribution of displacements, distances, and forces for structures obtained
-  by the standard rattle and Monte Carlo rattle procedures.
+  Distribution of displacements, distances, and forces for structures
+  obtained by the standard rattle and Monte Carlo rattle procedures as
+  well as MD simulations.
 
 Source code
 -----------

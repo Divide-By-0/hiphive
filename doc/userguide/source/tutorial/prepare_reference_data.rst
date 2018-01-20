@@ -40,17 +40,16 @@ specific standard deviation (``rattle_std``). This procedure, however, tends to
 produce structures with some very large forces, which poorly mimic the
 distribution of forces observed in molecular dynamics simulations.
 
-.. todo::
+.. figure:: ../advanced/_static/structure_generation_distributions.svg
 
-    insert figure with force distributions from standard rattle, MC rattle, and
-    MD
-
-.. figure:: _static/force_distributions.svg
-
-  Distribution of forces for structures obtained by molecular dynamics (MD)
-  simulation, standard rattle, as well as the Monte Carlo rattle procedure
-  implemented by the :func:`generate_mc_rattled_structures
-  <hiphive.structure_generation.generate_mc_rattled_structures>` function.
+  Distribution of forces for structures obtained by molecular
+  dynamics (MD) simulation, standard rattle, as well as the Monte
+  Carlo rattle procedure implemented by the
+  :func:`generate_mc_rattled_structures
+  <hiphive.structure_generation.generate_mc_rattled_structures>`
+  function.  The scripts used for generating data and figure can be
+  found in :ref:`an example of the advanced topics section
+  <advanced_structure_generation>`.
 
 The :func:`generate_mc_rattled_structures
 <hiphive.structure_generation.generate_mc_rattled_structures>` function
