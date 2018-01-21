@@ -92,10 +92,7 @@ is reached in the present case at 500 K [#f1]_.
 
 .. figure:: _static/msds_nickel.svg
 
-  Distribution of forces for structures obtained by molecular dynamics (MD)
-  simulation, standard rattle, as well as the Monte Carlo rattle procedure
-  implemented by the :func:`generate_mc_rattled_structures
-  <hiphive.structure_generation.generate_mc_rattled_structures>` function.
+  MSD figure
 
 
 .. rubric:: Footnotes

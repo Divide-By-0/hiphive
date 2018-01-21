@@ -26,5 +26,5 @@ plt.gca().tick_params(labelsize=fs)
 
 plt.legend(fontsize=fs)
 plt.tight_layout()
-plt.savefig('msd.png')
+plt.savefig('msd_comparison.svg')
 plt.show()
