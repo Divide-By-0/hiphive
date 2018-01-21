@@ -95,7 +95,6 @@ original (EMT) potential directly, as shown in the figure below.
 
 .. figure:: _static/msds_nickel.svg
 
-
   Mean-square displacement of FCC Ni as a function of temperature as
   :ref:`obtained within the harmonic approximation
   <tutorial_harmonic_msds>` as well as from molecular dynamics (MD)
