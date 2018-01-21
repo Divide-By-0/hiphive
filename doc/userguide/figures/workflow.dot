@@ -19,7 +19,7 @@ digraph g {
               shape=box];
 
   Cutoffs [ color=darkgoldenrod2,
-            label="cutoff for\neach order",
+            label="cutoff radii for\neach order",
             shape=box];
   ClusterSpace;
 
@@ -41,12 +41,12 @@ digraph g {
 
   MD [ shape=rectangle,
        color=darkgreen,
-       label="MD simulations (via ASE)",
+       label="molecular dynamics simulations",
        fontcolor=white];
 
   phonons [ shape=rectangle,
             color=darkgreen,
-            label="phonopy, phono3py, shengBTE",
+            label="properties related to phonons",
             fontcolor=white];
 
   Prototype -> ClusterSpace;

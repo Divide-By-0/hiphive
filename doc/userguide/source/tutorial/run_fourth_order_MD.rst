@@ -44,7 +44,8 @@ force constant matrices for the supercell to be used in the MD simulations
 using the :func:`ForceConstantPotential.get_force_constants
 <hiphive.ForceConstantPotential.get_force_constants>` function, which are
 subsequently used to initialize an ASE calculator via the
-:class:`ForceConstantCalculator <hiphive.ForceConstantCalculator>` class.
+:class:`ForceConstantCalculator <hiphive.calculators.ForceConstantCalculator>`
+class.
 
 .. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
    :start-after: # get force constant calculator
@@ -55,10 +56,10 @@ MD simulations
 
 We are ready to carry out MD simulations using the functionality provided by
 `ASE <https://wiki.fysik.dtu.dk/ase/>`_. The :class:`ForceConstantCalculator
-<hiphive.ForceConstantCalculator>` is attached to the supercell structure, an
-integrator that samples Langevin dynamics is initialized, and the output is
-prepared. Finally, the atomic velocities are initialized and the MD simulation
-is run
+<hiphive.calculators.ForceConstantCalculator>` is attached to the supercell
+structure, an integrator that samples Langevin dynamics is initialized, and the
+output is prepared. Finally, the atomic velocities are initialized and the MD
+simulation is run
 
 .. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
    :start-after: # run molecular dynamics simulations

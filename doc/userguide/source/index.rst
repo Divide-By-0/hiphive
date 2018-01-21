@@ -35,7 +35,6 @@ team can also be reached by email via hiphive@materialsmodeling.org.
    overview
    installation
    background
-   key_concepts
    workflow
    tutorial/index
    advanced/index
