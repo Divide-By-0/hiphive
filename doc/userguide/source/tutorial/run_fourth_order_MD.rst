@@ -83,16 +83,25 @@ harmonic approximation <tutorial_harmonic_msds>`::
   T =  600 K  MSD = 0.02550 A**2
   T = 1200 K  MSD = 0.05049 A**2
 
-This comparison reveals that *in this case* the harmonic approximation
-systematically overestimates the MSDs. This is further illustrated by the
-figure below. Note that dependent on the system at hand the harmonic
-approximation can either over *and* underestimate the MD result, where the
-latter fully accounts for anharmonic in the classical limit. The latter
-is reached in the present case at 500 K [#f1]_.
+This comparison indicates that the harmonic approximation
+systematically overestimates the MSDs. It must be noted though that
+the MSD analysis from phonopy includes quantum-mechanical effects,
+most notably zero-point motion, whereas the MD simulation is purely
+classical. More importantly with respect to the verification of the
+force constant model, a comprehensive study with tighter convergence
+parameters demonstrates that the fourth-order model constructed here
+closely reproduces the results from MD simulations that employ the
+original (EMT) potential directly, as shown in the figure below.
 
 .. figure:: _static/msds_nickel.svg
 
-  MSD figure
+
+  Mean-square displacement of FCC Ni as a function of temperature as
+  :ref:`obtained within the harmonic approximation
+  <tutorial_harmonic_msds>` as well as from molecular dynamics (MD)
+  simulations based on the original potential (EMT) and a fourth-order
+  Hamiltonian constructed from :ref:`MC rattled configurations
+  <tutorial_prepare_reference_data>`.
 
 
 .. rubric:: Footnotes
