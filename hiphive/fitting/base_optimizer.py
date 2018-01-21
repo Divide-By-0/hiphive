@@ -130,7 +130,7 @@ class BaseOptimizer:
         ''' dict : Comprehensive information about the optimizer '''
         info = dict()
         info['fit_method'] = self.fit_method
-        info['number_of_target-values'] = self.number_of_target_values
+        info['number_of_target_values'] = self.number_of_target_values
         info['number_of_parameters'] = self.number_of_parameters
         return {**info, **self._fit_results}
 
