@@ -41,12 +41,12 @@ digraph g {
 
   MD [ shape=rectangle,
        color=darkgreen,
-       label="molecular dynamics simulations",
+       label="molecular dynamics simulations\n(via ASE)",
        fontcolor=white];
 
   phonons [ shape=rectangle,
             color=darkgreen,
-            label="properties related to phonons",
+            label="properties related to phonons\n(via phonopy, phono3py, shengBTE)",
             fontcolor=white];
 
   Prototype -> ClusterSpace;

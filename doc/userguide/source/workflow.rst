@@ -38,7 +38,7 @@ steps:
    using the cluster space created previously and add a :orange:`set of input
    structures with reference forces` for training and validation
 
-#. fit the parameters using an optimizer (e.g.,
+#. fit the parameters using an :ref:`optimizer <optimizers>` (e.g.,
    :class:`Optimizer <hiphive.fitting.Optimizer>`,
    :class:`EnsembleOptimizer <hiphive.fitting.EnsembleOptimizer>`, or
    :class:`CrossValidationEstimator <hiphive.fitting.CrossValidationEstimator>`)
