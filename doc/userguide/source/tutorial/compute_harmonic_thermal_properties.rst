@@ -71,6 +71,10 @@ This yields::
     T =  900 K    MSD = 0.03797 A**2
     T = 1200 K    MSD = 0.05049 A**2
 
+In the :ref:`molecular dynamics (MD) tutorial section
+<tutorial_molecular_dynamics_simulations>` these data are compared
+with MD results.
+    
 .. _tutorial_phonon_dispersion:
 
 Phonon dispersion

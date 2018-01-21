@@ -41,7 +41,6 @@ msds = np.sum(msds, axis=1)  # sum up the MSD over x,y,z
 for temperature, msd in zip(temperatures, msds):
     print('T = {:4d} K    MSD = {:.5f} A**2'.format(temperature, msd))
 
-
 # FCC q-point paths
 def get_band(q_start, q_stop, N):
     ''' Return path between q_start and q_stop '''

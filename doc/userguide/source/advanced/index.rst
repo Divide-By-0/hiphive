@@ -1,4 +1,4 @@
-.. _examples:
+.. _advanced_topics:
 .. index:: Advanced topics
 
 Advanced topics

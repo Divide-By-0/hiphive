@@ -44,7 +44,8 @@ force constant matrices for the supercell to be used in the MD simulations
 using the :func:`ForceConstantPotential.get_force_constants
 <hiphive.ForceConstantPotential.get_force_constants>` function, which are
 subsequently used to initialize an ASE calculator via the
-:class:`ForceConstantCalculator <hiphive.ForceConstantCalculator>` class.
+:class:`ForceConstantCalculator <hiphive.calculators.ForceConstantCalculator>`
+class.
 
 .. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
    :start-after: # get force constant calculator
@@ -55,10 +56,10 @@ MD simulations
 
 We are ready to carry out MD simulations using the functionality provided by
 `ASE <https://wiki.fysik.dtu.dk/ase/>`_. The :class:`ForceConstantCalculator
-<hiphive.ForceConstantCalculator>` is attached to the supercell structure, an
-integrator that samples Langevin dynamics is initialized, and the output is
-prepared. Finally, the atomic velocities are initialized and the MD simulation
-is run
+<hiphive.calculators.ForceConstantCalculator>` is attached to the supercell
+structure, an integrator that samples Langevin dynamics is initialized, and the
+output is prepared. Finally, the atomic velocities are initialized and the MD
+simulation is run
 
 .. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
    :start-after: # run molecular dynamics simulations
@@ -83,25 +84,25 @@ harmonic approximation <tutorial_harmonic_msds>`::
   T =  600 K  MSD = 0.02550 A**2
   T = 1200 K  MSD = 0.05049 A**2
 
-This comparison reveals that *in this case* the harmonic approximation
-systematically overestimates the MSDs. This is further illustrated by the
-figure below. Note that dependent on the system at hand the harmonic
-approximation can either over *and* underestimate the MD result, where the
-latter fully accounts for anharmonic in the classical limit. The latter
-is reached in the present case at 500 K [#f1]_.
+This comparison indicates that the harmonic approximation
+systematically overestimates the MSDs. It must be noted though that
+the MSD analysis from phonopy includes quantum-mechanical effects,
+most notably zero-point motion, whereas the MD simulation is purely
+classical. More importantly with respect to the verification of the
+force constant model, a comprehensive study with tighter convergence
+parameters demonstrates that the fourth-order model constructed here
+closely reproduces the results from MD simulations that employ the
+original (EMT) potential directly, as shown in the figure below.
 
 .. figure:: _static/msds_nickel.svg
 
-  Distribution of forces for structures obtained by molecular dynamics (MD)
-  simulation, standard rattle, as well as the Monte Carlo rattle procedure
-  implemented by the :func:`generate_mc_rattled_structures
-  <hiphive.structure_generation.generate_mc_rattled_structures>` function.
+  Mean-square displacement of FCC Ni as a function of temperature as
+  :ref:`obtained within the harmonic approximation
+  <tutorial_harmonic_msds>` as well as from molecular dynamics (MD)
+  simulations based on the original potential (EMT) and a fourth-order
+  Hamiltonian constructed from :ref:`MC rattled configurations
+  <tutorial_prepare_reference_data>`.
 
-
-.. rubric:: Footnotes
-
-.. [#f1] The :ref:`highest phonon frequency <tutorial_phonon_dispersion>` is
-         about 10 THz or 41 meV, which is equivalent to  approximately 500 K.
 
 Source code
 -----------
