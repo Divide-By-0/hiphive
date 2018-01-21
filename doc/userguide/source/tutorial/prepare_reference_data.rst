@@ -43,6 +43,10 @@ components of the atomic displacement vector from a normal distribution with a
 specific standard deviation (``rattle_std``). This procedure, however, tends to
 produce structures with some very large forces, which poorly mimic the
 distribution of forces observed in molecular dynamics simulations.
+This behavior occurs since the _uncorrelated_ application of
+displacements can lead to very short interatomic distances as shown in
+the following figure. Such situations are heavily penalized in e.g.,
+MD simulations because of the steep repulsive interaction.
 
 .. figure:: ../advanced/_static/structure_generation_distributions.svg
 
