@@ -53,7 +53,7 @@ Source code
     .. container:: header
 
        Rattled structures are generated in |br|
-       ``tutorial/advanced/structure_generation/generate_rattle_structures.py`
+       ``tutorial/advanced/structure_generation/generate_rattle_structures.py``
 
     .. literalinclude:: ../../../../tutorial/advanced/structure_generation/generate_rattle_structures.py
 
@@ -62,7 +62,7 @@ Source code
     .. container:: header
 
        Structures from molecular dynamics (MD) simulations are generated in |br|
-       ``tutorial/advanced/structure_generation/generate_md_structures.py`
+       ``tutorial/advanced/structure_generation/generate_md_structures.py``
 
     .. literalinclude:: ../../../../tutorial/advanced/structure_generation/generate_rattle_structures.py
 
