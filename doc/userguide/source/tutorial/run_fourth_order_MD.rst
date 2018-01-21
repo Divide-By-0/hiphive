@@ -103,11 +103,6 @@ original (EMT) potential directly, as shown in the figure below.
   <tutorial_prepare_reference_data>`.
 
 
-.. rubric:: Footnotes
-
-.. [#f1] The :ref:`highest phonon frequency <tutorial_phonon_dispersion>` is
-         about 10 THz or 41 meV, which is equivalent to  approximately 500 K.
-
 Source code
 -----------
 

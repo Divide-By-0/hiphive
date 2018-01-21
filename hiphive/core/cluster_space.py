@@ -67,7 +67,7 @@ class ClusterSpace:
 
     >>> from ase.build import bulk
     >>> prim = bulk('W')
-    >>> fcp = ForceConstantPotential(prim, [5.0, 4.0])
+    >>> cs = ClusterSpace(prim, [5.0, 4.0])
     '''
     # TODO: This class probably need some more documentation and a reference to
     # the thesis

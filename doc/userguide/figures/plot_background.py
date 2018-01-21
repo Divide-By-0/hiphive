@@ -2,28 +2,37 @@ from __future__ import print_function, division
 import matplotlib.pyplot as plt
 import numpy as np
 import json
+from collections import Counter
 from ase.build import bulk
-from hiphive import ForceConstantPotential
+from hiphive import ClusterSpace
 
 __figurefile__ = 'background.svg'
 
 # catalog the number of parameters for each cutoff radius in a force constant
 # potential
-accuracy = 1e4
-if False:
+accuracy = 1e-4
+if True:  #  False:
     prim = bulk('Al')
-    cutoffs = [12.0, 9.0, 8.0, 5.0]
-    fcp = ForceConstantPotential(prim, cutoffs)
-    orbits = fcp.get_data()
+    cutoffs = [12.0, 9.0, 9.0, 7.0]
+    #cutoffs = [12.0, 8.0]
+    bkpfile = 'aluminum-{}.hp'.format('-'.join(['{:.1f}'.format(c)
+                                                for c in cutoffs]))
+    try:
+        cs = ClusterSpace.load(bkpfile)
+        print('Loaded cluster space from file.')
+    except:
+        print('Generating from scratch...')
+        cs = ClusterSpace(prim, cutoffs)
+        cs.save(bkpfile)
     data = {}
-    for orbit in orbits:
-        size = orbit['maximum distance']
-        size = float(int(accuracy * size + 0.5)) / accuracy
+    for orbit in cs.get_orbit_data():
+        size = orbit['maximum-distance']
+        size = float(int(size / accuracy + 0.5)) * accuracy
         order = orbit['order']
-        nparams = len(orbit['parameters'])
+        nparams = len(orbit['parameter-indices'])
         if order not in data:
-            data[order] = {}
-        data[order][size] = data[order].get(size, 0) + nparams
+            data[order] = Counter()
+        data[order][size] += nparams
     with open('data.parameters-vs-size', 'w') as fp:
         json.dump(data, fp)
 
