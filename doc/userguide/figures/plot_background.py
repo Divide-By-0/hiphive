@@ -11,16 +11,15 @@ __figurefile__ = 'background.svg'
 # catalog the number of parameters for each cutoff radius in a force constant
 # potential
 accuracy = 1e-4
-if True:  #  False:
+if False:
     prim = bulk('Al')
     cutoffs = [12.0, 9.0, 9.0, 7.0]
-    #cutoffs = [12.0, 8.0]
     bkpfile = 'aluminum-{}.hp'.format('-'.join(['{:.1f}'.format(c)
                                                 for c in cutoffs]))
     try:
         cs = ClusterSpace.load(bkpfile)
         print('Loaded cluster space from file.')
-    except:
+    except:  # NOQA
         print('Generating from scratch...')
         cs = ClusterSpace(prim, cutoffs)
         cs.save(bkpfile)
