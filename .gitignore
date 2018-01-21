@@ -2,10 +2,11 @@
 *~
 local/
 tmp*
-*.*xyz
-log.*
 
 # data files that should not be included
+*.*xyz
+log.*
+*.traj
 reference-data/
 *.npy
 

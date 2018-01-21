@@ -76,5 +76,4 @@ plt.xlim([0.0, qnorms[-1][-1]])
 plt.ylim([0.0, 12.0])
 
 plt.tight_layout()
-plt.savefig('phonon_dispersion.png')
-plt.show()
+plt.savefig('phonon_dispersion.pdf')
