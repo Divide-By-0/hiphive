@@ -1,23 +1,7 @@
-"""This module contains various functions and classes with utility like uses
-
-Classes
--------
-* Cutoffs - Handles orders and cutoffs for clusters/force constants
-* Progress - Implements a progress bar like functionality
-
-Functions
----------
-* rotate_tensor - rotates a tensor into a different basis
-* check_halfL - checks whether a given cutoff can be contained within a cell
-* rotation_to_cart_coord - Rotates a force constant to Carteesian coordinates
-* get_wrapped_displacements - Computes the displacements of atoms from lattice
-* get_geometrical_radius - Gets the geometrical radius of a cluster
-* get_maximum_distance - Gets the maximum distance within a cluster
-* find_pos_in_array - finds a position within a list of positions
-* symbolize_force_constant - Makes a numerical force constant symbolic
-* atoms_equals - Compares two atoms objects in varius ways
-
 """
+The ``utilities`` module contains various support functions and classes.
+"""
+
 import numpy as np
 from ase.geometry import find_mic
 from string import ascii_lowercase, ascii_uppercase
@@ -29,15 +13,15 @@ import pickle
 
 # TODO: Finish this class
 class Cutoffs(dict):
-    '''This is the start of a container hold info related to cutoffs
+    '''This is the start of a container to hold information related to cutoffs.
 
-    Right now it only checks that lower order cutoffs are larger than higher
-    order cutoffs.
+    Right now it only checks that the lower-order cutoffs are larger than
+    the higher-order cutoffs.
 
     Parameters
     ----------
-    cutoffs : list
-        list of cutoffs
+    cutoffs : list of floats
+        list of cutoffs by order
     '''
     def __init__(self, cutoffs):
         for i in range(len(cutoffs) - 1):
@@ -60,7 +44,7 @@ class Cutoffs(dict):
 
 # TODO: Fix this class
 class Progress:
-    '''Progress bar like functionality
+    '''Progress bar like functionality.
     '''
     def __init__(self, tot, points=10):
         self._tot = tot
@@ -111,12 +95,13 @@ def rotate_tensor(T, R):
 def check_HalfL(cell, cutoff):
     '''Checks if the cell is compatible with the metric
 
-    The cutoff is half the distance to itself. E.g. for a cubic system with
-    a=1, calling with cutoff 0.51 would return False but 0.49 would return True
+    The cutoff is half the distance to itself. For example, for a cubic system
+    with `a=1`, calling with cutoff 0.51 would return False but 0.49 would
+    return True.
 
     Parameters
     ----------
-    cell : 3x3 ndarray
+    cell : NumPy (3,3) array
         The cell metric
     cutoff : float
         The range cutoff
@@ -222,9 +207,9 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
 
     Parameters
     ----------
-    pos : list/numpy array
+    pos : list/NumPy array
         target value
-    pos_array : list of lists/numpy arrays
+    pos_array : list of lists/NumPy arrays
         list/array to search
     dist_tol : float
         tolerance imposed during testing
@@ -249,14 +234,14 @@ def symbolize_force_constant(fc, tol=1e-10):
 
     Parameters
     ----------
-    fc : numpy array
+    fc : NumPy array
         force constant tensor
     tol : float
         tolerance used to decide whether two elements are identical
 
     Returns
     -------
-    ndarray
+    NumPy array
         symbolic representation of force constant matrix
     '''
 

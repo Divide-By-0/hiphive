@@ -1,5 +1,5 @@
-""" Contains the get_clusters function which generates clusters
-"""
+# Contains the get_clusters function which generates clusters
+
 from hiphive.core.cluster_list import ClusterList
 import numpy as np
 from ase.neighborlist import NeighborList
@@ -17,6 +17,17 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
     center atoms with positions within the cell metric. The cutoff determines
     up to which order and range clusters should be generated.
 
+    With multiplicity set to True clusters like `[0,0]` and `[3,3,4` etc will
+    be generated. This is useful when doing force constants but not so much for
+    cluster expansions.
+
+    The geometrical order is the total number of different atoms in the
+    cluster. `[0,0,1]` would have geometrical order 2 and `[1,2,3,4]` would
+    have order 4. If the key word is True the cutoff criteria will be based on
+    the geometrical order of the cluster. This is based on the observation that
+    many body interactions decrease fast with cutoff but anharmonic
+    interactions can be quite long ranged.
+
     Parameters
     ----------
     atoms : ASE Atoms object
@@ -28,17 +39,6 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
     geometrical_order : bool
         specifies if the geometrical order should be used as cutoff_order,
         otherwise the normal order of the cluster is used
-
-    With multiplicity set to True clusters like [0,0] and [3,3,4] etc will be
-    generated. This is useful when doing force constants but not so much for
-    cluster expansions.
-
-    The geometrical order is the total number of different atoms in the
-    cluster. [0,0,1] would have geometrical order 2 and [1,2,3,4] would have
-    order 4. If the key word is True the cutoff criteria will be based on the
-    geometrical order of the cluster. This is based on the observation that
-    many body interactions decrease fast with cutoff but anharmonic
-    interactions can be quite long ranged.
 
     Returns
     -------

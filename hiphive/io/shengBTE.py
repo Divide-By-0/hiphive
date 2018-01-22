@@ -2,7 +2,8 @@
 The ``io.shengBTE`` module provides functions for reading and writing data
 files in shengBTE format.
 
-Todo:
+Todo
+----
 These functions have not really been tested, i.e. write a fc3 with
 write_shengBTE_fc3 and pass the file to shengBTE
 
@@ -35,8 +36,8 @@ def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
     --------
     dict
         dictionary with keys corresponding to triplets in `atoms_super` and
-        values corresponding to their force constants as a numpy array with
-        shape (3,3,3). Dictionary is sparse in permutations.
+        values corresponding to their force constants as a NumPy (3,3,3) array.
+        Dictionary is sparse in permutations.
     '''
 
     basis = atoms_prim.positions.copy()

@@ -39,9 +39,8 @@ def read_phonopy_fc2(filename, format=None):
 
     Returns
     -------
-    numpy array
-        second order force constant matrix with shape (`N`, `N`, 3, 3) where
-        `N` is the number of atoms
+    NumPy (N,N,3,3) array
+        second order force constant matrix where `N` is the number of atoms
     '''
     fc2_readers = {
         'text': _read_phonopy_fc2_text,
@@ -63,7 +62,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
     ----------
     filename : str
         output file name
-    fc2 : ForceConstants/dictionary/numpy array
+    fc2 : ForceConstants/dictionary/NumPy array
         second order force constant matrix; dict should contain second order
         force constants (others will be ignored) and be sparse in permutations
     format : str
@@ -83,7 +82,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
     elif isinstance(fc2, np.ndarray):
         fc2_array = fc2
     else:
-        raise ValueError('fc2 should be dict or np.ndarray')
+        raise ValueError('fc2 should be dict or NumPy array')
     Natoms = fc2_array.shape[0]
     assert fc2_array.shape == (Natoms, Natoms, 3, 3)
 
@@ -105,7 +104,7 @@ def read_phonopy_fc3(filename):
 
     Returns
     -------
-    numpy array
+    NumPy array
         third order force constant matrix
     '''
     with h5py.File(filename, 'r') as hf:
@@ -120,7 +119,7 @@ def write_phonopy_fc3(filename, fc3):
     ----------
     filename : str
         output file name
-    fc3 : dictionary/numpy array
+    fc3 : dictionary/NumPy array
         third order force constant matrix; if dict it may contain other order
         force constants aswell since these are filterd, however should be
         sparse in permutations
@@ -172,7 +171,7 @@ def _read_phonopy_fc2_hdf5(filename):
 
 
 def _write_phonopy_fc2_text(filename, fc2):
-    ''' Writes fc2 numpy array to filename in text format '''
+    ''' Writes fc2 NumPy array to filename in text format '''
     Natoms = fc2.shape[0]
     with open(filename, 'w') as f:
         f.write('{:}\n'.format(Natoms))
@@ -185,7 +184,7 @@ def _write_phonopy_fc2_text(filename, fc2):
 
 
 def _write_phonopy_fc2_hdf5(filename, fc2):
-    ''' Writes fc2 numpy array to filename in hdf5 format '''
+    ''' Writes fc2 NumPy array to filename in hdf5 format '''
     with h5py.File(filename, 'w') as hf:
         hf.create_dataset('fc2', data=fc2)
         hf.flush()

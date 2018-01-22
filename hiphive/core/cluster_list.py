@@ -1,5 +1,5 @@
-"""Contains the cluster list class which is a list like container for clusters
-"""
+# Contains the cluster list class which is a list like container for clusters
+
 import numbers
 
 
