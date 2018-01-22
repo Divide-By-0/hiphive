@@ -77,6 +77,9 @@ Crystal symmetry and clusters
         The size of a cluster (commonly refered to as the cluster radii) is
         defined as the average distance to the geometrical center of the cluster.
 
+   Cluster space
+        The set of clusters into which a structure can be decomposed.
+
    Cutoff
         Cutoff define the longest allowed distance between two atoms in a
         cluster for each order.
@@ -89,41 +92,16 @@ Crystal symmetry and clusters
         clusters that are oriented identically in the lattice.
 
 
-Fore constants
-==============
+Force constants
+===============
 .. glossary::
 
-   Force constant potential
-        In :program:`HiPhive` the term force constant potential (FCP) is used
-        to denote an object that holds primitive structure, a set of clusters,
-        the order and range of which corresponds to the cutoff radii specified
-        during initialization, as well as a set of parameters representing the
-        elements of the force constant matrices. The parameters of the FCP are
-        trained (fitted) using a set of training structures during the
-        construction phase. A FCP is maintained as a
-        :class:`ForceConstantPotential <hiphive.ForceConstantPotential>`
-        object.
-
-   Force constant model
-        In :program:`HiPhive` the term force constant model (FCM) is used to
-        denote the mapping of a :term:`force constant potential` onto a
-        particular configuration corresponding to a supercell of the underlying
-        primitive structure. It is represented using :class:`ForceConstantModel
-        <hiphive.ForceConstantModel>` objects. A FCM can be used e.g., to carry
-        out molecular dynamics simulations.
-
-   Fit job
-        A fit job is represented by the :class:`HiPhive <hiphive.HiPhive>`
-        class and provides a container that combines a force constant potential
-        with a set of training data to simplify the fitting process as
-        demonstrated for e.g., in these tutorials
-        :ref:`[1] <tutorial_fcp_basics>`, :ref:`[2] <tutorial_fcp_advanced>`.
 
    Irreducible parameters
         Many elements of the force constant matrices are related to each other
         by symmetry operations. The irreducible set up of parameters is
         obtained by applying all symmetry operations allowed by the space group
-        of the ideal lattice.
+        of the ideal lattice and the sum rules.
 
    Sum rules
         In order for a force constant potential to fulfill translational

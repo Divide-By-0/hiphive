@@ -8,7 +8,7 @@ HiPhive
 from atomistic simulations, most commonly density functional theory
 calculations. A detailed description of the functionality provided as well as an
 extensive tutorial can be found in the
-[user guide](https://hiphive.materialsmodeling.org/userguide/).
+[user guide](https://hiphive.materialsmodeling.org/).
 
 **HiPhive** is written in Python, which allows
 easy integration with countless first-principles codes and analysis tools
@@ -41,7 +41,7 @@ Please note that the dependency on
 [scikit-learn](http://scikit-learn.org/)
 is not enforced during installation via pip.
 Please consult the
-[user guide](https://hiphive.materialsmodeling.org/userguide/installation.html)
+[user guide](https://hiphive.materialsmodeling.org/installation.html)
 for details.
 
 

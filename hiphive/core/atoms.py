@@ -1,17 +1,7 @@
-"""Atom related functions and classes
-
-Classes
--------
-* Atom - Representing an atom in a lattice
-* Atoms - Wrapper around ASE Atoms.
-
-Functions
----------
-* atom_to_spos - Gets the scaled position of the atom
-* spos_to_atom - Creates an Atom from a scaled position and a basis
-* relate_structures - Finds the rotation and translation mapping one structure
-onto another
-* align_supercell - aligns a supercell to fit onto the cluster space structure
+"""
+Collection of functions and classes for handling information concerning atoms
+and structures, including the relationship between primitive cell and
+supercells that are derived thereof.
 """
 import numpy as np
 import numbers
@@ -41,7 +31,7 @@ class Atom(list):
     site/offset:
         An Atom object can be initialized by providing either
 
-        * four elements which is interpreted as
+        * four elements, which are interpreted as
           `site`, `offset_x`, `offset_y`, `offset_z`
         * a list with four elements, which is interpreted as
           [`site`, `offset_x`, `offset_y`, `offset_z`], or
@@ -53,13 +43,13 @@ class Atom(list):
         translation of the atom position in the supercell relative to the
         origin in units of the primitive cell vectors.
 
-        Examples
-        --------
-        The three following commands yield identical results
+    Examples
+    --------
+    The three following commands yield identical results
 
-        >>> atom = Atom(1, 0, 0, 3)
-        >>> atom = Atom(1, [0, 0, 3])
-        >>> atom = Atom([1, 0, 0, 3])
+    >>> atom = Atom(1, 0, 0, 3)
+    >>> atom = Atom(1, [0, 0, 3])
+    >>> atom = Atom([1, 0, 0, 3])
     '''
     def __init__(self, *args):
         # TODO: Decide how to docstring classes!
@@ -119,19 +109,19 @@ class Atoms(aseAtoms):
     '''
     @property
     def basis(self):
-        '''ndarray : scaled coordinates of the sites in the primitive basis'''
+        '''NumPy array : scaled coordinates of the sites in the primitive basis
+        '''
         return self.get_scaled_positions()
 
     def save(self, fileobj):
-        """ save the object onto the given fileobj
+        """ Save the object to file.
 
-        NOTE
-        ----
-            Only the cell, basis and numbers are stored!
+        Note: Only the cell, basis and numbers are stored!
 
         Parameters
         ----------
-        fileobj : file like obj
+        fileobj : file like object
+            file in which to store the structure
         """
         data = {}
         data['cell'] = self.cell
@@ -140,16 +130,17 @@ class Atoms(aseAtoms):
         pickle.dump(data, fileobj)
 
     def load(fileobj):
-        """ Load an Atoms obj from a file
+        """ Load an Atoms object from file.
 
         Parameters
         ----------
-        fileobj : file like obj
-            The object to save the Atom to
+        fileobj : file like object
+            file that contains the structure
 
         Returns
         -------
-        Atoms : HiPhive Atoms obj
+        HiPhive Atoms object
+            atomic configuration
         """
 
         data = pickle.load(fileobj)
@@ -173,7 +164,7 @@ def atom_to_spos(atom, basis):
 
     Returns
     -------
-    array : numpy array
+    array : NumPy array
         scaled coordinates of an atom in a supercell
     '''
     return np.add(atom.offset, basis[atom.site])
@@ -190,7 +181,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
     basis : list
         positions of sites in the primitive basis
     tol : float
-        A general tolerance
+        a general tolerance
 
     Returns
     -------
@@ -226,9 +217,10 @@ def spos_to_atom(spos, basis, tol=1e-4):
 
 # TODO: This large function maybe deserve its own module?
 def relate_structures(reference, target, symprec=None):
-    '''Finds a rotation and translation which aligns two structures with pbc
+    '''Finds rotation and translation operations that align two structures with
+    periodic boundary conditions.
 
-    The rotation and translation in cartesian coordinates will map the
+    The rotation and translation in Cartesian coordinates will map the
     reference structure onto the target
 
     Parameters
@@ -242,17 +234,17 @@ def relate_structures(reference, target, symprec=None):
 
     Returns
     -------
-    R : (3, 3) ndarray
-        The rotation matrix in cartesian coordinates
-    T : (3) ndarray
-        The translation vector in cartesian coordinates
+    R : NumPy (3, 3) array
+        The rotation matrix in Cartesian coordinates
+    T : NumPy (3) array
+        The translation vector in Cartesian coordinates
     '''
     # TODO: Actually forward the symprec
     # TODO: Should the symprec be fetched from core config?
     # TODO: Make sure the input is what we expect
 
     # We start by finding the prim structures of the two inputs
-    primitive_structures = {}
+    prims = {}
     for struct, name in zip([reference, target], ['reference', 'target']):
 
         logger.debug(name + ' cell:\n{}'.format(struct.cell))
@@ -270,16 +262,16 @@ def relate_structures(reference, target, symprec=None):
         logger.debug(name + ' primitive basis:\n{}'.format(basis))
         logger.debug(name + ' primitive numbers:\n{}'.format(numbers))
 
-        # Check so that spglib doesnt return 0.9999... like basis
+        # Check so that spglib does not return 0.9999... like basis
         if np.any(np.isclose(basis, 1)):  # TODO: Fix random tol
             logger.debug('Found {} basis close to 1 when '
                          'relating structures! Basis:\n{}'.format(name, basis))
             basis = basis.round(8) % 1  # TODO: Fix random round
             logger.debug('Wrapping to:\n{}'.format(basis))
-        primitive_structures[name] = Atoms(cell=cell, scaled_positions=basis,
-                                           numbers=numbers, pbc=True)
-    ref = primitive_structures['reference']
-    tar = primitive_structures['target']
+        prims[name] = Atoms(cell=cell, scaled_positions=basis,
+                            numbers=numbers, pbc=True)
+    ref = prims['reference']
+    tar = prims['target']
 
     # Assert that the species match
     ref_num = sorted(ref.numbers)
@@ -391,7 +383,7 @@ def align_super_cell(sc, prim, symprec=None):
 
     Returns
     -------
-    tuple of ASE Atoms object, 3x3 numpy array, 3-dimensional vector
+    tuple of ASE Atoms object, NumPy (3,3) array, 3-dimensional vector
         The method returns the aligned supercell configuration as well as the
         rotation matrix and the translation vector that related the input to
         the aligned supercell configuration.

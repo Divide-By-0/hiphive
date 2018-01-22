@@ -1,5 +1,7 @@
-"""Module contains the OrientationFamily class which acts like a struct
-containing info about a set of equal clusters of equal orientation in space
+"""
+The ``orientation_family`` module contains the OrientationFamily class, which
+acts like a struct that contains information about a set of equal clusters of
+equal orientation in space.
 """
 import pickle
 

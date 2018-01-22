@@ -3,15 +3,16 @@
    single: Function reference; general
    single: Class reference; general
 
-Function reference
-******************
+User interface
+**************
 
 .. toctree::
    :maxdepth: 2
    :caption: Contents:
 
-   main
-   training
-   calculators
+   cluster_space
+   structures
+   force_constants
+   fitting
    io
    core
