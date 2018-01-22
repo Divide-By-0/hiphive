@@ -12,8 +12,8 @@ overall behavior of the material. In crystalline solids in particular these
 vibrations are periodic in nature and can be described using quasi-particles
 named phonons that represent *collective excitations* of the crystal lattice.
 
-At the first level of approximation, phonons can be obtained within the so-
-called harmonic approximation, which implies non-interacting quasi-particles
+At the first level of approximation, phonons can be obtained within the so-called
+harmonic approximation, which implies non-interacting quasi-particles
 with (accordingly) infinite lifetimes. In principle, harmonic theory allows one
 to obtain a wealth of information including phonon dispersions and Helmholtz
 free energies. Using a slight extension, known as the quasi-harmonic

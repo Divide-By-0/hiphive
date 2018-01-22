@@ -1,5 +1,5 @@
-"""Contains the Orbit class which hold onformation about equivalent clusters
-"""
+# Contains the Orbit class which hold onformation about equivalent clusters
+
 import pickle
 import tarfile
 import tempfile
@@ -16,7 +16,7 @@ class Orbit:
     eigensymmetries : list of tuples
         Each eigensymmetry correspond to a pair where the first index is the
         symmetry and the second is the permutation
-    eigentensors : list of ndarrays
+    eigentensors : list of NumPy arrays
         The decomposition of the force constant into symmetry elements
     '''
 

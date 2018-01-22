@@ -12,8 +12,8 @@ the atomic forces can be readily computed, typically using methods such as
 density functional theory (DFT).
 
 It is, however, essential that the configurations in the training and
-validation sets represent a distribution of displacements (and ultimately)
-forces that resemble configurations that are observed under dynamic conditions.
+validation sets represent a distribution of displacements (and ultimately
+forces) that resemble configurations that are observed under dynamic conditions.
 While it is of course possible to run (*ab-initio*) molecular dynamics (MD)
 simulations to generate such configurations, it is computationally desirable to
 limit the number of such calculations.
@@ -35,10 +35,11 @@ from MD simulations and thus provide sensible input configurations for
 reference calculations without the need to carry out MD simulations using the
 reference method.
 
-.. figure:: _static/distributions.svg
+.. figure:: _static/structure_generation_distributions.svg
 
-  Distribution of displacements, distances, and forces for structures obtained
-  by the standard rattle and Monte Carlo rattle procedures.
+  Distribution of displacements, distances, and forces for structures
+  obtained by the standard rattle and Monte Carlo rattle procedures as
+  well as MD simulations.
 
 Source code
 -----------
@@ -52,9 +53,18 @@ Source code
     .. container:: header
 
        Rattled structures are generated in |br|
-       ``tutorial/advanced/structure_generation/generate_structures.py``
+       ``tutorial/advanced/structure_generation/generate_rattle_structures.py``
 
-    .. literalinclude:: ../../../../tutorial/advanced/structure_generation/generate_structures.py
+    .. literalinclude:: ../../../../tutorial/advanced/structure_generation/generate_rattle_structures.py
+
+.. container:: toggle
+
+    .. container:: header
+
+       Structures from molecular dynamics (MD) simulations are generated in |br|
+       ``tutorial/advanced/structure_generation/generate_md_structures.py``
+
+    .. literalinclude:: ../../../../tutorial/advanced/structure_generation/generate_rattle_structures.py
 
 .. container:: toggle
 

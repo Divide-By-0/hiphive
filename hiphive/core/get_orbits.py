@@ -1,6 +1,6 @@
-"""Contains the get_orbits function which categorizes clusters into orbits and
-orientation families
-"""
+# Contains the get_orbits function which categorizes clusters into orbits and
+# orientation families
+
 from hiphive.core.atom_list import AtomList
 from hiphive.core.atoms import Atom, atom_to_spos, spos_to_atom
 from hiphive.core.orbit import Orbit
@@ -32,9 +32,9 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
         a list of clusters
     atom_list : AtomList object
         a list of atoms in a supercell
-    rotation_matrices : list of 3x3 numpy arrays
+    rotation_matrices : list of NumPy (3,3) arrays
         rotational symmetries to be imposed (e.g., from spglib)
-    translation_vectors : list of 3-dimensional numpy arrays
+    translation_vectors : list of NumPy (3) arrays
         translational symmetries to be imposed (e.g., from spglib)
     permutations : list of permutations
         lookup table for permutations

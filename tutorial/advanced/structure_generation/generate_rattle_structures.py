@@ -16,10 +16,10 @@ from hiphive.structure_generation import (generate_rattled_structures,
 
 # parameters
 alat = 3.52         # lattice parameter
-size = 5            # supercell size
-n_configs = 100      # number of configurations to generate
-rattle_std = 0.3
-min_distance = 0.6 * alat
+size = 6            # supercell size
+n_configs = 25      # number of configurations to generate
+rattle_std = 0.12
+min_distance = 0.67 * alat
 
 # reference structure
 prim = bulk('Ni', a=alat)

@@ -1,6 +1,7 @@
-"""This module contains the main function + helper function which calculates
-the eigentensors of a force constant given eigensymmetries. The main function
-is called symmetrize_tensor.
+"""
+The ``eigentensor_symmetrizer`` module contains the main function and helper
+functions for calculating the eigentensors of a force constant given the
+eigensymmetries. The main function is called symmetrize_tensor.
 """
 
 import numpy as np
@@ -38,7 +39,9 @@ def _get_multiplicity_constraint(cluster):
     represented by a eigen-problem Ma=a where a is an allowed flat eigentensor
     and row number 7 is zero except for column 5 which is 1 M[7,5].
 
-    # TODO: Ref the thesis
+    TODO
+    ----
+    Reference the thesis
 
     '''
     # TODO: Add parameters to docstring?
@@ -125,8 +128,8 @@ def _compress(M, M_tmp, compress_mode, simplify):
     """Combines two constraint matrices into one and can also compress the
     resulting recatngular matrix by symbolic or numeric techinques
     """
-    # TODO: If compress_mode is numeric the code assumes M and M_tmp is numpy
-    # ndarrays
+    # TODO: If compress_mode is numeric the code assumes M and M_tmp are NumPy
+    # arrays
     # TODO: Docstrings?
     # TODO: Should the modes be sent via the call or global config?
     # TODO: Sane check input? e.g. dims, types etc.
@@ -223,7 +226,8 @@ def _get_eigentensors(eigvecs, eigvals, tol):
         # TODO: Fix tolerance
         # If the eigenvalue is smaller than tol the eigvec is a solution
         if abs(eigval) < tol:
-            # Reshape the vector representation of the eigentensor to ndarray
+            # Reshape the vector representation of the eigentensor to NumPy
+            # array
             eigentensor = eigvec.reshape((3,) * order)
             eigentensors.append(eigentensor)
     # TODO: Sane check eigentensors here or elswhere
@@ -262,11 +266,13 @@ def symmetrize_tensor(rotations, permutations, prototype):
     # TODO: Sane check inputs?
     """Takes eigensymmeries for a cluster and returns eigentensors.
 
-    # TODO: Write short description and fix thesis so it can be used as ref
+    Todo
+    ----
+    Write short description and fix thesis so it can be used as reference.
 
     Parameters
     ----------
-    rotations : list of 3x3 numpy ndarrays
+    rotations : list of NumPy (3,3) arrays
         list of the cartesian rotation matrices belonging to each
         eigensymmetry.
     permutations : list of arrays
@@ -277,8 +283,8 @@ def symmetrize_tensor(rotations, permutations, prototype):
 
     Returns
     -------
-    eigentensors : list of ndarrays
-        A list of eigentensors represented as ndarrays
+    eigentensors : list of NumPy arrays
+        list of eigentensors
     """
 
     logger.debug('Symmetrizing tensor')

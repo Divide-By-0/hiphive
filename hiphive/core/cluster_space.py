@@ -37,6 +37,7 @@ logger = logger.getChild('cs')  # TODO: Give better name?
 class ClusterSpace:
     # TODO: Inherit from base class to ease the use of FCP
     # TODO: Is this type of docstring correct?
+    # TODO: Fix cutoffs parameter when new Cutoffs objects is implemented
     '''Primitive object handling cluster and force constants for a structure.
 
     Parameters
@@ -44,7 +45,7 @@ class ClusterSpace:
     prototype_struture : ASE Atoms object
         prototype structure; spglib will be used to find a suitable cell based
         on this structure.
-    cutoffs : list  # TODO: fix this when new Cutoffs obj is implemented
+    cutoffs : list
         cutoff radii for different orders starting with second order
     sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
@@ -56,7 +57,6 @@ class ClusterSpace:
     length_scale : float
         This will be used as a normalization constant for the eigentensors
 
-
     Examples
     --------
     To instantiate a ClusterSpace object one has to specify a prototype
@@ -67,7 +67,7 @@ class ClusterSpace:
 
     >>> from ase.build import bulk
     >>> prim = bulk('W')
-    >>> fcp = ForceConstantPotential(prim, [5.0, 4.0])
+    >>> cs = ClusterSpace(prim, [5.0, 4.0])
     '''
     # TODO: This class probably need some more documentation and a reference to
     # the thesis
@@ -184,8 +184,8 @@ class ClusterSpace:
 
         Returns
         -------
-        list
-            a list of dictionaries, each of which represents one orbit and
+        list of dicts
+            each dictionary represents one orbit and
             contains information concerning e.g.,
 
             * the index of the orbit (`index`)
@@ -605,23 +605,39 @@ class ClusterSpace:
             logger.info('Finished constructing constraint vectors')
         # Here is the rescaling.
         # TODO: refactor
+        ets_is_integer = True
         for orbit in self.orbits:
-            # This is an arbitrary choise which seem to work
-            rescale = self.length_scale**(orbit.order - 1)
-            for eigentensor in orbit.eigentensors:
-                if eigentensor.dtype == int:
-                    logger.debug('Rescaling int')
-                    eigentensor *= max(int(1/rescale), 1)
-                else:
-                    eigentensor /= rescale
-            if self.sum_rules:
-                for of in orbit.orientation_families:
-                    for eigentensor in of.eigentensors:
-                        if eigentensor.dtype == int:
-                            logger.debug('Rescaling int')
-                            eigentensor *= max(int(1/rescale), 1)
-                        else:
-                            eigentensor /= rescale
+            for et in orbit.eigentensors:
+                if et.dtype == np.float64:
+                    ets_is_integer = False
+                    break
+            else:
+                continue
+            break
+        if ets_is_integer:
+            for orbit in self.orbits:
+                rescale = self.length_scale**(orbit.order - 1)
+                for et in orbit.eigentensors:
+                    assert np.allclose(et, et.round())
+                    assert et.dtype == np.int64
+                    et *= max(round(1/rescale), 1)
+                if self.sum_rules:
+                    for of in orbit.orientation_families:
+                        for et in of.eigentensors:
+                            assert np.allclose(et, et.round())
+                            assert et.dtype == np.int64
+                            et *= max(round(1/rescale), 1)
+        else:
+            for orbit in self.orbits:
+                rescale = self.length_scale**(orbit.order - 1)
+                for et in orbit.eigentensors:
+                    assert et.dtype == np.float64
+                    et /= rescale
+                if self.sum_rules:
+                    for of in orbit.orientation_families:
+                        for et in of.eigentensors:
+                            assert et.dtype == np.float64
+                            et /= rescale
 
         logger.info('Number of degrees of freedom: {}'
                     .format(self.number_of_degrees_of_freedom))
