@@ -269,15 +269,16 @@ def assert_acoustic_sum_rules(fcs, order=None, tol=1e-6):
         orders = [order]
 
     atomic_indices = range(fcs.natoms)
-    assert_msg = 'Acoustic sum rule order {} not enforced for atom {}'
     for order in orders:
-        for ijk in product(*[atomic_indices]*(order-1)):
+        assert_msg = 'Acoustic sum rule order {} not enforced for atom' + \
+            ' {}'*(order-1) + ' x'
+        for ijk in product(atomic_indices, repeat=order-1):
             fc_sum_ijk = np.zeros((3, )*order)
             for l in atomic_indices:
                 cluster = ijk + (l, )
                 fc_sum_ijk += fcs[cluster]
             assert np.linalg.norm(fc_sum_ijk) < tol, \
-                assert_msg.format(order, ijk)
+                assert_msg.format(order, *ijk)
 
 
 def symbolize_force_constant(fc, tol=1e-10):
