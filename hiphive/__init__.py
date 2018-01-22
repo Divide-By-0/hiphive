@@ -22,7 +22,8 @@ __version__ = '0.1.1'
 __all__ = ['ClusterSpace',
            'StructureContainer',
            'ForceConstantPotential',
-           'ForceConstants']
+           'ForceConstants',
+           'core_config']
 __maintainer__ = 'The HiPhive developers team'
 __email__ = 'hiphive@materialsmodeling.org'
 __status__ = 'beta-version'
