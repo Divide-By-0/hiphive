@@ -19,7 +19,7 @@ displacements :math:`u_i` away from a set of static equilibrium positions
     H = H_0
     + \Phi_i^\alpha u^\alpha_i
     + \frac{1}{2}\Phi_{ij}^{\alpha\beta} u^\alpha_i u^\beta_j
-    + \frac{1}{3!}\Phi_{ijk}^{\alpha\beta\gamma} u^\alpha_i u^\beta_j u^\gamma_k
+    + \frac{1}{6}\Phi_{ijk}^{\alpha\beta\gamma} u^\alpha_i u^\beta_j u^\gamma_k
     + \dots
 
 Here, the Einstein summation convention applies for all repeated indices. Roman
@@ -35,7 +35,8 @@ of the system but also the atomic forces :math:`F_i^\alpha` according to
 
 .. math::
    F_i^\alpha
-   = \Phi_{ij}^{\alpha\beta} u^\beta_j
+   =
+   - \Phi_{ij}^{\alpha\beta} u^\beta_j
    - \frac{1}{2}\Phi_{ijk}^{\alpha\beta\gamma} u^\beta_j u^\gamma_k
    - \dots
 
