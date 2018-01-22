@@ -70,7 +70,6 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
                 permutation_map[atom_index, sym_index] = \
                     len(atom_list) + ghosts.index(new_atom)
 
-    logger.info('Categorizing clusters...')
     cluster_is_found = [False] * len(cluster_list)
     bar = Progress(len(cluster_list))
     for cluster_index, cluster in enumerate(cluster_list):

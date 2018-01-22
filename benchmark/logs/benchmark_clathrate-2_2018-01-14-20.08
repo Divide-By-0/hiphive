@@ -1,0 +1,34 @@
+2018-01-14 20:08:16.264      Starting building ClusterSpace
+2018-01-14 20:08:16.273      Found Spacegroup: P1 (1)
+2018-01-14 20:08:16.277      Found 1 symmetry operations
+2018-01-14 20:08:16.278      Starting finding neighbors
+2018-01-14 20:08:16.278      Using cutoffs {2: 4.0}
+2018-01-14 20:08:16.366      Finished finding neighbors
+2018-01-14 20:08:16.366      Found 54 center atoms with 110 images totaling 164 atoms
+2018-01-14 20:08:16.456      Generating clusters...
+2018-01-14 20:08:16.456      Order 2
+2018-01-14 20:08:16.581      Found {2: 412} clusters
+2018-01-14 20:08:16.581      Starting categorizing clusters
+2018-01-14 20:08:17.650      Finished categorizing clusters
+2018-01-14 20:08:17.650      Found {2: 297} orbits
+2018-01-14 20:08:17.650      Starting finding eigentensors
+2018-01-14 20:08:17.651      Order 2
+2018-01-14 20:08:19.985      Finished finding eigentensors
+2018-01-14 20:08:19.985      Found 2511 eigentensors
+2018-01-14 20:08:19.986      Starting constructing constraint matrices
+2018-01-14 20:08:20.143      Order 2: 
+2018-01-14 20:32:42.989      Finished constructing constraint matrices
+2018-01-14 20:32:42.989      Starting constructing constraint vectors
+2018-01-14 20:32:42.989      Order 2
+2018-01-14 20:57:49.570      Finished constructing constraint vectors
+2018-01-14 20:57:49.586      Number of degrees of freedom: 2028
+2018-01-14 20:57:49.586      Finished building ClusterSpace
+
+
+2018-01-14 20:57:49.586      Starting building ForceConstantModel
+2018-01-14 20:57:49.968      Populating orbits
+2018-01-14 20:57:51.381      Finished building ForceConstantModel
+
+
+2018-01-14 20:57:51.381      Starting computing fit matrix
+2018-01-14 20:59:49.695      Finished computing fit matrix

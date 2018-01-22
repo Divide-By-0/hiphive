@@ -382,7 +382,7 @@ class ClusterSpace:
             self._atom_list.append(Atom(i, [0, 0, 0]))
 
         # TODO: Large scope, refactor!
-        logger.debug('Finding neighbors...')
+        logger.info('Starting finding neighbors')
         logger.info('Using cutoffs {}'.format(self.cutoffs))
         # Find all the atoms which is neighbors to the atoms in the center cell
         # The pair cutoff should be larger or equal than the others
@@ -419,6 +419,7 @@ class ClusterSpace:
             else:
                 continue
             break
+        logger.info('Finished finding neighbors')
         logger.info('Found {0} center atom{3}'
                     ' with {1} images'
                     ' totaling {2} atoms'
@@ -498,7 +499,7 @@ class ClusterSpace:
         count = Counter([len(c) for c in self._cluster_list])
         logger.info('Found {} clusters'.format(dict(count)))
 
-        logger.debug('Populating orbits...')
+        logger.info('Starting categorizing clusters')
         # I.e. categorize the clusters
         self._orbits = get_orbits(self._cluster_list,
                                   self._atom_list,
@@ -507,10 +508,11 @@ class ClusterSpace:
                                   self.permutations,
                                   self.prim)
         # The count is used later too
+        logger.info('Finished categorizing clusters')
         count = Counter([orbit.order for orbit in self.orbits])
         logger.info('Found {} orbits'.format(dict(count)))
 
-        logger.info('Finding eigentensors...')
+        logger.info('Starting finding eigentensors')
         # Some orbits may not be allowed due to symmetry. However we still want
         # to keep them for the sake for completeness
         orbits_to_drop = []
@@ -581,6 +583,7 @@ class ClusterSpace:
                     orb.eigentensors[i] = np.int64(et.round(0))
 
         self._orbits = reduced_orbits
+        logger.info('Finished finding eigentensors')
         if orbits_to_drop:
             logger.info('Found {} orbits after drop'.format(len(self.orbits)))
         # Print the total number of eigentensors found (the number of
@@ -591,10 +594,15 @@ class ClusterSpace:
         # If the sum rules should be enforced calculate the constraint matrices
         # and find their null space to give the constraint vectors
         if self.sum_rules:
+            logger.info('Starting constructing constraint matrices')
             M = self.get_sum_rule_constraint_matrices()
             self._constraint_matrices = M
+            logger.info('Finished constructing constraint matrices')
+
+            logger.info('Starting constructing constraint vectors')
             cvs = self._get_constraint_vectors(M)
             self._constraint_vectors = cvs
+            logger.info('Finished constructing constraint vectors')
         # Here is the rescaling.
         # TODO: refactor
         ets_is_integer = True
@@ -655,7 +663,6 @@ class ClusterSpace:
         simplify = core_config.sum_rule_constraint_simplify
         tol = core_config.integer_tolerance
 
-        logger.info('Precomputing eigentensors...')
         if compress_mode == 'symbolic':
             logger.debug('Using symbolic mode for sum rules')
             import sympy
@@ -734,7 +741,6 @@ class ClusterSpace:
             from hiphive.core.eigentensor_symmetrizer import _nsimplify
 
         # This is better described in the documentation
-        logger.info('Constructing constraint matrices...')
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
             if compress_mode == 'symbolic':
@@ -804,8 +810,6 @@ class ClusterSpace:
     def _get_constraint_vectors(self, constraint_matrices, tol=1e-11):
         '''Constructs the map from irreducible parameters to the real parameters
         '''
-        logger.info('Computing constraint vectors')
-
         simplify_before_compress = \
             core_config.constraint_vectors_simplify_before_compress
         compress_mode = core_config.constraint_vectors_compress_mode
