@@ -25,7 +25,11 @@ includes
 * the name of the output file (``structures_fname``).
 
 In addition, we specify a primitive structure and an :program:`ASE` calculator
-object.
+object. For simplicity, here, we will employ the very simple `effective medium
+theory (EMT) calculator provide by ASE
+<https://wiki.fysik.dtu.dk/ase/ase/calculators/emt.html>`_. In practice, one
+would commonly resort to higher quality method such as density functional
+theory (DFT).
 
 .. literalinclude:: ../../../../tutorial/basic/1_prepare_reference_data.py
    :end-before: # generate structures
@@ -39,18 +43,21 @@ components of the atomic displacement vector from a normal distribution with a
 specific standard deviation (``rattle_std``). This procedure, however, tends to
 produce structures with some very large forces, which poorly mimic the
 distribution of forces observed in molecular dynamics simulations.
+This behavior occurs since the _uncorrelated_ application of
+displacements can lead to very short interatomic distances as shown in
+the following figure. Such situations are heavily penalized in e.g.,
+MD simulations because of the steep repulsive interaction.
 
-.. todo::
+.. figure:: ../advanced/_static/structure_generation_distributions.svg
 
-    insert figure with force distributions from standard rattle, MC rattle, and
-    MD
-
-.. figure:: _static/force_distributions.svg
-
-  Distribution of forces for structures obtained by molecular dynamics (MD)
-  simulation, standard rattle, as well as the Monte Carlo rattle procedure
-  implemented by the :func:`generate_mc_rattled_structures
-  <hiphive.structure_generation.generate_mc_rattled_structures>` function.
+  Distribution of forces for structures obtained by molecular
+  dynamics (MD) simulation, standard rattle, as well as the Monte
+  Carlo rattle procedure implemented by the
+  :func:`generate_mc_rattled_structures
+  <hiphive.structure_generation.generate_mc_rattled_structures>`
+  function.  The scripts used for generating data and figure can be
+  found in :ref:`an example of the advanced topics section
+  <advanced_structure_generation>`.
 
 The :func:`generate_mc_rattled_structures
 <hiphive.structure_generation.generate_mc_rattled_structures>` function
@@ -60,12 +67,8 @@ final structure (``minimum_distance``). Here, it is used to generate structures
 with randomized displacements. A more detailed discussion of this subject can
 be found :ref:`here <advanced_structure_generation>`.
 
-For each randomized structure we then use the effective medium theory (EMT)
-calculator from :program:`ASE` to compute the atomic forces. The final set of
-structures is written to file for later use. Here, he EMT calculator is
-employed in order to obtain a self-contained example. In practice one would
-most commonly employ more accurate methods such as density functional theory
-(DFT) to obtain reference forces.
+For each randomized structure we then compute the atomic forces. The final set
+of structures is written to file for later use.
 
 .. literalinclude:: ../../../../tutorial/basic/1_prepare_reference_data.py
    :start-after: # generate structures
