@@ -6,9 +6,9 @@ from itertools import permutations, product
 
 
 class ForceConstants:
-    ''' Container class for force constants.
+    '''Container class for force constants.
 
-    Either specify fc_dict or both cluster_groups and fc_list.
+    Either specify `fc_dict` or both `cluster_groups` and `fc_list`.
 
     Parameters
     ----------
@@ -24,9 +24,9 @@ class ForceConstants:
     Attributes
     ----------
     _fc_dict : dict
-        dict which holds all force constants with clusters as keys and the
-        respective force constant as value
-     '''
+        dictionary thatt holds all force constants with clusters as
+        keys and the respective force constant as value
+    '''
 
     def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None):
 

@@ -184,8 +184,8 @@ class ClusterSpace:
 
         Returns
         -------
-        list
-            a list of dictionaries, each of which represents one orbit and
+        list of dicts
+            each dictionary represents one orbit and
             contains information concerning e.g.,
 
             * the index of the orbit (`index`)
