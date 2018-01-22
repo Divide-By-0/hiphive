@@ -78,18 +78,22 @@ To circumvent this problem :program:`HiPhive` takes a somewhat different
 approach. Instead of *systematically* computing all terms (equivalent to an
 enumeration of the terms) it treats the elements of the force constant tensors
 as fit parameters and uses machine learning algorithms to obtain sparse
-solutions. This is in the spirit of the :term:`compressive sensing` approach
+solutions.
+Specifically, the task of finding the fit parameters :math:`\vec{a}`
+is cast in the form of a linear equation
+:math:`\vec{f}=\tensor{M}\vec{a}`, where :math:`\vec{f}` is a vector
+of target forces and :math:`\tensor{M}` is the fit matrix.
+
+This is in the spirit of the :term:`compressive sensing` approach
 [CanWak08]_ previously advocated for lattice dynamics [AndSanAsp12]_,
 [ZhoNieXia14]_, [SanAndAsp15]_. The present approach is, however, not
 restricted to a specific optimization strategy. Rather :program:`HiPhive` is
 interfaced with `scitkit-learn <http://scikit-learn.org/>`_ and provides a
 simple interface to several powerful optimization algorithms, including but not
-limited to `LASSO <scikit-
-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_,
-`Bayesian ridge regression <http://scikit-
-learn.org/stable/auto_examples/linear_model/plot_bayesian_ridge.html>`_,
-`Bayesian Automatic Relevance Determination regression <http://scikit-
-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
+limited to
+`LASSO <scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_,
+`Bayesian ridge regression <http://scikit-learn.org/stable/auto_examples/linear_model/plot_bayesian_ridge.html>`_,
+`Bayesian Automatic Relevance Determination regression <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
 and conventional :math:`\ell_2`-norm based local minimization techniques.
 Furthermore, it is straightforward to include other optimization algorithms
 available via Python libraries such as e.g., `scipy <https://www.scipy.org/>`_
