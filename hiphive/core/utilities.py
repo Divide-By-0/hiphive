@@ -2,13 +2,14 @@
 The ``utilities`` module contains various support functions and classes.
 """
 
-import numpy as np
-from ase.geometry import find_mic
-from string import ascii_lowercase, ascii_uppercase
-from ase.neighborlist import NeighborList
-import ase
-from timeit import default_timer as timer
 import pickle
+import ase
+import numpy as np
+from string import ascii_lowercase, ascii_uppercase
+from timeit import default_timer as timer
+from itertools import product
+from ase.geometry import find_mic
+from ase.neighborlist import NeighborList
 
 
 # TODO: Finish this class
@@ -227,6 +228,42 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
     else:
         print('Could not find pos in array')
         return None
+
+
+def assert_acoustic_sum_rules(fcs, order=None, tol=1e-6):
+    ''' Asserts that acoustic sum rules are enforced for fcs
+
+    Parameters
+    ----------
+    fcs : ForceConstants object
+        force constants
+    order : int, Optional
+        specifies which order to check, if None all are checked
+
+    Asserts
+    -------
+    This will yield assert error if sum rules are not enforced.
+    '''
+
+    # setup orders
+    if order is None:
+        orders = fcs.orders
+    else:
+        if order not in fcs.orders:
+            raise ValueError('Order not available in FCS')
+        orders = [order]
+
+    atomic_indices = range(fcs.natoms)
+    for order in orders:
+        assert_msg = 'Acoustic sum rule order {} not enforced for atom' + \
+            ' {}'*(order-1) + ' x'
+        for ijk in product(atomic_indices, repeat=order-1):
+            fc_sum_ijk = np.zeros((3, )*order)
+            for l in atomic_indices:
+                cluster = ijk + (l, )
+                fc_sum_ijk += fcs[cluster]
+            assert np.linalg.norm(fc_sum_ijk) < tol, \
+                assert_msg.format(order, *ijk)
 
 
 def symbolize_force_constant(fc, tol=1e-10):
