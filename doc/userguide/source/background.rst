@@ -4,10 +4,11 @@
 Background
 **********
 
+.. _force_constants:
+.. _displacement_vector:
+
 Force constants
 ===============
-
-.. _displacement_vector:
 
 Commonly descriptions of the vibrational dynamics of a crystal start with a
 Taylor expansion of the potential energy of the system in terms of the ionic
@@ -93,20 +94,20 @@ Furthermore, it is straightforward to include other optimization algorithms
 available via Python libraries such as e.g., `scipy <https://www.scipy.org/>`_
 or `TensorFlow <https://www.tensorflow.org/>`_.
 
-:program:`HiPhive` exploits crystal symmetries (via `spglib
-<https://atztogo.github.io/spglib/>`_) to minimize the number of
-independent parameters and has been designed for flexibility while
-maintaining a high execution speed. The implementation focuses on the
-handling of the force constants and provides interfaces to other codes
-and libraries for carrying out further analysis, including
+:program:`HiPhive` exploits crystal symmetries (via `Spglib
+<https://atztogo.github.io/spglib/>`_) to minimize the number of independent
+parameters and has been designed for flexibility while maintaining a high
+execution speed (aided by `NumPy <http://www.numpy.org/>`_ and `Numba
+<https://numba.pydata.org/>`_). The implementation focuses on the handling of
+the force constants and provides interfaces to other codes and libraries for
+carrying out further analysis, including
 
-* the
-  `atomic simulation environment <https://wiki.fysik.dtu.dk/ase/index.html>`_
+* `ASE <https://wiki.fysik.dtu.dk/ase/index.html>`_
   (e.g., for molecular dynamics simulations)
 * `dynasor <https://dynasor.materialsmodeling.org>`_ (e.g., for
   obtaining temperature dependent phonon frequencies and life times)
 * `phonopy <https://atztogo.github.io/phonopy/>`_ (for analyzing harmonic
-  phonons properties)
+  phonons and properties derived thereof)
 * `phono3py <https://atztogo.github.io/phono3py/>`_ (for phonon lifetimes in
   the perturbative limit and Boltzmann transport theory)
 * `shengBTE <http://www.shengbte.org/>`_ (for phonon lifetimes in the
