@@ -623,12 +623,12 @@ class ClusterSpace:
             for orbit in self.orbits:
                 rescale = self.length_scale**(orbit.order - 1)
                 for et in orbit.eigentensors:
-                    assert et.dtype == np.float64
+                    et = et.astype(np.float64)
                     et /= rescale
                 if self.sum_rules:
                     for of in orbit.orientation_families:
                         for et in of.eigentensors:
-                            assert et.dtype == np.float64
+                            et = et.astype(np.float64)
                             et /= rescale
 
         logger.info('Number of degrees of freedom: {}'
