@@ -67,7 +67,7 @@ class ClusterSpace:
 
     >>> from ase.build import bulk
     >>> prim = bulk('W')
-    >>> fcp = ForceConstantPotential(prim, [5.0, 4.0])
+    >>> cs = ClusterSpace(prim, [5.0, 4.0])
     '''
     # TODO: This class probably need some more documentation and a reference to
     # the thesis
@@ -597,23 +597,39 @@ class ClusterSpace:
             self._constraint_vectors = cvs
         # Here is the rescaling.
         # TODO: refactor
+        ets_is_integer = True
         for orbit in self.orbits:
-            # This is an arbitrary choise which seem to work
-            rescale = self.length_scale**(orbit.order - 1)
-            for eigentensor in orbit.eigentensors:
-                if eigentensor.dtype == int:
-                    logger.debug('Rescaling int')
-                    eigentensor *= max(int(1/rescale), 1)
-                else:
-                    eigentensor /= rescale
-            if self.sum_rules:
-                for of in orbit.orientation_families:
-                    for eigentensor in of.eigentensors:
-                        if eigentensor.dtype == int:
-                            logger.debug('Rescaling int')
-                            eigentensor *= max(int(1/rescale), 1)
-                        else:
-                            eigentensor /= rescale
+            for et in orbit.eigentensors:
+                if et.dtype == np.float64:
+                    ets_is_integer = False
+                    break
+            else:
+                continue
+            break
+        if ets_is_integer:
+            for orbit in self.orbits:
+                rescale = self.length_scale**(orbit.order - 1)
+                for et in orbit.eigentensors:
+                    assert np.allclose(et, et.round())
+                    assert et.dtype == np.int64
+                    et *= max(round(1/rescale), 1)
+                if self.sum_rules:
+                    for of in orbit.orientation_families:
+                        for et in of.eigentensors:
+                            assert np.allclose(et, et.round())
+                            assert et.dtype == np.int64
+                            et *= max(round(1/rescale), 1)
+        else:
+            for orbit in self.orbits:
+                rescale = self.length_scale**(orbit.order - 1)
+                for et in orbit.eigentensors:
+                    assert et.dtype == np.float64
+                    et /= rescale
+                if self.sum_rules:
+                    for of in orbit.orientation_families:
+                        for et in of.eigentensors:
+                            assert et.dtype == np.float64
+                            et /= rescale
 
         logger.info('Number of degrees of freedom: {}'
                     .format(self.number_of_degrees_of_freedom))

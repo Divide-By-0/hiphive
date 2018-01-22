@@ -4,13 +4,13 @@ Forces are calculated using the EMT calculator.
 '''
 import numpy as np
 import matplotlib.pyplot as plt
+from collections import OrderedDict
 from ase.io import read
 from ase.calculators.emt import EMT
 
-
-bins = {'displacement': np.linspace(0.0, 2.0, 80),
-        'distance': np.linspace(1.0, 7.5, 150),
-        'force': np.linspace(0.0, 5.0, 50)}
+bins = {'displacement': np.linspace(0.0, 0.7, 80),
+        'distance': np.linspace(1.0, 4.5, 150),
+        'force': np.linspace(0.0, 8.0, 50)}
 
 
 def get_histogram_data(data, bins=100):
@@ -46,16 +46,20 @@ def get_distributions(structure_list, ref_pos, calc):
 
 
 # read atoms
+temperature = 800
 reference_structure = read('reference_structure.xyz')
 ref_pos = reference_structure.get_positions()
 rattle_structures = read('structures_rattle.extxyz@:')
 mc_rattle_structures = read('structures_mc_rattle.extxyz@:')
+md_structures = read('md_trajectory_T{}.traj@:'.format(temperature))
+
 calc = EMT()
 
 # generate distributions
 rattle_distributions = get_distributions(rattle_structures, ref_pos, calc)
 mc_rattle_distributions = get_distributions(
     mc_rattle_structures, ref_pos, calc)
+md_distributions = get_distributions(md_structures, ref_pos, calc)
 
 # plot
 fs = 14
@@ -65,10 +69,12 @@ ax1 = fig.add_subplot(1, 3, 1)
 ax2 = fig.add_subplot(1, 3, 2)
 ax3 = fig.add_subplot(1, 3, 3)
 
-units = {'displacement': 'A', 'distance': 'A', 'force': 'eV/A'}
-for ax, key in zip([ax1, ax2, ax3], ['displacement', 'distance', 'force']):
-    ax.plot(*rattle_distributions[key], label='standard rattle', linewidth=lw)
-    ax.plot(*mc_rattle_distributions[key], label='MC rattle', linewidth=lw)
+units = OrderedDict(displacement='A', distance='A', force='eV/A')
+for ax, key in zip([ax1, ax2, ax3], units.keys()):
+    ax.plot(*rattle_distributions[key], label='rattle', linewidth=lw)
+    ax.plot(*mc_rattle_distributions[key], label='Monte Carlo rattle', linewidth=lw)
+    ax.plot(*md_distributions[key], label='MD {}K'.format(temperature),
+            linewidth=lw)
 
     ax.set_xlabel('{} ({})'.format(key.title(), units[key]), fontsize=fs)
     ax.set_xlim([np.min(bins[key]), np.max(bins[key])])
@@ -78,5 +84,4 @@ for ax, key in zip([ax1, ax2, ax3], ['displacement', 'distance', 'force']):
 
 ax1.set_ylabel('Distribution', fontsize=fs)
 plt.tight_layout()
-plt.savefig('distributions.png')
-plt.show()
+plt.savefig('structure_generation_distributions.pdf')

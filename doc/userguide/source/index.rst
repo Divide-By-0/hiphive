@@ -33,8 +33,9 @@ team can also be reached by email via hiphive@materialsmodeling.org.
    :caption: Contents
 
    overview
-   background
    installation
+   background
+   workflow
    tutorial/index
    advanced/index
    moduleref/index
