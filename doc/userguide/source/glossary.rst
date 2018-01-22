@@ -78,7 +78,7 @@ Crystal symmetry and clusters
         defined as the average distance to the geometrical center of the cluster.
 
    Cluster space
-        The set of :term:`cluster` into which a structure can be decomposed.
+        The set of clusters into which a structure can be decomposed.
 
    Cutoff
         Cutoff define the longest allowed distance between two atoms in a
@@ -92,7 +92,7 @@ Crystal symmetry and clusters
         clusters that are oriented identically in the lattice.
 
 
-Fore constants
+Force constants
 ==============
 .. glossary::
 
