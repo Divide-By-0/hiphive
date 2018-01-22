@@ -106,7 +106,8 @@ A structure container (represented by the :class:`StructureContainer
 their decomposition into a specific :ref:`cluster space <cluster_space>`.
 Structure containers allow one to easily compile structures for training and
 validation, as demonstrated in the tutorial on :ref:`force constant potential
-construction <tutorial_construct_fcp>`.
+construction <tutorial_construct_fcp>`. They can also be written to file for
+later use.
 
 .. _optimizers:
 
@@ -131,7 +132,7 @@ in the tutorial on :ref:`force constant potential construction
 <tutorial_construct_fcp>`. FCPs are the main output of the :program:`HiPhive`
 model construction cycle. While they are specific for a given prototype
 structure and cluster space they are *not* tied to a specific supercell
-structure.
+structure. FCPs can be written to file for later use.
 
 .. _force_constant_matrices:
 
