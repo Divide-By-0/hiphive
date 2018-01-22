@@ -96,12 +96,13 @@ available via Python libraries such as e.g., `scipy <https://www.scipy.org/>`_
 or `TensorFlow <https://www.tensorflow.org/>`_.
 
 :program:`HiPhive` exploits crystal symmetries (via `Spglib
-<https://atztogo.github.io/spglib/>`_) to minimize the number of independent
-parameters and has been designed for flexibility while maintaining a high
-execution speed (aided by `NumPy <http://www.numpy.org/>`_ and `Numba
-<https://numba.pydata.org/>`_). The implementation focuses on the handling of
-the force constants and provides interfaces to other codes and libraries for
-carrying out further analysis, including
+<https://atztogo.github.io/spglib/>`_) and sum rules to minimize the
+number of independent parameters and has been designed for flexibility
+while maintaining a high execution speed (aided by `NumPy
+<http://www.numpy.org/>`_ and `Numba
+<https://numba.pydata.org/>`_). The implementation focuses on the
+handling of the force constants and provides interfaces to other codes
+and libraries for carrying out further analysis, including
 
 * `ASE <https://wiki.fysik.dtu.dk/ase/index.html>`_
   (e.g., for molecular dynamics simulations)
