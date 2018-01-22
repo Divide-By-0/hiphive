@@ -37,6 +37,7 @@ logger = logger.getChild('cs')  # TODO: Give better name?
 class ClusterSpace:
     # TODO: Inherit from base class to ease the use of FCP
     # TODO: Is this type of docstring correct?
+    # TODO: Fix cutoffs parameter when new Cutoffs objects is implemented
     '''Primitive object handling cluster and force constants for a structure.
 
     Parameters
@@ -44,7 +45,7 @@ class ClusterSpace:
     prototype_struture : ASE Atoms object
         prototype structure; spglib will be used to find a suitable cell based
         on this structure.
-    cutoffs : list  # TODO: fix this when new Cutoffs obj is implemented
+    cutoffs : list
         cutoff radii for different orders starting with second order
     sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
@@ -55,7 +56,6 @@ class ClusterSpace:
         `spglib <https://atztogo.github.io/spglib/>`_)
     length_scale : float
         This will be used as a normalization constant for the eigentensors
-
 
     Examples
     --------
