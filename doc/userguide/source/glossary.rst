@@ -97,24 +97,11 @@ Fore constants
 .. glossary::
 
 
-.. todo:: update
-
-   Force constant potential
-        In :program:`HiPhive` the term force constant potential (FCP) is used
-        to denote an object that holds primitive structure, a set of clusters,
-        the order and range of which corresponds to the cutoff radii specified
-        during initialization, as well as a set of parameters representing the
-        elements of the force constant matrices. The parameters of the FCP are
-        trained (fitted) using a set of training structures during the
-        construction phase. A FCP is maintained as a
-        :class:`ForceConstantPotential <hiphive.ForceConstantPotential>`
-        object.
-
    Irreducible parameters
         Many elements of the force constant matrices are related to each other
         by symmetry operations. The irreducible set up of parameters is
         obtained by applying all symmetry operations allowed by the space group
-        of the ideal lattice.
+        of the ideal lattice and the sum rules.
 
    Sum rules
         In order for a force constant potential to fulfill translational
