@@ -1,5 +1,7 @@
 '''
-Basic example showing how to carry out a cluster analysis.
+Basic example showing how to carry out an analysis of the ClusterSpace
+
+Runs in approximately 4 minutes on an Intel Core i5-4670K CPU.
 '''
 import numpy as np
 import pandas as pd
@@ -10,7 +12,7 @@ from hiphive import ClusterSpace
 tol = 1e-4
 
 # setup
-max_cutoffs = [10, 8, 7, 6]
+max_cutoffs = [10, 10, 7]
 atoms = bulk('Al', 'fcc', a=4.05)
 cs = ClusterSpace(atoms, max_cutoffs, sum_rules=False)
 
