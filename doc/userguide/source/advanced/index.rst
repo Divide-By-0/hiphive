@@ -1,13 +1,11 @@
-.. _advanced_topics:
-.. index:: Advanced topics
+.. _tutorial_advanced_topics:
+.. index:: Tutorial, advanced topics
 
 Advanced topics
 ***************
 
-The following sections illustrate some more advanced applications of
-:program:`HiPhive`, including convergence considerations, e.g., with
-respect to the size of the cluster space, the size of the training
-set, and the optimization method.
+The following tutorial sections illustrate some more advanced applications of
+:program:`HiPhive`.
 
 .. toctree::
    :maxdepth: 2

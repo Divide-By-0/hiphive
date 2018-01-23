@@ -25,7 +25,8 @@ digraph g {
             label="cutoff radii for\neach order",
             shape=box];
   Structures [ color=darkgoldenrod2,
-               label="input structures\nwith reference forces"];
+               label="input structures\nwith reference forces",
+	       shape=box];
 
   ClusterSpace [ href="../moduleref/cluster_space.html#hiphive.ClusterSpace",
                  target="_top" ];

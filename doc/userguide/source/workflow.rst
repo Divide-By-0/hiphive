@@ -68,8 +68,8 @@ The final FCP can be used in a number of ways. For example one can
   anharmonic effects.
 
 This basic workflow is illustrated in detail in the :ref:`tutorial section
-<tutorial>`. Further applications are discussed in the :ref:`advanced topics
-<advanced_topics>` section.
+<tutorial_basics>`. Further applications are discussed in the :ref:`advanced
+topics <tutorial_advanced_topics>` section.
 
 
 Key concepts
