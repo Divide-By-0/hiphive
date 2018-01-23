@@ -18,8 +18,7 @@ RUN apt-get install -qy cmake \
                         doxygen \
                         pyflakes \
                         pep8 \
-                        wget \
-                        unzip
+                        graphviz
 
 # Set up some Python3 packages via pip
 RUN pip3 install --upgrade pip
