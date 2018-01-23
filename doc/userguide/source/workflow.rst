@@ -18,15 +18,14 @@ Workflow
 Overview
 ========
 
-.. figure:: _static/workflow.svg
+The following figure illustrates the :program:`HiPhive` *workflow*. Here,
+classes are shown in :blue:`blue`, input parameters and data in
+:orange:`orange`, and functionalities invoked via external libraries are
+indicated in :green:`green`.
 
-  The :program:`HiPhive` workflow. :program:`HiPhive` classes are shown in
-  :blue:`blue`, input parameters and data in :orange:`orange`, and
-  functionalities invoked via external libraries are indicated in
-  :green:`green`.
+.. graphviz:: _static/workflow.dot
 
-The typical workflow (illustrated in the figure above) involves the following
-steps:
+The typical workflow involves the following steps:
 
 #. initialize a :ref:`cluster space <cluster_space>` (via :class:`ClusterSpace
    <hiphive.ClusterSpace>`) by providing a :orange:`prototype structure`
