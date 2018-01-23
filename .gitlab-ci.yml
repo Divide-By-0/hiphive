@@ -66,6 +66,7 @@ pages:
     # build user guide
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    - sudo apt-get install graphviz
     - sphinx-build doc/userguide/source/ public/
   artifacts:
     paths:
