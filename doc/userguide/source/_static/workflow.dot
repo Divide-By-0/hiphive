@@ -4,6 +4,7 @@ digraph g {
 
   graph [ fontname = "helvetica",
           fontsize = 12.0,
+          rankdir = "TB",
           bgcolor = "transparent" ];
 
   edge [ fontname = "helvetica",
@@ -25,15 +26,13 @@ digraph g {
             shape=box];
   Structures [ color=darkgoldenrod2,
                label="input structures\nwith reference forces"];
-  Supercell [ color=darkgoldenrod2,
-              label="supercell structure",
-              shape=box];
 
   ClusterSpace [ href="../moduleref/cluster_space.html#hiphive.ClusterSpace",
                  target="_top" ];
+
   StructureContainer [ href="../moduleref/structures.html#hiphive.StructureContainer",
                        target="_top" ];
-  Optimizer [ label="Optimizers",
+  Optimizer [ label="Optimizer",
               href="../moduleref/fitting.html",
               target="_top"];
   ForceConstantPotential [ href="../moduleref/force_constants.html#hiphive.ForceConstantPotential",
@@ -43,10 +42,15 @@ digraph g {
   ForceConstantCalculator [ href="../moduleref/force_constants.html#hiphive.calculators.ForceConstantCalculator",
                    target="_top" ];
 
+  Supercell [ color=darkgoldenrod2,
+              label="supercell structure",
+              shape=box];
+
   MD [ shape=rectangle,
        color=darkgreen,
        label="molecular dynamics simulations\n(via ASE)",
        fontcolor=white];
+
   phonons [ shape=rectangle,
             color=darkgreen,
             label="properties related to phonons\n(via phonopy, phono3py, shengBTE)",
