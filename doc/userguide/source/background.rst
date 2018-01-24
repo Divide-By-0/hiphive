@@ -70,9 +70,10 @@ to higher order differences, the number of calculations needed quickly
 increases even if the crystal symmetry and intrinsic symmetries of the force
 constant tensors are taken into account.
 
-.. figure:: _static/background.svg
+.. figure:: advanced/_static/clusters.svg
 
-  Number of irreducible parameters as a function of cutoff radius for FCC Al.
+  Number of orbits, clusters, and parameters as a function of cutoff radius
+  for FCC Al.
 
 To circumvent this problem :program:`HiPhive` takes a somewhat different
 approach. Instead of *systematically* computing all terms (equivalent to an

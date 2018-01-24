@@ -200,21 +200,22 @@ class ClusterSpace:
             d['index'] = orbit_index
             d['order'] = orbit.order
             d['radius'] = orbit.radius
-            d['maximum-distance'] = orbit.maximum_distance
-            d['number-of-clusters'] = len(orbit.orientation_families)
+            d['maximum_distance'] = orbit.maximum_distance
+            d['number_of_clusters'] = len(orbit.orientation_families)
             d['eigentensors'] = orbit.eigentensors
+            d['number_of_parameters'] = len(d['eigentensors'])
 
             types, wyckoff_sites = [], []
             for a in self.cluster_list[orbit.prototype_index]:
                 types.append(self.prim.numbers[
                                  self.atom_list[a][0]])
                 wyckoff_sites.append(self.wyckoff_sites[self.atom_list[a][0]])
-            d['prototype-cluster'] = self.cluster_list[orbit.prototype_index]
-            d['prototype-atom-types'] = tuple(types)
-            d['prototype-wyckoff-sites'] = tuple(wyckoff_sites)
+            d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
+            d['prototype_atom_types'] = tuple(types)
+            d['prototype_wyckoff_sites'] = tuple(wyckoff_sites)
 
-            d['geometrical-order'] = len(set(d['prototype-cluster']))
-            d['parameter-indices'] = np.arange(p, p + len(orbit.eigentensors))
+            d['geometrical_order'] = len(set(d['prototype_cluster']))
+            d['parameter_indices'] = np.arange(p, p + len(orbit.eigentensors))
 
             p += len(orbit.eigentensors)
             data.append(d)
@@ -285,7 +286,7 @@ class ClusterSpace:
             k = orbit['order']
             orders[k]['num-orbits'] += 1
             orders[k]['num-params'] += len(orbit['eigentensors'])
-            orders[k]['num-clusters'] += orbit['number-of-clusters']
+            orders[k]['num-clusters'] += orbit['number_of_clusters']
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
