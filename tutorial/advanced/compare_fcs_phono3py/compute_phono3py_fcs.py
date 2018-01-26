@@ -1,7 +1,6 @@
 import subprocess
 import glob
 import os
-from ase.build import bulk
 from ase.io import write, read
 from phono3py_helpers import write_vaspruns
 from lammps_tools.ase_calculators import get_single_calculator
