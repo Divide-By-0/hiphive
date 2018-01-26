@@ -31,10 +31,11 @@ class CrossValidationEstimator(BaseOptimizer):
         of target values and `M` (=columns of `A`) equals the number of
         parameters
     fit_method : string
-        method to be used for training; possible choice are
+        method to be used for training; possible choices are
         "least-squares", "lasso", "bayesian-ridge", "ardr"
     validation_method : string
-        method to use for cross-validation
+        method to use for cross-validation; possible choices are
+        "shuffle-split", "k-fold"
     number_of_splits : int
         number of times the fit data set will be split for the cross-validation
     seed : int
