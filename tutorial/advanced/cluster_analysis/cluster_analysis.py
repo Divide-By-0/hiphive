@@ -19,7 +19,7 @@ cs = ClusterSpace(atoms, max_cutoffs, sum_rules=False)
 # get data
 df = pd.DataFrame(cs.get_orbit_data())
 
-# collect number of parameters
+# collect number of orbits, clusters and parameters
 parameter_data = {}
 for order in cs.cutoffs.keys():
     parameter_data[order] = []
