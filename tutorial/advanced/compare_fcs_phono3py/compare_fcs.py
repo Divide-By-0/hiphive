@@ -21,7 +21,7 @@ fc3_model4 = read_phonopy_fc3('fc3_model4.hdf5')
 
 # Compare fcs
 fc2_model2_error = compute_relative_error(fc2_model2, fc2_phono3py)
-print('Model 3: FC2 error  {:.4f} %'.format(fc2_model2_error))
+print('Model 2: FC2 error  {:.4f} %'.format(fc2_model2_error))
 
 print('')
 
