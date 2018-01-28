@@ -1,19 +1,18 @@
 import subprocess
 import glob
 import os
+import shutil
 from ase.io import write, read
 from phono3py_helpers import write_vaspruns
 from lammps_tools.ase_calculators import get_single_calculator
 
 # Parameters
-# ----------------------
 dim = 3
 potential_file = 'Si.tersoff'
 calc = get_single_calculator(potential_file, 'Si', 'tersoff',
                              pair_coeff_tag='Si(B)')
 
 # Phono3py calculation
-# ------------------------
 work_dir = 'phono3py_calculation/'
 if not os.path.exists(work_dir):
     os.makedirs(work_dir)
@@ -28,7 +27,8 @@ subprocess.call('phono3py -d --dim=\"%d %d %d\"' % (dim, dim, dim), shell=True)
 if not os.path.exists('poscars'):
     os.makedirs('poscars')
 else:
-    subprocess.call('rm poscars/*', shell=True)
+    shutil.rmtree('poscars')
+    os.makedirs('poscars')
 subprocess.call('mv POSCAR-* poscars', shell=True)
 
 # Compute forces and write vasprun-xxx.xml
@@ -36,7 +36,8 @@ poscars = glob.glob('poscars/POSCAR-*')
 if not os.path.exists('vaspruns'):
     os.makedirs('vaspruns')
 else:
-    subprocess.call('rm vaspruns/*', shell=True)
+    shutil.rmtree('vaspruns')
+    os.makedirs('vaspruns')
 
 write_vaspruns('vaspruns/', poscars, calc, translate=True)
 subprocess.call('phono3py --cf3 vaspruns/vasprun.xml*', shell=True)
