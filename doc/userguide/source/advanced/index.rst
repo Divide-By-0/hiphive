@@ -14,3 +14,4 @@ The following tutorial sections illustrate some more advanced applications of
    cluster_analysis
    structure_generation
    effective_harmonic_models
+   compare_fcs
