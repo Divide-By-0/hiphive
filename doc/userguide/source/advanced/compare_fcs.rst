@@ -26,3 +26,19 @@ and compute force constants with hiphive
 and finally in order to compare the force constants run 
 
 ``python compare_fcs.py``
+
+The comparison yields something like
+
++---------+---------------+---------------+
+|         | FC2 error (%) | FC3 error (%) |
++---------+---------------+---------------+
+| Model 2 |    1.1439     |               |
++---------+---------------+---------------+
+| Model 3 |    0.9698     |    2.3236     |
++---------+---------------+---------------+
+| Model 4 |    0.1359     |    1.1554     |
++---------+---------------+---------------+
+
+
+
+
