@@ -2,7 +2,7 @@ import os
 from ase.io import write
 from ase.build import bulk
 from hiphive.structure_generation import generate_rattled_structures
-from lammps_tools.ase_calculators import get_single_calculator
+from tools import get_single_calculator
 
 
 # Parameters

@@ -3,8 +3,7 @@ import glob
 import os
 import shutil
 from ase.io import write, read
-from phono3py_helpers import write_vaspruns
-from lammps_tools.ase_calculators import get_single_calculator
+from tools import get_single_calculator, write_vaspruns
 
 # Parameters
 dim = 3
