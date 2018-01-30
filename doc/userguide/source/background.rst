@@ -82,8 +82,8 @@ as fit parameters and uses machine learning algorithms to obtain sparse
 solutions.
 Specifically, the task of finding the fit parameters :math:`\vec{a}`
 is cast in the form of a linear equation
-:math:`\vec{f}=\tensor{M}\vec{a}`, where :math:`\vec{f}` is a vector
-of target forces and :math:`\tensor{M}` is the fit matrix.
+:math:`\vec{f}=\matrix{M}\vec{a}`, where :math:`\vec{f}` is a vector
+of target forces and :math:`\matrix{M}` is the fit matrix.
 
 This is in the spirit of the :term:`compressive sensing` approach
 [CanWak08]_ previously advocated for lattice dynamics [AndSanAsp12]_,

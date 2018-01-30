@@ -5,40 +5,94 @@
 
 Compare force constants
 =======================
-This tutorial compares second and third order force constants computed with hiphive and phono3py.
+
+This tutorial demonstrates that :program:`HiPhive` reproduces second and third
+order force constants obtained using `phonopy
+<https://atztogo.github.io/phonopy/>`_ and/or `phono3py
+<https://atztogo.github.io/phono3py/>`_. Please consult the respective websites
+for installation instructions for these codes. The present example furthermore
+employs the `lammps <http://lammps.sandia.gov/>`_ calculator from `ASE
+<https://wiki.fysik.dtu.dk/ase/index.html>`_, which requires a working `lammps
+<http://lammps.sandia.gov/>`_ installation.
+
+Preparation of reference data
+-----------------------------
+
+First we generate reference force constant matrices using :program:`phono3py`
+
+.. container:: toggle
+
+    .. container:: header
+
+       ``tutorial/advanced/compare_fcs_phono3py/compute_phono3py_fcs.py``
+
+    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/compute_phono3py_fcs.py
 
 
-First run
+Training of force constant potentials
+-------------------------------------
 
-``python prepare_training_structures.py``
+In order to obtain force constant matrices from :program:`HiPhive` we then
+generate input structures with random displacements and compute the computing
+forces.
+
+.. container:: toggle
+
+    .. container:: header
+
+       ``tutorial/advanced/compare_fcs_phono3py/prepare_training_structures.py``
+
+    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/prepare_training_structures.py
+
+Next these input structures are compiled into a structure container.
+
+.. container:: toggle
+
+    .. container:: header
+
+       ``tutorial/advanced/compare_fcs_phono3py/setup_containers.py``
+
+    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/setup_containers.py
+
+Afterwards force constant potentials are trained and used to set up force
+constant matrices.
+
+.. container:: toggle
+
+    .. container:: header
+
+       ``tutorial/advanced/compare_fcs_phono3py/compute_hiphive_fcs.py``
+
+    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/compute_hiphive_fcs.py
 
 
-then you can compute phono3py force constants via
+Comparison of force constant matrices
+-------------------------------------
 
-``python compute_phono3py_fcs.py``
+Finally, the force constant matrices from :program:`HiPhive` and :program:`phono3py` are compared using the Froebenius norm.
 
-and compute force constants with hiphive
+.. math::
 
-``python setup_containers.py``
+    \Delta = ||\matrix{\Phi}_\text{HiPhive} - \matrix{\Phi}_\text{phono3py}||_2 / ||\matrix{\Phi}_\text{phono3py}||_2
 
-``python compute_hiphive_fcs.py``
+.. container:: toggle
 
-and finally in order to compare the force constants run 
+    .. container:: header
 
-``python compare_fcs.py``
+       ``tutorial/advanced/compare_fcs_phono3py/compare_fcs.py``
 
-The comparison yields something like
+    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/compare_fcs.py
 
-+---------+---------------+---------------+
-|         | FC2 error (%) | FC3 error (%) |
-+---------+---------------+---------------+
-| Model 2 |    1.1439     |               |
-+---------+---------------+---------------+
-| Model 3 |    0.9698     |    2.3236     |
-+---------+---------------+---------------+
-| Model 4 |    0.1359     |    1.1554     |
-+---------+---------------+---------------+
+The results are compiled in the following table, which illustrates that it is
+crucial to include higher-order terms in the expansion in order to recover the
+(lower-order) terms of interest.
 
-
-
-
++-------------+---------------+---------------+
+| Terms       | FC2 error (%) | FC3 error (%) |
++=============+===============+===============+
+| 2nd         |    1.1439     |               |
++-------------+---------------+---------------+
+| 2nd+3rd     |    0.9698     |    2.3236     |
++-------------+---------------+---------------+
+| 2nd+3rd+4th |    0.1359     |    1.1554     |
++-------------+---------------+---------------+

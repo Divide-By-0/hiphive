@@ -7,6 +7,12 @@ Advanced topics
 The following tutorial sections illustrate some more advanced applications of
 :program:`HiPhive`.
 
+Some of the following example employ `phonopy
+<https://atztogo.github.io/phonopy/>`_ and `phono3py
+<https://atztogo.github.io/phono3py/>`_ for analyzing force constants from
+:program:`HiPhive`. Please consult the respective websites for installation
+instructions.
+
 .. toctree::
    :maxdepth: 2
    :caption: Contents:
