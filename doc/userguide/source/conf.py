@@ -46,7 +46,8 @@ extensions = [
     'sphinx.ext.viewcode',
     'sphinx.ext.autosummary',
     'sphinx.ext.napoleon',
-    'sphinx.ext.graphviz']
+    'sphinx.ext.graphviz',
+    'cloud_sptheme.ext.table_styling']
 
 html_logo = "logo.png"
 html_favicon = "logo.ico"
