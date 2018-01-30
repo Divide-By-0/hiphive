@@ -21,8 +21,9 @@ class ForceConstantCalculator(Calculator):
     -----------
     ideal_atoms : ASE Atoms object
         ideal (reference) configuration (i.e. without displacements)
-    fcs: class:`hiphive.ForceConstants` object
-        ForceConstants object must match the atoms_ideal
+    fcs: ForceConstants object
+        the ForceConstants object must be compatible with the ideal
+        (reference) configuration
     '''
 
     implemented_properties = ['energy', 'forces']

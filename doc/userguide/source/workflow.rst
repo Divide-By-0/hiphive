@@ -18,15 +18,14 @@ Workflow
 Overview
 ========
 
-.. figure:: _static/workflow.svg
+The following figure illustrates the :program:`HiPhive` *workflow*. Here,
+classes are shown in :blue:`blue`, input parameters and data in
+:orange:`orange`, and functionalities invoked via external libraries are
+indicated in :green:`green`.
 
-  The :program:`HiPhive` workflow. :program:`HiPhive` classes are shown in
-  :blue:`blue`, input parameters and data in :orange:`orange`, and
-  functionalities invoked via external libraries are indicated in
-  :green:`green`.
+.. graphviz:: _static/workflow.dot
 
-The typical workflow (illustrated in the figure above) involves the following
-steps:
+The typical workflow involves the following steps:
 
 #. initialize a :ref:`cluster space <cluster_space>` (via :class:`ClusterSpace
    <hiphive.ClusterSpace>`) by providing a :orange:`prototype structure`
@@ -69,8 +68,8 @@ The final FCP can be used in a number of ways. For example one can
   anharmonic effects.
 
 This basic workflow is illustrated in detail in the :ref:`tutorial section
-<tutorial>`. Further applications are discussed in the :ref:`advanced topics
-<advanced_topics>` section.
+<tutorial_basics>`. Further applications are discussed in the :ref:`advanced
+topics <tutorial_advanced_topics>` section.
 
 
 Key concepts
@@ -106,7 +105,8 @@ A structure container (represented by the :class:`StructureContainer
 their decomposition into a specific :ref:`cluster space <cluster_space>`.
 Structure containers allow one to easily compile structures for training and
 validation, as demonstrated in the tutorial on :ref:`force constant potential
-construction <tutorial_construct_fcp>`.
+construction <tutorial_construct_fcp>`. They can also be written to file for
+later use.
 
 .. _optimizers:
 
@@ -131,7 +131,7 @@ in the tutorial on :ref:`force constant potential construction
 <tutorial_construct_fcp>`. FCPs are the main output of the :program:`HiPhive`
 model construction cycle. While they are specific for a given prototype
 structure and cluster space they are *not* tied to a specific supercell
-structure.
+structure. FCPs can be written to file for later use.
 
 .. _force_constant_matrices:
 

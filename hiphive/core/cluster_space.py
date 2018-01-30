@@ -37,6 +37,7 @@ logger = logger.getChild('cs')  # TODO: Give better name?
 class ClusterSpace:
     # TODO: Inherit from base class to ease the use of FCP
     # TODO: Is this type of docstring correct?
+    # TODO: Fix cutoffs parameter when new Cutoffs objects is implemented
     '''Primitive object handling cluster and force constants for a structure.
 
     Parameters
@@ -44,7 +45,7 @@ class ClusterSpace:
     prototype_struture : ASE Atoms object
         prototype structure; spglib will be used to find a suitable cell based
         on this structure.
-    cutoffs : list  # TODO: fix this when new Cutoffs obj is implemented
+    cutoffs : list
         cutoff radii for different orders starting with second order
     sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
@@ -55,7 +56,6 @@ class ClusterSpace:
         `spglib <https://atztogo.github.io/spglib/>`_)
     length_scale : float
         This will be used as a normalization constant for the eigentensors
-
 
     Examples
     --------
@@ -184,8 +184,8 @@ class ClusterSpace:
 
         Returns
         -------
-        list
-            a list of dictionaries, each of which represents one orbit and
+        list of dicts
+            each dictionary represents one orbit and
             contains information concerning e.g.,
 
             * the index of the orbit (`index`)
@@ -200,21 +200,22 @@ class ClusterSpace:
             d['index'] = orbit_index
             d['order'] = orbit.order
             d['radius'] = orbit.radius
-            d['maximum-distance'] = orbit.maximum_distance
-            d['number-of-clusters'] = len(orbit.orientation_families)
+            d['maximum_distance'] = orbit.maximum_distance
+            d['number_of_clusters'] = len(orbit.orientation_families)
             d['eigentensors'] = orbit.eigentensors
+            d['number_of_parameters'] = len(d['eigentensors'])
 
             types, wyckoff_sites = [], []
             for a in self.cluster_list[orbit.prototype_index]:
                 types.append(self.prim.numbers[
                                  self.atom_list[a][0]])
                 wyckoff_sites.append(self.wyckoff_sites[self.atom_list[a][0]])
-            d['prototype-cluster'] = self.cluster_list[orbit.prototype_index]
-            d['prototype-atom-types'] = tuple(types)
-            d['prototype-wyckoff-sites'] = tuple(wyckoff_sites)
+            d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
+            d['prototype_atom_types'] = tuple(types)
+            d['prototype_wyckoff_sites'] = tuple(wyckoff_sites)
 
-            d['geometrical-order'] = len(set(d['prototype-cluster']))
-            d['parameter-indices'] = np.arange(p, p + len(orbit.eigentensors))
+            d['geometrical_order'] = len(set(d['prototype_cluster']))
+            d['parameter_indices'] = np.arange(p, p + len(orbit.eigentensors))
 
             p += len(orbit.eigentensors)
             data.append(d)
@@ -285,7 +286,7 @@ class ClusterSpace:
             k = orbit['order']
             orders[k]['num-orbits'] += 1
             orders[k]['num-params'] += len(orbit['eigentensors'])
-            orders[k]['num-clusters'] += orbit['number-of-clusters']
+            orders[k]['num-clusters'] += orbit['number_of_clusters']
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]

@@ -1,6 +1,7 @@
-"""This module contains the main function + helper function which calculates
-the eigentensors of a force constant given eigensymmetries. The main function
-is called symmetrize_tensor.
+"""
+The ``eigentensor_symmetrizer`` module contains the main function and helper
+functions for calculating the eigentensors of a force constant given the
+eigensymmetries. The main function is called symmetrize_tensor.
 """
 
 import numpy as np
@@ -40,6 +41,10 @@ def symmetrize_tensor(rotations, permutations, prototype):
     prototype : list of integers
         A list representing the atoms in the cluster. Used to deduce the
         atom label permutation symmetries. Must be sorted and integer.
+
+    TODO
+    ----
+    Reference the thesis
 
     Returns
     -------
@@ -268,8 +273,8 @@ def _compress(M, M_tmp, compress_mode, simplify):
     """Combines two constraint matrices into one and can also compress the
     resulting recatngular matrix by symbolic or numeric techinques
     """
-    # TODO: If compress_mode is numeric the code assumes M and M_tmp is numpy
-    # ndarrays
+    # TODO: If compress_mode is numeric the code assumes M and M_tmp are NumPy
+    # arrays
     # TODO: Docstrings?
     # TODO: Should the modes be sent via the call or global config?
     # TODO: Sane check input? e.g. dims, types etc.
@@ -354,9 +359,124 @@ def _get_eigentensors(eigvecs, eigvals, tol):
         # TODO: Fix tolerance
         # If the eigenvalue is smaller than tol the eigvec is a solution
         if abs(eigval) < tol:
-            # Reshape the vector representation of the eigentensor to ndarray
+            # Reshape the vector representation of the eigentensor to NumPy
+            # array
             eigentensor = eigvec.reshape((3,) * order)
             eigentensors.append(eigentensor)
     # TODO: Sane check eigentensors here or elswhere
+    return eigentensors
+
+
+def _prepare_rotations(rotations, tol):
+    # TODO: More docstrings?
+    # TODO: Sane check input? rotations not empty etc.
+    """Checks if the rotations are close to integer matrices and if so changes
+    type to int
+    """
+    # The maximum element diff between the rotation and the nearest integer
+    # matrix
+    max_diff = 0.0
+    logger.debug('Preparing rotations')
+    for R in rotations:
+        R_diff = R - R.round(0)
+        max_diff_tmp = np.max(np.abs(R_diff))
+        max_diff = max(max_diff_tmp, max_diff)
+    # TODO: Fix tolerance
+    integer_rotations = max_diff < tol
+    if integer_rotations:
+        logger.debug('Rotations close to int, changing type. Diff:{}. Tol:{}'
+                     .format(max_diff, tol))
+        # TODO: Should np.int64 or int be used?
+        rotations = [R.round(0).astype(np.int64) for R in rotations]
+    else:
+        logger.debug('Rotations not close to integer, ' +
+                     'Diff:{}, Tol:{}'
+                     .format(max_diff, tol))
+    return rotations
+
+
+def symmetrize_tensor(rotations, permutations, prototype):
+    # TODO: Sane check inputs?
+    """Takes eigensymmeries for a cluster and returns eigentensors.
+
+    Todo
+    ----
+    Write short description and fix thesis so it can be used as reference.
+
+    Parameters
+    ----------
+    rotations : list of NumPy (3,3) arrays
+        list of the cartesian rotation matrices belonging to each
+        eigensymmetry.
+    permutations : list of arrays
+        list of permutation vectors belonging to each eigensymmetry
+    prototype : list of integers
+        A list representing the atoms in the cluster. Used to deduce the
+        atom label permutation symmetries. Must be sorted and integer.
+
+    Returns
+    -------
+    eigentensors : list of NumPy arrays
+        list of eigentensors
+    """
+
+    logger.debug('Symmetrizing tensor')
+
+    # TODO: Fix better access to configuration
+    compress_mode = core_config.eigentensor_compress_mode
+    integer_tolerance = core_config.integer_tolerance
+    simplify_before_compress = core_config.eigentensor_simplify_before_compress
+    simplify_before_last_compress = \
+        core_config.eigentensor_simplify_before_last_compress
+    compress_before_solve = core_config.eigentensor_compress_before_solve
+    simplify_before_solve = core_config.eigentensor_simplify_before_solve
+    solve_mode = core_config.eigentensor_solve_mode
+
+    # If the rotation matrices are integer matrices, change type to int
+    rotations = _prepare_rotations(rotations, integer_tolerance)
+    # TODO: Should the rotation matrices be double checked here?
+
+    # Get the constraint matrix encoding the multiplicity symmetry
+    M = _get_multiplicity_constraint(prototype)  # M is integer matrix
+    # TODO: Should the constraint matrix be double checked?
+
+    if compress_mode == 'symbolic':
+        M = sympy.SparseMatrix(M)
+
+    for R, perm in zip(rotations, permutations):
+        # M_tmp will be the same type as the rotations
+        M_tmp = _get_numpy_symmetry_constraint(perm, R)
+        # Small elements might be introduced by einsum if rotations are not int
+        M_tmp[np.abs(M_tmp) < integer_tolerance] = 0  # TODO: Fix conf
+        # Compress (combine) the new constraint matrix with the previous
+        M = _compress(M, M_tmp, compress_mode, simplify_before_compress)
+
+    # TODO: Sane check assembled constraint matrix
+
+    if simplify_before_last_compress:
+        M = _nsimplify(M)
+
+    if compress_before_solve == 'symbolic':
+        M = sympy.SparseMatrix.rref(M)[0]
+    elif compress_before_solve == 'numeric':
+        M = lu(M)[2]
+
+    if simplify_before_solve:
+        M = _nsimplify(M)
+
+    if solve_mode == 'symbolic':
+        M = sympy.SparseMatrix(M)
+        eigentensors = _solve_symbolic(M)
+    elif solve_mode == 'numeric':
+        eigentensors = _solve_numeric(M)
+
+    # TODO: summarize computation
+
+    # Check so that no pair of eigentensors are equal
+    for i, j in itertools.combinations(range(len(eigentensors)), 2):
+        assert not np.allclose(eigentensors[i], eigentensors[j])
+
+    # TODO: More et-checks, e.g. they solve the original constraints.
+
     return eigentensors
 '''

@@ -1,5 +1,5 @@
-""" Contains the AtomList class which is a list container for Atom objects
-"""
+# Contains the AtomList class which is a list container for Atom objects
+
 from hiphive.core.atoms import Atom
 import numpy as np
 
@@ -9,8 +9,8 @@ class AtomList:
     '''A collection for storing the atoms in a cell.
 
     Implements a minimal list interface and supports a bi-directional index
-    method implemented with a dict for a bit faster index lookup. This also
-    means that atoms can not be deleted from the list.
+    method implemented with a dict for faster index lookup. This also means
+    that atoms can not be deleted from the list.
 
     Parameters
     ----------
@@ -112,10 +112,10 @@ class AtomList:
 
         Returns
         -------
-        site_numbers : ndarray
-            The site numbers of the atoms
-        offsets : ndarray
-            An N by 3 ndarray with the offsets of the atoms
+        site_numbers : NumPy array
+            the site numbers of the atoms
+        offsets : NumPy (N,3) array
+            an array with the offsets of the atoms
         '''
         raw = np.array(self._atom_list)
         return raw[:, 0], raw[:, 1:]

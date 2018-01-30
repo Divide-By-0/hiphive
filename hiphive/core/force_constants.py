@@ -6,15 +6,15 @@ from itertools import permutations, product
 
 
 class ForceConstants:
-    ''' Container class for force constants
+    '''Container class for force constants.
 
-    Either specify fc_dict or both cluster_groups and fc_list.
+    Either specify `fc_dict` or both `cluster_groups` and `fc_list`.
 
     Parameters
     ----------
     fc_dict : dict
-        dict which holds all forceconstants with clusters as keys and the
-        respective forceconstant as value
+        dict which holds all force constants with clusters as keys and the
+        respective force constant as value
     cluster_groups : list
         list of groups of clusters, clusters in the same group should have
         identical force constants.
@@ -24,9 +24,9 @@ class ForceConstants:
     Attributes
     ----------
     _fc_dict : dict
-        dict which holds all forceconstants with clusters as keys and the
-        respective forceconstant as value
-     '''
+        dictionary thatt holds all force constants with clusters as
+        keys and the respective force constant as value
+    '''
 
     def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None):
 
@@ -61,17 +61,18 @@ class ForceConstants:
         self._fc_dict = fc_dict
 
     def get_fc_array(self, order):
-        ''' Return fcs in array format for specific order
+        ''' Return force constants in array format for specified order.
 
         Parameters
         ----------
         order : int
-            fcs returned for this order
+            force constants for this order will be returned
 
         Returns
         -------
-        numpy array
-            numpy array with shape (Natoms,)*order + (3,)*order
+        NumPy array
+            NumPy array with shape `(N,)*order + (3,)*order` where `N` is
+            the number of atoms
         '''
         if order not in self.orders:
             raise ValueError('Order not in orders')
@@ -82,7 +83,7 @@ class ForceConstants:
         return fc_array
 
     def get_fc_dict(self, order=None, permutations=False):
-        ''' Return force constant dictionary for one specific order
+        ''' Return force constant dictionary for one specific order.
 
         Parameters
         ----------
@@ -155,8 +156,7 @@ class ForceConstants:
 
     @property
     def sparse(self):
-        ''' bool : If true means that the object was initialized with sparse
-        data '''
+        ''' bool : If True the object was initialized with sparse data '''
         return self._sparse
 
     def __len__(self):
@@ -195,7 +195,7 @@ def get_permuted_fcs(cluster, fc):
     ----------
     cluster : tuple
         tuple of ints
-    fc : numpy array
+    fc : NumPy array
         force constant for cluster
 
     Returns

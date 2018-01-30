@@ -142,7 +142,7 @@ The :class:`StructureContainer <hiphive.StructureContainer>` object
 created in the previous section contains all the information required
 for constructing an FCP. The next step is thus to train the parameters
 using the target data. More precisely, the goal is to achieve the best
-possible agreement with a set of training data, which represent a
+possible agreement with a set of training data, which represents a
 subset of all the data stored in the :class:`StructureContainer
 <hiphive.StructureContainer>`. In practice, this is a two step process
 that involves (1) the initiation of an :class:`Optimizer
@@ -155,6 +155,15 @@ function of the optimizer object.
 .. literalinclude:: ../../../../tutorial/basic/2_construct_fcp.py
    :start-after: # train model
    :end-before: # construct force constant potential
+
+Note 1: By default the optimizer will employ a least-squares optimization
+algorithm. Other algorithms can be easily selected via the ``fit_method``
+keyword of the optimizer object.
+
+Note 2: More elaborate optimizers are available via the
+:class:`EnsembleOptimizer <hiphive.fitting.EnsembleOptimizer>` and
+:class:`CrossValidationEstimator <hiphive.fitting.CrossValidationEstimator>`
+class.
 
 A concise overview of state of the optimizer after training is obtained via
 ``print(opt)``::

@@ -6,13 +6,28 @@
 Cluster analysis
 ================
 
-This example demonstrates how to carry out a simple cluster analysis and obtain
-the number of orbits for each order.
+This example demonstrates how to analyze a cluster space and to extract the
+number of orbits, clusters, and parameters as a function of the cutoff radii
+for each order. Such an analysis is particularly useful in preparation of a
+compressive sensing optimization run.
+
+.. figure:: _static/clusters.svg
+
+  Number of orbits, clusters, and parameters as a function of cutoff radius
+  for FCC Al.
 
 Source code
 -----------
 
-The complete source code is available in
-``tutorial/advanced/cluster_analysis.py``
+.. |br| raw:: html
 
-.. literalinclude:: ../../../../tutorial/advanced/cluster_analysis.py
+   <br />
+
+.. container:: toggle
+
+    .. container:: header
+
+        The complete source code is available in |br|
+        ``tutorial/advanced/cluster_analysis/cluster_analysis.py``
+
+    .. literalinclude:: ../../../../tutorial/advanced/cluster_analysis/cluster_analysis.py

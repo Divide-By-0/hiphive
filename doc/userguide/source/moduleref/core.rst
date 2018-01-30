@@ -5,8 +5,9 @@
 Core components
 ===============
 
-The low-level functions and classes described here are part of the ``hiphive``
-core components and not intended to be used *directly* during normal operation.
+The low-level functions and classes described here are part of the
+:program:`HiPhive` core components and not intended to be used *directly*
+during normal operation.
 
 Clusters and orbits
 -------------------
@@ -41,9 +42,6 @@ and the symmetry relations among them.
 
 Structures
 ----------
-
-The following methods and classes are used for handling the relationship
-between a primitive cell and supercells that are derived thereof.
 
 .. automodule:: atoms
    :members:

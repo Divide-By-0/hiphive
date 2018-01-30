@@ -1,11 +1,11 @@
 .. index::
-   single: Function reference; Fitting
-   single: Class reference; Fitting
+   single: Function reference; Optimizers
+   single: Class reference; Optimizers
 
 .. module:: hiphive.fitting
 
-Fitting
-=======
+Optimizers
+==========
 
 
 .. index::

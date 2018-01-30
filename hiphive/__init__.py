@@ -9,11 +9,12 @@ from hiphive.core.core_config import core_config
 HiPhive module.
 '''
 
+__project__ = 'HiPhive'
 __description__ = 'High-order force constants for the masses'
 __authors__ = ['Fredrik Eriksson',
                'Erik Fransson',
                'Paul Erhart']
-__copyright__ = ''
+__copyright__ = '2018'
 __license__ = ''
 __credits__ = ['Fredrik Eriksson',
                'Erik Fransson',

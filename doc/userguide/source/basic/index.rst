@@ -1,8 +1,8 @@
-.. _tutorial:
-.. index:: Tutorial
+.. _tutorial_basics:
+.. index:: Tutorial, basics
 
-Tutorial
-********
+Basic tutorial
+**************
 
 This tutorial serves as a hands-on introduction to :program:`HiPhive` and
 provides an overview of its key features.
