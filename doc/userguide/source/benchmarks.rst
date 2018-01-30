@@ -4,8 +4,11 @@
 Benchmarks
 **********
 
+Timings are provided in seconds and were obtained on the following
+machines:
+
 * tioga: Intel Core i5-4670K CPU; run on 2018-01-14; xubuntu
-* tenaya: Intel Core i7-6700K CPU; run on 2018-01-30; xubuntu
+* tenaya: Intel Core i7-6700K CPU; 16 GB RAM; run on 2018-01-30; xubuntu
 
 Vacancy in BCC Ta
 -----------------
