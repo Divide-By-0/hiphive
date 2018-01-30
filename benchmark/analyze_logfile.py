@@ -1,7 +1,8 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """
 Analyze a specific logfile
 """
+
 import argparse
 import numpy as np
 from datetime import datetime
@@ -33,7 +34,8 @@ def _parse_cluster_space_log(logfile):
         delta_time = _parse_task_time(logfile, key)
         sub_tasks.append(Task(key, delta_time))
 
-    time_sum = sum([task.time for task in sub_tasks if not np.isnan(task.time)])
+    time_sum = sum([task.time for task in sub_tasks
+                    if not np.isnan(task.time)])
     sub_tasks.append(Task('others', main_task.time - time_sum))
     return main_task, sub_tasks
 
@@ -73,7 +75,7 @@ def print_logfile_summary(summary):
     for name, (main_task, sub_tasks) in summary.items():
         print(name.center(width, '-'))
         print('{:38} : {:10.5f} sec'.format(main_task.name, main_task.time))
-        for task in sorted(sub_tasks, key=lambda task: -task.time):
+        for task in sub_tasks:
             print('    {:34} : {:10.5f} sec'.format(task.name, task.time))
         print('')
 
