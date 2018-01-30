@@ -44,6 +44,7 @@ team can also be reached by email via hiphive@materialsmodeling.org.
    basic/index
    advanced/index
    moduleref/index
+   benchmarks
 
    bibliography
    glossary
