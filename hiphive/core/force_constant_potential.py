@@ -134,8 +134,21 @@ class ForceConstantPotential:
             data.append(d)
         return data
 
-    def print_summary(self):
-        ''' Print a summary of the model. '''
+    def get_force_constants(self, atoms):
+        ''' Return the force constants of a compatible structure.
+
+        Parameters
+        ----------
+        atoms : ASE Atoms object
+            input structure
+
+        Returns
+        -------
+        ForceConstants object
+        '''
+        return ForceConstantModel(atoms, self).get_force_constants()
+
+    def __str__(self):
         orbits = self.get_orbit_data()
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
         cluster_counts = Counter()
@@ -151,18 +164,7 @@ class ForceConstantPotential:
         s = 'Total number of orbits {}, '.format(len(orbits))
         s += ('total number of clusters {} '
               .format(sum(cluster_counts.values())))
-        print(s)
+        return s
 
-    def get_force_constants(self, atoms):
-        ''' Return the force constants of a compatible structure.
-
-        Parameters
-        ----------
-        atoms : ASE Atoms object
-            input structure
-
-        Returns
-        -------
-        ForceConstants object
-        '''
-        return ForceConstantModel(atoms, self).get_force_constants()
+    def __repr__(self):
+        return str(self)
