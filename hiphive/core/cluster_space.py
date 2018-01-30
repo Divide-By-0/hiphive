@@ -228,15 +228,15 @@ class ClusterSpace:
 
         def str_orbit(index, orbit):
             elements = ' '.join(chemical_symbols[n] for n in
-                                orbit['prototype-atom-types'])
+                                orbit['prototype_atom_types'])
             fields = OrderedDict([
                 ('index',        '{:^3}'.format(index)),
                 ('order',        '{:^3}'.format(orbit['order'])),
                 ('elements',     '{:^18}'.format(elements)),
                 ('radius',       '{:^8.4f}'.format(orbit['radius'])),
                 ('prototype',    '{:^18}'
-                 .format(str(orbit['prototype-cluster']))),
-                ('clusters',     '{:^4}'.format(orbit['number-of-clusters'])),
+                 .format(str(orbit['prototype_cluster']))),
+                ('clusters',     '{:^4}'.format(orbit['number_of_clusters'])),
                 ('parameters',   '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
 
