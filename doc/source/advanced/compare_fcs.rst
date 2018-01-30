@@ -26,7 +26,7 @@ First we generate reference force constant matrices using :program:`phono3py`
 
        ``tutorial/advanced/compare_fcs_phono3py/compute_phono3py_fcs.py``
 
-    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/compute_phono3py_fcs.py
+    .. literalinclude:: ../../../tutorial/advanced/compare_fcs_phono3py/compute_phono3py_fcs.py
 
 
 Training of force constant potentials
@@ -42,7 +42,7 @@ forces.
 
        ``tutorial/advanced/compare_fcs_phono3py/prepare_training_structures.py``
 
-    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/prepare_training_structures.py
+    .. literalinclude:: ../../../tutorial/advanced/compare_fcs_phono3py/prepare_training_structures.py
 
 Next these input structures are compiled into a structure container.
 
@@ -52,7 +52,7 @@ Next these input structures are compiled into a structure container.
 
        ``tutorial/advanced/compare_fcs_phono3py/setup_containers.py``
 
-    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/setup_containers.py
+    .. literalinclude:: ../../../tutorial/advanced/compare_fcs_phono3py/setup_containers.py
 
 Afterwards force constant potentials are trained and used to set up force
 constant matrices.
@@ -63,7 +63,7 @@ constant matrices.
 
        ``tutorial/advanced/compare_fcs_phono3py/compute_hiphive_fcs.py``
 
-    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/compute_hiphive_fcs.py
+    .. literalinclude:: ../../../tutorial/advanced/compare_fcs_phono3py/compute_hiphive_fcs.py
 
 
 Comparison of force constant matrices
@@ -81,7 +81,7 @@ Finally, the force constant matrices from :program:`HiPhive` and :program:`phono
 
        ``tutorial/advanced/compare_fcs_phono3py/compare_fcs.py``
 
-    .. literalinclude:: ../../../../tutorial/advanced/compare_fcs_phono3py/compare_fcs.py
+    .. literalinclude:: ../../../tutorial/advanced/compare_fcs_phono3py/compare_fcs.py
 
 The results are compiled in the following table, which illustrates that it is
 crucial to include higher-order terms in the expansion in order to recover the

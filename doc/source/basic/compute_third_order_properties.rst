@@ -24,4 +24,4 @@ Source code
        The complete source code is available in
        ``tutorial/basic/4_compute_third_order_properties.py``
 
-    .. literalinclude:: ../../../../tutorial/basic/4_compute_third_order_properties.py
+    .. literalinclude:: ../../../tutorial/basic/4_compute_third_order_properties.py

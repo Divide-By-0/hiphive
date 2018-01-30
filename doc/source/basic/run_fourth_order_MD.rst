@@ -29,12 +29,12 @@ First a number of parameters are set that define
 * the frequency at which configurations will be written to disk (``dump_interval``), and
 * the names of the output files (``log_file`` and ``traj_file``)
 
-.. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
+.. literalinclude:: ../../../tutorial/basic/5_run_fourth_order_MD.py
    :end-before: # set up supercell
 
 Next we prepare a supercell.
 
-.. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
+.. literalinclude:: ../../../tutorial/basic/5_run_fourth_order_MD.py
    :start-after: # set up supercell
    :end-before: # get force constant calculator
 
@@ -47,7 +47,7 @@ subsequently used to initialize an ASE calculator via the
 :class:`ForceConstantCalculator <hiphive.calculators.ForceConstantCalculator>`
 class.
 
-.. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
+.. literalinclude:: ../../../tutorial/basic/5_run_fourth_order_MD.py
    :start-after: # get force constant calculator
    :end-before: # run molecular dynamics simulations
 
@@ -61,14 +61,14 @@ structure, an integrator that samples Langevin dynamics is initialized, and the
 output is prepared. Finally, the atomic velocities are initialized and the MD
 simulation is run
 
-.. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
+.. literalinclude:: ../../../tutorial/basic/5_run_fourth_order_MD.py
    :start-after: # run molecular dynamics simulations
    :end-before: # compute mean-square displacement from MD trajectories
 
 Once the MD simulations have concluded the mean-square displacements (MSDs) are
 computed.
 
-.. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
+.. literalinclude:: ../../../tutorial/basic/5_run_fourth_order_MD.py
    :start-after: # compute mean-square displacement from MD trajectories
 
 These values can now be compared with the :ref:`results obtained in the
@@ -114,4 +114,4 @@ Source code
        The complete source code is available in
        ``tutorial/basic/5_run_fourth_order_MD.py``
 
-    .. literalinclude:: ../../../../tutorial/basic/5_run_fourth_order_MD.py
+    .. literalinclude:: ../../../tutorial/basic/5_run_fourth_order_MD.py

@@ -30,4 +30,4 @@ Source code
         The complete source code is available in |br|
         ``tutorial/advanced/cluster_analysis/cluster_analysis.py``
 
-    .. literalinclude:: ../../../../tutorial/advanced/cluster_analysis/cluster_analysis.py
+    .. literalinclude:: ../../../tutorial/advanced/cluster_analysis/cluster_analysis.py

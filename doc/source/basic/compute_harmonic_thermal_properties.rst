@@ -21,7 +21,7 @@ Preparations
 First a number of parameters are defined that influence the subsequent
 analysis. They have been moved to the top for clarity and convenience.
 
-.. literalinclude:: ../../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :end-before: # get force constants
 
 Next we load the FCP generated :ref:`previously <tutorial_construct_fcp>` from
@@ -32,7 +32,7 @@ want to set up the second-order force constant matrix (:math:`\Phi_{ij}`). The
 latter is generated using the :func:`ForceConstantPotential.get_force_constants
 <hiphive.ForceConstantPotential.get_force_constants>` method.
 
-.. literalinclude:: ../../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :start-after: # get force constants
    :end-before: # run phonopy
 
@@ -48,7 +48,7 @@ phonon dispersion. After generating a :class:`PhonopyAtoms` object that
 represents the primitive structure, we initialize a :class:`Phonopy` object,
 and assign it the force constant matrix generated previously.
 
-.. literalinclude:: ../../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :start-after: # run phonopy
    :end-before: # get mean square displacements
 
@@ -60,7 +60,7 @@ Mean-square displacements
 Next using the :class:`Phonopy` object, we can extract the mean-square
 displacement at several temperatures.
 
-.. literalinclude:: ../../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :start-after: # get mean square displacements
    :end-before: # FCC q-point paths
 
@@ -84,14 +84,14 @@ It is equally straightforward to extract the phonon dispersion. After one has
 defined a path through the Brillouin zone (BZ) this only requires two lines of
 code thanks to `phonopy <https://atztogo.github.io/phonopy/>`_.
 
-.. literalinclude:: ../../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :start-after: # FCC q-point paths
    :end-before: # plot dispersion
 
 Finally, we can plot the phonon dispersion using `matplotlib
 <https://matplotlib.org/>`_.
 
-.. literalinclude:: ../../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :start-after: # plot dispersion
 
 This yields the following dispersion, which is virtually indistinguishable from
@@ -113,4 +113,4 @@ Source code
        The complete source code is available in
        ``tutorial/basic/3_compute_harmonic_thermal_properties.py``
 
-    .. literalinclude:: ../../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
+    .. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py

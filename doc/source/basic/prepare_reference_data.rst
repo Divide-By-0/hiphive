@@ -31,7 +31,7 @@ theory (EMT) calculator provide by ASE
 would commonly resort to higher quality method such as density functional
 theory (DFT).
 
-.. literalinclude:: ../../../../tutorial/basic/1_prepare_reference_data.py
+.. literalinclude:: ../../../tutorial/basic/1_prepare_reference_data.py
    :end-before: # generate structures
 
 
@@ -70,7 +70,7 @@ be found :ref:`here <advanced_structure_generation>`.
 For each randomized structure we then compute the atomic forces. The final set
 of structures is written to file for later use.
 
-.. literalinclude:: ../../../../tutorial/basic/1_prepare_reference_data.py
+.. literalinclude:: ../../../tutorial/basic/1_prepare_reference_data.py
    :start-after: # generate structures
 
 
@@ -84,4 +84,4 @@ Source code
        The complete source code is available in
        ``tutorial/basic/1_prepare_reference_data.py``
 
-    .. literalinclude:: ../../../../tutorial/basic/1_prepare_reference_data.py
+    .. literalinclude:: ../../../tutorial/basic/1_prepare_reference_data.py

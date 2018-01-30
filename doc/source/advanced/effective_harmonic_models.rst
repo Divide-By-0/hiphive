@@ -61,7 +61,7 @@ Source code
        Rattled structures are generated in |br|
        ``tutorial/advanced/effective_harmonic_models/prepare_data.py``
 
-    .. literalinclude:: ../../../../tutorial/advanced/effective_harmonic_models/prepare_data.py
+    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/prepare_data.py
 
 .. container:: toggle
 
@@ -70,4 +70,4 @@ Source code
        The force distributions are analyzed in |br|
        ``tutorial/advanced/effective_harmonic_models/generate_harmonic_models.py``
 
-    .. literalinclude:: ../../../../tutorial/advanced/effective_harmonic_models/generate_harmonic_models.py
+    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/generate_harmonic_models.py

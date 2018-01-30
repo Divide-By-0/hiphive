@@ -20,11 +20,11 @@
 import os
 import sys
 import re
-sys.path.insert(0, os.path.abspath('../../../hiphive'))
-sys.path.insert(0, os.path.abspath('../../../hiphive/trainstation'))
-sys.path.insert(0, os.path.abspath('../../../hiphive/calculators'))
-sys.path.insert(0, os.path.abspath('../../../hiphive/io'))
-sys.path.insert(0, os.path.abspath('../../../hiphive/core'))
+sys.path.insert(0, os.path.abspath('../../hiphive'))
+sys.path.insert(0, os.path.abspath('../../hiphive/trainstation'))
+sys.path.insert(0, os.path.abspath('../../hiphive/calculators'))
+sys.path.insert(0, os.path.abspath('../../hiphive/io'))
+sys.path.insert(0, os.path.abspath('../../hiphive/core'))
 
 
 # -- General configuration ------------------------------------------------
@@ -68,7 +68,7 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 # Collect basic information from main module
-with open('../../../hiphive/__init__.py') as fd:
+with open('../../hiphive/__init__.py') as fd:
     lines = '\n'.join(fd.readlines())
 version = re.search("__version__ = '(.*)'", lines).group(1)
 release = ''
