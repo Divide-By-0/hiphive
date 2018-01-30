@@ -45,7 +45,7 @@ def fit_least_squares(X, y):
         dict containing parameters
     '''
     results = {}
-    results['parameters'] = np.linalg.lstsq(X, y)[0]
+    results['parameters'] = np.linalg.lstsq(X, y, rcond=-1)[0]
     return results
 
 
