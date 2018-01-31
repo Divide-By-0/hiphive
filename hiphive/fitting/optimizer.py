@@ -168,6 +168,9 @@ class Optimizer(BaseOptimizer):
         info['training_set'] = self.training_set
         info['test_size'] = self.test_size
         info['test_set'] = self.test_set
+
+        # add kwargs used for fitting
+        info = {**info, **self._kwargs}
         return info
 
     @property
