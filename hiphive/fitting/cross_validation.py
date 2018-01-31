@@ -138,6 +138,8 @@ class CrossValidationEstimator(BaseOptimizer):
         info['rmse_training_splits'] = self.rmse_training_splits
         info['rmse_validation'] = self.rmse_validation
         info['rmse_validation_splits'] = self.rmse_validation_splits
+        info['training_scatter_data'] = self.training_scatter_data
+        info['validation_scatter_data'] = self.validation_scatter_data
 
         # add kwargs used for fitting and splitting
         info = {**info, **self._fit_kwargs, **self._split_kwargs}
