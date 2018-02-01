@@ -116,7 +116,6 @@ def check_HalfL(cell, cutoff):
     nl = NeighborList(cutoffs=[cutoff], skin=0, self_interaction=True,
                       bothways=True)
     nl.update(atoms)
-    print(nl.get_neighbors(0))
     if len(nl.get_neighbors(0)[0]) == 2:
         return True
     else:
