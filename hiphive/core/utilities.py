@@ -3,13 +3,16 @@ The ``utilities`` module contains various support functions and classes.
 """
 
 import pickle
-import ase
 import numpy as np
+from scipy.linalg import eig
 from string import ascii_lowercase, ascii_uppercase
 from timeit import default_timer as timer
 from itertools import product
+from ase import units
+from ase import Atoms
 from ase.geometry import find_mic
 from ase.neighborlist import NeighborList
+from hiphive.core.force_constants import ForceConstants
 
 
 # TODO: Finish this class
@@ -112,7 +115,7 @@ def check_HalfL(cell, cutoff):
     bool
         True if the cell is compatible, False if not
     '''
-    atoms = ase.Atoms(cell=cell, positions=[[0, 0, 0]], pbc=True)
+    atoms = Atoms(cell=cell, positions=[[0, 0, 0]], pbc=True)
     nl = NeighborList(cutoffs=[cutoff], skin=0, self_interaction=True,
                       bothways=True)
     nl.update(atoms)
@@ -263,6 +266,56 @@ def assert_acoustic_sum_rules(fcs, order=None, tol=1e-6):
                 fc_sum_ijk += fcs[cluster]
             assert np.linalg.norm(fc_sum_ijk) < tol, \
                 assert_msg.format(order, *ijk)
+
+
+def compute_gamma_frequencies(fc2, masses):
+    ''' Computes gamma frequencies using second order force constants
+
+    Assumes fc2 is in eV/A2
+
+    Parameters
+    ----------
+    fc2 : ForceConstants object, NumPy array
+        Second order force constants
+    masses : list
+        list of masses for each atom
+
+    Returns
+    -------
+    gamma_frequencies : NumPy array
+        array of gamma frequencies in THz
+    '''
+
+    # get fc2_array
+    if isinstance(fc2, ForceConstants):
+        fc2 = fc2.get_fc_array(order=2)
+
+    mass_matrix = np.sqrt(np.outer(masses, masses))
+    N = fc2.shape[0]
+
+    # divide with mass matrix
+    fc2_tmp = np.zeros((N, N, 3, 3))
+    for pair in product(range(N), repeat=2):
+        fc2_tmp[pair] = fc2[pair] / mass_matrix[pair]
+
+    # reshape into matrix and solve eigenvalues
+    fc2_tmp = fc2_tmp.transpose([0, 2, 1, 3]).reshape(N * 3, N * 3)
+    eigen_vals, _ = eig(fc2_tmp)
+    eigen_vals *= 1e20 / units.J * units.kg  # [1/s**2]
+    eigen_vals.sort()
+
+    # if negative eigenval, set frequency to negative
+    gamma_frequencies = []
+    for val in eigen_vals.real:
+        if val >= 0:
+            gamma_frequencies.append(np.sqrt(val))
+        else:
+            gamma_frequencies.append(-np.sqrt(np.abs(val)))
+
+    # Sort and convert to THz
+    gamma_frequencies = np.array(gamma_frequencies) / 1e12 / (2 * np.pi)
+    gamma_frequencies.sort()
+    return gamma_frequencies
 
 
 def symbolize_force_constant(fc, tol=1e-10):
