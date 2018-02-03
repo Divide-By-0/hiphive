@@ -2,9 +2,6 @@
 Calculate third order properties using a ForceConstantPotential and feeding
 the resulting force constants to phono3py.
 
-Note that in order to feed force constants to phonopy we must use the correct
-supercell structure (SPOSCAR).
-
 Runs in approximately 180 seconds on an Intel Core i5-4670K CPU.
 '''
 import h5py
@@ -22,7 +19,7 @@ from phonopy.structure.atoms import PhonopyAtoms
 # parameters
 dim = 5
 mesh = 14
-temperatures = [300, 1200]
+temperatures = [1200]
 
 # get phono3py supercell
 prim = bulk('Ni')
@@ -54,27 +51,21 @@ subprocess.call(phono3py_cmd, shell=True)
 # Collect phono3py
 with h5py.File('kappa-m{0}{0}{0}.hdf5'.format(mesh), 'r') as hf:
     temperatures = hf['temperature'][:]
-    kappa = hf['kappa'][:]
     frequency = hf['frequency'][:]
     gamma = hf['gamma'][:]
-
-# Print conductivity
-for i, T in enumerate(temperatures):
-    kappa_tensor = np.diag(kappa[i][0:3])
-    print('Thermal conductivity T={}K\n{}'.format(T, kappa_tensor))
 
 # plot something
 ms = 4
 fs = 14
 plt.figure()
-plt.plot(frequency.flatten(), gamma[-1].flatten(), 'o', ms=ms)
+plt.plot(frequency.flatten(), gamma[0].flatten(), 'o', ms=ms)
 
 plt.xlabel('Frequency (THz)', fontsize=fs)
 plt.ylabel('Gamma (THz)', fontsize=fs)
 plt.xlim(left=0)
 plt.ylim(bottom=0)
 
-plt.title('T={}K'.format(temperatures[-1]))
+plt.title('T={}K'.format(temperatures[0]))
 plt.gca().tick_params(labelsize=fs)
 plt.tight_layout()
 
