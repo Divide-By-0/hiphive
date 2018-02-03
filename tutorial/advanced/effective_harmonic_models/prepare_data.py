@@ -21,14 +21,14 @@ if not os.path.exists('md_runs'):
 
 
 # parameters
-temperatures = range(200, 1401, 600)
+temperatures = [200, 800, 1400]
 number_of_equilibration_steps = 500
-number_of_production_steps = 1000
+number_of_production_steps = 500
 time_step = 5
 dump_interval = 50
 
 # setup system
-atoms_ideal = bulk('Ni').repeat(4)
+atoms_ideal = bulk('Ni').repeat(5)
 calc = EMT()
 
 for temperature in temperatures:
