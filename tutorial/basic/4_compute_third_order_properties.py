@@ -65,7 +65,7 @@ plt.ylabel('Gamma (THz)', fontsize=fs)
 plt.xlim(left=0)
 plt.ylim(bottom=0)
 
-plt.title('T={}K'.format(temperatures[0]))
+plt.title('T={:d}K'.format(int(temperatures[0])))
 plt.gca().tick_params(labelsize=fs)
 plt.tight_layout()
 
