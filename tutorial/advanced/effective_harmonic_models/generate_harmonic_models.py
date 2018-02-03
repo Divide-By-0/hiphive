@@ -107,4 +107,4 @@ plt.ylim([0.0, 50.0])
 
 plt.legend()
 plt.tight_layout()
-plt.savefig('phonon_dispersions_from_effective_harmonic_models.svg')
+plt.savefig('phonon_dispersions_from_effective_harmonic_models.pdf')
