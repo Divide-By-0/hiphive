@@ -20,7 +20,7 @@ Nq = 51  # number of q-points along each segment of the path through the BZ
 mesh = [32, 32, 32]  # q-point mesh for MSD calculation
 temperatures = [300, 600, 900, 1200]  # temperatures for evaluating MSD
 
-# setup phonopy
+# set up phonopy
 prim = bulk('Ni')
 atoms_phonopy = PhonopyAtoms(symbols=prim.get_chemical_symbols(),
                              scaled_positions=prim.get_scaled_positions(),
@@ -29,11 +29,10 @@ phonopy = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
                   primitive_matrix=None)
 
 # get force constants
+fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
 supercell = phonopy.get_supercell()
 supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
                   scaled_positions=supercell.get_scaled_positions())
-
-fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
 fcs = fcp.get_force_constants(supercell)
 
 # get mean square displacements
