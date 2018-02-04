@@ -290,8 +290,9 @@ def compute_gamma_frequencies(fc2, masses):
     if isinstance(fc2, ForceConstants):
         fc2 = fc2.get_fc_array(order=2)
 
-    mass_matrix = np.sqrt(np.outer(masses, masses))
     N = fc2.shape[0]
+    assert len(masses) == N, 'masses not compatible with fc2'
+    mass_matrix = np.sqrt(np.outer(masses, masses))
 
     # divide with mass matrix
     fc2_tmp = np.zeros((N, N, 3, 3))
