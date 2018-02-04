@@ -75,6 +75,9 @@ Finally, the force constant matrices from :program:`HiPhive` and :program:`phono
 
     \Delta = ||\matrix{\Phi}_\text{HiPhive} - \matrix{\Phi}_\text{phono3py}||_2 / ||\matrix{\Phi}_\text{phono3py}||_2
 
+We also compute the relative error for the (easily computed), :math:`\Gamma` frequencies obtained using the different second order force constants.
+
+
 .. container:: toggle
 
     .. container:: header
@@ -87,12 +90,12 @@ The results are compiled in the following table, which illustrates that it is
 crucial to include higher-order terms in the expansion in order to recover the
 (lower-order) terms of interest.
 
-+-------------+---------------+---------------+
-| Terms       | FC2 error (%) | FC3 error (%) |
-+=============+===============+===============+
-| 2nd         |    1.1439     |               |
-+-------------+---------------+---------------+
-| 2nd+3rd     |    0.9698     |    2.3236     |
-+-------------+---------------+---------------+
-| 2nd+3rd+4th |    0.1359     |    1.1554     |
-+-------------+---------------+---------------+
++-------------+---------------+---------------+---------------------+
+| Terms       | FC2 error (%) | FC3 error (%) | Frequency error (%) |
++-------------+---------------+---------------+---------------------+
+| 2nd         | 1.6209        |               | 1.5564              |
++-------------+---------------+---------------+---------------------+
+| 2nd+3rd     | 0.8561        | 2.5278        | 0.4223              |
++-------------+---------------+---------------+---------------------+
+| 2nd+3rd+4th | 0.1129        | 1.1812        | 0.0601              |
++-------------+---------------+---------------+---------------------+
