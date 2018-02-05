@@ -887,7 +887,7 @@ class ClusterSpace:
         return deepcopy(self)
 
     # TODO: Refactor!
-    def save(self, fileobj):
+    def save_to_file(self, fileobj):
         ''' Saves to file or to a file-like object
 
         The instance is saved into a custom format based on tar-files. The
@@ -974,7 +974,7 @@ class ClusterSpace:
         # Done!
         tar_file.close()
 
-    def load(fileobj):
+    def load_from_file(fileobj):
         '''Load a ClusterSpace from file
 
         See the save func for more info.
