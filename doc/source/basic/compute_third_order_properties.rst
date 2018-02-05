@@ -12,7 +12,8 @@ Phonon lifetimes
 (Step 1)
 ------------------------
 
-(Please fill in)
+
+.. figure:: _static/phonon_frequencies_gamma_nickel.svg
 
 Source code
 -----------
