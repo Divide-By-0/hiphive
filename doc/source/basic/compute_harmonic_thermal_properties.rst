@@ -22,19 +22,30 @@ First a number of parameters are defined that influence the subsequent
 analysis. They have been moved to the top for clarity and convenience.
 
 .. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
+   :end-before: # set up phonopy
+
+Next we define the primitive structure (``prim``) along with a
+corresponding :class:`PhonopyAtoms` object (``atoms_phonopy``), and
+initialize a :class:`Phonopy` object (``phonopy``) that represents the
+chosen supercell size.
+
+.. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
+   :start-after: # set up phonopy
    :end-before: # get force constants
 
-Next we load the FCP generated :ref:`previously <tutorial_construct_fcp>` from
-a file using the :func:`ForceConstantPotential.load_from_file
-<hiphive.ForceConstantPotential.load_from_file>` function. Then we define the
-primitive structure (``prim``) and the supercell (``atoms_dim``), for which we
-want to set up the second-order force constant matrix (:math:`\Phi_{ij}`). The
-latter is generated using the :func:`ForceConstantPotential.get_force_constants
+Now we can load the FCP generated :ref:`previously
+<tutorial_construct_fcp>` from a file using the
+:func:`ForceConstantPotential.load_from_file
+<hiphive.ForceConstantPotential.load_from_file>` function and retrieve
+the supercell (``supercell``) from the `phonopy` object, for which we
+want to set up the second-order force constant matrix. The latter is
+then generated using the
+:func:`ForceConstantPotential.get_force_constants
 <hiphive.ForceConstantPotential.get_force_constants>` method.
 
 .. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :start-after: # get force constants
-   :end-before: # run phonopy
+   :end-before: # get mean square displacements
 
 This concludes the part that involves :program:`HiPhive`.
 
@@ -42,23 +53,13 @@ This concludes the part that involves :program:`HiPhive`.
 Harmonic analysis
 -----------------
 
-Now we can invoke `phonopy <https://atztogo.github.io/phonopy/>`_ to conduct an
-analysis of thermal properties (her the mean-square displacement) and the
-phonon dispersion. After generating a :class:`PhonopyAtoms` object that
-represents the primitive structure, we initialize a :class:`Phonopy` object,
-and assign it the force constant matrix generated previously.
-
-.. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
-   :start-after: # run phonopy
-   :end-before: # get mean square displacements
-
 .. _tutorial_harmonic_msds:
 
 Mean-square displacements
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Next using the :class:`Phonopy` object, we can extract the mean-square
-displacement at several temperatures.
+Now we can conduct an analysis of the mean-square displacement (and
+potentially other thermal properties) at several temperatures.
 
 .. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :start-after: # get mean square displacements
@@ -74,7 +75,7 @@ This yields::
 In the :ref:`molecular dynamics (MD) tutorial section
 <tutorial_molecular_dynamics_simulations>` these data are compared
 with MD results.
-    
+
 .. _tutorial_phonon_dispersion:
 
 Phonon dispersion
