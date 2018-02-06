@@ -191,7 +191,7 @@ Set up force constant potential
 
 Finally, we join the final parameters from the optimization step with the
 orbits of the cluster space into a :class:`ForceConstantPotential
-<hiphive.ForceConstantPotential>` that can be written to file for the later
+<hiphive.ForceConstantPotential>` that can be written to file for later
 use.
 
 .. literalinclude:: ../../../tutorial/basic/2_construct_fcp.py

@@ -30,31 +30,30 @@ phonopy = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
                   primitive_matrix=None)
 
 # get force constants
+fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
 supercell = phonopy.get_supercell()
 supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
                   scaled_positions=supercell.get_scaled_positions())
-
-fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
 fcs = fcp.get_force_constants(supercell)
 
-# Write force constants and POSCAR
+# write force constants and POSCAR
 write_phonopy_fc2('fc2.hdf5', fcs)
 write_phonopy_fc3('fc3.hdf5', fcs)
 write('POSCAR', prim)
 
-# Call phono3py
+# call phono3py
 phono3py_cmd = 'phono3py --dim="{0} {0} {0}" --fc2 --fc3 --br --mesh="'\
                '{1} {1} {1}" --ts="{2}"'.format(
                 dim, mesh, ' '.join(str(T) for T in temperatures))
 subprocess.call(phono3py_cmd, shell=True)
 
-# Collect phono3py
+# collect phono3py data
 with h5py.File('kappa-m{0}{0}{0}.hdf5'.format(mesh), 'r') as hf:
     temperatures = hf['temperature'][:]
     frequency = hf['frequency'][:]
     gamma = hf['gamma'][:]
 
-# plot something
+# generate plot of lifetimes
 ms = 4
 fs = 14
 plt.figure()
