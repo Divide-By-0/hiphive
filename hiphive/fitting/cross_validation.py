@@ -166,6 +166,8 @@ class CrossValidationEstimator(BaseOptimizer):
     def rmse_training(self):
         ''' float : average root mean squared training error obtained during
                     cross-validation '''
+        if self._rmse_train_splits is None:
+            return None
         return np.sqrt(np.mean(self._rmse_train_splits**2))
 
     @property
@@ -177,6 +179,8 @@ class CrossValidationEstimator(BaseOptimizer):
     @property
     def rmse_validation(self):
         ''' float : average root mean squared cross-validation error '''
+        if self._rmse_valid_splits is None:
+            return None
         return np.sqrt(np.mean(self._rmse_valid_splits**2))
 
     @property
