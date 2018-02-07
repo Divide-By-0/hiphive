@@ -134,6 +134,7 @@ class CrossValidationEstimator(BaseOptimizer):
         # Add class specific data
         info['validation_method'] = self.validation_method
         info['number_of_splits'] = self.number_of_splits
+        info['rmse_training_final'] = self.rmse_training_final
         info['rmse_training'] = self.rmse_training
         info['rmse_training_splits'] = self.rmse_training_splits
         info['rmse_validation'] = self.rmse_validation
