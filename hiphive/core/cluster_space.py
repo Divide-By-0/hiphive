@@ -105,7 +105,8 @@ class ClusterSpace:
         If the sum rules are not enforced the number of DOF is the same as the
         total number of eigentensors in all orbits
         '''
-        return sum(self._get_number_of_degrees_of_freedom(order) for order in self.cutoffs.keys())
+        return sum(self._get_number_of_degrees_of_freedom(order) for order in
+                   self.cutoffs.keys())
 
     @property
     def cutoffs(self):
