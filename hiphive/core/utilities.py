@@ -96,35 +96,6 @@ def rotate_tensor(T, R):
     return np.einsum(*einsum_input)
 
 
-def check_HalfL(cell, cutoff):
-    '''Checks if the cell is compatible with the metric
-
-    The cutoff is half the distance to itself. For example, for a cubic system
-    with `a=1`, calling with cutoff 0.51 would return False but 0.49 would
-    return True.
-
-    Parameters
-    ----------
-    cell : NumPy (3,3) array
-        The cell metric
-    cutoff : float
-        The range cutoff
-
-    Returns
-    -------
-    bool
-        True if the cell is compatible, False if not
-    '''
-    atoms = Atoms(cell=cell, positions=[[0, 0, 0]], pbc=True)
-    nl = NeighborList(cutoffs=[cutoff], skin=0, self_interaction=True,
-                      bothways=True)
-    nl.update(atoms)
-    if len(nl.get_neighbors(0)[0]) == 2:
-        return True
-    else:
-        return False
-
-
 def rotation_to_cart_coord(R, cell):
     '''Return the rotation matrix in cart coord given a cell metric '''
     return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))
@@ -231,9 +202,9 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
         return None
 
 
-def allowed_cutoff(atoms, cutoff):
+def is_cutoff_allowed(atoms, cutoff):
     ''' Checks if atoms is compatible with cutoff '''
-    nbrlist = NeighborList(cutoffs=[cutoff/2.0] * len(atoms), skin=0,
+    nbrlist = NeighborList(cutoffs=[cutoff / 2] * len(atoms), skin=0,
                            self_interaction=False, bothways=True)
     nbrlist.update(atoms)
 
@@ -252,7 +223,7 @@ def estimate_maxmium_cutoff(atoms, max_iter=11):
     upper_cutoff = min(np.linalg.norm(atoms.cell, axis=1))
 
     # generate all possible offsets given upper_cutoff
-    nbrlist = NeighborList(cutoffs=[upper_cutoff/2.0] * len(atoms), skin=0,
+    nbrlist = NeighborList(cutoffs=[upper_cutoff / 2] * len(atoms), skin=0,
                            self_interaction=False, bothways=True)
     nbrlist.update(atoms)
     all_offsets = []
@@ -263,13 +234,14 @@ def estimate_maxmium_cutoff(atoms, max_iter=11):
     # find lower boundary and new upper boundary
     unique_offsets = set(all_offsets)
     unique_offsets.discard((0, 0, 0))
-    upper = min(np.linalg.norm(np.dot(offset, atoms.cell)) for offset in unique_offsets)
+    upper = min(np.linalg.norm(np.dot(offset, atoms.cell))
+                for offset in unique_offsets)
     lower = upper / 2.0
 
     # run binary search between the upper and lower bounds
     for _ in range(max_iter):
         cutoff = (upper + lower) / 2
-        if allowed_cutoff(atoms, cutoff):
+        if is_cutoff_allowed(atoms, cutoff):
             lower = cutoff
         else:
             upper = cutoff
