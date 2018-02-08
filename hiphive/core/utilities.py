@@ -354,7 +354,20 @@ def symbolize_force_constant(fc, tol=1e-10):
 
 
 def atoms_equals(atoms1, atoms2, tol=1e-10):
-    ''' Compare if two atoms are equals within some tolerance '''
+    ''' Compare if two atoms are equals within some tolerance
+
+    Parameters
+    ----------
+    atoms1 : ASE Atoms object
+        atoms object 1
+    atoms2 : ASE Atoms object
+        atoms object 2
+
+    Returns
+    -------
+    bool
+        True if atoms are equal, else False
+    '''
 
     # pbc
     if not all(atoms1.pbc == atoms2.pbc):
@@ -373,5 +386,5 @@ def atoms_equals(atoms1, atoms2, tol=1e-10):
         if not np.allclose(array1, atoms2.arrays[key], atol=tol, rtol=0.0):
             return False
 
-    # passed all test
+    # passed all test, atoms must be equal
     return True
