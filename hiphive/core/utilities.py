@@ -48,8 +48,7 @@ class Cutoffs(dict):
 
 # TODO: Fix this class
 class Progress:
-    '''Progress bar like functionality.
-    '''
+    '''Progress bar like functionality. '''
     def __init__(self, tot, points=10):
         self._tot = tot
         self._points = points
@@ -86,8 +85,7 @@ def get_einsum_path(indices_list, optimize='optimal'):
 
 
 def rotate_tensor(T, R):
-    '''Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ...
-    '''
+    '''Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ... '''
     order = len(T.shape)
     einsum_input = [T, list(range(order))]
     for i in range(order):
@@ -203,7 +201,20 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
 
 
 def is_cutoff_allowed(atoms, cutoff):
-    ''' Checks if atoms is compatible with cutoff '''
+    ''' Checks if atoms is compatible with cutoff
+
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+        structure used for checking compatibility with cutoff
+    cutoff : float
+        cutoff to be tested
+
+    Returns
+    -------
+    bool
+        True if cutoff compatible with atoms object, else False
+    '''
     nbrlist = NeighborList(cutoffs=[cutoff / 2] * len(atoms), skin=0,
                            self_interaction=False, bothways=True)
     nbrlist.update(atoms)
@@ -217,7 +228,15 @@ def is_cutoff_allowed(atoms, cutoff):
 
 
 def estimate_maxmium_cutoff(atoms, max_iter=11):
-    ''' Estimates the maximum possible cutoff given the atoms object '''
+    ''' Estimates the maximum possible cutoff given the atoms object
+
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+        structure used for checking compatibility with cutoff
+    max_iter : int
+        number of iterations in binary search
+    '''
 
     # First upper boundary of cutoff
     upper_cutoff = min(np.linalg.norm(atoms.cell, axis=1))
