@@ -96,8 +96,8 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
                 if atom_index < len(atom_list):
                     transformed_cluster_atoms.append(atom_list[atom_index])
                 else:
-                    transformed_cluster_atoms.append(ghosts[atom_index
-                                                            - len(atom_list)])
+                    transformed_cluster_atoms.append(
+                        ghosts[atom_index - len(atom_list)])
             for atom in transformed_cluster_atoms:
                 offset = atom.offset
                 translated_cluster = []

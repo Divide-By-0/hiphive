@@ -404,8 +404,8 @@ class ClusterSpace:
         # TODO: Also why this should be refactored
         # TODO: Fix random tol 0.01
         nl = NeighborList(
-            cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
-            * len(self.prim), skin=0, self_interaction=True,
+            cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2] *
+            len(self.prim), skin=0, self_interaction=True,
             bothways=True)  # TODO: Fix these ugly lines
         nl.update(self.prim)
         # TODO: Get rid of breaks and continues
