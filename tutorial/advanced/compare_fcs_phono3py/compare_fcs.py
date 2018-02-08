@@ -8,6 +8,7 @@ def compute_relative_error(fcs1, fcs2):
     ''' Return relative fc difference in percentage '''
     return 100.0 * np.linalg.norm(fcs1 - fcs2) / np.linalg.norm(fcs2)
 
+
 # Read phonopy fcs
 atoms = read('phono3py_calculation/SPOSCAR')
 fc2_phono3py = read_phonopy_fc2('phono3py_calculation/fc2.hdf5')

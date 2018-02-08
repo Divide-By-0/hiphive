@@ -71,10 +71,9 @@ ax3 = fig.add_subplot(1, 3, 3)
 
 units = OrderedDict(displacement='A', distance='A', force='eV/A')
 for ax, key in zip([ax1, ax2, ax3], units.keys()):
-    ax.plot(*rattle_distributions[key], label='rattle', linewidth=lw)
-    ax.plot(*mc_rattle_distributions[key], label='Monte Carlo rattle', linewidth=lw)
-    ax.plot(*md_distributions[key], label='MD {}K'.format(temperature),
-            linewidth=lw)
+    ax.plot(*rattle_distributions[key], label='rattle', lw=lw)
+    ax.plot(*mc_rattle_distributions[key], label='Monte Carlo rattle', lw=lw)
+    ax.plot(*md_distributions[key], label='MD {}K'.format(temperature), lw=lw)
 
     ax.set_xlabel('{} ({})'.format(key.title(), units[key]), fontsize=fs)
     ax.set_xlim([np.min(bins[key]), np.max(bins[key])])

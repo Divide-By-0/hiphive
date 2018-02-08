@@ -59,8 +59,8 @@ class Progress:
 
     def tick(self):
         self._progress += 1
-        diff = (int((self._progress / self._tot) / (1 / self._points))
-                - self._nPoints)
+        diff = (int((self._progress / self._tot) / (1 / self._points)) -
+                self._nPoints)
         if diff > 0:
             self._print_points(diff)
             self._nPoints += diff
