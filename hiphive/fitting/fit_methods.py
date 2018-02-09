@@ -212,7 +212,8 @@ def fit_elasticnetCV(X, y, alphas=None, l1_ratio=None, fit_intercept=False,
     if alphas is None:
         alphas = np.logspace(-8, -0.3, 100)
     if l1_ratio is None:
-        l1_ratio = np.array([1.0] + list(-np.geomspace(0.01, 0.9, 15) + 1))
+        l1_ratio = [1.0, 0.995, 0.99, 0.98, 0.97, 0.95, 0.925, 0.9, 0.85,
+                    0.8, 0.75, 0.65, 0.5, 0.4, 0.25, 0.1]
 
     elasticnetCV = ElasticNetCV(alphas=alphas, l1_ratio=l1_ratio, tol=tol,
                                 cv=cv, fit_intercept=False, max_iter=max_iter)
