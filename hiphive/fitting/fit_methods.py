@@ -1,16 +1,15 @@
 '''
-scikit-learn is a very good library for training linear models and provides a
-huge number of useful tools.
+scikit-learn is an excellent library for training linear models and provides a
+large number of useful tools.
 
-This module provides simplified interfaces for vaiours linear model
-regression methods. These methods are setup in a way that work out of the box
-for typical problems we encounter. For example some default values have been
-slightly changed from sklearns values in order to better suit our typical
-problems.
+This module provides simplified interfaces for vaiours linear model regression
+methods. These methods are set up in a way that work out of the box for typical
+problems in cluster expansion and force constant potential construction. This
+includes slight adjustments scitkit-learn default values.
 
 If you would like more flexibility or extended functionality or ability to
-fine-tune parameters we've not included in this interface, we recommend  using
-sklearn directly.
+fine-tune parameters that are not included in this interface, it is of course
+possible to use scikit-learn directly.
 More information about the sklearn linear models can be found at
 http://scikit-learn.org/stable/modules/linear_model.html
 
@@ -18,11 +17,11 @@ http://scikit-learn.org/stable/modules/linear_model.html
 
 import numpy as np
 from ..io.logging import logger
-from .tools import compute_rmse
 try:
-    from sklearn.linear_model import Lasso, BayesianRidge, ARDRegression, \
-        LassoCV
-    from sklearn.model_selection import KFold
+    from sklearn.linear_model import (Lasso,
+                                      LassoCV,
+                                      BayesianRidge,
+                                      ARDRegression)
     # arrangement of logger assignments is owed to pep8 requirements
     logger = logger.getChild('fit_methods')
 except Exception:
@@ -99,7 +98,7 @@ def fit_lassoCV(X, y, alphas=None, fit_intercept=False, cv=10, max_iter=5000,
                 tol=1e-5, **kwargs):
     '''
     Return the solution `a` to the linear problem `Xa=y` obtained by using
-    the LASSOCV method as implemented in scitkit-learn.
+    the LassoCV method as implemented in scitkit-learn.
 
     Parameters
     -----------
@@ -120,7 +119,7 @@ def fit_lassoCV(X, y, alphas=None, fit_intercept=False, cv=10, max_iter=5000,
         dictionary containing parameters,
         alpha_path (all tested alpha values),
         mse_path (mse for validation set for each alpha),
-        alpha_optimal (the alpha value with lowest rmse validation)
+        alpha_optimal (alpha value that yields the lowest validation rmse)
 
     '''
 
