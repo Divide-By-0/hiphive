@@ -97,7 +97,7 @@ def fit_lasso(X, y, alpha=None, fit_intercept=False, max_iter=5000, tol=1e-5,
 
 
 def fit_lassoCV(X, y, alphas=None, fit_intercept=False, cv=10, max_iter=5000,
-                tol=1e-5, **kwargs):
+                tol=1e-5, n_jobs=-1, **kwargs):
     '''
     Return the solution `a` to the linear problem `Xa=y` obtained by using
     the LassoCV method as implemented in scitkit-learn.
@@ -129,7 +129,7 @@ def fit_lassoCV(X, y, alphas=None, fit_intercept=False, cv=10, max_iter=5000,
         alphas = np.logspace(-8, -0.3, 100)
 
     lassoCV = LassoCV(alphas=alphas, fit_intercept=False, cv=cv,
-                      max_iter=max_iter, tol=tol)
+                      max_iter=max_iter, tol=tol, n_jobs=n_jobs)
     lassoCV.fit(X, y)
     results = dict()
     results['parameters'] = lassoCV.coef_
@@ -177,7 +177,7 @@ def fit_elasticnet(X, y, alpha=None, fit_intercept=False,
 
 
 def fit_elasticnetCV(X, y, alphas=None, l1_ratio=None, fit_intercept=False,
-                     cv=10, max_iter=5000, tol=1e-5, **kwargs):
+                     cv=10, max_iter=5000, tol=1e-5, n_jobs=-1, **kwargs):
     '''
     Return the solution `a` to the linear problem `Xa=y` obtained by using
     the ElasticNetCV method as implemented in scitkit-learn.
@@ -215,8 +215,9 @@ def fit_elasticnetCV(X, y, alphas=None, l1_ratio=None, fit_intercept=False,
         l1_ratio = [1.0, 0.995, 0.99, 0.98, 0.97, 0.95, 0.925, 0.9, 0.85,
                     0.8, 0.75, 0.65, 0.5, 0.4, 0.25, 0.1]
 
-    elasticnetCV = ElasticNetCV(alphas=alphas, l1_ratio=l1_ratio, tol=tol,
-                                cv=cv, fit_intercept=False, max_iter=max_iter)
+    elasticnetCV = ElasticNetCV(alphas=alphas, l1_ratio=l1_ratio,
+                                fit_intercept=False, tol=tol, cv=cv,
+                                max_iter=max_iter, n_jobs=n_jobs)
     elasticnetCV.fit(X, y)
     results = dict()
     results['parameters'] = elasticnetCV.coef_
