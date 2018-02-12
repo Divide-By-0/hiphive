@@ -906,7 +906,7 @@ class ClusterSpace:
             like obj.
         '''
         # Create a tar archive
-        if type(fileobj) is str:
+        if isinstance(fileobj, str):
             tar_file = tarfile.open(name=fileobj, mode='w')
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
