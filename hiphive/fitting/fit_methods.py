@@ -89,7 +89,7 @@ def fit_lasso(X, y, alpha=None, fit_intercept=False, max_iter=5000, tol=1e-5,
                            max_iter=max_iter, tol=tol, **kwargs)
     else:
         lasso = Lasso(alpha=alpha, fit_intercept=fit_intercept,
-                      max_iter=max_iter, tol=tol**kwargs)
+                      max_iter=max_iter, tol=tol, **kwargs)
         lasso.fit(X, y)
         results = dict()
         results['parameters'] = lasso.coef_
@@ -129,7 +129,7 @@ def fit_lassoCV(X, y, alphas=None, fit_intercept=False, cv=10, max_iter=5000,
         alphas = np.logspace(-8, -0.3, 100)
 
     lassoCV = LassoCV(alphas=alphas, fit_intercept=False, cv=cv,
-                      max_iter=max_iter, tol=tol, n_jobs=n_jobs)
+                      max_iter=max_iter, tol=tol, n_jobs=n_jobs, **kwargs)
     lassoCV.fit(X, y)
     results = dict()
     results['parameters'] = lassoCV.coef_
@@ -169,7 +169,7 @@ def fit_elasticnet(X, y, alpha=None, fit_intercept=False,
                                 max_iter=max_iter, tol=tol, **kwargs)
     else:
         elasticnet = ElasticNet(alpha=alpha, fit_intercept=fit_intercept,
-                                max_iter=max_iter, tol=tol**kwargs)
+                                max_iter=max_iter, tol=tol, **kwargs)
         elasticnet.fit(X, y)
         results = dict()
         results['parameters'] = elasticnet.coef_
@@ -217,7 +217,7 @@ def fit_elasticnetCV(X, y, alphas=None, l1_ratio=None, fit_intercept=False,
 
     elasticnetCV = ElasticNetCV(alphas=alphas, l1_ratio=l1_ratio,
                                 fit_intercept=False, tol=tol, cv=cv,
-                                max_iter=max_iter, n_jobs=n_jobs)
+                                max_iter=max_iter, n_jobs=n_jobs, **kwargs)
     elasticnetCV.fit(X, y)
     results = dict()
     results['parameters'] = elasticnetCV.coef_
