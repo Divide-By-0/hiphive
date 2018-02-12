@@ -426,7 +426,7 @@ class FitStructure:
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-        # save atoms amd user tag via pickle
+        # save atoms, user tag and fit_ready via pickle
         dump_object_into_tar(tar_file, 'atoms', self.atoms)
         dump_object_into_tar(tar_file, 'user_tag', self.user_tag)
         dump_object_into_tar(tar_file, 'fit_ready', self.fit_ready)
