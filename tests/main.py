@@ -67,5 +67,5 @@ if __name__ == "__main__":
     results = ttr.run(suite)
 
     # Assert no errors/failuers to make sure CI catches broken tests
-    assert len(results.errors) == 0, 'Atleast one error'
-    assert len(results.failures) == 0, 'Atleast one failure'
+    assert len(results.errors) == 0, 'At least one error'
+    assert len(results.failures) == 0, 'At least one failure'
