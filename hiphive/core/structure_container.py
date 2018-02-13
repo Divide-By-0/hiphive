@@ -109,7 +109,7 @@ class StructureContainer:
         Parameters
         ----------
         f : string or file object
-            name of input file (string) or stream to load from (file object)
+            name of input file (string) or stream to save to (file object)
         '''
         logger.warning('Deprecated function: save_to_pickle')
         if isinstance(f, str):
@@ -122,7 +122,13 @@ class StructureContainer:
 
     @staticmethod
     def load_from_file(fileobj):
-        ''' read '''
+        '''Restore a StructureContainer object from file.
+
+        Parameters
+        ----------
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
+        '''
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
         else:
@@ -147,7 +153,13 @@ class StructureContainer:
         return sc
 
     def load_cluster_space_from_file(fileobj):
-        ''' read '''
+        '''Restore the ClusterSpace object from a StructureContainer file.
+
+        Parameters
+        ----------
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
+        '''
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
         else:
