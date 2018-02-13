@@ -120,31 +120,6 @@ class StructureContainer:
             except Exception:
                 raise Exception('Failed writing to file.')
 
-    def save_to_file(self, fileobj):
-        if isinstance(fileobj, str):
-            tar_file = tarfile.open(mode='w', name=fileobj)
-        else:
-            tar_file = tarfile.open(mode='w', fileobj=fileobj)
-
-        # save cs
-        temp_file = tempfile.TemporaryFile()
-        self._cs.save_to_file(temp_file)
-        temp_file.seek(0)
-        tar_info = tar_file.gettarinfo(
-            arcname='cluster_space', fileobj=temp_file)
-        tar_file.addfile(tar_info, temp_file)
-
-        # save fit structures
-        for i, fs in enumerate(self):
-            temp_file = tempfile.TemporaryFile()
-            fs.save_to_file(temp_file)
-            temp_file.seek(0)
-            tar_info = tar_file.gettarinfo(
-                arcname='fit_structure_{}'.format(i), fileobj=temp_file)
-            tar_file.addfile(tar_info, temp_file)
-
-        tar_file.close()
-
     @staticmethod
     def load_from_file(fileobj):
         ''' read '''
@@ -170,6 +145,43 @@ class StructureContainer:
 
         sc = StructureContainer(cs, fit_structure_list)
         return sc
+
+    def load_cluster_space_from_file(fileobj):
+        ''' read '''
+        if isinstance(fileobj, str):
+            tar_file = tarfile.open(mode='r', name=fileobj)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=fileobj)
+
+        # Read clusterspace
+        f = tar_file.extractfile('cluster_space')
+        return ClusterSpace.load_from_file(f)
+
+    def save_to_file(self, fileobj):
+        if isinstance(fileobj, str):
+            tar_file = tarfile.open(mode='w', name=fileobj)
+        else:
+            tar_file = tarfile.open(mode='w', fileobj=fileobj)
+
+        # save cs
+        temp_file = tempfile.TemporaryFile()
+        self._cs.save_to_file(temp_file)
+        temp_file.seek(0)
+        tar_info = tar_file.gettarinfo(
+            arcname='cluster_space', fileobj=temp_file)
+        tar_file.addfile(tar_info, temp_file)
+
+        # save fit structures
+        for i, fs in enumerate(self):
+            temp_file = tempfile.TemporaryFile()
+            fs.save_to_file(temp_file)
+            temp_file.seek(0)
+            tar_info = tar_file.gettarinfo(
+                arcname='fit_structure_{}'.format(i), fileobj=temp_file)
+            tar_file.addfile(tar_info, temp_file)
+
+        tar_file.close()
+
 
     def get_cluster_space(self):
         ''' Returns a copy of the ClusterSpace object.
