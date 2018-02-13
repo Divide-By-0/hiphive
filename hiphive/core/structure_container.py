@@ -194,7 +194,6 @@ class StructureContainer:
 
         tar_file.close()
 
-
     def get_cluster_space(self):
         ''' Returns a copy of the ClusterSpace object.
 
