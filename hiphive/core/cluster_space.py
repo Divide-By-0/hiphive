@@ -179,9 +179,6 @@ class ClusterSpace:
         ''' list of Orbit objects : The orbits of the structure'''
         return self._orbits
 
-    def __len__(self):
-        return self.number_of_dofs
-
     def get_orbit_data(self):  # TODO: Pandas?
         '''Retrieve detailed information about the cluster space orbits.
 
