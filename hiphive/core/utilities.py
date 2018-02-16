@@ -9,7 +9,6 @@ from string import ascii_lowercase, ascii_uppercase
 from timeit import default_timer as timer
 from itertools import product
 from ase import units
-from ase import Atoms
 from ase.geometry import find_mic
 from ase.neighborlist import NeighborList
 from hiphive.core.force_constants import ForceConstants
@@ -48,8 +47,7 @@ class Cutoffs(dict):
 
 # TODO: Fix this class
 class Progress:
-    '''Progress bar like functionality.
-    '''
+    '''Progress bar like functionality. '''
     def __init__(self, tot, points=10):
         self._tot = tot
         self._points = points
@@ -86,8 +84,7 @@ def get_einsum_path(indices_list, optimize='optimal'):
 
 
 def rotate_tensor(T, R):
-    '''Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ...
-    '''
+    '''Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ... '''
     order = len(T.shape)
     einsum_input = [T, list(range(order))]
     for i in range(order):
@@ -96,38 +93,8 @@ def rotate_tensor(T, R):
     return np.einsum(*einsum_input)
 
 
-def check_HalfL(cell, cutoff):
-    '''Checks if the cell is compatible with the metric
-
-    The cutoff is half the distance to itself. For example, for a cubic system
-    with `a=1`, calling with cutoff 0.51 would return False but 0.49 would
-    return True.
-
-    Parameters
-    ----------
-    cell : NumPy (3,3) array
-        The cell metric
-    cutoff : float
-        The range cutoff
-
-    Returns
-    -------
-    bool
-        True if the cell is compatible, False if not
-    '''
-    atoms = Atoms(cell=cell, positions=[[0, 0, 0]], pbc=True)
-    nl = NeighborList(cutoffs=[cutoff], skin=0, self_interaction=True,
-                      bothways=True)
-    nl.update(atoms)
-    if len(nl.get_neighbors(0)[0]) == 2:
-        return True
-    else:
-        return False
-
-
 def rotation_to_cart_coord(R, cell):
-    '''Return the rotation matrix in cart coord given a cell metric
-    '''
+    '''Return the rotation matrix in cart coord given a cell metric '''
     return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))
 
 
@@ -230,6 +197,73 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
     else:
         print('Could not find pos in array')
         return None
+
+
+def is_cutoff_allowed(atoms, cutoff):
+    ''' Checks if atoms is compatible with cutoff
+
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+        structure used for checking compatibility with cutoff
+    cutoff : float
+        cutoff to be tested
+
+    Returns
+    -------
+    bool
+        True if cutoff compatible with atoms object, else False
+    '''
+    nbrlist = NeighborList(cutoffs=[cutoff / 2] * len(atoms), skin=0,
+                           self_interaction=False, bothways=True)
+    nbrlist.update(atoms)
+
+    for i, neighbors in enumerate(nbrlist.neighbors):
+        if i in neighbors:
+            return False
+        if len(neighbors) != len(set(neighbors)):
+            return False
+    return True
+
+
+def estimate_maxmium_cutoff(atoms, max_iter=11):
+    ''' Estimates the maximum possible cutoff given the atoms object
+
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+        structure used for checking compatibility with cutoff
+    max_iter : int
+        number of iterations in binary search
+    '''
+
+    # First upper boundary of cutoff
+    upper_cutoff = min(np.linalg.norm(atoms.cell, axis=1))
+
+    # generate all possible offsets given upper_cutoff
+    nbrlist = NeighborList(cutoffs=[upper_cutoff / 2] * len(atoms), skin=0,
+                           self_interaction=False, bothways=True)
+    nbrlist.update(atoms)
+    all_offsets = []
+    for i in range(len(atoms)):
+        _, offsets = nbrlist.get_neighbors(i)
+        all_offsets.extend([tuple(offset) for offset in offsets])
+
+    # find lower boundary and new upper boundary
+    unique_offsets = set(all_offsets)
+    unique_offsets.discard((0, 0, 0))
+    upper = min(np.linalg.norm(np.dot(offset, atoms.cell))
+                for offset in unique_offsets)
+    lower = upper / 2.0
+
+    # run binary search between the upper and lower bounds
+    for _ in range(max_iter):
+        cutoff = (upper + lower) / 2
+        if is_cutoff_allowed(atoms, cutoff):
+            lower = cutoff
+        else:
+            upper = cutoff
+    return lower
 
 
 def assert_acoustic_sum_rules(fcs, order=None, tol=1e-6):
