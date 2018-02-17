@@ -191,7 +191,7 @@ class ClusterSpace:
             * the index of the orbit (`index`)
             * the order of the force constant (`order`)
             * the geometric radius of the cluster (`radius`)
-            * the prototypical cluster (`prototype-cluster`)
+            * the prototypical cluster (`prototype_cluster`)
         '''
         data = []
         p = 0
@@ -265,9 +265,9 @@ class ClusterSpace:
 
         def str_order(order, header=False):
             formats = {'order':        '{:2}',
-                       'num-orbits':   '{:5}',
-                       'num-params':   '{:5}',
-                       'num-clusters': '{:5}'}
+                       'num_orbits':   '{:5}',
+                       'num_params':   '{:5}',
+                       'num_clusters': '{:5}'}
             s = []
             for name, value in order.items():
                 str_repr = formats[name].format(value)
@@ -284,9 +284,9 @@ class ClusterSpace:
             (order, Counter(order=order)) for order in self.cutoffs.keys())
         for orbit in orbits:
             k = orbit['order']
-            orders[k]['num-orbits'] += 1
-            orders[k]['num-params'] += len(orbit['eigentensors'])
-            orders[k]['num-clusters'] += orbit['number_of_clusters']
+            orders[k]['num_orbits'] += 1
+            orders[k]['num_params'] += len(orbit['eigentensors'])
+            orders[k]['num_clusters'] += orbit['number_of_clusters']
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
@@ -302,9 +302,9 @@ class ClusterSpace:
                 ('Numbers',                    self.prim.numbers),
                 ('Total number of orbits',     len(orbits)),
                 ('Total number of parameters',
-                 sum([order['num-params'] for order in orders.values()])),
+                 sum([order['num_params'] for order in orders.values()])),
                 ('Total number of clusters',
-                 sum([order['num-clusters'] for order in orders.values()]))]
+                 sum([order['num_clusters'] for order in orders.values()]))]
         for field, value in data:
             if str(value).count('\n') > 1:
                 s.append('{:26} :\n{}'.format(field, value))
