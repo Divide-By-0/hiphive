@@ -4,7 +4,7 @@
 Basic tutorial
 **************
 
-This tutorial serves as a hands-on introduction to :program:`HiPhive` and
+This tutorial serves as a hands-on introduction to :program:`hiPhive` and
 provides an overview of its key features.
 
 .. toctree::

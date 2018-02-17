@@ -47,7 +47,7 @@ then generated using the
    :start-after: # get force constants
    :end-before: # get mean square displacements
 
-This concludes the part that involves :program:`HiPhive`.
+This concludes the part that involves :program:`hiPhive`.
 
 
 Harmonic analysis

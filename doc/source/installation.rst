@@ -8,12 +8,12 @@ Installation
 Setup
 =====
 
-In the most simple case, :program:`HiPhive` can be installed by simply
+In the most simple case, :program:`hiPhive` can be installed by simply
 running::
 
     python3 setup.py install --user
 
-in the root directory. This will set up :program:`HiPhive` as a Python module
+in the root directory. This will set up :program:`hiPhive` as a Python module
 for the current user. To ensure that the installation has succeeded it is
 recommended to run the tests::
 
@@ -23,7 +23,7 @@ recommended to run the tests::
 Requirements
 ============
 
-:program:`HiPhive` requires Python3 and depends on the following libraries
+:program:`hiPhive` requires Python3 and depends on the following libraries
 
 * `ASE <https://wiki.fysik.dtu.dk/ase>`_ (structure handling)
 * `Spglib <https://atztogo.github.io/spglib/>`_ (crystal symmetries)

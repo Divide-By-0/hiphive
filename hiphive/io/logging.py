@@ -1,4 +1,4 @@
-""" This module contains functions and variables to control HiPhive's logging
+""" This module contains functions and variables to control hiPhive's logging
 
 * `logger` - the module logger
 * set_config - function to control level and logfile
@@ -8,7 +8,7 @@ import logging
 import sys
 
 
-# This is the root logger of HiPhive
+# This is the root logger of hiPhive
 logger = logging.getLogger('hiphive')
 
 # Will process all levels of INFO or higher
@@ -17,7 +17,7 @@ logger.setLevel(logging.INFO)
 # If you know what you are doing you may set this to True
 logger.propagate = False
 
-# The HiPhive logger will collect events from childs and the default behaviour
+# The hiPhive logger will collect events from childs and the default behaviour
 # is to print it directly to stdout
 ch = logging.StreamHandler(sys.stdout)
 logger.addHandler(ch)

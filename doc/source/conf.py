@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# HiPhive documentation build configuration file, created by
+# hiPhive documentation build configuration file, created by
 # sphinx-quickstart on Sun Oct  1 07:46:44 2017.
 #
 # This file is execfile()d with the current directory set to its
@@ -128,7 +128,7 @@ html_static_path = ['_static']
 # -- Options for HTMLHelp output ------------------------------------------
 
 # Output file base name for HTML help builder.
-htmlhelp_basename = 'HiPhivedoc'
+htmlhelp_basename = 'hiPhivedoc'
 
 
 # -- Options for LaTeX output ---------------------------------------------
@@ -161,8 +161,8 @@ latex_elements = {
 # (source start file, target name, title,
 #  author, documentclass [howto, manual, or own class]).
 latex_documents = [
-    (master_doc, 'HiPhive.tex', 'HiPhive Documentation',
-     'The HiPhive developer team', 'manual'),
+    (master_doc, 'hiPhive.tex', 'hiPhive Documentation',
+     'The hiPhive developer team', 'manual'),
 ]
 
 
@@ -171,7 +171,7 @@ latex_documents = [
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    (master_doc, 'HiPhive', 'HiPhive Documentation',
+    (master_doc, 'hiPhive', 'hiPhive Documentation',
      [author], 1)
 ]
 
@@ -182,7 +182,7 @@ man_pages = [
 # (source start file, target name, title, author,
 #  dir menu entry, description, category)
 texinfo_documents = [
-    (master_doc, 'HiPhive', 'HiPhive Documentation',
-     author, 'HiPhive', 'higher order force constants for everyone',
+    (master_doc, 'hiPhive', 'hiPhive Documentation',
+     author, 'hiPhive', 'higher order force constants for everyone',
      'Miscellaneous'),
 ]

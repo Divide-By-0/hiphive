@@ -55,7 +55,7 @@ written to file.
    :start-after: # write force constants and POSCAR
    :end-before: # call phono3py
 
-This concludes the part that involves :program:`HiPhive`.
+This concludes the part that involves :program:`hiPhive`.
 
 
 Lifetimes

@@ -139,7 +139,7 @@ class Atoms(aseAtoms):
 
         Returns
         -------
-        HiPhive Atoms object
+        hiPhive Atoms object
             atomic configuration
         """
 
@@ -157,7 +157,7 @@ def atom_to_spos(atom, basis):
 
     Parameters
     ----------
-    atom : HiPhive Atom object
+    atom : hiPhive Atom object
         supercell atom
     basis : list
         positions of sites in the primitive basis
@@ -185,7 +185,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
 
     Returns
     -------
-    HiPhive Atom object
+    hiPhive Atom object
          supercell atom
     '''
     # TODO: Fix tolerance

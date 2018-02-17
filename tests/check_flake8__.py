@@ -14,7 +14,7 @@ Parameters
 ----------
 test_directories : list of str
     names of directories to be tested; paths have to be provided relative to
-    the HiPhive root directory
+    the hiPhive root directory
 '''
 
 # General settings

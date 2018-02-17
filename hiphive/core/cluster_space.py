@@ -1,4 +1,4 @@
-''' Contains the ClusterSpace object central to HiPhive
+''' Contains the ClusterSpace object central to hiPhive
 '''
 import itertools
 import numpy as np

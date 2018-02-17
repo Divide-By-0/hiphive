@@ -6,7 +6,7 @@
 Effective harmonic models
 =========================
 
-Using :program:`HiPhive` it is straightforward to generate effective harmonic
+Using :program:`hiPhive` it is straightforward to generate effective harmonic
 models (EHMs) from molecular dynamics (MD) trajectories. These models enable
 one to describe one for example the temperature dependence of the phonon
 dispersion as well as derived quantities such as the harmonic free energy.
