@@ -297,8 +297,7 @@ class ClusterSpace:
             orders[k]['num-clusters'] = orders[k].get('num-clusters', 0) + \
                 orbit['number_of_clusters']
         for order, order_summary in orders.items():
-            order_summary['num-params'] = \
-                self._get_number_of_dofs(order)
+            order_summary['num-params'] = self._get_number_of_dofs(order)
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
