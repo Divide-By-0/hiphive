@@ -99,7 +99,7 @@ class ClusterSpace:
     # TODO: Should everything here be properties? deepcopy/ref etc.?
     # TODO: Docstrings for properties
     @property
-    def number_of_degrees_of_freedom(self):
+    def number_of_dofs(self):
         '''int : The number of free parameters in the model
 
         If the sum rules are not enforced the number of DOF is the same as the
@@ -176,6 +176,9 @@ class ClusterSpace:
     def orbits(self):  # TODO: maybe implement a __getitem__ class?
         ''' list of Orbit objects : The orbits of the structure'''
         return self._orbits
+
+    def __len__(self):
+        return self.number_of_dofs
 
     def get_orbit_data(self):  # TODO: Pandas?
         '''Retrieve detailed information about the cluster space orbits.
@@ -651,7 +654,7 @@ class ClusterSpace:
                             et /= rescale
 
         logger.info('Number of degrees of freedom: {}'
-                    .format(self.number_of_degrees_of_freedom))
+                    .format(self.number_of_dofs))
 
     # TODO: refactor
     # TODO: fix how we want to use the config
@@ -880,8 +883,8 @@ class ClusterSpace:
         the eigentensors
         '''
         txt = ('Please provide {} parameters'
-               .format(self.number_of_degrees_of_freedom))
-        assert len(parameters) == self.number_of_degrees_of_freedom, txt
+               .format(self.number_of_dofs))
+        assert len(parameters) == self.number_of_dofs, txt
         if self.sum_rules:
             parameters_tmp = []
             n = 0
