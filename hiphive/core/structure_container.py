@@ -3,10 +3,16 @@ This module provides functionality for storing structures and their fit
 matrices together with target forces and displacements
 '''
 
+import tarfile
 import pickle
+import tempfile
 import numpy as np
 from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
+
+from hiphive.io.read_write_files import dump_numpy_array_into_tar, \
+    dump_object_into_tar, read_numpy_array_from_tar
+from hiphive.core.cluster_space import ClusterSpace
 from hiphive.core.force_constant_model import ForceConstantModel
 from hiphive.core.utilities import atoms_equals
 from hiphive.io.logging import logger
@@ -21,11 +27,11 @@ class StructureContainer:
     -----------
     cs : ClusterSpace object
         cluster space that is the basis for the container
-    atoms_list : list of ASE Atoms objects
+    fit_structure_list : list of FitStructure objects (optional)
          structures to be added to the container
     '''
 
-    def __init__(self, cs, atoms_list=None):
+    def __init__(self, cs, fit_structure_list=None):
         '''
         Attributes
         -----------
@@ -47,11 +53,11 @@ class StructureContainer:
 
         # Add atoms from atoms_list
         self._structure_list = []
-        if atoms_list is not None:
-            if not isinstance(atoms_list, list):
-                raise ValueError('atoms_list must be list or None.')
-            for atoms in atoms_list:
-                self.add_structure(atoms)
+        if fit_structure_list is not None:
+            for fit_structure in fit_structure_list:
+                if not isinstance(fit_structure, FitStructure):
+                    raise TypeError('Can only add FitStructures')
+                self._structure_list.append(fit_structure)
 
     def __len__(self):
         return len(self._structure_list)
@@ -75,7 +81,7 @@ class StructureContainer:
         return [i for i, s in enumerate(self) if s.user_tag == user_tag]
 
     @staticmethod
-    def load_from_file(f):
+    def load_from_pickle(f):
         '''Restore a StructureContainer object from file.
 
         Parameters
@@ -88,6 +94,7 @@ class StructureContainer:
         StructureContainer object
             the original object as stored in the file
         '''
+        logger.warning('Deprecated function: load_from_pickle')
         if isinstance(f, str):
             return pickle.load(open(f, 'rb'))
         else:
@@ -95,6 +102,97 @@ class StructureContainer:
                 return pickle.load(f)
             except Exception:
                 raise Exception('Failed loading from file.')
+
+    def save_to_pickle(self, f):
+        '''Save a StructureContainer instance to file.
+
+        Parameters
+        ----------
+        f : string or file object
+            name of input file (string) or stream to save to (file object)
+        '''
+        logger.warning('Deprecated function: save_to_pickle')
+        if isinstance(f, str):
+            pickle.dump(self, open(f, 'wb'))
+        else:
+            try:
+                pickle.dump(self, f)
+            except Exception:
+                raise Exception('Failed writing to file.')
+
+    @staticmethod
+    def load_from_file(fileobj):
+        '''Restore a StructureContainer object from file.
+
+        Parameters
+        ----------
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
+        '''
+        if isinstance(fileobj, str):
+            tar_file = tarfile.open(mode='r', name=fileobj)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=fileobj)
+
+        # Read clusterspace
+        f = tar_file.extractfile('cluster_space')
+        cs = ClusterSpace.load_from_file(f)
+
+        # Read fitstructures
+        fit_structure_list = []
+        i = 0
+        while True:
+            try:
+                f = tar_file.extractfile('fit_structure_{}'.format(i))
+                fit_structure_list.append(FitStructure.load_from_file(f))
+            except KeyError:
+                break
+            i += 1
+
+        sc = StructureContainer(cs, fit_structure_list)
+        return sc
+
+    def load_cluster_space_from_file(fileobj):
+        '''Restore the ClusterSpace object from a StructureContainer file.
+
+        Parameters
+        ----------
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
+        '''
+        if isinstance(fileobj, str):
+            tar_file = tarfile.open(mode='r', name=fileobj)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=fileobj)
+
+        # Read clusterspace
+        f = tar_file.extractfile('cluster_space')
+        return ClusterSpace.load_from_file(f)
+
+    def save_to_file(self, fileobj):
+        if isinstance(fileobj, str):
+            tar_file = tarfile.open(mode='w', name=fileobj)
+        else:
+            tar_file = tarfile.open(mode='w', fileobj=fileobj)
+
+        # save cs
+        temp_file = tempfile.TemporaryFile()
+        self._cs.save_to_file(temp_file)
+        temp_file.seek(0)
+        tar_info = tar_file.gettarinfo(
+            arcname='cluster_space', fileobj=temp_file)
+        tar_file.addfile(tar_info, temp_file)
+
+        # save fit structures
+        for i, fs in enumerate(self):
+            temp_file = tempfile.TemporaryFile()
+            fs.save_to_file(temp_file)
+            temp_file.seek(0)
+            tar_info = tar_file.gettarinfo(
+                arcname='fit_structure_{}'.format(i), fileobj=temp_file)
+            tar_file.addfile(tar_info, temp_file)
+
+        tar_file.close()
 
     def get_cluster_space(self):
         ''' Returns a copy of the ClusterSpace object.
@@ -106,24 +204,11 @@ class StructureContainer:
         '''
         return self._cs.copy()
 
-    def save_to_file(self, f):
-        '''Save a StructureContainer instance to file.
-
-        Parameters
-        ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
-        '''
-        if isinstance(f, str):
-            pickle.dump(self, open(f, 'wb'))
-        else:
-            try:
-                pickle.dump(self, f)
-            except Exception:
-                raise Exception('Failed writing to file.')
-
     def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):
         '''Add a structure to the container.
+
+        Note that custom information about the atoms object may not be stored
+        inside, for example a SinglePointCalculator will not be kept.
 
         Parameters
         ----------
@@ -290,7 +375,7 @@ class FitStructure:
     user_tag : string
         custom user tag
     fit_matrix : NumPy array
-        fit matrix; NumPy (N) array with `N = 3 * len(atoms)`
+        fit matrix; NumPy (N, M) array with `N = 3 * len(atoms)`
     '''
 
     def __init__(self, atoms, user_tag=None, fit_matrix=None):
@@ -335,7 +420,7 @@ class FitStructure:
         Parameters
         ----------
         fit_matrix : NumPy array
-            fit matrix for this structure; NumPy (N,) array with
+            fit matrix for this structure; NumPy (N, M) array with
             `N = 3 * len(atoms)`
         '''
         if fit_matrix is not None:
@@ -357,3 +442,41 @@ class FitStructure:
 
     def __repr__(self):
         return str(self)
+
+    def save_to_file(self, fileobj):
+        if isinstance(fileobj, str):
+            tar_file = tarfile.open(name=fileobj, mode='w')
+        else:
+            tar_file = tarfile.open(fileobj=fileobj, mode='w')
+
+        # save atoms, user tag and fit_ready via pickle
+        dump_object_into_tar(tar_file, 'atoms', self.atoms)
+        dump_object_into_tar(tar_file, 'user_tag', self.user_tag)
+        dump_object_into_tar(tar_file, 'fit_ready', self.fit_ready)
+
+        # save fit matrix
+        if self.fit_ready:
+            dump_numpy_array_into_tar(tar_file, 'fit_matrix', self.fit_matrix)
+
+        tar_file.close()
+
+    def load_from_file(fileobj):
+        if isinstance(fileobj, str):
+            tar_file = tarfile.open(mode='r', name=fileobj)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=fileobj)
+
+        # read pickle saved objects
+        atoms = pickle.load(tar_file.extractfile('atoms'))
+        user_tag = pickle.load(tar_file.extractfile('user_tag'))
+        fit_ready = pickle.load(tar_file.extractfile('fit_ready'))
+
+        # read fit matrix
+        if fit_ready:
+            fit_matrix = read_numpy_array_from_tar(tar_file, 'fit_matrix')
+        else:
+            fit_matrix = None
+
+        tar_file.close()
+        fs = FitStructure(atoms, user_tag=user_tag, fit_matrix=fit_matrix)
+        return fs
