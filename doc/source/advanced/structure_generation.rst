@@ -27,7 +27,7 @@ some atoms experiencing extremely large forces. This behavior can be traced to
 some interatomic distances becoming very small whence the atoms sample the very
 steep repulsive branch of the interaction potential.
 
-To circumvent this problem :program:`HiPhive` implements a modified rattle
+To circumvent this problem :program:`hiPhive` implements a modified rattle
 procedure, which combines randomly drawing displacements with a Monte Carlo
 trial step that penalizes displacements that lead to very small interatomic
 distances. The resulting displacement and force distributions mimic the results

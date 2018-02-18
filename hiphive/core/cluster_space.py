@@ -1,4 +1,4 @@
-''' Contains the ClusterSpace object central to HiPhive
+''' Contains the ClusterSpace object central to hiPhive
 '''
 import itertools
 import numpy as np
@@ -177,9 +177,6 @@ class ClusterSpace:
         ''' list of Orbit objects : The orbits of the structure'''
         return self._orbits
 
-    def __len__(self):
-        return self.number_of_dofs
-
     def get_orbit_data(self):  # TODO: Pandas?
         '''Retrieve detailed information about the cluster space orbits.
 
@@ -192,7 +189,7 @@ class ClusterSpace:
             * the index of the orbit (`index`)
             * the order of the force constant (`order`)
             * the geometric radius of the cluster (`radius`)
-            * the prototypical cluster (`prototype-cluster`)
+            * the prototypical cluster (`prototype_cluster`)
         '''
         data = []
         p = 0
@@ -274,9 +271,9 @@ class ClusterSpace:
 
         def str_order(order, header=False):
             formats = {'order':        '{:2}',
-                       'num-orbits':   '{:5}',
-                       'num-params':   '{:5}',
-                       'num-clusters': '{:5}'}
+                       'num_orbits':   '{:5}',
+                       'num_params':   '{:5}',
+                       'num_clusters': '{:5}'}
             s = []
             for name, value in order.items():
                 str_repr = formats[name].format(value)
@@ -293,11 +290,11 @@ class ClusterSpace:
             (order, OrderedDict(order=order)) for order in self.cutoffs.keys())
         for orbit in orbits:
             k = orbit['order']
-            orders[k]['num-orbits'] = orders[k].get('num-orbits', 0) + 1
-            orders[k]['num-clusters'] = orders[k].get('num-clusters', 0) + \
+            orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
+            orders[k]['num_clusters'] = orders[k].get('num_clusters', 0) + \
                 orbit['number_of_clusters']
         for order, order_summary in orders.items():
-            order_summary['num-params'] = self._get_number_of_dofs(order)
+            order_summary['num_params'] = self._get_number_of_dofs(order)
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
@@ -314,9 +311,9 @@ class ClusterSpace:
                 ('Numbers',                    self.prim.numbers),
                 ('Total number of orbits',     len(orbits)),
                 ('Total number of clusters',
-                 sum([order['num-clusters'] for order in orders.values()])),
+                 sum([order['num_clusters'] for order in orders.values()])),
                 ('Total number of parameters',
-                 sum([order['num-params'] for order in orders.values()]))]
+                 sum([order['num_params'] for order in orders.values()]))]
         for field, value in data:
             if str(value).count('\n') > 1:
                 s.append('{:26} :\n{}'.format(field, value))

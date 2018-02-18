@@ -6,7 +6,7 @@
 Compare force constants
 =======================
 
-This tutorial demonstrates that :program:`HiPhive` reproduces second and third
+This tutorial demonstrates that :program:`hiPhive` reproduces second and third
 order force constants obtained using `phonopy
 <https://atztogo.github.io/phonopy/>`_ and/or `phono3py
 <https://atztogo.github.io/phono3py/>`_. Please consult the respective websites
@@ -32,7 +32,7 @@ First we generate reference force constant matrices using :program:`phono3py`
 Training of force constant potentials
 -------------------------------------
 
-In order to obtain force constant matrices from :program:`HiPhive` we then
+In order to obtain force constant matrices from :program:`hiPhive` we then
 generate input structures with random displacements and compute the computing
 forces.
 
@@ -69,11 +69,11 @@ constant matrices.
 Comparison of force constant matrices
 -------------------------------------
 
-Finally, the force constant matrices from :program:`HiPhive` and :program:`phono3py` are compared using the Froebenius norm.
+Finally, the force constant matrices from :program:`hiPhive` and :program:`phono3py` are compared using the Froebenius norm.
 
 .. math::
 
-    \Delta = ||\matrix{\Phi}_\text{HiPhive} - \matrix{\Phi}_\text{phono3py}||_2 / ||\matrix{\Phi}_\text{phono3py}||_2
+    \Delta = ||\matrix{\Phi}_\text{hiPhive} - \matrix{\Phi}_\text{phono3py}||_2 / ||\matrix{\Phi}_\text{phono3py}||_2
 
 We also compute the relative error for the (easily computed), :math:`\Gamma` frequencies obtained using the different second order force constants.
 

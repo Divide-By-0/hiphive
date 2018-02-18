@@ -18,7 +18,7 @@ structures['rocksalt'] = bulk('NaCl', 'rocksalt', a=5.6, cubic=True).repeat(2)
 
 for structure, atoms in structures.items():
 
-    # setup FCP HiPhive
+    # setup FCP hiPhive
     cs = ClusterSpace(atoms, cutoffs, sum_rules=True)
     irr_params = np.random.random((cs.number_of_dofs))
     fcp = ForceConstantPotential(cs, irr_params)

@@ -75,7 +75,7 @@ constant tensors are taken into account.
   Number of orbits, clusters, and parameters as a function of cutoff radius
   for FCC Al.
 
-To circumvent this problem :program:`HiPhive` takes a somewhat different
+To circumvent this problem :program:`hiPhive` takes a somewhat different
 approach. Instead of *systematically* computing all terms (equivalent to an
 enumeration of the terms) it treats the elements of the force constant tensors
 as fit parameters and uses machine learning algorithms to obtain sparse
@@ -88,7 +88,7 @@ of target forces and :math:`\matrix{M}` is the fit matrix.
 This is in the spirit of the :term:`compressive sensing` approach
 [CanWak08]_ previously advocated for lattice dynamics [AndSanAsp12]_,
 [ZhoNieXia14]_, [SanAndAsp15]_. The present approach is, however, not
-restricted to a specific optimization strategy. Rather :program:`HiPhive` is
+restricted to a specific optimization strategy. Rather :program:`hiPhive` is
 interfaced with `scitkit-learn <http://scikit-learn.org/>`_ and provides a
 simple interface to several powerful optimization algorithms, including but not
 limited to
@@ -100,7 +100,7 @@ Furthermore, it is straightforward to include other optimization algorithms
 available via Python libraries such as e.g., `scipy <https://www.scipy.org/>`_
 or `TensorFlow <https://www.tensorflow.org/>`_.
 
-:program:`HiPhive` exploits crystal symmetries (via `Spglib
+:program:`hiPhive` exploits crystal symmetries (via `Spglib
 <https://atztogo.github.io/spglib/>`_) and sum rules to minimize the
 number of independent parameters and has been designed for flexibility
 while maintaining a high execution speed (aided by `NumPy

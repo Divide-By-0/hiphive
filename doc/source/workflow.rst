@@ -18,7 +18,7 @@ Workflow
 Overview
 ========
 
-The following figure illustrates the :program:`HiPhive` *workflow*. Here,
+The following figure illustrates the :program:`hiPhive` *workflow*. Here,
 classes are shown in :blue:`blue`, input parameters and data in
 :orange:`orange`, and functionalities invoked via external libraries are
 indicated in :green:`green`.
@@ -128,7 +128,7 @@ A force constant potential (FCP; represented by the
 :class:`ForceConstantPotential <hiphive.ForceConstantPotential>` class) is
 obtained by combining a cluster space with a set of parameters as illustrated
 in the tutorial on :ref:`force constant potential construction
-<tutorial_construct_fcp>`. FCPs are the main output of the :program:`HiPhive`
+<tutorial_construct_fcp>`. FCPs are the main output of the :program:`hiPhive`
 model construction cycle. While they are specific for a given prototype
 structure and cluster space they are *not* tied to a specific supercell
 structure. FCPs can be written to file for later use.

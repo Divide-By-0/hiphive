@@ -1,5 +1,5 @@
 '''
-Test core utility module
+Test get_wrapped_displacements
 '''
 
 import numpy as np
@@ -7,8 +7,6 @@ from ase.build import bulk
 from hiphive.core.utilities import get_wrapped_displacements
 
 
-# Test get_wrapped_displacements
-# -------------------------------
 atoms = bulk('Al').repeat(4)
 ideal_positions = atoms.get_positions()
 

@@ -31,7 +31,7 @@ General preparations
 --------------------
 
 After importing necessary functions and classes from :program:`ASE` and
-:program:`HiPhive`, we read the structures produced in the :ref:`previous
+:program:`hiPhive`, we read the structures produced in the :ref:`previous
 section <tutorial_prepare_reference_data>`.
 
 .. literalinclude:: ../../../tutorial/basic/2_construct_fcp.py
@@ -51,7 +51,7 @@ respectively.
    :start-after: # set up cluster space
    :end-before: # ... and structure container
 
-As with many other :program:`HiPhive` objects, it is possible to print core
+As with many other :program:`hiPhive` objects, it is possible to print core
 information in a tabular format by simply calling the :func:`print` function
 with the instance of interest as input argument. For example ``print(cs)``
 results in the following output::

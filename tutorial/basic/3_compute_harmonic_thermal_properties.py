@@ -1,6 +1,6 @@
 '''
 Calculate thermal properties within the harmonic approximation using a
-HiPhive force constant potential in combination with phonopy.
+hiPhive force constant potential in combination with phonopy.
 
 Runs in approximately 30 seconds on an Intel Core i5-4670K CPU.
 '''

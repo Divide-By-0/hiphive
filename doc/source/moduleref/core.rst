@@ -6,7 +6,7 @@ Core components
 ===============
 
 The low-level functions and classes described here are part of the
-:program:`HiPhive` core components and not intended to be used *directly*
+:program:`hiPhive` core components and not intended to be used *directly*
 during normal operation.
 
 Clusters and orbits

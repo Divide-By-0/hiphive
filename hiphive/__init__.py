@@ -5,10 +5,10 @@ from hiphive.core.force_constants import ForceConstants
 
 
 '''
-HiPhive module.
+hiPhive module.
 '''
 
-__project__ = 'HiPhive'
+__project__ = 'hiPhive'
 __description__ = 'High-order force constants for the masses'
 __authors__ = ['Fredrik Eriksson',
                'Erik Fransson',
@@ -23,7 +23,7 @@ __all__ = ['ClusterSpace',
            'StructureContainer',
            'ForceConstantPotential',
            'ForceConstants']
-__maintainer__ = 'The HiPhive developers team'
+__maintainer__ = 'The hiPhive developers team'
 __email__ = 'hiphive@materialsmodeling.org'
 __status__ = 'beta-version'
 __url__ = 'http://hiphive.materialsmodeling.org/'

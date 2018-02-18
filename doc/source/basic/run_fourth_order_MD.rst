@@ -14,7 +14,7 @@ accounting for anharmonic effects in the classical limit.
 
 The integration of the equations of motion will be carried out using
 functionality provided by `ASE <https://wiki.fysik.dtu.dk/ase/>`_ while
-:program:`HiPhive` is used to provide an interaction model in the form of an
+:program:`hiPhive` is used to provide an interaction model in the form of an
 ASE calculator object.
 
 Preparations
