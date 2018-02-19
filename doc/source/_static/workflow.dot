@@ -73,6 +73,5 @@ digraph g {
   ForceConstants -> phonons;
 
   ForceConstants -> ForceConstantCalculator;
-  Supercell -> ForceConstantCalculator;
   ForceConstantCalculator -> MD;
 }
