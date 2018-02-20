@@ -8,56 +8,65 @@ import h5py
 import subprocess
 import numpy as np
 import matplotlib.pyplot as plt
+from ase import Atoms
 from ase.io import write
 from ase.build import bulk
 from hiphive import ForceConstantPotential
 from hiphive.io.phonopy import write_phonopy_fc2, write_phonopy_fc3
+from phonopy import Phonopy
+from phonopy.structure.atoms import PhonopyAtoms
 
 # parameters
 dim = 5
 mesh = 14
-T = 900
+temperatures = [1200]
+
+# get phono3py supercell
+prim = bulk('Ni')
+atoms_phonopy = PhonopyAtoms(symbols=prim.get_chemical_symbols(),
+                             scaled_positions=prim.get_scaled_positions(),
+                             cell=prim.cell)
+phonopy = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
+                  primitive_matrix=None)
 
 # get force constants
 fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
-prim = bulk('Ni')
-atoms_dim = prim.repeat(dim)
-fcs = fcp.get_force_constants(atoms_dim)
+supercell = phonopy.get_supercell()
+supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
+                  scaled_positions=supercell.get_scaled_positions())
+fcs = fcp.get_force_constants(supercell)
 
-# Write force constants and POSCAR
+# write force constants and POSCAR
 write_phonopy_fc2('fc2.hdf5', fcs)
 write_phonopy_fc3('fc3.hdf5', fcs)
 write('POSCAR', prim)
 
-# Call phono3py
-phono3py_cmd = 'phono3py --dim="5 5 5" --fc2 --fc3 --br --mesh="{0} {0} {0}"' \
-               ' --ts {1}'.format(mesh, T)
+# call phono3py
+phono3py_cmd = 'phono3py --dim="{0} {0} {0}" --fc2 --fc3 --br --mesh="'\
+               '{1} {1} {1}" --ts="{2}"'.format(
+                dim, mesh, ' '.join(str(T) for T in temperatures))
 subprocess.call(phono3py_cmd, shell=True)
 
-# Collect phono3py
+# collect phono3py data
 with h5py.File('kappa-m{0}{0}{0}.hdf5'.format(mesh), 'r') as hf:
-    temperature = hf['temperature'][:]
-    kappa = hf['kappa'][:]
+    temperatures = hf['temperature'][:]
     frequency = hf['frequency'][:]
     gamma = hf['gamma'][:]
 
-# Print conductivity
-kappa_tensor = np.diag(kappa[0][0:3])
-print('Thermal conductivity T={}K\n{}'.format(T, kappa_tensor))
-
-# plot something
+# generate plot of lifetimes
 ms = 4
 fs = 14
 plt.figure()
-plt.plot(frequency.flatten(), gamma.flatten(), 'o', ms=ms)
+plt.plot(frequency.flatten(), gamma[0].flatten(), 'o', ms=ms)
 
 plt.xlabel('Frequency (THz)', fontsize=fs)
 plt.ylabel('Gamma (THz)', fontsize=fs)
 plt.xlim(left=0)
 plt.ylim(bottom=0)
 
+plt.title('T={:d}K'.format(int(temperatures[0])))
 plt.gca().tick_params(labelsize=fs)
 plt.tight_layout()
 
-plt.savefig('frequency_gamma.svg')
+plt.savefig('frequency_gamma.pdf')
 plt.show()

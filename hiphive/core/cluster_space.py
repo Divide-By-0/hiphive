@@ -1,4 +1,4 @@
-''' Contains the ClusterSpace object central to HiPhive
+''' Contains the ClusterSpace object central to hiPhive
 '''
 import itertools
 import numpy as np
@@ -99,16 +99,14 @@ class ClusterSpace:
     # TODO: Should everything here be properties? deepcopy/ref etc.?
     # TODO: Docstrings for properties
     @property
-    def number_of_degrees_of_freedom(self):
+    def number_of_dofs(self):
         '''int : The number of free parameters in the model
 
         If the sum rules are not enforced the number of DOF is the same as the
         total number of eigentensors in all orbits
         '''
-        if self.sum_rules:
-            return sum((len(cv) for cv in self._constraint_vectors.values()))
-        else:
-            return sum((len(orb.eigentensors) for orb in self.orbits))
+        return sum(self._get_number_of_dofs(order) for order in
+                   self.cutoffs.keys())
 
     @property
     def cutoffs(self):
@@ -191,7 +189,7 @@ class ClusterSpace:
             * the index of the orbit (`index`)
             * the order of the force constant (`order`)
             * the geometric radius of the cluster (`radius`)
-            * the prototypical cluster (`prototype-cluster`)
+            * the prototypical cluster (`prototype_cluster`)
         '''
         data = []
         p = 0
@@ -228,15 +226,15 @@ class ClusterSpace:
 
         def str_orbit(index, orbit):
             elements = ' '.join(chemical_symbols[n] for n in
-                                orbit['prototype-atom-types'])
+                                orbit['prototype_atom_types'])
             fields = OrderedDict([
                 ('index',        '{:^3}'.format(index)),
                 ('order',        '{:^3}'.format(orbit['order'])),
                 ('elements',     '{:^18}'.format(elements)),
                 ('radius',       '{:^8.4f}'.format(orbit['radius'])),
                 ('prototype',    '{:^18}'
-                 .format(str(orbit['prototype-cluster']))),
-                ('clusters',     '{:^4}'.format(orbit['number-of-clusters'])),
+                 .format(str(orbit['prototype_cluster']))),
+                ('clusters',     '{:^4}'.format(orbit['number_of_clusters'])),
                 ('parameters',   '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
 
@@ -261,13 +259,21 @@ class ClusterSpace:
             print(str_orbit(i, orbit))
         print(''.center(width, '='))
 
+    def _get_number_of_dofs(self, order):
+        ''' Returns number of degrees of freedom per order '''
+        if self.sum_rules:
+            return len(self._constraint_vectors[order])
+        else:
+            return sum((len(orb.eigentensors) for orb in self.orbits
+                        if orb.order == order))
+
     def __str__(self):
 
         def str_order(order, header=False):
             formats = {'order':        '{:2}',
-                       'num-orbits':   '{:5}',
-                       'num-params':   '{:5}',
-                       'num-clusters': '{:5}'}
+                       'num_orbits':   '{:5}',
+                       'num_params':   '{:5}',
+                       'num_clusters': '{:5}'}
             s = []
             for name, value in order.items():
                 str_repr = formats[name].format(value)
@@ -281,12 +287,14 @@ class ClusterSpace:
         # collect data
         orbits = self.get_orbit_data()
         orders = OrderedDict(
-            (order, Counter(order=order)) for order in self.cutoffs.keys())
+            (order, OrderedDict(order=order)) for order in self.cutoffs.keys())
         for orbit in orbits:
             k = orbit['order']
-            orders[k]['num-orbits'] += 1
-            orders[k]['num-params'] += len(orbit['eigentensors'])
-            orders[k]['num-clusters'] += orbit['number_of_clusters']
+            orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
+            orders[k]['num_clusters'] = orders[k].get('num_clusters', 0) + \
+                orbit['number_of_clusters']
+        for order, order_summary in orders.items():
+            order_summary['num_params'] = self._get_number_of_dofs(order)
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
@@ -295,16 +303,17 @@ class ClusterSpace:
         s.append(' Cluster Space '.center(n, '='))
         data = [('Spacegroup',                 self.spacegroup),
                 ('symprec',                    self.symprec),
+                ('Sum Rules',                  self.sum_rules),
                 ('Length scale',               self.length_scale),
                 ('Cutoffs',                    self.cutoffs),
                 ('Cell',                       self.prim.cell),
                 ('Basis',                      self.prim.basis),
                 ('Numbers',                    self.prim.numbers),
                 ('Total number of orbits',     len(orbits)),
-                ('Total number of parameters',
-                 sum([order['num-params'] for order in orders.values()])),
                 ('Total number of clusters',
-                 sum([order['num-clusters'] for order in orders.values()]))]
+                 sum([order['num_clusters'] for order in orders.values()])),
+                ('Total number of parameters',
+                 sum([order['num_params'] for order in orders.values()]))]
         for field, value in data:
             if str(value).count('\n') > 1:
                 s.append('{:26} :\n{}'.format(field, value))
@@ -404,8 +413,8 @@ class ClusterSpace:
         # TODO: Also why this should be refactored
         # TODO: Fix random tol 0.01
         nl = NeighborList(
-            cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
-            * len(self.prim), skin=0, self_interaction=True,
+            cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2] *
+            len(self.prim), skin=0, self_interaction=True,
             bothways=True)  # TODO: Fix these ugly lines
         nl.update(self.prim)
         # TODO: Get rid of breaks and continues
@@ -641,7 +650,7 @@ class ClusterSpace:
                             et /= rescale
 
         logger.info('Number of degrees of freedom: {}'
-                    .format(self.number_of_degrees_of_freedom))
+                    .format(self.number_of_dofs))
 
     # TODO: refactor
     # TODO: fix how we want to use the config
@@ -870,8 +879,8 @@ class ClusterSpace:
         the eigentensors
         '''
         txt = ('Please provide {} parameters'
-               .format(self.number_of_degrees_of_freedom))
-        assert len(parameters) == self.number_of_degrees_of_freedom, txt
+               .format(self.number_of_dofs))
+        assert len(parameters) == self.number_of_dofs, txt
         if self.sum_rules:
             parameters_tmp = []
             n = 0
@@ -887,7 +896,7 @@ class ClusterSpace:
         return deepcopy(self)
 
     # TODO: Refactor!
-    def save(self, fileobj):
+    def save_to_file(self, fileobj):
         ''' Saves to file or to a file-like object
 
         The instance is saved into a custom format based on tar-files. The
@@ -903,7 +912,7 @@ class ClusterSpace:
             like obj.
         '''
         # Create a tar archive
-        if type(fileobj) is str:
+        if isinstance(fileobj, str):
             tar_file = tarfile.open(name=fileobj, mode='w')
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
@@ -974,7 +983,7 @@ class ClusterSpace:
         # Done!
         tar_file.close()
 
-    def load(fileobj):
+    def load_from_file(fileobj):
         '''Load a ClusterSpace from file
 
         See the save func for more info.

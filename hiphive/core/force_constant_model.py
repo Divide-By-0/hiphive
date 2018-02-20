@@ -142,7 +142,7 @@ class ForceConstantModel:
             bar.tick()
         bar.close()
         if isinstance(cs, hiphive.ClusterSpace):
-            self.parameters = np.zeros(self.cs.number_of_degrees_of_freedom)
+            self.parameters = np.zeros(self.cs.number_of_dofs)
 
     def get_force_constants(self):
         '''Obtain the force constants of the super cell

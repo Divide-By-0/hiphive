@@ -1,12 +1,13 @@
 '''
 Calculate thermal properties within the harmonic approximation using a
-HiPhive force constant potential in combination with phonopy.
+hiPhive force constant potential in combination with phonopy.
 
 Runs in approximately 30 seconds on an Intel Core i5-4670K CPU.
 '''
 import numpy as np
 import matplotlib.pyplot as plt
 
+from ase import Atoms
 from ase.build import bulk
 from hiphive import ForceConstantPotential
 
@@ -19,27 +20,30 @@ Nq = 51  # number of q-points along each segment of the path through the BZ
 mesh = [32, 32, 32]  # q-point mesh for MSD calculation
 temperatures = [300, 600, 900, 1200]  # temperatures for evaluating MSD
 
-# get force constants
-fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
+# set up phonopy
 prim = bulk('Ni')
-atoms_dim = prim.repeat(dim)
-fcs = fcp.get_force_constants(atoms_dim)
-
-# run phonopy
 atoms_phonopy = PhonopyAtoms(symbols=prim.get_chemical_symbols(),
                              scaled_positions=prim.get_scaled_positions(),
                              cell=prim.cell)
 phonopy = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
                   primitive_matrix=None)
-phonopy.set_force_constants(fcs.get_fc_array(order=2))
+
+# get force constants
+fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
+supercell = phonopy.get_supercell()
+supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
+                  scaled_positions=supercell.get_scaled_positions())
+fcs = fcp.get_force_constants(supercell)
 
 # get mean square displacements
+phonopy.set_force_constants(fcs.get_fc_array(order=2))
 phonopy.set_mesh(mesh, is_eigenvectors=True, is_mesh_symmetry=False)
 phonopy.set_thermal_displacements(temperatures=temperatures)
 _, msds = phonopy.get_thermal_displacements()
 msds = np.sum(msds, axis=1)  # sum up the MSD over x,y,z
 for temperature, msd in zip(temperatures, msds):
     print('T = {:4d} K    MSD = {:.5f} A**2'.format(temperature, msd))
+
 
 # FCC q-point paths
 def get_band(q_start, q_stop, N):

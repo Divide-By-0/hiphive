@@ -110,8 +110,8 @@ class ForceConstantPotential:
             * the index of the orbit (`index`)
             * the order of the force constant (`order`)
             * the geometric radius of the cluster (`radius`)
-            * the prototypical cluster (`prototype-cluster`)
-            * the force constant for the prototype cluster (`force-constant`)
+            * the prototypical cluster (`prototype_cluster`)
+            * the force constant for the prototype cluster (`force_constant`)
         '''
         data = []
         for orbit_index, orbit in enumerate(self.orbits):
@@ -119,39 +119,20 @@ class ForceConstantPotential:
             d['index'] = orbit_index
             d['order'] = orbit.order
             d['radius'] = orbit.radius
-            d['maximum-distance'] = orbit.maximum_distance
-            d['number-of-clusters'] = len(orbit.orientation_families)
+            d['maximum_distance'] = orbit.maximum_distance
+            d['number_of_clusters'] = len(orbit.orientation_families)
 
             types = []
             for a in self.cluster_list[orbit.prototype_index]:
                 types.append(self.prim.numbers[self.atom_list[a][0]])
-            d['prototype-cluster'] = self.cluster_list[orbit.prototype_index]
-            d['prototype-atom-types'] = types
+            d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
+            d['prototype_atom_types'] = types
 
-            d['geometrical-order'] = len(set(d['prototype-cluster']))
-            d['force constant'] = orbit.force_constant
-            d['force-constant-norm'] = np.linalg.norm(orbit.force_constant)
+            d['geometrical_order'] = len(set(d['prototype_cluster']))
+            d['force_constant'] = orbit.force_constant
+            d['force_constant_norm'] = np.linalg.norm(orbit.force_constant)
             data.append(d)
         return data
-
-    def print_summary(self):
-        ''' Print a summary of the model. '''
-        orbits = self.get_orbit_data()
-        orbit_counts = Counter([orbit['order'] for orbit in orbits])
-        cluster_counts = Counter()
-        for orbit in orbits:
-            cluster_counts[orbit['order']] += orbit['number-of-clusters']
-        print('Spacegroup {}'.format(self.spacegroup))
-        print('Cell:\n{}'.format(self.prim.cell))
-        print('Basis: {}'.format(self.prim.basis))
-        print('Numbers: {}'.format(self.prim.numbers))
-        for order in sorted(orbit_counts.keys()):
-            print('Order {}, #orbits {}, #cluster {}'.format(
-                  order, orbit_counts[order], cluster_counts[order]))
-        s = 'Total number of orbits {}, '.format(len(orbits))
-        s += ('total number of clusters {} '
-              .format(sum(cluster_counts.values())))
-        print(s)
 
     def get_force_constants(self, atoms):
         ''' Return the force constants of a compatible structure.
@@ -166,3 +147,24 @@ class ForceConstantPotential:
         ForceConstants object
         '''
         return ForceConstantModel(atoms, self).get_force_constants()
+
+    def __str__(self):
+        orbits = self.get_orbit_data()
+        orbit_counts = Counter([orbit['order'] for orbit in orbits])
+        cluster_counts = Counter()
+        for orbit in orbits:
+            cluster_counts[orbit['order']] += orbit['number_of_clusters']
+        print('Spacegroup {}'.format(self.spacegroup))
+        print('Cell:\n{}'.format(self.prim.cell))
+        print('Basis: {}'.format(self.prim.basis))
+        print('Numbers: {}'.format(self.prim.numbers))
+        for order in sorted(orbit_counts.keys()):
+            print('Order {}, #orbits {}, #cluster {}'.format(
+                  order, orbit_counts[order], cluster_counts[order]))
+        s = 'Total number of orbits {}, '.format(len(orbits))
+        s += ('total number of clusters {} '
+              .format(sum(cluster_counts.values())))
+        return s
+
+    def __repr__(self):
+        return str(self)

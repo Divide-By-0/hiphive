@@ -38,7 +38,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
         translational symmetries to be imposed (e.g., from spglib)
     permutations : list of permutations
         lookup table for permutations
-    prim : HiPhive Atoms object
+    prim : hiPhive Atoms object
         primitive structure
 
     Returns
@@ -96,8 +96,8 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
                 if atom_index < len(atom_list):
                     transformed_cluster_atoms.append(atom_list[atom_index])
                 else:
-                    transformed_cluster_atoms.append(ghosts[atom_index
-                                                            - len(atom_list)])
+                    transformed_cluster_atoms.append(
+                        ghosts[atom_index - len(atom_list)])
             for atom in transformed_cluster_atoms:
                 offset = atom.offset
                 translated_cluster = []

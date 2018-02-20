@@ -1,16 +1,16 @@
-HiPhive
+hiPhive
 =======
 
 [![pipeline](https://gitlab.com/materials-modeling/hiphive/badges/master/build.svg)](https://gitlab.com/materials-modeling/hiphive/commits/master)
 [![coverage](https://gitlab.com/materials-modeling/hiphive/badges/master/coverage.svg)](https://hiphive.materialsmodeling.org/coverage)
 
-**HiPhive** is a tool for efficiently extracting high-order force constants
+**hiPhive** is a tool for efficiently extracting high-order force constants
 from atomistic simulations, most commonly density functional theory
 calculations. A detailed description of the functionality provided as well as an
 extensive tutorial can be found in the
 [user guide](https://hiphive.materialsmodeling.org/).
 
-**HiPhive** is written in Python, which allows
+**hiPhive** is written in Python, which allows
 easy integration with countless first-principles codes and analysis tools
 accessible in Python, and allows for a simple and intuitive user interface. For
 example using the following snippet one can train a force constant potential
@@ -28,11 +28,11 @@ simulations.
 
 Installation
 ------------
-To install **HiPhive** run
+To install **hiPhive** run
 ```
 python3 setup.py install --user
 ```
-Note that **HiPhive** requires Python3 and invokes functionality from
+Note that **hiPhive** requires Python3 and invokes functionality from
 several external libraries including the
 [atomic simulation environment](https://wiki.fysik.dtu.dk/ase),
 [spglib](https://atztogo.github.io/spglib/) and
@@ -51,7 +51,7 @@ Authors
 * Erik Fransson
 * Paul Erhart
 
-**HiPhive** has been developed at Chalmers University of Technology in
+**hiPhive** has been developed at Chalmers University of Technology in
 Gothenburg, Sweden in the
 [Materials and Surface Theory division](http://www.materialsmodeling.org)
 at the Department of Physics.

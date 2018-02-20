@@ -1,6 +1,6 @@
 '''
 Run molecular dynamics simulations using the fourth order
-HiPhive force constant potential and the ASE MD module.
+hiPhive force constant potential and the ASE MD module.
 
 Runs in approximately 500 seconds on an Intel Core i5-4670K CPU.
 '''

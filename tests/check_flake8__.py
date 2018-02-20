@@ -14,13 +14,13 @@ Parameters
 ----------
 test_directories : list of str
     names of directories to be tested; paths have to be provided relative to
-    the HiPhive root directory
+    the hiPhive root directory
 '''
 
 # General settings
 path = os.path.abspath(__file__)
 rootdir = os.path.abspath(os.path.dirname(path) + '/..')
-test_directories = ['hiphive', 'tests', 'unittests', 'doc', 'examples']
+test_directories = ['hiphive', 'tests', 'doc', 'tutorial', 'benchmark']
 
 # Prepend directory names with <rootdir>
 directories = []
