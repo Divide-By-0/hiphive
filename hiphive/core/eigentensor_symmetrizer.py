@@ -139,7 +139,7 @@ def apply_symmetry_to_ets(ets, R, p):
     M = np.zeros((dim, len(ets)), dtype=dtype)
 
     for i, et in enumerate(ets):
-        tmp = rotate_tensor(et.transpose(p), R)
+        tmp = rotate_tensor(et, R.T).transpose(p)
         tmp = et - tmp
         M[:, i] = tmp.flatten()
 
