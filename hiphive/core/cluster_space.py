@@ -612,6 +612,12 @@ class ClusterSpace:
             logger.info('Starting constructing constraint vectors')
             cvs = self._get_constraint_vectors(M)
             self._constraint_vectors = cvs
+
+            # Normalize cv by L1 in place
+            for cv in cvs.values():
+                for i, row in enumerate(cv):
+                    cv[i, :] /= sum(abs(row))
+
             logger.info('Finished constructing constraint vectors')
         # Here is the rescaling.
         # TODO: refactor
