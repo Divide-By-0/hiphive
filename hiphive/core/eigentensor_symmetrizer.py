@@ -68,7 +68,7 @@ def prepare_rotations(rotations):
     # matrix
     max_diff = 0.0
     for R in rotations:
-        max_diff = np.max(np.max(np.abs(R - R.round(0))), max_diff)
+        max_diff = max(np.max(np.abs(R - R.round(0))), max_diff)
     # compare with the tolerance in the config to determine if the rotations
     # are integer or not.
     integer_tol = config.rotation_integer_tolerance
@@ -179,3 +179,16 @@ def apply_symmetry_to_ets(ets, R, p):
             new_ets[i] = et.round(0).astype(np.int64)
 
     return new_ets
+
+
+def _nsimplify(M, tol=None):
+    """ Simplifies a matrix with sympy.
+    """
+    # TODO: Fix tolerance handling
+    # TODO: Docstrings?
+    M_simplify = sympy.SparseMatrix(*M.shape, 0)
+    for i in range(M.shape[0]):
+        for j in range(M.shape[1]):
+            M_simplify[i, j] = sympy.nsimplify(M[i, j], tolerance=tol)
+    # Returns sympy matrix ofc
+    return M_simplify
