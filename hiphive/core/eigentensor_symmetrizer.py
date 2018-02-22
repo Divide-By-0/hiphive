@@ -68,7 +68,7 @@ def prepare_rotations(rotations):
     # matrix
     max_diff = 0.0
     for R in rotations:
-        max_diff = max(max(abs(R - R.round(0))), max_diff)
+        max_diff = np.max(np.max(np.abs(R - R.round(0))), max_diff)
     # compare with the tolerance in the config to determine if the rotations
     # are integer or not.
     integer_tol = config.rotation_integer_tolerance
