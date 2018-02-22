@@ -6,20 +6,12 @@ eigensymmetries. The main function is called symmetrize_tensor.
 
 import numpy as np
 import itertools
-# from scipy.linalg import lu  # Used for the numeric compression
 from hiphive.io.logging import logger
 from hiphive.core.utilities import rotate_tensor
 from hiphive.core.core_config import core_config
+import sympy
 
 config = core_config.eigensymmetries
-
-try:
-    import sympy
-    logger.debug('Sympy present.')
-except ImportError:
-    # TODO: This is now only a warning but should be handled better. The
-    # default core_config assumes sympy exist.
-    logger.warning('Sympy not present! Check core config!')
 
 # TODO: give better name
 logger = logger.getChild('eigensymmetries')  # This is the module logger
@@ -56,7 +48,7 @@ def symmetrize_tensor(rotations, permutations, prototype):
 
     # If the rotation matrices are integer matrices, change type to int
 
-    rotations = _prepare_rotations(rotations)
+    rotations = prepare_rotations(rotations)
     # TODO: Should the rotation matrices be double checked here?
 
     method = config.method
@@ -67,7 +59,7 @@ def symmetrize_tensor(rotations, permutations, prototype):
         raise NotImplementedError('method {} not implemented'.format(method))
 
 
-def _prepare_rotations(rotations):
+def prepare_rotations(rotations):
     """Checks if the rotations are close to integer matrices and if so changes
     type to int
     """
