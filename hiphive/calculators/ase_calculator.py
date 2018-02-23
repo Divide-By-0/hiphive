@@ -17,7 +17,7 @@ class ForceConstantCalculator(Calculator):
     of this class one must provide the ideal atomic configuration along with a
     compatible force constant model.
 
-    Attributes
+    Parameters
     -----------
     ideal_atoms : ASE Atoms object
         ideal (reference) configuration (i.e. without displacements)
@@ -28,9 +28,16 @@ class ForceConstantCalculator(Calculator):
 
     implemented_properties = ['energy', 'forces']
 
-    def __init__(self, ideal_atoms, fcs):
+    def __init__(self, fcs):
         Calculator.__init__(self)
-        self.ideal_atoms = ideal_atoms.copy()
+
+        if fcs.atoms is None:
+            raise ValueError('ForceConstants has no atoms object')
+        self.ideal_atoms = fcs.atoms.copy()
+
+        # Nearest neighbor distance used as maximum displacement allowed
+        self.max_allowed_disp = np.min(sorted(np.unique(
+            self.ideal_atoms.get_all_distances(mic=True).round(4)))[1])
 
         self.force_constants = []
         self.unique_representation = []
@@ -51,22 +58,22 @@ class ForceConstantCalculator(Calculator):
     def calculate(self, atoms=None, properties=['energy'],
                   system_changes=all_changes):
         Calculator.calculate(self, atoms, properties, system_changes)
-        self.__check_atoms()
-        self.__compute_displacements()
+        self._check_atoms()
+        self._compute_displacements()
 
         if 'forces' in properties or 'energy' in properties:
             E, forces = self.compute_energy_and_forces()
             self.results['forces'] = forces
             self.results['energy'] = E
 
-    def __check_atoms(self):
+    def _check_atoms(self):
         '''Check that the atomic configuration, with which the calculator is
         associated, is compatible with the ideal configuration provided during
         initialization.'''
         assert len(self.atoms) == len(self.ideal_atoms)
         assert all(self.atoms.numbers == self.ideal_atoms.numbers)
 
-    def __compute_displacements(self):
+    def _compute_displacements(self):
         '''Evaluate the atomic displacements between the current and the ideal
         (reference) configuration.'''
         displacements = []
@@ -76,6 +83,13 @@ class ForceConstantCalculator(Calculator):
             displacements.append(find_mic(v_ij, self.atoms.cell,
                                           pbc=True)[0][0])
         self.displacements = np.array(displacements)
+
+        # sanity check that displacements are not too large
+        max_disp = np.max(np.linalg.norm(self.displacements, axis=1))
+        if max_disp > self.max_allowed_disp:
+            raise ValueError(
+                'Displacement {:.5f} larger than maximum allowed displacement'
+                ' {:.5f}'.format(max_disp, self.max_allowed_disp))
 
     def compute_energy_and_forces(self):
         '''Compute energy and forces.

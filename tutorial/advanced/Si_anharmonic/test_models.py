@@ -72,9 +72,9 @@ potential_file = '/home/erikfr/projects/lammps_potentials/Si.tersoff'
 calcs = {}
 calcs['tersoff'] = get_single_calculator(potential_file, 'Si', 'tersoff',
                                          pair_coeff_tag='Si(B)')
-calcs['Model 2'] = ForceConstantCalculator(atoms_phono3py, fcs_model2)
-calcs['Model 3'] = ForceConstantCalculator(atoms_phono3py, fcs_model3)
-calcs['Model 4'] = ForceConstantCalculator(atoms_phono3py, fcs_model4)
+calcs['Model 2'] = ForceConstantCalculator(fcs_model2)
+calcs['Model 3'] = ForceConstantCalculator(fcs_model3)
+calcs['Model 4'] = ForceConstantCalculator(fcs_model4)
 
 
 energy_data = {}

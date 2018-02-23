@@ -167,7 +167,8 @@ class ForceConstantModel:
                     cluster = self.cluster_list[cluster_index]
                     of_clusters.append(tuple(cluster))
                 clusters.append(of_clusters)
-        return ForceConstants(cluster_groups=clusters, fc_list=fcs)
+        return ForceConstants(
+            cluster_groups=clusters, fc_list=fcs, atoms=self.atoms)
 
     def set_parameters(self, parameters):
         """ Sets the parameters of the model
