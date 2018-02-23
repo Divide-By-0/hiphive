@@ -36,7 +36,7 @@ reference_positions = atoms.get_positions()
 # get force constant calculator
 fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
 fcs = fcp.get_force_constants(atoms)
-calc = ForceConstantCalculator(atoms, fcs)
+calc = ForceConstantCalculator(fcs)
 
 # run molecular dynamics simulations
 atoms.set_calculator(calc)

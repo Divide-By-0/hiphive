@@ -20,7 +20,8 @@ class ForceConstants:
         identical force constants.
     fc_list : list
         list of force constants, one force constant for each cluster group
-
+    atoms: ASE Atoms object
+        supercell corresponding to the fcs
     Attributes
     ----------
     _fc_dict : dict
@@ -28,7 +29,8 @@ class ForceConstants:
         keys and the respective force constant as value
     '''
 
-    def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None):
+    def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None,
+                 atoms=None):
 
         # setup fc_dict
         if fc_dict is None:
@@ -38,11 +40,12 @@ class ForceConstants:
             self._fc_dict = fc_dict
             self._sparse = False
 
+        # find which orders are in the fc_dict
         orders = np.unique([len(c) for c in self._fc_dict.keys()])
         self._orders = orders.tolist()
-        atom_indices = [ind for c in self._fc_dict.keys() for ind in c]
-        self._natoms = np.max(atom_indices) + 1
-        self._allowed_atoms = set(range(self.natoms))
+
+        # setup atoms and allowed_atoms
+        self._setup_atoms(atoms)
 
     def _setup_fc_dict(self, cluster_groups, fc_list):
         ''' Setup fc_dict from cluster_groups and fc_list '''
@@ -59,6 +62,21 @@ class ForceConstants:
                 fc_dict[cluster] = fc.transpose(permutation)
 
         self._fc_dict = fc_dict
+
+    def _setup_atoms(self, atoms):
+        ''' Setup atoms and sanity check its properties with fc_dict '''
+        cluster_indices = [ind for c in self._fc_dict.keys() for ind in c]
+        natoms = np.max(cluster_indices) + 1
+        if atoms is None:
+            self._atoms = None
+        else:
+            self._atoms = atoms.copy()
+            assert natoms == len(self.atoms), \
+                'Atoms and ForceConstants have different number of atoms'
+
+        self._allowed_atoms = set(range(natoms))
+        assert len(self._allowed_atoms - set(cluster_indices)) == 0, \
+            'Not all atoms are part of a force constant'
 
     def get_fc_array(self, order):
         ''' Return force constants in array format for specified order.
@@ -145,9 +163,14 @@ class ForceConstants:
             raise ValueError('Cluster must be tuple or list')
 
     @property
+    def atoms(self):
+        ''' ASE Atoms object: supercell corresponding to force constants '''
+        return self._atoms
+
+    @property
     def natoms(self):
         ''' int : Number of atoms (maximum index in a cluster +1) '''
-        return self._natoms
+        return len(self._allowed_atoms)
 
     @property
     def orders(self):
