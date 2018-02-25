@@ -2,7 +2,7 @@ import numpy as np
 from ase.build import bulk
 from hiphive.core.utilities import estimate_maxmium_cutoff, is_cutoff_allowed
 
-tol = 1e-3 # precision of estimated maximum cutoff
+tol = 1e-3  # precision of estimated maximum cutoff
 
 # Simple cubic 3x3x3, theoretical max_cutoff is 2.0
 atoms = bulk('Al', 'sc', a=1.0, cubic=True).repeat(3)
