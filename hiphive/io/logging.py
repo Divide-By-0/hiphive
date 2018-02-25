@@ -6,7 +6,8 @@
 
 import logging
 import sys
-
+from datetime import timedelta
+from timeit import default_timer as timer
 
 # This is the root logger of hiPhive
 logger = logging.getLogger('hiphive')
@@ -22,10 +23,46 @@ logger.propagate = False
 ch = logging.StreamHandler(sys.stdout)
 logger.addHandler(ch)
 
+continuous_logging = True
 
-# continuous = True
 
-def set_config(filename=None, level=None):  # , continuous=None):
+# TODO: use Context management protocol instead
+class Progress:
+    '''Progress bar like functionality. '''
+    def __init__(self, tot=None, mode='frac', estimate_remaining=True):
+        if tot is None:
+            self._tot = '?'
+            assert not estimate_remaining
+        else:
+            self._tot = tot
+        self._progress = 0
+        self._estimate_remaining = estimate_remaining
+        self._last_update = 0
+        self._start = timer()
+
+    def tick(self):
+        self._progress += 1
+        delta = timer() - self._last_update
+        if continuous_logging and delta > 2:
+            self._last_update = timer()
+            print('\r' + ' ' * 70 + '\r', end='', flush=True)
+            print('{}/{}={:.3%}'.format(self._progress,
+                self._tot,self._progress/self._tot), end='',flush=True)
+            if self._estimate_remaining and self._tot != '?':
+                remaining_time = (self._tot - self._progress) * (timer() -
+                        self._start) / self._progress
+                print('  time remaining: {:.3}'.format(remaining_time), end='', flush=True)
+
+
+    def close(self):
+        if True:  # continuous_logging:
+            print('\r' + ' ' * 70 + '\r', end='', flush=True)
+            td = timedelta(seconds=timer() - self._start)
+            print('Done in {}'.format(td), flush=True)
+
+
+
+def set_config(filename=None, level=None, continuous=None):
     """ Alters the way logging is handled
 
     Parameters
@@ -34,6 +71,8 @@ def set_config(filename=None, level=None):  # , continuous=None):
         The name of the file the log should be put
     level : int
         The loglevel. See the Python logging library for details
+    continuous : bool
+        Whether to continuously update the bar
     """
 
     # If a filename is provided a logfile will be created
@@ -44,5 +83,6 @@ def set_config(filename=None, level=None):  # , continuous=None):
     if level is not None:
         logger.setLevel(level)
 
-#    if continuous is not None:
-#        sys.modules[__name__].continuous = continuous
+    if continuous is not None:
+        global continuous_logging
+        continuous_logging = continuous
