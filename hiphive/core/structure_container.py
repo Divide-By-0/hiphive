@@ -10,8 +10,9 @@ import numpy as np
 from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
 
-from hiphive.io.read_write_files import dump_numpy_array_into_tar, \
-    dump_object_into_tar, read_numpy_array_from_tar
+from hiphive.io.read_write_files import add_items_to_tarfile_hdf5, add_items_to_tarfile_pickle
+from hiphive.io.read_write_files import read_items_hdf5, read_items_pickle
+
 from hiphive.core.cluster_space import ClusterSpace
 from hiphive.core.force_constant_model import ForceConstantModel
 from hiphive.core.utilities import atoms_equals
@@ -427,6 +428,8 @@ class FitStructure:
             if fit_matrix.shape[0] == len(self._atoms) * 3:
                 self._fit_matrix = fit_matrix
                 self._fit_ready = True
+            else:
+                logger.warning('fit matrix not compatible with atoms')
         else:
             self._fit_matrix = None
 
@@ -449,18 +452,31 @@ class FitStructure:
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-        # save atoms, user tag and fit_ready via pickle
-        dump_object_into_tar(tar_file, 'atoms', self.atoms)
-        dump_object_into_tar(tar_file, 'user_tag', self.user_tag)
-        dump_object_into_tar(tar_file, 'fit_ready', self.fit_ready)
+        pickle_items = dict(atoms=self._atoms, user_tag=self.user_tag, fit_ready=self.fit_ready)
+        hdf5_items = dict(fit_matrix=self.fit_matrix)
 
-        # save fit matrix
+        add_items_to_tarfile_pickle(tar_file, pickle_items)
         if self.fit_ready:
-            dump_numpy_array_into_tar(tar_file, 'fit_matrix', self.fit_matrix)
+            add_items_to_tarfile_hdf5(tar_file, hdf5_items, 'fit_matrix.hdf5')
 
         tar_file.close()
 
     def load_from_file(fileobj):
+        if isinstance(fileobj, str):
+            tar_file = tarfile.open(mode='r', name=fileobj)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=fileobj)
+
+        items = read_items_pickle(tar_file)
+        if items['fit_ready']:
+            fit_matrix = read_items_hdf5(tar_file, 'fit_matrix.hdf5')
+        else:
+            fit_matrix = None
+
+        return FitStructure(items['atoms'], user_tag=items['user_tag'],
+                            fit_matrix=fit_matrix)
+
+    def load_from_file2(fileobj):
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
         else:
