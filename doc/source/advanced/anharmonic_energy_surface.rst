@@ -26,7 +26,7 @@ the PES.
 .. figure:: _static/ensemble_energy_surface.svg
 
     Several 2nd+3rd models compared with the ensemble average (bold black
-    line, same as 2nd+3rd in figure above).
+    line).
 
 This also illustrates the advantage of ensemble fitting and using averaged
 parameters. The average model is much more stable and less prone to
