@@ -51,7 +51,7 @@ def find_script_tests(suite, script_dir):
 
 if __name__ == "__main__":
 
-    set_config(level=40)
+    set_config(level=40, continuous=False)
 
     # Find testing dirs
     main_dir = os.path.dirname(__file__)

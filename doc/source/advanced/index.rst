@@ -22,3 +22,4 @@ instructions.
    effective_harmonic_models
    compare_fcs
    convergence
+   anharmonic_energy_surface

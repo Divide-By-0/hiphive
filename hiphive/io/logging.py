@@ -47,12 +47,12 @@ class Progress:
             self._last_update = timer()
             print('\r' + ' ' * 70 + '\r', end='', flush=True)
             print('{}/{}={:.3%}'.format(self._progress,
-                self._tot,self._progress/self._tot), end='',flush=True)
+                  self._tot, self._progress/self._tot), end='', flush=True)
             if self._estimate_remaining and self._tot != '?':
-                remaining_time = (self._tot - self._progress) * (timer() -
-                        self._start) / self._progress
-                print('  time remaining: {:.3} s'.format(remaining_time), end='', flush=True)
-
+                remaining_time = (self._tot - self._progress) * (
+                    timer() - self._start) / self._progress
+                print('  time remaining: {:.3}'.format(remaining_time), end='',
+                      flush=True)
 
     def close(self):
         if continuous_logging:
@@ -63,7 +63,6 @@ class Progress:
         m, s = divmod(remainder, 60)
         logger.info('Done in {}d {}h {}m {:.3}s'
                     .format(int(d), int(h), int(m), s))
-
 
 
 def set_config(filename=None, level=None, continuous=None):
