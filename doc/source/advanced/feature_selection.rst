@@ -41,7 +41,7 @@ minimizes the objective function
 
 .. math::
 
-    \frac{1}{2 N} || \boldsymbol{A}\boldsymbol{x} - \boldsymbol{y} ||^2_2
+    \frac{1}{2 N} || \boldsymbol{A}\boldsymbol{x} - \boldsymbol{b} ||^2_2
     + \alpha ||\boldsymbol{x}||_1,
 
 where :math:`\alpha` is the regularization parameter which determines the

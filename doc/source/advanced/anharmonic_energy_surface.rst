@@ -4,8 +4,8 @@
    single: Advanced topics; Anharmonic potential energy surface
 
 
-Anharmonic potential energy surface
-===================================
+Anharmonic energy surface
+=========================
 
 In this tutorial we study the potential energy surface (PES) for a (110) Cu
 slab. The atoms at the surface experience a strong anharmonic PES due to the
