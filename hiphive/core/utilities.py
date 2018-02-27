@@ -11,6 +11,7 @@ from ase import units
 from ase.geometry import find_mic
 from ase.neighborlist import NeighborList
 from hiphive.core.force_constants import ForceConstants
+from hiphive.io.logging import Progress
 
 
 # TODO: Finish this class
