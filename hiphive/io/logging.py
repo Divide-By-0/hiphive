@@ -51,14 +51,18 @@ class Progress:
             if self._estimate_remaining and self._tot != '?':
                 remaining_time = (self._tot - self._progress) * (timer() -
                         self._start) / self._progress
-                print('  time remaining: {:.3}'.format(remaining_time), end='', flush=True)
+                print('  time remaining: {:.3} s'.format(remaining_time), end='', flush=True)
 
 
     def close(self):
-        if True:  # continuous_logging:
+        if continuous_logging:
             print('\r' + ' ' * 70 + '\r', end='', flush=True)
-            td = timedelta(seconds=timer() - self._start)
-            print('Done in {}'.format(td), flush=True)
+        s = timer() - self._start
+        d, remainder = divmod(s, 60*60*24)
+        h, remainder = divmod(remainder, 60*60)
+        m, s = divmod(remainder, 60)
+        logger.info('Done in {}d {}h {}m {:.3}s'
+                    .format(int(d), int(h), int(m), s))
 
 
 
