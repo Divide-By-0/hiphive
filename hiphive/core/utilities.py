@@ -6,13 +6,12 @@ import pickle
 import numpy as np
 from scipy.linalg import eig
 from string import ascii_lowercase, ascii_uppercase
-from timeit import default_timer as timer
 from itertools import product
 from ase import units
 from ase.geometry import find_mic
 from ase.neighborlist import NeighborList
 from hiphive.core.force_constants import ForceConstants
-from hiphive.io.logging import Progress
+
 
 # TODO: Finish this class
 class Cutoffs(dict):
