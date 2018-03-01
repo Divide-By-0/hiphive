@@ -830,7 +830,7 @@ class ClusterSpace:
         solve_mode = core_config.constraint_vectors_solve_mode
         cvs = {}
         for order, M in constraint_matrices.items():
-            start = timer()
+            bar = Progress(tot=None, estimate_remaining=False)
             logger.info('Order {}'.format(order))
             cvs[order] = []
             dim = M.shape[1]
@@ -873,7 +873,7 @@ class ClusterSpace:
                 txt = 'cv {} and cv {} is not orthogonal, dot={}'\
                       .format(i, j, dot)
                 assert abs(dot/(norm_i * norm_j)) < 1 - tol, txt
-            print('.......... {:.3f}s'.format(timer() - start))
+            bar.close()
         return cvs
 
     def _map_parameters(self, parameters):
