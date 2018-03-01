@@ -701,8 +701,6 @@ class ClusterSpace:
 
         # Create a lookup dict to store the eigentensors for each cluster
         lookup = {}
-        tot = sum((len(orb.orientation_families) for orb in self.orbits))
-        bar = Progress(tot)
         integer_ets = True
         for orbit_index, orbit in enumerate(self.orbits):
             for of in orbit.orientation_families:
@@ -727,8 +725,6 @@ class ClusterSpace:
                     perm = self._permutations[perm_index]
                     lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                               of.eigentensors], orbit_index
-                bar.tick()
-        bar.close()
 
         # Make sure the orbits are sorted by order
         previous_order = 2

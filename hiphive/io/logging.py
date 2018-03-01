@@ -6,7 +6,6 @@
 
 import logging
 import sys
-from datetime import timedelta
 from timeit import default_timer as timer
 
 # This is the root logger of hiPhive
