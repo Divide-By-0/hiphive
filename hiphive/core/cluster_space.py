@@ -9,7 +9,6 @@ from collections import Counter, OrderedDict
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
-from timeit import default_timer as timer
 import tarfile
 import pickle
 import tempfile
