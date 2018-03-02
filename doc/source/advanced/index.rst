@@ -21,6 +21,6 @@ instructions.
    structure_generation
    effective_harmonic_models
    compare_fcs
-   convergence
+   learning_curve
    feature_selection
    anharmonic_energy_surface
