@@ -35,8 +35,9 @@ class ForceConstantCalculator(Calculator):
             raise ValueError('ForceConstants has no atoms object')
         self.ideal_atoms = fcs.atoms.copy()
 
-        # Nearest neighbor distance used as maximum displacement allowed
-        self.max_allowed_disp = np.min(sorted(np.unique(
+        # Nearest neighbor distance used as maximum displacement allowed,
+        # stops exploding MD simulations.
+        self.max_allowed_disp = 2 * np.min(sorted(np.unique(
             self.ideal_atoms.get_all_distances(mic=True).round(4)))[1])
 
         self.force_constants = []
