@@ -62,7 +62,6 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
             indices, _ = nl.get_neighbors(i)
             neighbor_matrix[i, indices] = True
         neighbor_matrices[order] = neighbor_matrix
-    logger.info('Generating clusters...')
     cluster_list = ClusterList()
     for order in cutoffs.keys():
         logger.info('Order {}'.format(order))

@@ -491,7 +491,9 @@ class ClusterSpace:
 #        # TODO: Assert sorting
 
         # Pass atoms and cutoffs to function which generates the clusters
+        logger.info('Starting generating clusters')
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
+        logger.info('Finished generating clusters')
 
 #        new_cluster_list = []
 #        for c in self._cluster_list:
