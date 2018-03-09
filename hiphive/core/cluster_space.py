@@ -567,8 +567,7 @@ class ClusterSpace:
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
                 cluster = self._cluster_list[self.orbits[i].prototype_index]
-                logger.info('  Dropping orbit {}: {}. Keeping clusters'.
-                            format(i, cluster))
+                logger.info('  Dropping orbit {}: {}'.format(i, cluster))
                 # Either it is archived
                 self._dropped_orbits.append(self.orbits[i])
             else:
