@@ -125,8 +125,8 @@ def fit_lassoCV(X, y, alphas=None, fit_intercept=False, cv=10, n_jobs=-1,
     if alphas is None:
         alphas = np.logspace(-8, -0.3, 100)
 
-    lassoCV = LassoCV(alphas=alphas, fit_intercept=fit_intercept, cv=cv, n_jobs=n_jobs,
-                      **kwargs)
+    lassoCV = LassoCV(alphas=alphas, fit_intercept=fit_intercept, cv=cv,
+                      n_jobs=n_jobs, **kwargs)
     lassoCV.fit(X, y)
     results = dict()
     results['parameters'] = lassoCV.coef_
