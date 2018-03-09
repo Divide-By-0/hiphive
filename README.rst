@@ -1,7 +1,14 @@
-## hiPhive
+hiPhive
+=======
 
-[![pipeline](https://gitlab.com/materials-modeling/hiphive/badges/master/build.svg)](https://gitlab.com/materials-modeling/hiphive/commits/master)
-[![coverage](https://gitlab.com/materials-modeling/hiphive/badges/master/coverage.svg)](https://hiphive.materialsmodeling.org/coverage)
+|pipeline|
+
+.. |pipeline| image:: https://gitlab.com/materials-modeling/hiphive/badges/master/build.svg
+   :target: https://gitlab.com/materials-modeling/hiphive/commits/master
+|coverage|
+
+.. |coverage| image:: https://gitlab.com/materials-modeling/hiphive/badges/master/coverage.svg
+   :target: https://hiphive.materialsmodeling.org/coverage
 
 **hiPhive** is a tool for efficiently extracting high-order force constants
 from atomistic simulations, most commonly density functional theory
@@ -13,7 +20,6 @@ extensive tutorial can be found in the
 easy integration with countless first-principles codes and analysis tools
 accessible in Python, and allows for a simple and intuitive user interface. For
 example using the following snippet one can train a force constant potential::
-
   cs = ClusterSpace(primitive_cell, cutoffs)
   sc = StructureContainer(cs, list_of_training_structure)
   opt = Optimizer(sc.get_fit_data())
