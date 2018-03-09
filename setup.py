@@ -16,6 +16,7 @@ with open('hiphive/__init__.py') as fd:
 version = re.search("__version__ = '(.*)'", lines).group(1)
 maintainer = re.search("__maintainer__ = '(.*)'", lines).group(1)
 url = re.search("__url__ = '(.*)'", lines).group(1)
+license = re.search("__license__ = '(.*)'", lines).group(1)
 description = re.search("__description__ = '(.*)'", lines).group(1)
 
 name = 'hiphive'  # PyPI name

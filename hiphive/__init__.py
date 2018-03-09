@@ -15,7 +15,7 @@ __authors__ = ['Fredrik Eriksson',
                'Erik Fransson',
                'Paul Erhart']
 __copyright__ = '2018'
-__license__ = ''
+__license__ = 'MIT'
 __credits__ = ['Fredrik Eriksson',
                'Erik Fransson',
                'Paul Erhart']
