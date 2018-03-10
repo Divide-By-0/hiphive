@@ -617,17 +617,20 @@ class ClusterSpace:
             cvs = self._get_constraint_vectors(M)
             self._constraint_vectors = cvs
             logger.info('Starting constructing constraint vectors v2')
-            for order, m in M.items():
-                logger.info('Order {}'.format(order))
-                bar = Progress(estimate_remaining=False)
-                if np.allclose(m.round(0), m):
-                    m = m.round(0).astype(np.int64)
-                m = lil_matrix(m)
-                null = nullspace(m)
-                if not len(null) == len(cvs[order]):
-                    logger.warning('New nullspace finder failed')
-                # cvs[order] = np.array(null)
-                bar.close()
+            try:
+                for order, m in M.items():
+                    logger.info('Order {}'.format(order))
+                    bar = Progress(estimate_remaining=False)
+                    if np.allclose(m.round(0), m):
+                        m = m.round(0).astype(np.int64)
+                    m = lil_matrix(m)
+                    null = nullspace(m)
+                    if not len(null) == len(cvs[order]):
+                        logger.warning('New nullspace finder failed')
+                    # cvs[order] = np.array(null)
+                    bar.close()
+            except Exception:
+                logger.warning('New nullspace finder threw error')
 
             # Normalize cv by L1 in place
             for cv in cvs.values():
