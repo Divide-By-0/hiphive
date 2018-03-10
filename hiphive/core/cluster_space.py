@@ -596,10 +596,12 @@ class ClusterSpace:
         logger.info('Finished finding eigentensors')
         if orbits_to_drop:
             logger.info('Found {} orbits after drop'.format(len(self.orbits)))
-        # Print the total number of eigentensors found (the number of
-        # parameters)
-        nEts = sum((len(orb.eigentensors) for orb in self.orbits))
-        logger.info('Found {} eigentensors'.format(nEts))
+
+        n_ets = dict()
+        for order in self.cutoffs.keys():
+            n_ets[order] = sum(len(orb.eigentensors) for orb in self.orbits
+                               if orb.order == order)
+        logger.info('Found {} eigentensors'.format(n_ets))
 
         # If the sum rules should be enforced calculate the constraint matrices
         # and find their null space to give the constraint vectors
@@ -655,8 +657,9 @@ class ClusterSpace:
                             et = et.astype(np.float64)
                             et /= rescale
 
-        logger.info('Number of degrees of freedom: {}'
-                    .format(self.number_of_dofs))
+        n_dofs = {order: self._get_number_of_dofs(order) for order in
+                  self.cutoffs.keys()}
+        logger.info('Number of degrees of freedom: {}'.format(n_dofs))
 
     # TODO: refactor
     # TODO: fix how we want to use the config
