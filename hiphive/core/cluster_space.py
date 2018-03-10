@@ -12,6 +12,8 @@ from ase.data import chemical_symbols
 import tarfile
 import pickle
 import tempfile
+from hiphive.core.find_nullspace import nullspace
+from scipy.sparse import lil_matrix
 
 import hiphive.core.core_config as core_config
 from hiphive.io.logging import logger
@@ -614,6 +616,18 @@ class ClusterSpace:
             logger.info('Starting constructing constraint vectors')
             cvs = self._get_constraint_vectors(M)
             self._constraint_vectors = cvs
+            logger.info('Starting constructing constraint vectors v2')
+            for order, m in M.items():
+                logger.info('Order {}'.format(order))
+                bar = Progress(estimate_remaining=False)
+                if np.allclose(m.round(0), m):
+                    m = m.round(0).astype(np.int64)
+                m = lil_matrix(m)
+                null = nullspace(m)
+                if not len(null) == len(cvs[order]):
+                    logger.warning('New nullspace finder failed')
+                # cvs[order] = np.array(null)
+                bar.close()
 
             # Normalize cv by L1 in place
             for cv in cvs.values():
