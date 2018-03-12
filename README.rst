@@ -27,10 +27,14 @@ simulations.
 
 Installation
 ------------
-To install **hiPhive** run:
+**hiPhive** can be installed via `pip`::
 
-.. code-block:: shell
+    pip install hiphive
+    
+If you want to get the absolutely latest version you can clone the repo and then install **hiPhive** via::
 
+  git clone git@gitlab.com:materials-modeling/hiphive.git
+  cd hiphive
   python3 setup.py install --user
 
 Note that **hiPhive** requires Python3 and invokes functionality from
