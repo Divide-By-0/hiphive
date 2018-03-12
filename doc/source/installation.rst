@@ -8,9 +8,19 @@ Installation
 Setup
 =====
 
-In the most simple case, :program:`hiPhive` can be installed by simply
-running::
+In the most simple case, :program:`hiPhive` can be simply installed
+via `pip`::
 
+    pip install hiphive
+
+If you want to get the absolutely latest version you can clone the
+repo::
+
+    git clone git@gitlab.com:materials-modeling/hiphive.git
+
+and then install :program:`hiPhive` via::
+
+    cd hiphive
     python3 setup.py install --user
 
 in the root directory. This will set up :program:`hiPhive` as a Python module
