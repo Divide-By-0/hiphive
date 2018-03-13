@@ -9,7 +9,7 @@ Learning curve
 This tutorial demonstrates the convergence behavior of two common optimization
 algorithms with respect to training set size. Specifically, it considers
 standard `least-squares regression
-<https://en.wikipedia.org/wiki/Least_squares>`_ with `automated relevance
+<https://en.wikipedia.org/wiki/Least_squares>`_ and `automated relevance
 detection regression (ARDR) <http://scikit-
 learn.org/stable/auto_examples/linear_model/plot_ard.html>`_.
 
