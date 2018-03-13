@@ -60,7 +60,7 @@ where :math:`n` is the number of parameters (or elements of
 ARDR
 ----
 
-`Automatic rRelevance detection regression (ARDR)
+`Automatic relevance detection regression (ARDR)
 <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
 is a Bayesian regression techniques and thus seeks to find a solution, which
 assigns priors to both the model parameters and the hyperparameters. It is also

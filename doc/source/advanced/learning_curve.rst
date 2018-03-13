@@ -6,8 +6,22 @@
 Learning curve
 ==============
 
-.. figure:: _static/learning_curve.svg
+This tutorial demonstrates the convergence behavior of two common optimization
+algorithms with respect to training set size. Specifically, it considers
+standard `least-squares regression
+<https://en.wikipedia.org/wiki/Least_squares>`_ with `automated relevance
+detection regression (ARDR) <http://scikit-
+learn.org/stable/auto_examples/linear_model/plot_ard.html>`_.
 
+Following the definition of basic parameters and the generation of a set of
+reference structures (10), a fourth-order model for EMT Ni is prepared. Based
+on these data fit matrix and target vector are constructed. Subsequently, the
+`CrossValidationEstimator <fitting.CrossValidationEstimator>`_ is used to
+obtain the evoluation of the cross validation (CV) score as a function of
+training set size and the results are plotted.
+
+.. figure::
+    _static/learning_curve.svg
 
 Source code
 -----------
