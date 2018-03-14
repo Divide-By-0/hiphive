@@ -47,7 +47,10 @@ extensions = [
     'sphinx.ext.autosummary',
     'sphinx.ext.napoleon',
     'sphinx.ext.graphviz',
+    'sphinx_sitemap',
     'cloud_sptheme.ext.table_styling']
+
+site_url = 'https://hiphive.materialsmodeling.org/'
 
 html_logo = "logo.png"
 html_favicon = "logo.ico"
