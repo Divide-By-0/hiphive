@@ -25,4 +25,6 @@ RUN pip3 install ase \
                  scikit-learn \
                  sphinx-rtd-theme \
                  sphinxcontrib-bibtex \
-                 sympy
+                 sympy \
+                 sphinx_sitemap
+
