@@ -39,9 +39,9 @@ Requirements
 * `Spglib <https://atztogo.github.io/spglib/>`_ (crystal symmetries)
 * `scikit-learn <http://scikit-learn.org/>`_ (optimization)
 * `NumPy <http://www.numpy.org/>`_ (numerical linear algebra)
-* `SymPy <http://www.sympy.org/>`_ (symbol computation)
+* `SymPy <http://www.sympy.org/>`_ (symbolic computation)
 * `Numba <https://numba.pydata.org/>`_ (computational efficiency)
 
 To prepare reference data for the tutorial `phonopy
 <https://atztogo.github.io/phonopy/>`_ must be installed, which is also
-generally recommended for analysis of second-order force constants.
+recommended for analysis of second-order force constants.
