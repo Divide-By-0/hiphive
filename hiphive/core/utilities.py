@@ -192,7 +192,8 @@ def is_cutoff_allowed(atoms, cutoff):
                            self_interaction=False, bothways=True)
     nbrlist.update(atoms)
 
-    for i, neighbors in enumerate(nbrlist.neighbors):
+    for i in range(len(atoms)):
+        neighbors, _ = nbrlist.get_neighbors(i)
         if i in neighbors:
             return False
         if len(neighbors) != len(set(neighbors)):
