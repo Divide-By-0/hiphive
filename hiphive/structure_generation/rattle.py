@@ -91,7 +91,7 @@ def _probability_mc_rattle(d, d_min, width):
 
 
 def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
-              max_attempts=5000, max_disp=2.0):
+              max_attempts=5000, max_disp=2.0, active_atoms=None):
     ''' Generate displacements using the Monte Carlo rattle method
 
     Parameters
@@ -116,6 +116,9 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
         If this limit is reached an `Exception` is raised.
     '''
 
+    if active_atoms is None:
+        active_atoms = range(len(atoms))
+
     atoms_rattle = atoms.copy()
     reference_positions = atoms_rattle.get_positions()
     nbr_list = NeighborList([d_min]*len(atoms_rattle), skin=0.0,
@@ -124,7 +127,7 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
 
     # run Monte Carlo
     for _ in range(N_iter):
-        for i in range(len(atoms_rattle)):
+        for i in active_atoms:
             i_nbrs = np.setdiff1d(nbr_list.get_neighbors(i)[0], [i])
             for n in range(max_attempts):
                 delta_disp = np.random.normal(0.0, rattle_std, 3)
