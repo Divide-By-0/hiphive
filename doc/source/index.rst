@@ -15,13 +15,16 @@ allows it to be readily integrated with many first-principles codes and
 analysis tools accessible in Python.
 
 The following snippet illustrates the construction of a force constant
-potential::
+potential object `fcp`, which  can be subsequently used to run molecular
+dynamics (MD) simulations or analyzed using e.g., `phonopy
+<https://atztogo.github.io/phonopy/>`_, `phono3py
+<https://atztogo.github.io/phono3py/>`_, or `shengBTE
+<http://www.shengbte.org/>`_
 
     from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
     from hiphive.fitting import Optimizer
 
-    cutoffs = [6.0, 4.5]
-    cs = ClusterSpace(ideal_cell, cutoffs)
+    cs = ClusterSpace(ideal_cell, cutoffs=[6.0, 4.5])
     sc = StructureContainer(cs)
     for atoms in list_of_training_structures:
         sc.add_structure(atoms)
@@ -29,14 +32,8 @@ potential::
     opt.train()
     fcp = ForceConstantPotential(cs, opt.parameters)
 
-The force constant potential can be subsequently used to run molecular dynamics
-(MD) simulations or analyzed using e.g., `phonopy
-<https://atztogo.github.io/phonopy/>`_, `phono3py
-<https://atztogo.github.io/phono3py/>`_, or `shengBTE
-<http://www.shengbte.org/>`_.
-
-Please note that the code above can be run directly provided a
-list of training structures has been prepared for example as follows::
+The list of training structures employed in the code anove can be prepared for
+example as follows::
 
     from ase.build import bulk
     from ase.calculators.emt import EMT
@@ -48,8 +45,7 @@ list of training structures has been prepared for example as follows::
         atoms = ideal_supercell.copy()
         atoms.rattle(0.02, seed=k)
         atoms.set_calculator(EMT())
-        atoms.new_array('displacements',
-                        atoms.positions - ideal_supercell.positions)
+        atoms.new_array('displacements', atoms.positions - ideal_supercell.positions)
         atoms.new_array('forces', atoms.get_forces())
         atoms.positions = ideal_supercell.get_positions()
         list_of_training_structures.append(atoms)

@@ -102,6 +102,6 @@ man_pages = [
 # Options for Texinfo output
 texinfo_documents = [
     (master_doc, 'hiPhive', 'hiPhive Documentation',
-     author, 'hiPhive', 'higher order force constants for everyone',
+     author, 'hiPhive', 'Higher order force constants for everyone',
      'Miscellaneous'),
 ]
