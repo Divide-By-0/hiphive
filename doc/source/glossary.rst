@@ -96,7 +96,6 @@ Force constants
 ===============
 .. glossary::
 
-
    Irreducible parameters
         Many elements of the force constant matrices are related to each other
         by symmetry operations. The irreducible set up of parameters is

@@ -19,7 +19,7 @@ potential object `fcp`, which  can be subsequently used to run molecular
 dynamics (MD) simulations or analyzed using e.g., `phonopy
 <https://atztogo.github.io/phonopy/>`_, `phono3py
 <https://atztogo.github.io/phono3py/>`_, or `shengBTE
-<http://www.shengbte.org/>`_
+<http://www.shengbte.org/>`_::
 
     from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
     from hiphive.fitting import Optimizer
