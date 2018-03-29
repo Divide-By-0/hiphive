@@ -187,12 +187,16 @@ class ForceConstants:
 
     def __str__(self):
         s = []
-        if len(self) > 30:
+        s.append('ForceConstants'.center(60, '='))
+        s.append('Orders: ' + str(self.orders))
+        s.append('Atoms: ' + str(self.atoms))
+        s.append('')
+        if len(self) > 10:
             c_list = sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
-            for c in c_list[:10]:
+            for c in c_list[:3]:
                 s.append(_repr_fc(c, self[c]))
             s.append('...')
-            for c in c_list[-10:]:
+            for c in c_list[-3:]:
                 s.append(_repr_fc(c, self[c]))
         else:
             for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c)):
@@ -203,10 +207,10 @@ class ForceConstants:
         return str(self)
 
 
-def _repr_fc(cluster, fc):
+def _repr_fc(cluster, fc, precision=5, suppress=True):
     ''' representation for single cluster and its fc '''
     s = 'Cluster {}\n'.format(cluster)
-    s += str(fc)
+    s += np.array_str(fc, precision=precision, suppress_small=suppress)
     return s
 
 
