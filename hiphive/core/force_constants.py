@@ -187,7 +187,7 @@ class ForceConstants:
 
     def __str__(self):
         s = []
-        s.append('ForceConstants'.center(60, '='))
+        s.append(' ForceConstants '.center(54, '='))
         s.append('Orders: ' + str(self.orders))
         s.append('Atoms: ' + str(self.atoms))
         s.append('')
