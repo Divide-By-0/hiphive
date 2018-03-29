@@ -81,46 +81,6 @@ class StructureContainer:
         return [i for i, s in enumerate(self) if s.user_tag == user_tag]
 
     @staticmethod
-    def load_from_pickle(f):
-        '''Restore a StructureContainer object from file.
-
-        Parameters
-        ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
-
-        Returns
-        -------
-        StructureContainer object
-            the original object as stored in the file
-        '''
-        logger.warning('Deprecated function: load_from_pickle')
-        if isinstance(f, str):
-            return pickle.load(open(f, 'rb'))
-        else:
-            try:
-                return pickle.load(f)
-            except Exception:
-                raise Exception('Failed loading from file.')
-
-    def save_to_pickle(self, f):
-        '''Save a StructureContainer instance to file.
-
-        Parameters
-        ----------
-        f : string or file object
-            name of input file (string) or stream to save to (file object)
-        '''
-        logger.warning('Deprecated function: save_to_pickle')
-        if isinstance(f, str):
-            pickle.dump(self, open(f, 'wb'))
-        else:
-            try:
-                pickle.dump(self, f)
-            except Exception:
-                raise Exception('Failed writing to file.')
-
-    @staticmethod
     def load_from_file(fileobj):
         '''Restore a StructureContainer object from file.
 
