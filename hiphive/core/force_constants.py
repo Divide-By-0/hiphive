@@ -188,7 +188,7 @@ class ForceConstants:
     def print_cluster(self, cluster: tuple):
         '''
         Prints ForceConstants[cluster] in a nice format.
-        
+
         Parameters
         ----------
         cluster : tuple
