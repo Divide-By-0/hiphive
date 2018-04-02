@@ -162,6 +162,9 @@ class ForceConstants:
         else:
             raise ValueError('Cluster must be tuple or list')
 
+    def __len__(self):
+        return len(self._fc_dict)
+
     @property
     def atoms(self):
         ''' ASE Atoms object: supercell corresponding to force constants '''
@@ -182,32 +185,41 @@ class ForceConstants:
         ''' bool : If True the object was initialized with sparse data '''
         return self._sparse
 
-    def __len__(self):
-        return len(self._fc_dict)
+    def print_cluster(self, cluster):
+        ''' Prints ForceConstants[cluster] in a nice format '''
+        print(self._repr_fc(cluster))
 
     def __str__(self):
         s = []
-        if len(self) > 30:
+        s.append(' ForceConstants '.center(54, '='))
+        s.append('Orders: {}'.format(self.orders))
+        s.append('Atoms: {}'.format(self.atoms))
+        s.append('')
+        if len(self) > 10:
             c_list = sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
-            for c in c_list[:10]:
-                s.append(_repr_fc(c, self[c]))
+            for c in c_list[:3]:
+                s.append(self._repr_fc(c)+'\n')
             s.append('...')
-            for c in c_list[-10:]:
-                s.append(_repr_fc(c, self[c]))
+            for c in c_list[-3:]:
+                s.append(self._repr_fc(c)+'\n')
         else:
             for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c)):
-                s.append(_repr_fc(c, self[c]))
+                s.append(self._repr_fc(c)+'\n')
         return '\n'.join(s)
 
     def __repr__(self):
         return str(self)
 
-
-def _repr_fc(cluster, fc):
-    ''' representation for single cluster and its fc '''
-    s = 'Cluster {}\n'.format(cluster)
-    s += str(fc)
-    return s
+    def _repr_fc(self, cluster, precision=5, suppress=True):
+        ''' representation for single cluster and its fc '''
+        s = []
+        s.append('Cluster: {}'.format(cluster))
+        for atom_index in cluster:
+            s.append(str(self.atoms[atom_index]))
+        s.append('force constant:')
+        s.append(np.array_str(self[cluster], precision=precision,
+                 suppress_small=suppress))
+        return '\n'.join(s)
 
 
 def get_permuted_fcs(cluster, fc):
