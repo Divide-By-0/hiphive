@@ -34,6 +34,10 @@ supercell = phonopy.get_supercell()
 supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
                   scaled_positions=supercell.get_scaled_positions())
 fcs = fcp.get_force_constants(supercell)
+print(fcs)
+# access specific parts of the force constant matrix
+fcs.print_cluster((0, 1))
+fcs.print_cluster((10, 12))
 
 # get mean square displacements
 phonopy.set_force_constants(fcs.get_fc_array(order=2))
