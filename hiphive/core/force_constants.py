@@ -185,7 +185,7 @@ class ForceConstants:
         ''' bool : If True the object was initialized with sparse data '''
         return self._sparse
 
-    def print_cluster(self, cluster : tuple):
+    def print_cluster(self, cluster: tuple):
         '''
         Prints ForceConstants[cluster] in a nice format.
         
@@ -217,7 +217,7 @@ class ForceConstants:
     def __repr__(self):
         return str(self)
 
-    def _repr_fc(self, cluster : tuple, precision=5, suppress=True):
+    def _repr_fc(self, cluster: tuple, precision=5, suppress=True) -> str:
         '''
         Representation for single cluster and its force constant.
 
