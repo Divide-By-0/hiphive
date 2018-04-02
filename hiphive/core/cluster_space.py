@@ -12,8 +12,8 @@ from ase.data import chemical_symbols
 import tarfile
 import pickle
 import tempfile
-from hiphive.core.find_nullspace import nullspace
-from scipy.sparse import lil_matrix
+# from hiphive.core.find_nullspace import nullspace
+# from scipy.sparse import lil_matrix
 
 import hiphive.core.core_config as core_config
 from hiphive.io.logging import logger
