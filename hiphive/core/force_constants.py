@@ -185,8 +185,15 @@ class ForceConstants:
         ''' bool : If True the object was initialized with sparse data '''
         return self._sparse
 
-    def print_cluster(self, cluster):
-        ''' Prints ForceConstants[cluster] in a nice format '''
+    def print_cluster(self, cluster : tuple):
+        '''
+        Prints ForceConstants[cluster] in a nice format.
+        
+        Parameters
+        ----------
+        cluster : tuple
+            tuple of ints indicating the sites belonging to the cluster
+        '''
         print(self._repr_fc(cluster))
 
     def __str__(self):
@@ -210,8 +217,15 @@ class ForceConstants:
     def __repr__(self):
         return str(self)
 
-    def _repr_fc(self, cluster, precision=5, suppress=True):
-        ''' representation for single cluster and its fc '''
+    def _repr_fc(self, cluster : tuple, precision=5, suppress=True):
+        '''
+        Representation for single cluster and its force constant.
+
+        Parameters
+        ----------
+        cluster : tuple
+            tuple of ints indicating the sites belonging to the cluster
+        '''
         s = []
         s.append('Cluster: {}'.format(cluster))
         for atom_index in cluster:
@@ -229,7 +243,7 @@ def get_permuted_fcs(cluster, fc):
     Parameters
     ----------
     cluster : tuple
-        tuple of ints
+        tuple of ints indicating the sites belonging to the cluster
     fc : NumPy array
         force constant for cluster
 
