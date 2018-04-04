@@ -331,7 +331,9 @@ class ClusterSpace:
         return '\n'.join(s)
 
     def __repr__(self):
-        return str(self)
+        s = 'ClusterSpace({!r}, {!r}, {!r}, {!r}, {!r})'
+        return s.format(self.prim, self.cutoffs, self.sum_rules, self.symprec,
+                        self.length_scale)
 
     # TODO: Fix this mess
     def _build(self, prototype_structure):
