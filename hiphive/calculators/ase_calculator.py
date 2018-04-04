@@ -19,7 +19,7 @@ class ForceConstantCalculator(Calculator):
 
     Parameters
     -----------
-    ideal_atoms : ASE Atoms object
+    atoms_ideal : ASE Atoms object
         ideal (reference) configuration (i.e. without displacements)
     fcs: ForceConstants object
         the ForceConstants object must be compatible with the ideal
@@ -33,17 +33,16 @@ class ForceConstantCalculator(Calculator):
 
         if fcs.atoms is None:
             raise ValueError('ForceConstants has no atoms object')
-        self.ideal_atoms = fcs.atoms.copy()
+        self.atoms_ideal = fcs.atoms.copy()
 
         # Nearest neighbor distance used as maximum displacement allowed,
         # stops exploding MD simulations.
         self.max_allowed_disp = 2 * np.min(sorted(np.unique(
-            self.ideal_atoms.get_all_distances(mic=True).round(4)))[1])
+            self.atoms_ideal.get_all_distances(mic=True).round(4)))[1])
 
         self.force_constants = []
         self.unique_representation = []
         self.multiplicities = []
-        self.clusters = []
         self.clusters = []
         # The main idea is to precompute the prefactor and multiplicities of
         # belonging to each cluster
@@ -71,15 +70,15 @@ class ForceConstantCalculator(Calculator):
         '''Check that the atomic configuration, with which the calculator is
         associated, is compatible with the ideal configuration provided during
         initialization.'''
-        assert len(self.atoms) == len(self.ideal_atoms)
-        assert all(self.atoms.numbers == self.ideal_atoms.numbers)
+        assert len(self.atoms) == len(self.atoms_ideal)
+        assert all(self.atoms.numbers == self.atoms_ideal.numbers)
 
     def _compute_displacements(self):
         '''Evaluate the atomic displacements between the current and the ideal
         (reference) configuration.'''
         displacements = []
         for pos, ideal_pos in zip(self.atoms.positions,
-                                  self.ideal_atoms.positions):
+                                  self.atoms_ideal.positions):
             v_ij = np.array([pos - ideal_pos])
             displacements.append(find_mic(v_ij, self.atoms.cell,
                                           pbc=True)[0][0])
@@ -122,3 +121,10 @@ class ForceConstantCalculator(Calculator):
                 E += - np.dot(self.displacements[i], forces_tmp[i]) / order
             forces += forces_tmp
         return E, forces
+
+    def __repr__(self):
+        fc_dict_str = '{{{}: {}, ...}}'.format(
+            self.clusters[0], self.force_constants[0])
+        fcs_str = 'ForceConstants(fc_dict={}, atoms={!r})'.format(
+            fc_dict_str, self.atoms_ideal)
+        return 'ForceConstantCalculator({})'.format(fcs_str)
