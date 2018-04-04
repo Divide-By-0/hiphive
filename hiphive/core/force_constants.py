@@ -185,6 +185,10 @@ class ForceConstants:
         ''' bool : If True the object was initialized with sparse data '''
         return self._sparse
 
+    @property
+    def clusters(self):
+        return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
+
     def print_cluster(self, cluster: tuple):
         '''
         Prints ForceConstants[cluster] in a nice format.
@@ -203,19 +207,22 @@ class ForceConstants:
         s.append('Atoms: {}'.format(self.atoms))
         s.append('')
         if len(self) > 10:
-            c_list = sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
-            for c in c_list[:3]:
+            for c in self.clusters[:3]:
                 s.append(self._repr_fc(c)+'\n')
             s.append('...')
-            for c in c_list[-3:]:
+            for c in self.clusters[-3:]:
                 s.append(self._repr_fc(c)+'\n')
         else:
-            for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c)):
+            for c in self.clusters:
                 s.append(self._repr_fc(c)+'\n')
         return '\n'.join(s)
 
     def __repr__(self):
-        return str(self)
+        fc_dict_str = '{{{}: {}, ..., {}: {}}}'.format(
+            self.clusters[0], self[self.clusters[0]].round(5),
+            self.clusters[-1], self[self.clusters[-1]].round(5))
+        return 'ForceConstants(fc_dict={}, atoms={!r})'.format(
+            fc_dict_str, self.atoms)
 
     def _repr_fc(self, cluster: tuple, precision=5, suppress=True) -> str:
         '''
