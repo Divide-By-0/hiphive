@@ -270,7 +270,8 @@ class StructureContainer:
             return 'Empty StructureContainer'
 
     def __repr__(self):
-        return str(self)
+        return 'StructureContainer({!r}, {!r})'.format(
+            self._cs, self._structure_list)
 
     def _get_str_structure_list(self):
         ''' Return formatted string of the structure list '''
@@ -401,7 +402,7 @@ class FitStructure:
         return '\n'.join(s)
 
     def __repr__(self):
-        return str(self)
+        return 'FitStructure({!r}, {!r})'.format(self.atoms, self.user_tag)
 
     def save_to_file(self, fileobj):
         if isinstance(fileobj, str):
