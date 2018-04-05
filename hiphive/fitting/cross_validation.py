@@ -156,10 +156,8 @@ class CrossValidationEstimator(BaseOptimizer):
         kwargs['number_of_splits'] = self.number_of_splits
         kwargs['seed'] = self.seed
         kwargs = {**kwargs, **self._fit_kwargs, **self._split_kwargs}
-        s = 'CrossValidationEstimator((A, y), {})'.format(
+        return 'CrossValidationEstimator((A, y), {})'.format(
             ', '.join('{}={}'.format(*kwarg) for kwarg in kwargs.items()))
-        return s
-
 
     @property
     def validation_method(self):
