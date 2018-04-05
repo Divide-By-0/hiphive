@@ -81,13 +81,15 @@ class StructureContainer:
         return [i for i, s in enumerate(self) if s.user_tag == user_tag]
 
     @staticmethod
-    def load_from_file(fileobj):
+    def load_from_file(fileobj, ignore_fit_matrices=False):
         '''Restore a StructureContainer object from file.
 
         Parameters
         ----------
         f : string or file object
             name of input file (string) or stream to load from (file object)
+        ignore_fit_matrices : bool
+            Whether or not to load the fit matrices.
         '''
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
@@ -104,30 +106,16 @@ class StructureContainer:
         while True:
             try:
                 f = tar_file.extractfile('fit_structure_{}'.format(i))
-                fit_structure_list.append(FitStructure.load_from_file(f))
+                fs = FitStructure.load_from_file(f)
+                if ignore_fit_matrices:
+                    fs.set_fit_matrix(None)
+                fit_structure_list.append(fs)
             except KeyError:
                 break
             i += 1
 
         sc = StructureContainer(cs, fit_structure_list)
         return sc
-
-    def load_cluster_space_from_file(fileobj):
-        '''Restore the ClusterSpace object from a StructureContainer file.
-
-        Parameters
-        ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
-        '''
-        if isinstance(fileobj, str):
-            tar_file = tarfile.open(mode='r', name=fileobj)
-        else:
-            tar_file = tarfile.open(mode='r', fileobj=fileobj)
-
-        # Read clusterspace
-        f = tar_file.extractfile('cluster_space')
-        return ClusterSpace.load_from_file(f)
 
     def save_to_file(self, fileobj):
         if isinstance(fileobj, str):
@@ -389,6 +377,7 @@ class FitStructure:
                 self._fit_ready = True
         else:
             self._fit_matrix = None
+            self._fit_ready = False
 
     def __len__(self):
         return len(self._atoms)
