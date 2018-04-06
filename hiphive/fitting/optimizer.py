@@ -186,7 +186,6 @@ class Optimizer(BaseOptimizer):
         kwargs = {**kwargs, **self._kwargs}
         return 'Optimizer((A, y), {})'.format(
             ', '.join('{}={}'.format(*kwarg) for kwarg in kwargs.items()))
-        return s
 
     @property
     def rmse_training(self):
