@@ -943,17 +943,18 @@ class ClusterSpace:
 
         # numpy objects stored in dicts. See above for detailed description of
         # process
-        attributes = ['_constraint_matrices', '_constraint_vectors']
-        for attribute in attributes:
-            for order in range(2, max(self.cutoffs.keys()) + 1):
-                temp_file = tempfile.TemporaryFile()
-                data = self.__getattribute__(attribute)[order]
-                np.save(temp_file, data)
-                temp_file.seek(0)
-                # Name the attribut and append the order last
-                tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
-                                               fileobj=temp_file)
-                tar_file.addfile(tar_info, temp_file)
+        if self.sum_rules:
+            attributes = ['_constraint_matrices', '_constraint_vectors']
+            for attribute in attributes:
+                for order in range(2, max(self.cutoffs.keys()) + 1):
+                    temp_file = tempfile.TemporaryFile()
+                    data = self.__getattribute__(attribute)[order]
+                    np.save(temp_file, data)
+                    temp_file.seek(0)
+                    # Name the attribut and append the order last
+                    tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
+                                                   fileobj=temp_file)
+                    tar_file.addfile(tar_info, temp_file)
 
         # our customs which implements save. See above for detailed description
         # of process
@@ -1021,36 +1022,37 @@ class ClusterSpace:
             cs.__setattr__(att, pickle.load(tar_file.extractfile(att)))
 
         # Load the constraint matrices into their dict
-        i = 2  # order 2 will always be present
-        cs._constraint_matrices = {}
-        while True:
-            att = '_constraint_matrices'
-            # This will break when no higher order is available
-            temp_file = tempfile.TemporaryFile()
-            try:
-                temp_file.write(tar_file.extractfile(att + str(i)).read())
-            except KeyError:
-                break
-            temp_file.seek(0)
-            data = np.load(temp_file)
-            cs.__getattribute__(att)[i] = data
-            i += 1
+        if cs.sum_rules:
+            i = 2  # order 2 will always be present
+            cs._constraint_matrices = {}
+            while True:
+                att = '_constraint_matrices'
+                # This will break when no higher order is available
+                temp_file = tempfile.TemporaryFile()
+                try:
+                    temp_file.write(tar_file.extractfile(att + str(i)).read())
+                except KeyError:
+                    break
+                temp_file.seek(0)
+                data = np.load(temp_file)
+                cs.__getattribute__(att)[i] = data
+                i += 1
 
-        # Load the constraint vectors into their dict
-        i = 2  # order 2 will always be present
-        cs._constraint_vectors = {}
-        while True:
-            att = '_constraint_vectors'
-            # This will break when no higher order is available
-            temp_file = tempfile.TemporaryFile()
-            try:
-                temp_file.write(tar_file.extractfile(att + str(i)).read())
-            except KeyError:
-                break
-            temp_file.seek(0)
-            data = np.load(temp_file)
-            cs.__getattribute__(att)[i] = data
-            i += 1
+            # Load the constraint vectors into their dict
+            i = 2  # order 2 will always be present
+            cs._constraint_vectors = {}
+            while True:
+                att = '_constraint_vectors'
+                # This will break when no higher order is available
+                temp_file = tempfile.TemporaryFile()
+                try:
+                    temp_file.write(tar_file.extractfile(att + str(i)).read())
+                except KeyError:
+                    break
+                temp_file.seek(0)
+                data = np.load(temp_file)
+                cs.__getattribute__(att)[i] = data
+                i += 1
 
         # Cutoffs and prim uses custom save funcs
         fileobj = tar_file.extractfile('_cutoffs')
