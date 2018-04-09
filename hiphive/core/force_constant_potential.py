@@ -167,4 +167,5 @@ class ForceConstantPotential:
         return s
 
     def __repr__(self):
-        return str(self)
+        return 'ForceConstantPotential(ClusterSpace({!r}, ...), [...])'.format(
+            self.prim)
