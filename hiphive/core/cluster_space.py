@@ -952,8 +952,8 @@ class ClusterSpace:
                     np.save(temp_file, data)
                     temp_file.seek(0)
                     # Name the attribut and append the order last
-                    tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
-                                                   fileobj=temp_file)
+                    tar_info = tar_file.gettarinfo(
+                        arcname=attribute+str(order), fileobj=temp_file)
                     tar_file.addfile(tar_info, temp_file)
 
         # our customs which implements save. See above for detailed description
