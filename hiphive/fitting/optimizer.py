@@ -15,9 +15,12 @@ class Optimizer(BaseOptimizer):
     `training_set`/`test_set` If either `training_set` or `test_set` (or both)
     is specified the fractions will be ignored.
 
-    Note that by repeatedly setting up an Optimizer and training will yield
-    identical results, to avoid this please specify a different seed for each
-    Optimizer.
+    Warning
+    -------
+    Repeatedly setting up a Optimizer and training
+    *without* changing the seed for the random number generator will yield
+    identical or correlated results, to avoid this please specify a different
+    seed when setting up multiple Optimizer instances.
 
     Parameters
     ----------
