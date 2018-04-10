@@ -15,6 +15,10 @@ class EnsembleOptimizer(BaseOptimizer):
     using the :class:`Optimizer` class and then provides access to various
     ensemble averaged quantities including e.g., errors and parameters.
 
+    Note that by repeatedly setting up an EnsembleOptimizer and training will
+    yield identical results, to avoid this please specify a different seed for
+    each EnsembleOptimizer.
+
     Parameters
     ----------
     fit_data : tuple of (N, M) NumPy array and (N) NumPy array
@@ -68,11 +72,11 @@ class EnsembleOptimizer(BaseOptimizer):
     def _run_ensemble(self):
         ''' Construct an ensemble of models. '''
 
-        np.random.seed(self.seed)
+        rs = np.random.RandomState(self.seed)
         optimizers = []
         for _ in range(self.ensemble_size):
             # construct training and test sets
-            training_set = np.random.choice(
+            training_set = rs.choice(
                 np.arange(self.number_of_target_values), self.training_size,
                 replace=self.bootstrap)
             test_set = np.setdiff1d(

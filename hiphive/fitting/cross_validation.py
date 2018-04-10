@@ -22,6 +22,10 @@ class CrossValidationEstimator(BaseOptimizer):
     This optimizer first computes a cross-validation score and finally
     generates a model using the full set of input data.
 
+    Note that by repeatedly setting up an CrossValidationEstimator and training
+    will yield identical results, to avoid this please specify a different seed
+    for each CrossValidationEstimator.
+
     Parameters
     ----------
     fit_data : tuple of NumPy (N, M) array and NumPy (N) array
