@@ -14,6 +14,9 @@ def generate_rattled_structures(atoms, n_structures, rattle_std, seed=42):
     Displacements are drawn from normal distributions in x,y,z directions for
     each atom independently.
 
+    Note that by repeatedly calling this function will yield identical results,
+    to avoid this please specify a different seed for each call
+
     Parameters
     ----------
     atoms : ASE Atoms object
@@ -49,6 +52,8 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
     This process is repeated for each atom a number of times meaning the
     magnitude of the final displacements are not connected to `rattle_std`.
 
+    Note that by repeatedly calling this function will yield identical results,
+    to avoid this please specify a different seed for each call
 
     Notes
     ------
