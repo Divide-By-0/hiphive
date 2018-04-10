@@ -3,13 +3,14 @@
 branch = True
 
 
-omit = 
+omit =
     *ase/*
     *numpy/*
     *spglib/*
     tests/*
+    */site.py
 
-include = 
+include =
     hiphive/*
 
 [report]
