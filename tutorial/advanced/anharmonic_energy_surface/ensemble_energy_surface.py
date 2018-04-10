@@ -16,7 +16,7 @@ atoms_ideal = read('rattled_structures.extxyz')
 
 # read data
 sc = StructureContainer.load_from_file('structure_container3')
-cs = sc.get_cluster_space()
+cs = sc.cluster_space
 
 # training
 eopt = EnsembleOptimizer(

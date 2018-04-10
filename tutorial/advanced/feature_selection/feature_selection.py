@@ -39,7 +39,7 @@ f_inds = [0, 8]
 
 # load data
 sc = StructureContainer.load_from_file('structure_container')
-cs = sc.get_cluster_space()
+cs = sc.cluster_space
 A, y = sc.get_fit_data()
 test_size = A.shape[0] - training_size
 
