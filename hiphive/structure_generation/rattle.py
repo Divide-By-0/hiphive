@@ -8,7 +8,7 @@ from scipy.special import erf
 from ase.neighborlist import NeighborList
 
 
-def generate_rattled_structures(atoms, n_structures, rattle_std):
+def generate_rattled_structures(atoms, n_structures, rattle_std, seed=42):
     ''' Return list of rattled configurations.
 
     Displacements are drawn from normal distributions in x,y,z directions for
@@ -22,19 +22,23 @@ def generate_rattled_structures(atoms, n_structures, rattle_std):
         number of structures to generate
     rattle_std : float
         rattle amplitude (standard deviation in normal distribution)
+    seed : int
+        seed for setting up NumPy random state from which random numbers are
+        generated
     '''
+    rs = np.random.RandomState(seed)
     N = len(atoms)
     atoms_list = []
     for _ in range(n_structures):
         atoms_tmp = atoms.copy()
-        displacements = np.random.normal(0.0, rattle_std, (N, 3))
+        displacements = rs.normal(0.0, rattle_std, (N, 3))
         atoms_tmp.positions += displacements
         atoms_list.append(atoms_tmp)
     return atoms_list
 
 
 def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
-                                   **kwargs):
+                                   seed=42, **kwargs):
     ''' Return list of Monte Carlo rattled configurations.
 
     Rattling atom `i` is a Monte Carlo move and is accepted with a probability
@@ -66,11 +70,16 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
     d_min : float
         interatomic distance used for computing the probability for each rattle
         move.
+    seed : int
+        seed for setting up NumPy random state from which random numbers are
+        generated
     '''
+    rs = np.random.RandomState(seed)
     atoms_list = []
     for _ in range(n_configs):
         atoms_tmp = atoms.copy()
-        displacements = mc_rattle(atoms_tmp, rattle_std, d_min, **kwargs)
+        seed = rs.randint(1, 1000000000)
+        displacements = mc_rattle(atoms_tmp, rattle_std, d_min, seed, **kwargs)
         atoms_tmp.positions += displacements
         atoms_list.append(atoms_tmp)
     return atoms_list
@@ -91,7 +100,7 @@ def _probability_mc_rattle(d, d_min, width):
 
 
 def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
-              max_attempts=5000, max_disp=2.0, active_atoms=None):
+              max_attempts=5000, max_disp=2.0, active_atoms=None, seed=42):
     ''' Generate displacements using the Monte Carlo rattle method
 
     Parameters
@@ -114,7 +123,13 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
     max_attempts : int
         limit for how many attempted rattle moves are allowed a single atom.
         If this limit is reached an `Exception` is raised.
+    active_atoms : list
+        list of which atomic indices should undergo Monte Carlo rattling
+    seed : int
+        seed for setting up NumPy random state from which random numbers are
+        generated
     '''
+    rs = np.random.RandomState(seed)
 
     if active_atoms is None:
         active_atoms = range(len(atoms))
@@ -130,7 +145,7 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
         for i in active_atoms:
             i_nbrs = np.setdiff1d(nbr_list.get_neighbors(i)[0], [i])
             for n in range(max_attempts):
-                delta_disp = np.random.normal(0.0, rattle_std, 3)
+                delta_disp = rs.normal(0.0, rattle_std, 3)
                 atoms_rattle.positions[i] += delta_disp
                 disp_i = atoms_rattle.positions[i] - reference_positions[i]
                 if np.linalg.norm(disp_i) > max_disp:
@@ -138,7 +153,7 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
                 min_distance = np.min(atoms_rattle.get_distances(i, i_nbrs,
                                                                  mic=True))
                 if _probability_mc_rattle(min_distance, d_min, width) > \
-                        np.random.random():  # accept disp_i
+                        rs.rand():  # accept disp_i
                     break
                 else:  # revert disp_i
                     atoms_rattle[i].position -= delta_disp
