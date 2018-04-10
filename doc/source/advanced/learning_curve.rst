@@ -20,6 +20,14 @@ on these data fit matrix and target vector are constructed. Subsequently, the
 obtain the evoluation of the cross validation (CV) score as a function of
 training set size and the results are plotted.
 
+.. warning::
+
+  Please note that calling functions that rely on the generation of pseudo-
+  random numbers *repeatedly with the same seed* (i.e., repeatedly falling back
+  to the default value) is **strongly** discouraged as it will lead to
+  correlation. To circumvent this problem one can for example seed a sequence
+  of random numbers and then use these numbers in turn as seeds.
+
 .. figure::
     _static/learning_curve.svg
 
