@@ -178,19 +178,10 @@ class ClusterSpace:
         ''' list of Orbit objects : The orbits of the structure'''
         return self._orbits
 
-    def get_orbit_data(self):  # TODO: Pandas?
-        '''Retrieve detailed information about the cluster space orbits.
-
-        Returns
-        -------
-        list of dicts
-            each dictionary represents one orbit and
-            contains information concerning e.g.,
-
-            * the index of the orbit (`index`)
-            * the order of the force constant (`order`)
-            * the geometric radius of the cluster (`radius`)
-            * the prototypical cluster (`prototype_cluster`)
+    @property
+    def orbit_data(self):
+        ''' list : list of dictionaries containing detailed  information for
+                   each orbit, e.g. cluster radius and atom types.
         '''
         data = []
         p = 0
@@ -223,7 +214,7 @@ class ClusterSpace:
 
     def print_orbits(self):
         ''' Prints a list of all orbits.'''
-        orbits = self.get_orbit_data()
+        orbits = self.orbit_data
 
         def str_orbit(index, orbit):
             elements = ' '.join(chemical_symbols[n] for n in
@@ -286,7 +277,7 @@ class ClusterSpace:
             return ' | '.join(s)
 
         # collect data
-        orbits = self.get_orbit_data()
+        orbits = self.orbit_data
         orders = OrderedDict(
             (order, OrderedDict(order=order)) for order in self.cutoffs.keys())
         for orbit in orbits:

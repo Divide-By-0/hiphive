@@ -105,17 +105,17 @@ df_ensemble = pd.DataFrame(summary_list)
 lasso_orbits = dict()
 for ind in alpha_inds:
     fcp = ForceConstantPotential(cs, df_lasso.parameters[ind])
-    lasso_orbits[ind] = pd.DataFrame(fcp.get_orbit_data())
+    lasso_orbits[ind] = pd.DataFrame(fcp.orbit_data)
 
 ardr_orbits = dict()
 for ind in lambda_inds:
     fcp = ForceConstantPotential(cs, df_ardr.parameters[ind])
-    ardr_orbits[ind] = pd.DataFrame(fcp.get_orbit_data())
+    ardr_orbits[ind] = pd.DataFrame(fcp.orbit_data)
 
 ensemble_orbits = dict()
 for ind in f_inds:
     fcp = ForceConstantPotential(cs, df_ensemble.parameters[ind])
-    ensemble_orbits[ind] = pd.DataFrame(fcp.get_orbit_data())
+    ensemble_orbits[ind] = pd.DataFrame(fcp.orbit_data)
 
 
 # plotting feature selection

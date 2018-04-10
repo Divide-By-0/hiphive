@@ -98,20 +98,10 @@ class ForceConstantPotential:
             except Exception:
                 raise Exception('Failed writing to file.')
 
-    def get_orbit_data(self):
-        ''' Retrieve detailed information about the force constant potential.
-
-        Returns
-        -------
-        list
-            a list of dictionaries, each of which represents one orbit and
-            contains information concerning e.g.,
-
-            * the index of the orbit (`index`)
-            * the order of the force constant (`order`)
-            * the geometric radius of the cluster (`radius`)
-            * the prototypical cluster (`prototype_cluster`)
-            * the force constant for the prototype cluster (`force_constant`)
+    @property
+    def orbit_data(self):
+        ''' list : list of dictionaries containing detailed information for
+                   each orbit, e.g. cluster radius and force constant
         '''
         data = []
         for orbit_index, orbit in enumerate(self.orbits):
@@ -149,7 +139,7 @@ class ForceConstantPotential:
         return ForceConstantModel(atoms, self).get_force_constants()
 
     def __str__(self):
-        orbits = self.get_orbit_data()
+        orbits = self.orbit_data
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
         cluster_counts = Counter()
         for orbit in orbits:
