@@ -93,8 +93,6 @@ the same orbit and that ultimately define the relation between the parameters
 of a :ref:`force constant potential <force_constant_potential>` and the force
 constants.
 
-.. todo:: insert figure that schematically shows clusters and orbits (and symmetry operations)
-
 .. _structure_container:
 
 Structure containers
