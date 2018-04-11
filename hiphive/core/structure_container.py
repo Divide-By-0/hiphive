@@ -208,7 +208,7 @@ class StructureContainer:
         available."""
         for structure in self._structure_list:
             if not structure.fit_ready:
-                M = self._compute_single_cluster_matrix(structure.atoms)
+                M = self._compute_fit_matrix(structure.atoms)
                 structure.set_fit_matrix(M)
 
     def get_fit_data(self, structures=None):
@@ -241,7 +241,7 @@ class StructureContainer:
 
         if len(M_list) == 0:
             logger.warning('No available fit data for {}'.format(structures))
-            return np.array([]), np.array([])
+            return None
         return np.vstack(M_list), np.hstack(f_list)
 
     def print_cluster_space(self, include_orbits=False):
