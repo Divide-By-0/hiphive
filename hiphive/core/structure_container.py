@@ -72,6 +72,8 @@ class StructureContainer:
         matrix """
         n_cols = self._cs.number_of_dofs
         n_rows = sum(len(fs) * 3 for fs in self if fs.fit_ready)
+        if n_rows == 0:
+            return None
         return n_rows, n_cols
 
     @property
@@ -154,7 +156,7 @@ class StructureContainer:
             tar_info = tar_file.gettarinfo(
                 arcname='fit_structure_{}'.format(i), fileobj=temp_file)
             tar_file.addfile(tar_info, temp_file)
-
+        temp_file.close()
         tar_file.close()
 
     def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):
