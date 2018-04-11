@@ -1,23 +1,28 @@
 .. _advanced_interface_sklearn:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Interface with sk-learn
+   single: Advanced topics; Interface with scikit-learn
 
 
-Interface with sk-learn
-=========================
-In this tutorial we showcase how you can easily interface the hiphive workflow
-with python packages, like scikit-learn.
+Interface with :program:`scikit-learn`
+======================================
 
+This tutorial demonstrates how :program:`hiPhive` can be easily interfaced with
+other Python libraries. Here, we specifically consider `scitkit-learn <http
+://scikit-learn.org/>`_ but it is equally straightforward to interface with
+e.g., `SciPy <https://www.scipy.org/>`_ or `TensorFlow
+<https://www.tensorflow.org/>`_.
 
 Regression
 ----------
-While hiphive provides an inteface to many of the sklearn linear models, not all
-are included. As a user you can easily extend our interface by for example
-adding a new linear model, or submit a feature request via gitlab. Our goal is
-however not to include all possible functionalities that exists in sk-learn but
-rather provide a clean interface for the most commonly used functions. You can
-easily use sk-learn directly via code snippts like
+
+:program:`hiPhive` provides simplified interfaces to several linear models in
+:program:`scikit-learn`. Yet there are many more features of
+:program:`scikit-learn` that can be of interest to advanced users. This
+tutorial demonstrates how to use :program:`hiPhive` in such situations. The
+following snippet illustrates for example how to use the `HuberRegressor`
+linear model (which is not included among the standard `fitting` methods) to
+find optimal parameters.
 
 .. code-block:: python
 
@@ -28,35 +33,56 @@ easily use sk-learn directly via code snippts like
     fcp = ForceConstantPotential(cs, hr.coef_)
 
 
-where the HuberRegressor (not included in our fitting module) is used for
-finding the optimal parameters.
-
 t-SNE
 -----
-Besides regression you can easily interface with other functionality aswell. In
-this section we try out the t-distributed Stochastic Neighbor Embedding (t-SNE)
-algorithm for visualizing datasets.
 
-This is done for Ti which has three stable phases HCP, BCC and the omega
-structure.
-
-It is not clear how useful this particular algorithm is for analyzing fit
-matrices but the point is rather to show how easily these types of algorithms
-can be used together with hiphive.
-
+While regression is probably the most common task, other machine learning
+techniques can also be of interest. This section illustrates the utility of the
+`t-distributed Stochastic Neighbor Embedding (t-SNE) algorithm
+<https://en.wikipedia.org/wiki/T-distributed_stochastic_neighbor_embedding>`_
+for visualizing datasets (also see `here <http://scikit-
+learn.org/stable/modules/manifold.html#t-distributed-stochastic-neighbor-
+embedding-t-sne>`_). Specifically, the example considers the three most common
+crystalline phases of titanium (HCP, BCC, omega).
 
 .. figure:: _static/Ti_tsne_analysis.svg
 
     t-SNE analysis of a Ti dataset consisting of BCC, HCP and omega structures
-    aswell as configuration sampled at high temperature MD.
+    as well as configurations from a high temperature molecular dynamics
+    simulation.
+
+Source code
+-----------
+
+.. |br| raw:: html
+
+   <br />
+
+.. container:: toggle
+
+    .. container:: header
+
+        Structure preparation |br|
+        ``tutorial/advanced/interface_with_sklearn/prepare_structures.py``
+
+    .. literalinclude:: ../../../tutorial/advanced/interface_with_sklearn/prepare_structures.py
 
 
-Other
------
-While this tutorial focused on how to interface with scikit-learn functionality
-there is no problem with interfacing with any other code.     
-Noteworthy mentions are
+.. container:: toggle
 
-* `SciPy <https://www.scipy.org/>`_
-* `TensorFlow <https://www.tensorflow.org/>`_
-* ...
+    .. container:: header
+
+        t-SNE analysis |br|
+        ``tutorial/advanced/interface_with_sklearn/tsne_analysis.py``
+
+    .. literalinclude:: ../../../tutorial/advanced/interface_with_sklearn/tsne_analysis.py
+
+
+.. container:: toggle
+
+    .. container:: header
+
+        Tools |br|
+        ``tutorial/advanced/interface_with_sklearn/tools.py``
+
+    .. literalinclude:: ../../../tutorial/advanced/interface_with_sklearn/tools.py
