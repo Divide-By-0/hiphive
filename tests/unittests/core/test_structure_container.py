@@ -2,7 +2,6 @@ import unittest
 import tempfile
 
 import numpy as np
-from ase import Atoms
 from ase.build import bulk
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
