@@ -1,6 +1,6 @@
-'''
+"""
 Helper functions for reading and writing objects to files
-'''
+"""
 
 import h5py
 import pickle
@@ -9,7 +9,7 @@ import numpy as np
 
 
 def add_items_to_tarfile_hdf5(tar_file, items, arcname):
-    ''' Add items to one hdf5 file '''
+    """ Add items to one hdf5 file """
     temp_file = tempfile.NamedTemporaryFile()
     hf = h5py.File(temp_file.name)
     for key, value in items.items():
@@ -21,7 +21,7 @@ def add_items_to_tarfile_hdf5(tar_file, items, arcname):
 
 
 def add_items_to_tarfile_pickle(tar_file, items, arcname):
-    ''' Add items by pickling them '''
+    """ Add items by pickling them """
     temp_file = tempfile.TemporaryFile()
     pickle.dump(items, temp_file)
     temp_file.seek(0)
@@ -30,7 +30,7 @@ def add_items_to_tarfile_pickle(tar_file, items, arcname):
 
 
 def add_items_to_tarfile_custom(tar_file, items):
-    ''' Add items assuming they have a custom write function '''
+    """ Add items assuming they have a custom write function """
     for key, value in items.items():
         temp_file = tempfile.TemporaryFile()
         value.write(temp_file)
@@ -40,7 +40,7 @@ def add_items_to_tarfile_custom(tar_file, items):
 
 
 def add_list_to_tarfile_custom(tar_file, objects, arcname):
-    ''' Add list of objects assuming they have a custom write function '''
+    """ Add list of objects assuming they have a custom write function """
     for i, obj in enumerate(objects):
         temp_file = tempfile.TemporaryFile()
         obj.write(temp_file)
@@ -51,7 +51,7 @@ def add_list_to_tarfile_custom(tar_file, objects, arcname):
 
 
 def read_items_hdf5(tar_file, arcname):
-    ''' Read items from hdf5file inside tar_file '''
+    """ Read items from hdf5file inside tar_file """
 
     # read hdf5
     temp_file = tempfile.NamedTemporaryFile()

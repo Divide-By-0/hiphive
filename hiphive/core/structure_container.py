@@ -1,11 +1,9 @@
-'''
+"""
 This module provides functionality for storing structures and their fit
 matrices together with target forces and displacements
-'''
+"""
 
 import tarfile
-import pickle
-import tempfile
 import numpy as np
 from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
