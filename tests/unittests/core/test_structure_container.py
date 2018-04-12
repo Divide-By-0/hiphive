@@ -214,15 +214,5 @@ class TestStructureContainer(unittest.TestCase):
         self.assertIsInstance(repr(self.sc), str)
 
 
-def suite():
-    test_classes_to_run = [TestStructureContainer]
-    suites_list = []
-    for test_class in test_classes_to_run:
-        suite = unittest.defaultTestLoader.loadTestsFromTestCase(test_class)
-        suites_list.append(suite)
-    test_suite = unittest.TestSuite(suites_list)
-    return test_suite
-
-
 if __name__ == '__main__':
     unittest.main()
