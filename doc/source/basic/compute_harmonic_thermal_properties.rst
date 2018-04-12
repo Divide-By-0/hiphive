@@ -32,7 +32,7 @@ chosen supercell size.
 .. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :start-after: # set up phonopy
    :end-before: # get force constants
-
+		
 Now we can load the FCP generated :ref:`previously
 <tutorial_construct_fcp>` from a file using the
 :func:`ForceConstantPotential.load_from_file
@@ -46,6 +46,44 @@ then generated using the
 .. literalinclude:: ../../../tutorial/basic/3_compute_harmonic_thermal_properties.py
    :start-after: # get force constants
    :end-before: # get mean square displacements
+
+At the end of the block, we use the :func:`print` function to get a compact view of
+the force constant matrix, which yields an output akin to the following block::
+
+  =================== ForceConstants ===================
+  Orders: [2, 3, 4]
+  Atoms: Atoms(symbols='Ni125', pbc=True, cell=[[0.0, 8.8, 8.8], [8.8, 0.0, 8.8], [8.8, 8.8, 0.0]])
+  
+  Cluster: (0, 0)
+  Atom('Ni', [0.0, 0.0, 0.0], index=0)
+  Atom('Ni', [0.0, 0.0, 0.0], index=0)
+  force constant:
+  [[11.55459  0.      -0.     ]
+   [ 0.      11.55459 -0.     ]
+   [-0.      -0.      11.55459]]
+  
+  Cluster: (0, 1)
+  Atom('Ni', [0.0, 0.0, 0.0], index=0)
+  Atom('Ni', [0.0, 1.7600000000000002, 1.7600000000000002], index=1)
+  force constant:
+  [[ 0.04545  0.      -0.     ]
+   [ 0.      -1.55551 -1.6022 ]
+   [-0.      -1.6022  -1.55551]]
+
+   ...
+
+Using the :func:`ForceConstants.print_cluster
+<hiphive().ForceConstants.print_cluster>` function it is furthermore
+possible to access the force constants for specific cluster. Here, a
+cluster is referred to by the indices of its sites::
+
+  Cluster: (10, 12)
+  Atom('Ni', [3.5200000000000005, 0.0, 3.5200000000000005], index=10)
+  Atom('Ni', [3.5200000000000005, 3.5200000000000005, 7.040000000000001], index=12)
+  force constant:
+  [[ 0.00008 -0.       0.     ]
+   [-0.       0.002    0.00463]
+   [ 0.       0.00463  0.002  ]]
 
 This concludes the part that involves :program:`hiPhive`.
 

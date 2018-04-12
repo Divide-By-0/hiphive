@@ -5,9 +5,13 @@
 Input/output
 ============
 
-The modules described below provide functionality for reading and writing force
-constant matrices in different formats, including `phonopy`/`phono3py` and
-`shengBTE`.
+The functions and modules described below provide functionality for controlling
+the verbosity of the output as well as for reading and writing force constant
+matrices in different formats.
+
+Logging
+-------
+.. autofunction:: hiphive.io.logging.set_config
 
 phonopy data files
 ------------------

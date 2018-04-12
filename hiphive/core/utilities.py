@@ -6,13 +6,15 @@ import pickle
 import numpy as np
 from scipy.linalg import eig
 from string import ascii_lowercase, ascii_uppercase
-from timeit import default_timer as timer
 from itertools import product
 from ase import units
 from ase.geometry import find_mic
 from ase.neighborlist import NeighborList
 from hiphive.core.force_constants import ForceConstants
 from hiphive.io.logging import Progress
+
+__all__ = ['Progress']
+
 
 # TODO: Finish this class
 class Cutoffs(dict):
@@ -190,7 +192,8 @@ def is_cutoff_allowed(atoms, cutoff):
                            self_interaction=False, bothways=True)
     nbrlist.update(atoms)
 
-    for i, neighbors in enumerate(nbrlist.neighbors):
+    for i in range(len(atoms)):
+        neighbors, _ = nbrlist.get_neighbors(i)
         if i in neighbors:
             return False
         if len(neighbors) != len(set(neighbors)):

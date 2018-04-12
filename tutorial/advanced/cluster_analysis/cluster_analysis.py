@@ -17,7 +17,7 @@ atoms = bulk('Al', 'fcc', a=4.05)
 cs = ClusterSpace(atoms, max_cutoffs, sum_rules=False)
 
 # get data
-df = pd.DataFrame(cs.get_orbit_data())
+df = pd.DataFrame(cs.orbit_data)
 
 # collect number of orbits, clusters and parameters
 parameter_data = {}

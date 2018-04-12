@@ -67,6 +67,14 @@ final structure (``minimum_distance``). Here, it is used to generate structures
 with randomized displacements. A more detailed discussion of this subject can
 be found :ref:`here <advanced_structure_generation>`.
 
+.. warning::
+
+  Please note that calling functions that rely on the generation of pseudo-
+  random numbers *repeatedly with the same seed* (i.e., repeatedly falling back
+  to the default value) is **strongly** discouraged as it will lead to
+  correlation. To circumvent this problem one can for example seed a sequence
+  of random numbers and then use these numbers in turn as seeds.
+
 For each randomized structure we then compute the atomic forces. The final set
 of structures is written to file for later use.
 

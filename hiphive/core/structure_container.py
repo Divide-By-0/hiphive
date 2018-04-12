@@ -21,7 +21,8 @@ logger = logger.getChild('structure_container')
 
 
 class StructureContainer:
-    '''This class serves as a container for structures as well as associated
+    """
+    This class serves as a container for structures as well as associated
     fit properties and fit matrices.
 
     Parameters
@@ -30,10 +31,10 @@ class StructureContainer:
         cluster space that is the basis for the container
     fit_structure_list : list of FitStructure objects (optional)
          structures to be added to the container
-    '''
+    """
 
     def __init__(self, cs, fit_structure_list=None):
-        '''
+        """
         Attributes
         -----------
         _cs : ClusterSpace object
@@ -46,7 +47,7 @@ class StructureContainer:
             atoms object used in last fit_matrix calculation; it is used to
             decided if the previous FCM can be used for a new structure or not,
             which often enables a considerable speed-up
-        '''
+        """
         self._cs = cs.copy()
 
         self._previous_fcm = None
@@ -66,8 +67,22 @@ class StructureContainer:
     def __getitem__(self, ind):
             return self._structure_list[ind]
 
+    @property
+    def data_shape(self):
+        """ tuple : tuple of integers representing the shape of the fit data
+        matrix """
+        n_cols = self._cs.number_of_dofs
+        n_rows = sum(len(fs) * 3 for fs in self if fs.fit_ready)
+        return n_rows, n_cols
+
+    @property
+    def cluster_space(self):
+        """ ClusterSpace object : copy of the cluster space the structure container
+        is based on"""
+        return self._cs.copy()
+
     def get_structure_indices(self, user_tag):
-        ''' Get structure indices via user tag.
+        """ Get structure indices via user tag.
 
         Parameters
         ----------
@@ -78,58 +93,20 @@ class StructureContainer:
         -------
         list
             list of structures with specified user tag
-        '''
+        """
         return [i for i, s in enumerate(self) if s.user_tag == user_tag]
 
     @staticmethod
-    def load_from_pickle(f):
-        '''Restore a StructureContainer object from file.
+    def load_from_file(fileobj, ignore_fit_matrices=False):
+        """Restore a StructureContainer object from file.
 
         Parameters
         ----------
         f : string or file object
             name of input file (string) or stream to load from (file object)
-
-        Returns
-        -------
-        StructureContainer object
-            the original object as stored in the file
-        '''
-        logger.warning('Deprecated function: load_from_pickle')
-        if isinstance(f, str):
-            return pickle.load(open(f, 'rb'))
-        else:
-            try:
-                return pickle.load(f)
-            except Exception:
-                raise Exception('Failed loading from file.')
-
-    def save_to_pickle(self, f):
-        '''Save a StructureContainer instance to file.
-
-        Parameters
-        ----------
-        f : string or file object
-            name of input file (string) or stream to save to (file object)
-        '''
-        logger.warning('Deprecated function: save_to_pickle')
-        if isinstance(f, str):
-            pickle.dump(self, open(f, 'wb'))
-        else:
-            try:
-                pickle.dump(self, f)
-            except Exception:
-                raise Exception('Failed writing to file.')
-
-    @staticmethod
-    def load_from_file(fileobj):
-        '''Restore a StructureContainer object from file.
-
-        Parameters
-        ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
-        '''
+        ignore_fit_matrices : bool
+            Whether or not to load the fit matrices.
+        """
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
         else:
@@ -145,30 +122,16 @@ class StructureContainer:
         while True:
             try:
                 f = tar_file.extractfile('fit_structure_{}'.format(i))
-                fit_structure_list.append(FitStructure.load_from_file(f))
+                fs = FitStructure.load_from_file(f)
+                if ignore_fit_matrices:
+                    fs.set_fit_matrix(None)
+                fit_structure_list.append(fs)
             except KeyError:
                 break
             i += 1
 
         sc = StructureContainer(cs, fit_structure_list)
         return sc
-
-    def load_cluster_space_from_file(fileobj):
-        '''Restore the ClusterSpace object from a StructureContainer file.
-
-        Parameters
-        ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
-        '''
-        if isinstance(fileobj, str):
-            tar_file = tarfile.open(mode='r', name=fileobj)
-        else:
-            tar_file = tarfile.open(mode='r', fileobj=fileobj)
-
-        # Read clusterspace
-        f = tar_file.extractfile('cluster_space')
-        return ClusterSpace.load_from_file(f)
 
     def save_to_file(self, fileobj):
         if isinstance(fileobj, str):
@@ -195,18 +158,8 @@ class StructureContainer:
 
         tar_file.close()
 
-    def get_cluster_space(self):
-        ''' Returns a copy of the ClusterSpace object.
-
-        Returns
-        -------
-        ClusterSpace object
-            copy of the cluster space the container is based on
-        '''
-        return self._cs.copy()
-
     def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):
-        '''Add a structure to the container.
+        """Add a structure to the container.
 
         Note that custom information about the atoms object may not be stored
         inside, for example a SinglePointCalculator will not be kept.
@@ -220,7 +173,7 @@ class StructureContainer:
             custom user tag to identify structure
         compute_fit_matrix : boolean
             if True the fit matrix of the structure is computed
-        '''
+        """
 
         atoms_copy = atoms.copy()
 
@@ -250,15 +203,15 @@ class StructureContainer:
         self._structure_list.append(structure)
 
     def update_fit_data(self):
-        '''Compute the fit matrices for structures for which they are not yet
-        available.'''
+        """Compute the fit matrices for structures for which they are not yet
+        available."""
         for structure in self._structure_list:
             if not structure.fit_ready:
                 M = self._compute_single_cluster_matrix(structure.atoms)
                 structure.set_fit_matrix(M)
 
     def get_fit_data(self, structures=None):
-        '''Return fit data for structures. The fit matrices and target forces
+        """Return fit data for structures. The fit matrices and target forces
         for the structures are stacked into NumPy arrays.
 
         Parameters
@@ -271,7 +224,7 @@ class StructureContainer:
         -------
         NumPy array, NumPy array
             stacked fit matrices, stacked target forces for the structures
-        '''
+        """
         if structures is None:
             M_list = [s.fit_matrix
                       for s in self._structure_list if s.fit_ready]
@@ -291,7 +244,7 @@ class StructureContainer:
         return np.vstack(M_list), np.hstack(f_list)
 
     def print_cluster_space(self, include_orbits=False):
-        '''Print information concerning the cluster space this structure
+        """Print information concerning the cluster space this structure
         container is based on.
 
         Parameters
@@ -299,7 +252,7 @@ class StructureContainer:
         include_orbits : boolean
             if True also print the list of orbits associated with the
             cluster space
-        '''
+        """
         print(self._cs)
         if include_orbits:
             self._cs.print_orbits()
@@ -311,10 +264,11 @@ class StructureContainer:
             return 'Empty StructureContainer'
 
     def __repr__(self):
-        return str(self)
+        return 'StructureContainer({!r}, {!r})'.format(
+            self._cs, self._structure_list)
 
     def _get_str_structure_list(self):
-        ''' Return formatted string of the structure list '''
+        """ Return formatted string of the structure list """
         def str_structure(index, structure):
             fields = OrderedDict([
                 ('index',     '{:^4}'.format(index)),
@@ -353,7 +307,7 @@ class StructureContainer:
         return '\n'.join(s)
 
     def _compute_fit_matrix(self, atoms):
-        ''' Compute fit matrix for a single atoms object '''
+        """ Compute fit matrix for a single atoms object """
         logger.info('Computing fit matrix')
         if atoms != self._previous_atoms:
             logger.info('  Building new FCM object')
@@ -366,7 +320,7 @@ class StructureContainer:
 
 
 class FitStructure:
-    '''This class holds a structure with displacements and forces as well as
+    """This class holds a structure with displacements and forces as well as
     the fit matrix.
 
     Parameters
@@ -377,7 +331,7 @@ class FitStructure:
         custom user tag
     fit_matrix : NumPy array
         fit matrix; NumPy (N, M) array with `N = 3 * len(atoms)`
-    '''
+    """
 
     def __init__(self, atoms, user_tag=None, fit_matrix=None):
         self._fit_ready = False
@@ -387,28 +341,28 @@ class FitStructure:
 
     @property
     def fit_matrix(self):
-        '''NumPy array : the fit matrix'''
+        """NumPy array : the fit matrix"""
         return self._fit_matrix
 
     @property
     def atoms(self):
-        '''ASE Atoms object : supercell structure'''
+        """ASE Atoms object : supercell structure"""
         return self._atoms
 
     @property
     def forces(self):
-        '''NumPy array : forces'''
+        """NumPy array : forces"""
         return self._atoms.get_array('forces')
 
     @property
     def displacements(self):
-        '''NumPy array : atomic displacements'''
+        """NumPy array : atomic displacements"""
         return self._atoms.get_array('displacements')
 
     @property
     def fit_ready(self):
-        '''boolean : True if the structure is prepared for fitting, i.e. the
-        fit matrix is available'''
+        """boolean : True if the structure is prepared for fitting, i.e. the
+        fit matrix is available"""
         return self._fit_ready
 
     @property
@@ -416,14 +370,14 @@ class FitStructure:
         return str(self._user_tag)
 
     def set_fit_matrix(self, fit_matrix):
-        '''Set the fit matrix.
+        """Set the fit matrix.
 
         Parameters
         ----------
         fit_matrix : NumPy array
             fit matrix for this structure; NumPy (N, M) array with
             `N = 3 * len(atoms)`
-        '''
+        """
         if fit_matrix is not None:
             if fit_matrix.shape[0] == len(self._atoms) * 3:
                 self._fit_matrix = fit_matrix
@@ -432,6 +386,7 @@ class FitStructure:
                 logger.warning('fit matrix not compatible with atoms')
         else:
             self._fit_matrix = None
+            self._fit_ready = False
 
     def __len__(self):
         return len(self._atoms)
@@ -444,7 +399,7 @@ class FitStructure:
         return '\n'.join(s)
 
     def __repr__(self):
-        return str(self)
+        return 'FitStructure({!r}, {!r})'.format(self.atoms, self.user_tag)
 
     def save_to_file(self, fileobj):
         if isinstance(fileobj, str):

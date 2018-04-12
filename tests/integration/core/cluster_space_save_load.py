@@ -9,7 +9,7 @@ import tempfile
 prim = bulk('Ti')
 cutoffs = [5, 5]
 
-cs_original = hiphive.ClusterSpace(prim, cutoffs)
+cs_original = hiphive.ClusterSpace(prim, cutoffs, sum_rules=False)
 temp_file = tempfile.TemporaryFile()
 cs_original.save_to_file(temp_file)
 

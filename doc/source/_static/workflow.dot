@@ -19,7 +19,7 @@ digraph g {
          style=filled];
 
   Prototype [ color=darkgoldenrod2,
-              label="prototype strucure\n(primitive cell)",
+              label="prototype structure\n(primitive cell)",
               shape=box];
   Cutoffs [ color=darkgoldenrod2,
             label="cutoff radii for\neach order",

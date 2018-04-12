@@ -162,6 +162,9 @@ class ForceConstants:
         else:
             raise ValueError('Cluster must be tuple or list')
 
+    def __len__(self):
+        return len(self._fc_dict)
+
     @property
     def atoms(self):
         ''' ASE Atoms object: supercell corresponding to force constants '''
@@ -182,32 +185,62 @@ class ForceConstants:
         ''' bool : If True the object was initialized with sparse data '''
         return self._sparse
 
-    def __len__(self):
-        return len(self._fc_dict)
+    @property
+    def clusters(self):
+        return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
+
+    def print_cluster(self, cluster: tuple):
+        '''
+        Prints ForceConstants[cluster] in a nice format.
+
+        Parameters
+        ----------
+        cluster : tuple
+            tuple of ints indicating the sites belonging to the cluster
+        '''
+        print(self._repr_fc(cluster))
 
     def __str__(self):
         s = []
-        if len(self) > 30:
-            c_list = sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
-            for c in c_list[:10]:
-                s.append(_repr_fc(c, self[c]))
+        s.append(' ForceConstants '.center(54, '='))
+        s.append('Orders: {}'.format(self.orders))
+        s.append('Atoms: {}'.format(self.atoms))
+        s.append('')
+        if len(self) > 10:
+            for c in self.clusters[:3]:
+                s.append(self._repr_fc(c)+'\n')
             s.append('...')
-            for c in c_list[-10:]:
-                s.append(_repr_fc(c, self[c]))
+            for c in self.clusters[-3:]:
+                s.append(self._repr_fc(c)+'\n')
         else:
-            for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c)):
-                s.append(_repr_fc(c, self[c]))
+            for c in self.clusters:
+                s.append(self._repr_fc(c)+'\n')
         return '\n'.join(s)
 
     def __repr__(self):
-        return str(self)
+        fc_dict_str = '{{{}: {}, ..., {}: {}}}'.format(
+            self.clusters[0], self[self.clusters[0]].round(5),
+            self.clusters[-1], self[self.clusters[-1]].round(5))
+        return 'ForceConstants(fc_dict={}, atoms={!r})'.format(
+            fc_dict_str, self.atoms)
 
+    def _repr_fc(self, cluster: tuple, precision=5, suppress=True) -> str:
+        '''
+        Representation for single cluster and its force constant.
 
-def _repr_fc(cluster, fc):
-    ''' representation for single cluster and its fc '''
-    s = 'Cluster {}\n'.format(cluster)
-    s += str(fc)
-    return s
+        Parameters
+        ----------
+        cluster : tuple
+            tuple of ints indicating the sites belonging to the cluster
+        '''
+        s = []
+        s.append('Cluster: {}'.format(cluster))
+        for atom_index in cluster:
+            s.append(str(self.atoms[atom_index]))
+        s.append('force constant:')
+        s.append(np.array_str(self[cluster], precision=precision,
+                 suppress_small=suppress))
+        return '\n'.join(s)
 
 
 def get_permuted_fcs(cluster, fc):
@@ -217,7 +250,7 @@ def get_permuted_fcs(cluster, fc):
     Parameters
     ----------
     cluster : tuple
-        tuple of ints
+        tuple of ints indicating the sites belonging to the cluster
     fc : NumPy array
         force constant for cluster
 

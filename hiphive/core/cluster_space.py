@@ -9,10 +9,11 @@ from collections import Counter, OrderedDict
 from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
-from timeit import default_timer as timer
 import tarfile
 import pickle
 import tempfile
+# from hiphive.core.find_nullspace import nullspace
+# from scipy.sparse import lil_matrix
 
 import hiphive.core.core_config as core_config
 from hiphive.io.logging import logger
@@ -177,19 +178,10 @@ class ClusterSpace:
         ''' list of Orbit objects : The orbits of the structure'''
         return self._orbits
 
-    def get_orbit_data(self):  # TODO: Pandas?
-        '''Retrieve detailed information about the cluster space orbits.
-
-        Returns
-        -------
-        list of dicts
-            each dictionary represents one orbit and
-            contains information concerning e.g.,
-
-            * the index of the orbit (`index`)
-            * the order of the force constant (`order`)
-            * the geometric radius of the cluster (`radius`)
-            * the prototypical cluster (`prototype_cluster`)
+    @property
+    def orbit_data(self):
+        ''' list : list of dictionaries containing detailed  information for
+                   each orbit, e.g. cluster radius and atom types.
         '''
         data = []
         p = 0
@@ -222,7 +214,7 @@ class ClusterSpace:
 
     def print_orbits(self):
         ''' Prints a list of all orbits.'''
-        orbits = self.get_orbit_data()
+        orbits = self.orbit_data
 
         def str_orbit(index, orbit):
             elements = ' '.join(chemical_symbols[n] for n in
@@ -285,7 +277,7 @@ class ClusterSpace:
             return ' | '.join(s)
 
         # collect data
-        orbits = self.get_orbit_data()
+        orbits = self.orbit_data
         orders = OrderedDict(
             (order, OrderedDict(order=order)) for order in self.cutoffs.keys())
         for orbit in orbits:
@@ -330,7 +322,9 @@ class ClusterSpace:
         return '\n'.join(s)
 
     def __repr__(self):
-        return str(self)
+        s = 'ClusterSpace({!r}, {!r}, {!r}, {!r}, {!r})'
+        return s.format(self.prim, self.cutoffs, self.sum_rules, self.symprec,
+                        self.length_scale)
 
     # TODO: Fix this mess
     def _build(self, prototype_structure):
@@ -492,7 +486,9 @@ class ClusterSpace:
 #        # TODO: Assert sorting
 
         # Pass atoms and cutoffs to function which generates the clusters
+        logger.info('Starting generating clusters')
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
+        logger.info('Finished generating clusters')
 
 #        new_cluster_list = []
 #        for c in self._cluster_list:
@@ -568,8 +564,7 @@ class ClusterSpace:
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
                 cluster = self._cluster_list[self.orbits[i].prototype_index]
-                logger.info('  Dropping orbit {}: {}. Keeping clusters'.
-                            format(i, cluster))
+                logger.info('  Dropping orbit {}: {}'.format(i, cluster))
                 # Either it is archived
                 self._dropped_orbits.append(self.orbits[i])
             else:
@@ -596,10 +591,12 @@ class ClusterSpace:
         logger.info('Finished finding eigentensors')
         if orbits_to_drop:
             logger.info('Found {} orbits after drop'.format(len(self.orbits)))
-        # Print the total number of eigentensors found (the number of
-        # parameters)
-        nEts = sum((len(orb.eigentensors) for orb in self.orbits))
-        logger.info('Found {} eigentensors'.format(nEts))
+
+        n_ets = dict()
+        for order in self.cutoffs.keys():
+            n_ets[order] = sum(len(orb.eigentensors) for orb in self.orbits
+                               if orb.order == order)
+        logger.info('Found {} eigentensors'.format(n_ets))
 
         # If the sum rules should be enforced calculate the constraint matrices
         # and find their null space to give the constraint vectors
@@ -647,16 +644,17 @@ class ClusterSpace:
             for orbit in self.orbits:
                 rescale = self.length_scale**(orbit.order - 1)
                 for et in orbit.eigentensors:
-                    assert et.dtype == np.float64
+                    et = et.astype(np.float64)
                     et /= rescale
                 if self.sum_rules:
                     for of in orbit.orientation_families:
                         for et in of.eigentensors:
-                            assert et.dtype == np.float64
+                            et = et.astype(np.float64)
                             et /= rescale
 
-        logger.info('Number of degrees of freedom: {}'
-                    .format(self.number_of_dofs))
+        n_dofs = {order: self._get_number_of_dofs(order) for order in
+                  self.cutoffs.keys()}
+        logger.info('Number of degrees of freedom: {}'.format(n_dofs))
 
     # TODO: refactor
     # TODO: fix how we want to use the config
@@ -701,8 +699,6 @@ class ClusterSpace:
 
         # Create a lookup dict to store the eigentensors for each cluster
         lookup = {}
-        tot = sum((len(orb.orientation_families) for orb in self.orbits))
-        bar = Progress(tot)
         integer_ets = True
         for orbit_index, orbit in enumerate(self.orbits):
             for of in orbit.orientation_families:
@@ -727,8 +723,6 @@ class ClusterSpace:
                     perm = self._permutations[perm_index]
                     lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                               of.eigentensors], orbit_index
-                bar.tick()
-        bar.close()
 
         # Make sure the orbits are sorted by order
         previous_order = 2
@@ -834,7 +828,7 @@ class ClusterSpace:
         solve_mode = core_config.constraint_vectors_solve_mode
         cvs = {}
         for order, M in constraint_matrices.items():
-            start = timer()
+            bar = Progress(tot=None, estimate_remaining=False)
             logger.info('Order {}'.format(order))
             cvs[order] = []
             dim = M.shape[1]
@@ -877,7 +871,7 @@ class ClusterSpace:
                 txt = 'cv {} and cv {} is not orthogonal, dot={}'\
                       .format(i, j, dot)
                 assert abs(dot/(norm_i * norm_j)) < 1 - tol, txt
-            print('.......... {:.3f}s'.format(timer() - start))
+            bar.close()
         return cvs
 
     def _map_parameters(self, parameters):
@@ -942,17 +936,18 @@ class ClusterSpace:
 
         # numpy objects stored in dicts. See above for detailed description of
         # process
-        attributes = ['_constraint_matrices', '_constraint_vectors']
-        for attribute in attributes:
-            for order in range(2, max(self.cutoffs.keys()) + 1):
-                temp_file = tempfile.TemporaryFile()
-                data = self.__getattribute__(attribute)[order]
-                np.save(temp_file, data)
-                temp_file.seek(0)
-                # Name the attribut and append the order last
-                tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
-                                               fileobj=temp_file)
-                tar_file.addfile(tar_info, temp_file)
+        if self.sum_rules:
+            attributes = ['_constraint_matrices', '_constraint_vectors']
+            for attribute in attributes:
+                for order in range(2, max(self.cutoffs.keys()) + 1):
+                    temp_file = tempfile.TemporaryFile()
+                    data = self.__getattribute__(attribute)[order]
+                    np.save(temp_file, data)
+                    temp_file.seek(0)
+                    # Name the attribut and append the order last
+                    tar_info = tar_file.gettarinfo(
+                        arcname=attribute+str(order), fileobj=temp_file)
+                    tar_file.addfile(tar_info, temp_file)
 
         # our customs which implements save. See above for detailed description
         # of process
@@ -1020,36 +1015,37 @@ class ClusterSpace:
             cs.__setattr__(att, pickle.load(tar_file.extractfile(att)))
 
         # Load the constraint matrices into their dict
-        i = 2  # order 2 will always be present
-        cs._constraint_matrices = {}
-        while True:
-            att = '_constraint_matrices'
-            # This will break when no higher order is available
-            temp_file = tempfile.TemporaryFile()
-            try:
-                temp_file.write(tar_file.extractfile(att + str(i)).read())
-            except KeyError:
-                break
-            temp_file.seek(0)
-            data = np.load(temp_file)
-            cs.__getattribute__(att)[i] = data
-            i += 1
+        if cs.sum_rules:
+            i = 2  # order 2 will always be present
+            cs._constraint_matrices = {}
+            while True:
+                att = '_constraint_matrices'
+                # This will break when no higher order is available
+                temp_file = tempfile.TemporaryFile()
+                try:
+                    temp_file.write(tar_file.extractfile(att + str(i)).read())
+                except KeyError:
+                    break
+                temp_file.seek(0)
+                data = np.load(temp_file)
+                cs.__getattribute__(att)[i] = data
+                i += 1
 
-        # Load the constraint vectors into their dict
-        i = 2  # order 2 will always be present
-        cs._constraint_vectors = {}
-        while True:
-            att = '_constraint_vectors'
-            # This will break when no higher order is available
-            temp_file = tempfile.TemporaryFile()
-            try:
-                temp_file.write(tar_file.extractfile(att + str(i)).read())
-            except KeyError:
-                break
-            temp_file.seek(0)
-            data = np.load(temp_file)
-            cs.__getattribute__(att)[i] = data
-            i += 1
+            # Load the constraint vectors into their dict
+            i = 2  # order 2 will always be present
+            cs._constraint_vectors = {}
+            while True:
+                att = '_constraint_vectors'
+                # This will break when no higher order is available
+                temp_file = tempfile.TemporaryFile()
+                try:
+                    temp_file.write(tar_file.extractfile(att + str(i)).read())
+                except KeyError:
+                    break
+                temp_file.seek(0)
+                data = np.load(temp_file)
+                cs.__getattribute__(att)[i] = data
+                i += 1
 
         # Cutoffs and prim uses custom save funcs
         fileobj = tar_file.extractfile('_cutoffs')

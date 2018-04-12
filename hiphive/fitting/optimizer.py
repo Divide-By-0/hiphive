@@ -15,6 +15,13 @@ class Optimizer(BaseOptimizer):
     `training_set`/`test_set` If either `training_set` or `test_set` (or both)
     is specified the fractions will be ignored.
 
+    Warning
+    -------
+    Repeatedly setting up a Optimizer and training
+    *without* changing the seed for the random number generator will yield
+    identical or correlated results, to avoid this please specify a different
+    seed when setting up multiple Optimizer instances.
+
     Parameters
     ----------
     fit_data : tuple of NumPy (N, M) array and NumPy (N) array
@@ -25,7 +32,7 @@ class Optimizer(BaseOptimizer):
         parameters
     fit_method : string
         method to be used for training; possible choice are
-        "least-squares", "lasso", "bayesian-ridge", "ardr"
+        "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr"
     training_size : float or int
         If float represents the fraction of `fit_data` (rows) to be used for
         training. If int, represents the absolute number of rows to be used for
@@ -55,7 +62,6 @@ class Optimizer(BaseOptimizer):
 
         super().__init__(fit_data, fit_method, seed)
 
-        self._seed = seed
         self._kwargs = kwargs
 
         # setup training and test sets
@@ -174,6 +180,18 @@ class Optimizer(BaseOptimizer):
         # add kwargs used for fitting
         info = {**info, **self._kwargs}
         return info
+
+    def __repr__(self):
+        kwargs = dict()
+        kwargs['fit_method'] = self.fit_method
+        kwargs['traininig_size'] = self.training_size
+        kwargs['test_size'] = self.test_size
+        kwargs['training_set'] = self.training_set
+        kwargs['test_set'] = self.test_set
+        kwargs['seed'] = self.seed
+        kwargs = {**kwargs, **self._kwargs}
+        return 'Optimizer((A, y), {})'.format(
+            ', '.join('{}={}'.format(*kwarg) for kwarg in kwargs.items()))
 
     @property
     def rmse_training(self):
