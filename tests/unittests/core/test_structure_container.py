@@ -44,7 +44,7 @@ class TestStructureContainer(unittest.TestCase):
 
     def test_init(self):
         """
-        Test that initializing StructureContainer
+        Test initializing StructureContainer
         """
         # empty
         sc = StructureContainer(self.cs)
@@ -69,6 +69,7 @@ class TestStructureContainer(unittest.TestCase):
         """
         for i, structure in enumerate(self.rattled_structures):
             self.sc.add_structure(structure, compute_fit_matrix=False)
+        for i, structure in enumerate(self.rattled_structures):
             fs = self.sc[i]
             self.assertEqual(fs.atoms, structure)
 
