@@ -35,7 +35,7 @@ class Orbit:
         return self.orientation_families[0].cluster_indices[0]
 
     # TODO: refactor save/load
-    def save(self, fileobj):
+    def write(self, fileobj):
         tar_file = tarfile.open(mode='w', fileobj=fileobj)
 
         eigentensors = np.array(self.eigentensors)
@@ -81,7 +81,7 @@ class Orbit:
 
         tar_file.close()
 
-    def load(fileobj):
+    def read(fileobj):
         orb = Orbit()
         tar_file = tarfile.open(mode='r', fileobj=fileobj)
 

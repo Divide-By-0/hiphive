@@ -35,14 +35,14 @@ class Cutoffs(dict):
                     enumerate(cutoffs)}
         self.update(_cutoffs)
 
-    def save(self, fileobj):
+    def write(self, fileobj):
         cutoffs = []
         for key in sorted(self):
             cutoffs.append(self[key])
         data = {'cutoffs': cutoffs}
         pickle.dump(data, fileobj)
 
-    def load(fileobj):
+    def read(fileobj):
         data = pickle.load(fileobj)
         return Cutoffs(data['cutoffs'])
 

@@ -113,7 +113,7 @@ class Atoms(aseAtoms):
         '''
         return self.get_scaled_positions()
 
-    def save(self, fileobj):
+    def write(self, fileobj):
         """ Save the object to file.
 
         Note: Only the cell, basis and numbers are stored!
@@ -129,7 +129,7 @@ class Atoms(aseAtoms):
         data['numbers'] = self.numbers
         pickle.dump(data, fileobj)
 
-    def load(fileobj):
+    def read(fileobj):
         """ Load an Atoms object from file.
 
         Parameters

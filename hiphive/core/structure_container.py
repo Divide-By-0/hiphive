@@ -10,8 +10,11 @@ import numpy as np
 from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
 
-from hiphive.io.read_write_files import add_items_to_tarfile_hdf5, add_items_to_tarfile_pickle
-from hiphive.io.read_write_files import read_items_hdf5, read_items_pickle
+from hiphive.io.read_write_files import add_items_to_tarfile_hdf5, \
+    add_items_to_tarfile_pickle, add_items_to_tarfile_custom, \
+    add_list_to_tarfile_custom
+from hiphive.io.read_write_files import read_items_hdf5, read_items_pickle, \
+    read_list_custom
 
 from hiphive.core.cluster_space import ClusterSpace
 from hiphive.core.force_constant_model import ForceConstantModel
@@ -97,14 +100,14 @@ class StructureContainer:
         return [i for i, s in enumerate(self) if s.user_tag == user_tag]
 
     @staticmethod
-    def load_from_file(fileobj, ignore_fit_matrices=False):
+    def read(fileobj, read_fit_matrices=True):
         """Restore a StructureContainer object from file.
 
         Parameters
         ----------
         f : string or file object
             name of input file (string) or stream to load from (file object)
-        ignore_fit_matrices : bool
+        read_fit_matrices : bool
             Whether or not to load the fit matrices.
         """
         if isinstance(fileobj, str):
@@ -114,47 +117,26 @@ class StructureContainer:
 
         # Read clusterspace
         f = tar_file.extractfile('cluster_space')
-        cs = ClusterSpace.load_from_file(f)
+        cs = ClusterSpace.read(f)
 
         # Read fitstructures
-        fit_structure_list = []
-        i = 0
-        while True:
-            try:
-                f = tar_file.extractfile('fit_structure_{}'.format(i))
-                fs = FitStructure.load_from_file(f)
-                if ignore_fit_matrices:
-                    fs.set_fit_matrix(None)
-                fit_structure_list.append(fs)
-            except KeyError:
-                break
-            i += 1
+        fit_structure_list = read_list_custom(
+            tar_file, 'fit_structure', FitStructure.read, read_fit_matrix=read_fit_matrices)
 
-        sc = StructureContainer(cs, fit_structure_list)
-        return sc
+        return StructureContainer(cs, fit_structure_list)
 
-    def save_to_file(self, fileobj):
+    def write(self, fileobj):
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='w', name=fileobj)
         else:
             tar_file = tarfile.open(mode='w', fileobj=fileobj)
 
         # save cs
-        temp_file = tempfile.TemporaryFile()
-        self._cs.save_to_file(temp_file)
-        temp_file.seek(0)
-        tar_info = tar_file.gettarinfo(
-            arcname='cluster_space', fileobj=temp_file)
-        tar_file.addfile(tar_info, temp_file)
+        custom_items = dict(cluster_space=self._cs)
+        add_items_to_tarfile_custom(tar_file, custom_items)
 
         # save fit structures
-        for i, fs in enumerate(self):
-            temp_file = tempfile.TemporaryFile()
-            fs.save_to_file(temp_file)
-            temp_file.seek(0)
-            tar_info = tar_file.gettarinfo(
-                arcname='fit_structure_{}'.format(i), fileobj=temp_file)
-            tar_file.addfile(tar_info, temp_file)
+        add_list_to_tarfile_custom(tar_file, self._structure_list, 'fit_structure')
 
         tar_file.close()
 
@@ -401,53 +383,33 @@ class FitStructure:
     def __repr__(self):
         return 'FitStructure({!r}, {!r})'.format(self.atoms, self.user_tag)
 
-    def save_to_file(self, fileobj):
+    def write(self, fileobj):
         if isinstance(fileobj, str):
             tar_file = tarfile.open(name=fileobj, mode='w')
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-        pickle_items = dict(atoms=self._atoms, user_tag=self.user_tag, fit_ready=self.fit_ready)
-        hdf5_items = dict(fit_matrix=self.fit_matrix)
+        items_pickle = dict(atoms=self._atoms, user_tag=self.user_tag, fit_ready=self.fit_ready)
+        items_hdf5 = dict(fit_matrix=self.fit_matrix)
 
-        add_items_to_tarfile_pickle(tar_file, pickle_items)
+        add_items_to_tarfile_pickle(tar_file, items_pickle, 'items.pickle')
         if self.fit_ready:
-            add_items_to_tarfile_hdf5(tar_file, hdf5_items, 'fit_matrix.hdf5')
+            add_items_to_tarfile_hdf5(tar_file, items_hdf5, 'fit_matrix.hdf5')
 
         tar_file.close()
 
-    def load_from_file(fileobj):
+    @staticmethod
+    def read(fileobj, read_fit_matrix=True):
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
         else:
             tar_file = tarfile.open(mode='r', fileobj=fileobj)
 
-        items = read_items_pickle(tar_file)
-        if items['fit_ready']:
-            fit_matrix = read_items_hdf5(tar_file, 'fit_matrix.hdf5')
+        items = read_items_pickle(tar_file, 'items.pickle')
+        if items['fit_ready'] and read_fit_matrix:
+            fit_matrix = read_items_hdf5(tar_file, 'fit_matrix.hdf5')['fit_matrix']
         else:
             fit_matrix = None
 
         return FitStructure(items['atoms'], user_tag=items['user_tag'],
                             fit_matrix=fit_matrix)
-
-    def load_from_file2(fileobj):
-        if isinstance(fileobj, str):
-            tar_file = tarfile.open(mode='r', name=fileobj)
-        else:
-            tar_file = tarfile.open(mode='r', fileobj=fileobj)
-
-        # read pickle saved objects
-        atoms = pickle.load(tar_file.extractfile('atoms'))
-        user_tag = pickle.load(tar_file.extractfile('user_tag'))
-        fit_ready = pickle.load(tar_file.extractfile('fit_ready'))
-
-        # read fit matrix
-        if fit_ready:
-            fit_matrix = read_numpy_array_from_tar(tar_file, 'fit_matrix')
-        else:
-            fit_matrix = None
-
-        tar_file.close()
-        fs = FitStructure(atoms, user_tag=user_tag, fit_matrix=fit_matrix)
-        return fs
