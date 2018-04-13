@@ -1,22 +1,133 @@
 # Contains the get_orbits function which categorizes clusters into orbits and
 # orientation families
 
-from hiphive.core.atom_list import AtomList
-from hiphive.core.atoms import Atom, atom_to_spos, spos_to_atom
+from hiphive.core.atoms import spos_to_atom
 from hiphive.core.orbit import Orbit
 from hiphive.core.orientation_family import OrientationFamily
 from hiphive.core.utilities import (get_geometrical_radius,
                                     get_maximum_distance)
 import numpy as np
+import numbers
 from hiphive.io.logging import logger
 from hiphive.core.utilities import Progress
 
 logger = logger.getChild('get_orbits')
 
 
-# TODO: refactor
-def get_orbits(cluster_list, atom_list, rotation_matrices,
-               translation_vectors, permutations, prim):
+class ProgressManager:
+    def __init__(self, *args, **kwargs):
+        self.bar = Progress(*args, **kwargs)
+
+    def __enter__(self):
+        return self.bar
+
+    def __exit__(self, *args):
+        self.bar.close()
+
+
+class TupleBiMap:
+    def __init__(self):
+        self._list = list()
+        self._dict = dict()
+
+    def __contains__(self, tup):
+        return tup in self._dict
+
+    def __getitem__(self, index):
+        return self._list[index]
+
+    def append(self, tup):
+        self._dict[tup] = len(self._list)
+        self._list.append(tup)
+
+    def __len__(self):
+        return len(self._list)
+
+    def index(self, tup):
+        try:
+            return self._dict[tup]
+        except KeyError:
+            raise ValueError('{} is not in list'.format(tup))
+
+    def copy(self):
+        tbm = TupleBiMap()
+        tbm._list = self._list.copy()
+        tbm._dict = self._dict.copy()
+        return tbm
+
+
+class Atom:
+    def __init__(self, *args, site=None, offset=None):
+        if args:
+            assert len(args) == 2
+            assert site is None
+            assert offset is None
+            site = args[0]
+            offset = args[1]
+        assert(isinstance(site, numbers.Integral))
+        assert len(offset) == 3
+        for i in offset:
+            assert(isinstance(i, numbers.Integral))
+        self._site = site
+        self._offset = tuple(offset)
+
+    @property
+    def site(self):
+        return self._site
+
+    @property
+    def offset(self):
+        return self._offset
+
+    def __repr__(self):
+        return 'Atom({}, {})'.format(self._site, self._offset)
+
+    def spos(atom, basis):
+        return np.add(basis[atom.site], atom.offset)
+
+    def pos(atom, basis, cell):
+        spos = atom.spos(basis)
+        return np.dot(spos, cell)
+
+
+class AtomList(TupleBiMap):
+    def __init__(self):
+        self._bimap = TupleBiMap()
+
+    def __contains__(self, atom):
+        return self._atom_to_tup(atom) in self._bimap
+
+    def __getitem__(self, index):
+        a = self._bimap[index]
+        return Atom(a[0], a[1:])
+
+    def append(self, atom):
+        tup = self._atom_to_tup(atom)
+        self._bimap.append(tup)
+
+    def __len__(self):
+        return len(self._bimap)
+
+    def index(self, atom):
+        tup = self._atom_to_tup(atom)
+        try:
+            return self._bimap.index(tup)
+        except ValueError:
+            raise ValueError('{} is not in list'.format(atom))
+
+    def copy(self):
+        al = AtomList()
+        al._bimap = self._bimap.copy()
+        return al
+
+    def _atom_to_tup(self, atom):
+        return (atom.site, *atom.offset)
+
+
+
+# This is the interface
+def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
+               permutations, prim):
     '''Generate a list of the orbits for the clusters in a supercell
     configuration.
 
@@ -47,83 +158,149 @@ def get_orbits(cluster_list, atom_list, rotation_matrices,
         orbits associated with the list of input clusters
 
     '''
-    orbits = []
-    # Ghosts are atoms that show up during intermediate transformations but is
-    # not part of the neighborhood
-    ghosts = AtomList()
+
+    logger.debug('Preparing input...')
+    atoms = prepare_atoms(atom_list)
+    clusters = prepare_clusters(cluster_list)
+    rotations = prepare_rotations(rotation_matrices)
+    translations = prepare_translations(translation_vectors)
+    permutations = prepare_permutations(permutations)
+    cell = prim.cell
+    basis = prim.get_scaled_positions()
 
     logger.debug('Creating permutation map...')
-    permutation_map = np.zeros((len(atom_list), len(rotation_matrices)),
-                               dtype=int)
-    spos_list = [atom_to_spos(atom, prim.basis) for atom in atom_list]
-    for sym_index, (R, T) in enumerate(zip(rotation_matrices,
-                                           translation_vectors)):
-        for atom_index, spos in enumerate(spos_list):
-            new_spos = np.dot(R, spos) + T
-            new_atom = spos_to_atom(new_spos, prim.basis)
-            if new_atom in atom_list:
-                permutation_map[atom_index, sym_index] = \
-                    atom_list.index(new_atom)
-            else:
-                if new_atom not in ghosts:
-                    ghosts.append(new_atom)
-                permutation_map[atom_index, sym_index] = \
-                    len(atom_list) + ghosts.index(new_atom)
+    permutation_map, extended_atoms = \
+        get_permutation_map(atoms, rotations, translations, basis)
 
-    cluster_is_found = [False] * len(cluster_list)
-    bar = Progress(len(cluster_list))
-    for cluster_index, cluster in enumerate(cluster_list):
-        if cluster_is_found[cluster_index]:
-            continue
-        new_orbit = Orbit()
+    logger.debug('Creating orbits...')
+    orbits = _get_orbits(permutation_map, extended_atoms, clusters, basis,
+                         cell, rotations, permutations)
 
-        cluster_atoms = [atom_list[i] for i in cluster]
-
-        positions = []
-        for i in range(len(cluster_atoms)):
-            pi = np.dot(atom_to_spos(cluster_atoms[i], prim.basis),
-                        prim.cell)
-            positions.append(pi)
-        new_orbit.radius = get_geometrical_radius(positions)
-        new_orbit.maximum_distance = get_maximum_distance(positions)
-        new_orbit.order = len(cluster)
-
-        for sym_index in range(len(rotation_matrices)):
-            new_orientation_family = OrientationFamily(sym_index)
-            transformed_cluster = permutation_map[cluster, sym_index]
-            transformed_cluster_atoms = []
-            for atom_index in transformed_cluster:
-                if atom_index < len(atom_list):
-                    transformed_cluster_atoms.append(atom_list[atom_index])
-                else:
-                    transformed_cluster_atoms.append(
-                        ghosts[atom_index - len(atom_list)])
-            for atom in transformed_cluster_atoms:
-                offset = atom.offset
-                translated_cluster = []
-                for atom in transformed_cluster_atoms:
-                    new_atom = Atom(atom.site,
-                                    np.subtract(atom.offset, offset))
-                    translated_cluster.append(atom_list.index(new_atom))
-                argsort = np.argsort(translated_cluster).tolist()
-                perm_index = permutations.index(argsort)
-                translated_cluster.sort()
-                translated_cluster_index = \
-                    cluster_list.index(translated_cluster)
-                if cluster_index == translated_cluster_index:
-                    if (sym_index, perm_index) not in \
-                            new_orbit.eigensymmetries:
-                        new_orbit.eigensymmetries.append((sym_index,
-                                                          perm_index))
-                if not cluster_is_found[translated_cluster_index]:
-                    cluster_is_found[translated_cluster_index] = True
-                    new_orientation_family.cluster_indices.\
-                        append(translated_cluster_index)
-                    new_orientation_family.permutation_indices.\
-                        append(perm_index)
-            if len(new_orientation_family.cluster_indices) > 0:
-                new_orbit.orientation_families.append(new_orientation_family)
-        orbits.append(new_orbit)
-        bar.tick()
-    bar.close()
     return orbits
+
+
+def prepare_permutations(permutations):
+    perms = TupleBiMap()
+    for p in permutations:
+        perms.append(tuple(p))
+    return perms
+
+
+def prepare_atoms(atom_list):
+    atoms = AtomList()
+    for atom in atom_list:
+        atoms.append(atom)
+    return atoms
+
+
+def prepare_clusters(cluster_list):
+    clusters = TupleBiMap()
+    for cluster in cluster_list:
+        clusters.append(tuple(cluster))
+    return clusters
+
+
+def prepare_rotations(rotation_matrices):
+    return rotation_matrices
+
+
+def prepare_translations(translation_vectors):
+    return translation_vectors
+
+
+def get_permutation_map(atoms, rotations, translations, basis):
+
+    extended_atoms = atoms.copy()
+
+    permutation_map = np.zeros((len(atoms), len(rotations)), dtype=int)
+
+    scaled_positions = [atom.spos(basis) for atom in extended_atoms]
+
+    for sym_index, (R, T) in enumerate(zip(rotations, translations)):
+        for atom_index, spos in enumerate(scaled_positions):
+
+            new_spos = np.dot(R, spos) + T
+            new_atom = spos_to_atom(new_spos, basis)
+            
+            if new_atom not in extended_atoms:
+                extended_atoms.append(new_atom)
+            
+            mapped_atom_index = extended_atoms.index(new_atom)
+            permutation_map[atom_index, sym_index] = mapped_atom_index
+
+    return permutation_map, extended_atoms
+
+
+def _get_orbits(permutation_map, extended_atoms, clusters,
+                basis, cell,
+                rotations, permutations):
+    cluster_is_found = [False] * len(clusters)
+    with ProgressManager(len(clusters)) as bar:
+        orbits = []
+        for cluster_index, cluster in enumerate(clusters):
+            if cluster_is_found[cluster_index]:
+                continue
+
+            orbit = Orbit()
+
+            cluster_atoms = [extended_atoms[i] for i in cluster]
+
+            positions = [atom.pos(basis, cell) for atom in cluster_atoms]
+            orbit.radius = get_geometrical_radius(positions)
+            orbit.maximum_distance = get_maximum_distance(positions)
+            orbit.order = len(cluster)
+
+            populate_orbit(orbit, permutations, clusters,
+                           cluster,
+                           permutation_map, extended_atoms,
+                           cluster_is_found)
+            orbits.append(orbit)
+
+            bar.tick()
+    return orbits
+
+
+def generate_translated_clusters(cluster, extended_atoms):
+    transformed_cluster_atoms = [extended_atoms[i] for i in cluster]
+    for atom in transformed_cluster_atoms:
+        offset = atom.offset
+        translated_cluster = []
+        for atom in transformed_cluster_atoms:
+            new_offset = np.subtract(atom.offset, offset)
+            new_atom = Atom(atom.site, new_offset)
+            translated_cluster.append(extended_atoms.index(new_atom))
+        yield tuple(translated_cluster)
+
+
+def populate_orbit(orbit, permutations, clusters,
+                   cluster,
+                   permutation_map, extended_atoms,
+                   cluster_is_found):
+    for sym_index in range(permutation_map.shape[1]):
+
+        of = OrientationFamily(sym_index)
+
+        transformed_cluster = permutation_map[cluster, sym_index]
+
+        for translated_cluster in generate_translated_clusters(
+                transformed_cluster, extended_atoms):
+
+            argsort = tuple(np.argsort(translated_cluster))
+            perm_index = permutations.index(argsort)
+
+            translated_cluster = tuple(sorted(translated_cluster))
+            translated_cluster_index = clusters.index(translated_cluster)
+
+            if cluster == translated_cluster:
+                if (sym_index, perm_index) not in orbit.eigensymmetries:
+                    orbit.eigensymmetries.append((sym_index, perm_index))
+
+            if not cluster_is_found[translated_cluster_index]:
+                cluster_is_found[translated_cluster_index] = True
+                of.cluster_indices.append(translated_cluster_index)
+                of.permutation_indices.append(perm_index)
+
+        if len(of.cluster_indices) > 0:
+            orbit.orientation_families.append(of)
+
+    return orbit
