@@ -1,12 +1,12 @@
-'''
+"""
 This module provides functionality for storing and handling of force constants
-'''
+"""
 import numpy as np
 from itertools import permutations, product
 
 
 class ForceConstants:
-    '''Container class for force constants.
+    """Container class for force constants.
 
     Either specify `fc_dict` or both `cluster_groups` and `fc_list`.
 
@@ -27,7 +27,7 @@ class ForceConstants:
     _fc_dict : dict
         dictionary thatt holds all force constants with clusters as
         keys and the respective force constant as value
-    '''
+    """
 
     def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None,
                  atoms=None):
@@ -48,7 +48,7 @@ class ForceConstants:
         self._setup_atoms(atoms)
 
     def _setup_fc_dict(self, cluster_groups, fc_list):
-        ''' Setup fc_dict from cluster_groups and fc_list '''
+        """ Setup fc_dict from cluster_groups and fc_list """
         if cluster_groups is None or fc_list is None:
             raise ValueError('Invalid input')
         assert len(cluster_groups) == len(fc_list)
@@ -64,7 +64,7 @@ class ForceConstants:
         self._fc_dict = fc_dict
 
     def _setup_atoms(self, atoms):
-        ''' Setup atoms and sanity check its properties with fc_dict '''
+        """ Setup atoms and sanity check its properties with fc_dict """
         cluster_indices = [ind for c in self._fc_dict.keys() for ind in c]
         natoms = np.max(cluster_indices) + 1
         if atoms is None:
@@ -79,7 +79,7 @@ class ForceConstants:
             'Not all atoms are part of a force constant'
 
     def get_fc_array(self, order):
-        ''' Return force constants in array format for specified order.
+        """ Return force constants in array format for specified order.
 
         Parameters
         ----------
@@ -91,7 +91,7 @@ class ForceConstants:
         NumPy array
             NumPy array with shape `(N,)*order + (3,)*order` where `N` is
             the number of atoms
-        '''
+        """
         if order not in self.orders:
             raise ValueError('Order not in orders')
 
@@ -101,7 +101,7 @@ class ForceConstants:
         return fc_array
 
     def get_fc_dict(self, order=None, permutations=False):
-        ''' Return force constant dictionary for one specific order.
+        """ Return force constant dictionary for one specific order.
 
         Parameters
         ----------
@@ -116,7 +116,7 @@ class ForceConstants:
         dict
             dictionary with keys corresponding to clusters and values to the
             respective force constant
-         '''
+         """
 
         # Return all fcs
         if order is None:
@@ -167,22 +167,22 @@ class ForceConstants:
 
     @property
     def atoms(self):
-        ''' ASE Atoms object: supercell corresponding to force constants '''
+        """ ASE Atoms object: supercell corresponding to force constants """
         return self._atoms
 
     @property
     def natoms(self):
-        ''' int : Number of atoms (maximum index in a cluster +1) '''
+        """ int : Number of atoms (maximum index in a cluster +1) """
         return len(self._allowed_atoms)
 
     @property
     def orders(self):
-        ''' list : List of the orders for which force constants exists '''
+        """ list : List of the orders for which force constants exists """
         return self._orders
 
     @property
     def sparse(self):
-        ''' bool : If True the object was initialized with sparse data '''
+        """ bool : If True the object was initialized with sparse data """
         return self._sparse
 
     @property
@@ -190,14 +190,14 @@ class ForceConstants:
         return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
 
     def print_cluster(self, cluster: tuple):
-        '''
+        """
         Prints ForceConstants[cluster] in a nice format.
 
         Parameters
         ----------
         cluster : tuple
             tuple of ints indicating the sites belonging to the cluster
-        '''
+        """
         print(self._repr_fc(cluster))
 
     def __str__(self):
@@ -225,14 +225,14 @@ class ForceConstants:
             fc_dict_str, self.atoms)
 
     def _repr_fc(self, cluster: tuple, precision=5, suppress=True) -> str:
-        '''
+        """
         Representation for single cluster and its force constant.
 
         Parameters
         ----------
         cluster : tuple
             tuple of ints indicating the sites belonging to the cluster
-        '''
+        """
         s = []
         s.append('Cluster: {}'.format(cluster))
         for atom_index in cluster:
@@ -244,7 +244,7 @@ class ForceConstants:
 
 
 def get_permuted_fcs(cluster, fc):
-    '''Generate all permutations of cluster and their force constant given a
+    """Generate all permutations of cluster and their force constant given a
     single cluster and its force constant.
 
     Parameters
@@ -259,7 +259,7 @@ def get_permuted_fcs(cluster, fc):
     dict
         dict with keys corresponding to clusters and values to their force
         constant
-    '''
+    """
     fc_dict = {}
     fc = fc.transpose(np.argsort(cluster))
     for perm_cluster in set(permutations(cluster)):
@@ -270,7 +270,7 @@ def get_permuted_fcs(cluster, fc):
 
 
 def fc_array_to_dict(fc_array, cut_tol=1e-8):
-    '''Convert a force constant from array to dictionary format.
+    """Convert a force constant from array to dictionary format.
 
     Parameters
     ----------
@@ -284,7 +284,7 @@ def fc_array_to_dict(fc_array, cut_tol=1e-8):
     dict
         sparse dictionary with keys corresponding to clusters and values to the
         respective force constant
-    '''
+    """
 
     fc_dict = {}
     Natoms = fc_array.shape[0]

@@ -1,5 +1,5 @@
-''' Contains the ClusterSpace object central to hiPhive
-'''
+""" Contains the ClusterSpace object central to hiPhive
+"""
 import itertools
 import numpy as np
 import spglib as spg
@@ -39,7 +39,7 @@ class ClusterSpace:
     # TODO: Inherit from base class to ease the use of FCP
     # TODO: Is this type of docstring correct?
     # TODO: Fix cutoffs parameter when new Cutoffs objects is implemented
-    '''Primitive object handling cluster and force constants for a structure.
+    """Primitive object handling cluster and force constants for a structure.
 
     Parameters
     ----------
@@ -69,7 +69,7 @@ class ClusterSpace:
     >>> from ase.build import bulk
     >>> prim = bulk('W')
     >>> cs = ClusterSpace(prim, [5.0, 4.0])
-    '''
+    """
     # TODO: This class probably need some more documentation and a reference to
     # the thesis
     # TODO: Fix doc for n-body cutoff
@@ -101,88 +101,88 @@ class ClusterSpace:
     # TODO: Docstrings for properties
     @property
     def number_of_dofs(self):
-        '''int : The number of free parameters in the model
+        """int : The number of free parameters in the model
 
         If the sum rules are not enforced the number of DOF is the same as the
         total number of eigentensors in all orbits
-        '''
+        """
         return sum(self._get_number_of_dofs(order) for order in
                    self.cutoffs.keys())
 
     @property
     def cutoffs(self):
-        ''' Cutoffs obj : The cutoffs used for construcring the cluster space
-        '''
+        """ Cutoffs obj : The cutoffs used for construcring the cluster space
+        """
         return deepcopy(self._cutoffs)
 
     @property
     def symprec(self):
-        ''' float : The symprec value used when constructing the cluster space
-        '''
+        """ float : The symprec value used when constructing the cluster space
+        """
         return self._symprec
 
     @property
     def sum_rules(self):
-        ''' bool : whether the sum rules are enforced'''
+        """ bool : whether the sum rules are enforced"""
         return self._sum_rules
 
     @property
     def length_scale(self):
-        ''' float : The normalization of the force constants'''
+        """ float : The normalization of the force constants"""
         return self._length_scale
 
     @property
     def prim(self):
-        ''' Atoms : the structure of the lattice'''
+        """ Atoms : the structure of the lattice"""
         return self._prim.copy()
 
     @property
     def spacegroup(self):
-        ''' str : The space group of the lattice obtained from spglib'''
+        """ str : The space group of the lattice obtained from spglib"""
         return self._symmetry_dataset['international'] + ' ({})'.format(
             self._symmetry_dataset['number'])
 
     @property
     def wyckoff_sites(self):
-        ''' The wyckoff sites in the primitive cell'''
+        """ The wyckoff sites in the primitive cell"""
         return self._symmetry_dataset['equivalent_atoms']
 
     @property
     def rotation_matrices(self):
-        ''' list of 3x3 matrices : The rotation for each symmetry'''
+        """ list of 3x3 matrices : The rotation for each symmetry"""
         return self._symmetry_dataset['rotations'].copy()
 
     @property
     def translation_vectors(self):
-        ''' list of 3-vectors : the translation for each symmetry'''
+        """ list of 3-vectors : the translation for each symmetry"""
         # TODO: bug incoming!
         return (self._symmetry_dataset['translations'] % 1).copy()
 
     @property
     def permutations(self):
-        ''' list of vectors : lookup for permutation references'''
+        """ list of vectors : lookup for permutation references"""
         return deepcopy(self._permutations)
 
     @property
     def atom_list(self):
-        ''' AtomList : The atoms within the cutoff from the center cell'''
+        """ AtomList : The atoms within the cutoff from the center cell"""
         return self._atom_list
 
     @property
     def cluster_list(self):
-        ''' ClusterList : Contains the clusters possible within the cutoff'''
+        """ ClusterList : Contains the clusters possible within the cutoff"""
         return self._cluster_list
 
     @property
     def orbits(self):  # TODO: maybe implement a __getitem__ class?
-        ''' list of Orbit objects : The orbits of the structure'''
+        """ list of Orbit objects : The orbits of the structure"""
         return self._orbits
 
     @property
     def orbit_data(self):
-        ''' list : list of dictionaries containing detailed  information for
+        """ list : list of dictionaries containing detailed  information for
                    each orbit, e.g. cluster radius and atom types.
-        '''
+        """
         data = []
         p = 0
         for orbit_index, orbit in enumerate(self.orbits):
@@ -213,7 +213,7 @@ class ClusterSpace:
         return data
 
     def print_orbits(self):
-        ''' Prints a list of all orbits.'''
+        """ Prints a list of all orbits."""
         orbits = self.orbit_data
 
         def str_orbit(index, orbit):
@@ -252,7 +252,7 @@ class ClusterSpace:
         print(''.center(width, '='))
 
     def _get_number_of_dofs(self, order):
-        ''' Returns number of degrees of freedom per order '''
+        """ Returns number of degrees of freedom per order """
         if self.sum_rules:
             return len(self._constraint_vectors[order])
         else:
@@ -328,7 +328,7 @@ class ClusterSpace:
 
     # TODO: Fix this mess
     def _build(self, prototype_structure):
-        '''This internal method builds the cluster space
+        """This internal method builds the cluster space
 
         The steps are
         1. Populate the permutation list
@@ -339,7 +339,7 @@ class ClusterSpace:
         6. Categorize the orbits
         7. Finding the eigentensors of the orbits
         # TODO: Fill in the rest and link to thesis
-        '''
+        """
 
         # TODO: state the difference between this and the permutation map
         logger.debug('Populating permutation list...')
@@ -662,7 +662,7 @@ class ClusterSpace:
     # TODO: Make private
     def get_sum_rule_constraint_matrices(self, symbolic=True,
                                          rotational=False):
-        '''Return the constraint matrices needed for imposing the
+        """Return the constraint matrices needed for imposing the
         (acoustic=translational) sum rule.
 
         Returns
@@ -671,7 +671,7 @@ class ClusterSpace:
             dictionary of constraint matrices, where the key is the order of
             the respective constraint matrix
 
-        '''
+        """
 
         compress_mode = core_config.sum_rule_constraint_mode
         simplify = core_config.sum_rule_constraint_simplify
@@ -818,8 +818,8 @@ class ClusterSpace:
 
     # TODO: This can be refactored to a new module since it is general
     def _get_constraint_vectors(self, constraint_matrices, tol=1e-11):
-        '''Constructs the map from irreducible parameters to the real parameters
-        '''
+        """Constructs the map from irreducible parameters to the real parameters
+        """
         simplify_before_compress = \
             core_config.constraint_vectors_simplify_before_compress
         compress_mode = core_config.constraint_vectors_compress_mode
@@ -875,9 +875,9 @@ class ClusterSpace:
         return cvs
 
     def _map_parameters(self, parameters):
-        ''' Maps irreducible parameters to the real parameters associated with
+        """ Maps irreducible parameters to the real parameters associated with
         the eigentensors
-        '''
+        """
         txt = ('Please provide {} parameters'
                .format(self.number_of_dofs))
         assert len(parameters) == self.number_of_dofs, txt
@@ -897,7 +897,7 @@ class ClusterSpace:
 
     # TODO: Refactor!
     def save_to_file(self, fileobj):
-        ''' Saves to file or to a file-like object
+        """ Saves to file or to a file-like object
 
         The instance is saved into a custom format based on tar-files. The
         resulting file will be a valid tar file and can be browsed by by a tar
@@ -910,7 +910,7 @@ class ClusterSpace:
             If the input is a string a tar archive will be created in the
             current directory. If not a string the input must be a valid file
             like obj.
-        '''
+        """
         # Create a tar archive
         if isinstance(fileobj, str):
             tar_file = tarfile.open(name=fileobj, mode='w')
@@ -985,7 +985,7 @@ class ClusterSpace:
         tar_file.close()
 
     def load_from_file(fileobj):
-        '''Load a ClusterSpace from file
+        """Load a ClusterSpace from file
 
         See the save func for more info.
 
@@ -995,7 +995,7 @@ class ClusterSpace:
             If the input is a string a tar archive will be created in the
             current directory. If not a string the input must be a valid file
             like obj.
-        '''
+        """
         # Read save process for more info
 
         # Instantiate empty cs obj.
