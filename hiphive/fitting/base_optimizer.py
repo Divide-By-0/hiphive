@@ -129,7 +129,7 @@ class BaseOptimizer:
 
     @property
     def summary(self):
-        """ dict : Comprehensive information about the optimizer """
+        """ dict : Comprehensive information about the optimizer. """
         info = dict()
         info['fit_method'] = self.fit_method
         info['number_of_target_values'] = self.number_of_target_values
@@ -154,12 +154,12 @@ class BaseOptimizer:
 
     @property
     def fit_method(self):
-        """ string : fit method """
+        """ string : fit method. """
         return self._fit_method
 
     @property
     def parameters(self):
-        """ NumPy array : copy of parameter vector """
+        """ NumPy array : copy of parameter vector. """
         if self._fit_results['parameters'] is None:
             return None
         else:
@@ -167,15 +167,17 @@ class BaseOptimizer:
 
     @property
     def number_of_target_values(self):
-        """ int : number of target values (=rows in `A` matrix) """
+        """ int : number of target values (=rows in `A` matrix). """
         return self._Nrows
 
     @property
     def number_of_parameters(self):
-        """ int : number of parameters (=columns in `A` matrix) """
+        """ int : number of parameters (=columns in `A` matrix). """
         return self._Ncols
 
     @property
     def seed(self):
-        """ int : seed used to initialize pseudo random number of generator """
+        """
+        int : seed used to initialize pseudo random number of generator.
+        """
         return self._seed
