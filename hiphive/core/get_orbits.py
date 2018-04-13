@@ -13,6 +13,25 @@ from hiphive.core.utilities import Progress
 
 logger = logger.getChild('get_orbits')
 
+'''
+# Instead of
+
+bar = Progress(num)
+for a in b:
+    do_something()
+    bar.tick()
+bar.close()
+
+# you can write
+
+with ProgressManager(num) as bar:
+    for a in b:
+        do_something()
+        bar.tick()
+
+# Very pythonic
+'''
+
 
 class ProgressManager:
     def __init__(self, *args, **kwargs):
@@ -31,12 +50,14 @@ class TupleBiMap:
         self._dict = dict()
 
     def __contains__(self, tup):
+        assert type(tup) is tuple
         return tup in self._dict
 
     def __getitem__(self, index):
         return self._list[index]
 
     def append(self, tup):
+        assert type(tup) is tuple
         self._dict[tup] = len(self._list)
         self._list.append(tup)
 
@@ -44,6 +65,7 @@ class TupleBiMap:
         return len(self._list)
 
     def index(self, tup):
+        assert type(tup) is tuple
         try:
             return self._dict[tup]
         except KeyError:
@@ -89,8 +111,26 @@ class Atom:
         spos = atom.spos(basis)
         return np.dot(spos, cell)
 
+    @staticmethod
+    def spos_to_atom(spos, basis, tol=None):
+        if not tol:
+            # TODO: Link to config file
+            tol = 1e-4
+        for site, base in enumerate(basis):
+            offset = np.subtract(spos, base)
+            diff = offset - np.round(offset, 0)
+            if np.linalg.norm(diff) < tol:
+                offset = np.round(offset, 0).astype(int)
+                atom = Atom(site, offset)
+                assert np.linalg.norm(spos - atom.spos(basis)) < tol, (
+                    '{} with basis {} != {}'.format(atom, basis, spos))
+                return atom
 
-class AtomList(TupleBiMap):
+        s = '{} not compatible with {} and tolerance {}'
+        raise Exception(s.format(spos, basis, tol))
+
+
+class AtomList:
     def __init__(self):
         self._bimap = TupleBiMap()
 
@@ -122,7 +162,6 @@ class AtomList(TupleBiMap):
 
     def _atom_to_tup(self, atom):
         return (atom.site, *atom.offset)
-
 
 
 # This is the interface
@@ -221,10 +260,10 @@ def get_permutation_map(atoms, rotations, translations, basis):
 
             new_spos = np.dot(R, spos) + T
             new_atom = spos_to_atom(new_spos, basis)
-            
+
             if new_atom not in extended_atoms:
                 extended_atoms.append(new_atom)
-            
+
             mapped_atom_index = extended_atoms.index(new_atom)
             permutation_map[atom_index, sym_index] = mapped_atom_index
 
