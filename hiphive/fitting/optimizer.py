@@ -89,7 +89,7 @@ class Optimizer(BaseOptimizer):
         self.training_scatter_data = ScatterData(y_train,
                                                  self.predict(A_train))
 
-        # perform validation
+        # perform testing
         if self.test_set is not None:
             A_test = self._A[self.test_set, :]
             y_test = self._y[self.test_set]
@@ -151,7 +151,7 @@ class Optimizer(BaseOptimizer):
         return training_set, test_set
 
     def _get_rows_from_indices(self, training_set, test_set):
-        """ Gets row via indices """
+        """ Gets row via indices. """
         if training_set is None and test_set is None:
             raise ValueError('Both training and test set are None')
         elif test_set is None:
@@ -164,7 +164,7 @@ class Optimizer(BaseOptimizer):
 
     @property
     def summary(self):
-        """ dict : Comprehensive information about the optimizer """
+        """ dict : Comprehensive information about the optimizer. """
         info = super().summary
 
         # Add class specific data
@@ -195,44 +195,44 @@ class Optimizer(BaseOptimizer):
 
     @property
     def rmse_training(self):
-        """ float : root mean squared error for training set """
+        """ float : root mean squared error for training set. """
         return self._rmse_training
 
     @property
     def rmse_test(self):
-        """ float : root mean squared error for test set """
+        """ float : root mean squared error for test set. """
         return self._rmse_test
 
     @property
     def training_set(self):
-        """ list : indices of the rows included in the training set """
+        """ list : indices of the rows included in the training set. """
         return self._training_set
 
     @property
     def test_set(self):
-        """ list : indices of the rows included in the test set """
+        """ list : indices of the rows included in the test set. """
         return self._test_set
 
     @property
     def training_size(self):
-        """ int : number of rows included in training set """
+        """ int : number of rows included in training set. """
         return len(self.training_set)
 
     @property
     def training_fraction(self):
-        """ float : fraction of rows included in training set """
+        """ float : fraction of rows included in training set. """
         return self.training_size / self._Nrows
 
     @property
     def test_size(self):
-        """ int : number of rows included in test set """
+        """ int : number of rows included in test set. """
         if self.test_set is None:
             return 0
         return len(self.test_set)
 
     @property
     def test_fraction(self):
-        """ float : fraction of rows included in test set """
+        """ float : fraction of rows included in test set. """
         if self.test_set is None:
             return 0.0
         return self.test_size / self._Nrows
