@@ -1,9 +1,9 @@
-'''
+"""
 Ensemble Optimizer
 
 https://en.wikipedia.org/wiki/Bootstrap_aggregating
 http://scikit-learn.org/stable/modules/generated/sklearn.ensemble.BaggingRegressor.html  # NOQA
-'''
+"""
 
 import numpy as np
 from .base_optimizer import BaseOptimizer
