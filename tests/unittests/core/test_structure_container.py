@@ -11,7 +11,7 @@ from hiphive.core.structure_container import FitStructure
 
 class TestStructureContainer(unittest.TestCase):
     """
-    Test of StructureContainer
+    Unittest class for StructureContainer.
     """
 
     def __init__(self, *args, **kwargs):
@@ -39,12 +39,12 @@ class TestStructureContainer(unittest.TestCase):
         self.rattled_structures = rattled_structures
 
     def setUp(self):
-        """ Create an empty StructureContainer """
+        """ Create an empty StructureContainer. """
         self.sc = StructureContainer(self.cs)
 
     def test_init(self):
         """
-        Test initializing StructureContainer
+        Test initializing StructureContainer.
         """
         # empty
         sc = StructureContainer(self.cs)
@@ -57,7 +57,7 @@ class TestStructureContainer(unittest.TestCase):
 
     def test_len(self):
         """
-        Test dunder len
+        Test dunder len.
         """
         for structure in self.rattled_structures:
             self.sc.add_structure(structure, compute_fit_matrix=False)
@@ -65,7 +65,7 @@ class TestStructureContainer(unittest.TestCase):
 
     def test_getitem(self):
         """
-        Test dunder getitem
+        Test dunder getitem.
         """
         for i, structure in enumerate(self.rattled_structures):
             self.sc.add_structure(structure, compute_fit_matrix=False)
@@ -75,7 +75,7 @@ class TestStructureContainer(unittest.TestCase):
 
     def test_data_shape(self):
         """
-        Test data_shape property
+        Test data_shape property.
         """
         structure = self.rattled_structures[0]
         self.assertIsNone(self.sc.data_shape)
@@ -85,13 +85,13 @@ class TestStructureContainer(unittest.TestCase):
 
     def test_cluster_space(self):
         """
-        Test cluster_space property
+        Test cluster_space property.
         """
         self.assertEqual(str(self.sc.cluster_space), str(self.cs))
 
     def test_get_structure_indices(self):
         """
-        Test get structure indices via user tag
+        Test get structure indices via user tag.
         """
         tags = ['group-1', 'group-2']
         groups = [[0, 1, 2], [3, 4]]
@@ -107,7 +107,7 @@ class TestStructureContainer(unittest.TestCase):
 
     def test_write_and_read(self):
         """
-        Test the write and read functionality
+        Test the write and read functionality.
         """
 
         # save
@@ -138,7 +138,7 @@ class TestStructureContainer(unittest.TestCase):
 
     def test_add_structure(self):
         """
-        Test add_structure functionality
+        Test add_structure functionality.
         """
 
         # ignore if no displacements
@@ -169,7 +169,7 @@ class TestStructureContainer(unittest.TestCase):
 
     def test_update_fit_data(self):
         """
-        Test update fit data
+        Test update fit data.
         """
 
         # Add structure without fit matrix
@@ -185,7 +185,7 @@ class TestStructureContainer(unittest.TestCase):
 
     def test_get_fit_data(self):
         """
-        Test get fit data
+        Test get fit data.
         """
 
         # get fit data from empty StructureContainer
