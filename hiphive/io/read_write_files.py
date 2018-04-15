@@ -15,6 +15,7 @@ def dump_numpy_array_into_tar(tar_file, arcname, array):
     temp_file.seek(0)
     tar_info = tar_file.gettarinfo(arcname=arcname, fileobj=temp_file)
     tar_file.addfile(tar_info, temp_file)
+    temp_file.close()
 
 
 def dump_object_into_tar(tar_file, arcname, obj):
@@ -24,6 +25,7 @@ def dump_object_into_tar(tar_file, arcname, obj):
     temp_file.seek(0)
     tar_info = tar_file.gettarinfo(arcname=arcname, fileobj=temp_file)
     tar_file.addfile(tar_info, temp_file)
+    temp_file.close()
 
 
 def read_numpy_array_from_tar(tar_file, arcname):
@@ -32,4 +34,5 @@ def read_numpy_array_from_tar(tar_file, arcname):
     temp_file.write(tar_file.extractfile(arcname).read())
     temp_file.seek(0)
     array = np.load(temp_file)
+    temp_file.close()
     return array

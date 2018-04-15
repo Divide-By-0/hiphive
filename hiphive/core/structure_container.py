@@ -72,6 +72,8 @@ class StructureContainer:
         matrix """
         n_cols = self._cs.number_of_dofs
         n_rows = sum(len(fs) * 3 for fs in self if fs.fit_ready)
+        if n_rows == 0:
+            return None
         return n_rows, n_cols
 
     @property
@@ -154,7 +156,7 @@ class StructureContainer:
             tar_info = tar_file.gettarinfo(
                 arcname='fit_structure_{}'.format(i), fileobj=temp_file)
             tar_file.addfile(tar_info, temp_file)
-
+        temp_file.close()
         tar_file.close()
 
     def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):
@@ -206,7 +208,7 @@ class StructureContainer:
         available."""
         for structure in self._structure_list:
             if not structure.fit_ready:
-                M = self._compute_single_cluster_matrix(structure.atoms)
+                M = self._compute_fit_matrix(structure.atoms)
                 structure.set_fit_matrix(M)
 
     def get_fit_data(self, structures=None):
@@ -239,7 +241,7 @@ class StructureContainer:
 
         if len(M_list) == 0:
             logger.warning('No available fit data for {}'.format(structures))
-            return np.array([]), np.array([])
+            return None
         return np.vstack(M_list), np.hstack(f_list)
 
     def print_cluster_space(self, include_orbits=False):
