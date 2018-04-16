@@ -18,7 +18,7 @@ logger = logger.getChild('align_supercell')
 class Atom(list):
     # TODO: This class should inherit some immutable to make it clear that
     # there is no reference to any other obj
-    '''Unique representation of an atom in a lattice with a basis
+    """Unique representation of an atom in a lattice with a basis
 
     Class for storing information about the position of an atom in a supercell
     relative to the origin of the underlying primitive cell. This class is used
@@ -50,7 +50,7 @@ class Atom(list):
     >>> atom = Atom(1, 0, 0, 3)
     >>> atom = Atom(1, [0, 0, 3])
     >>> atom = Atom([1, 0, 0, 3])
-    '''
+    """
     def __init__(self, *args):
         # TODO: Decide how to docstring classes!
         # TODO: Explicit init rather than implicit init.
@@ -89,61 +89,71 @@ class Atom(list):
 
     @property
     def site(self):
-        '''int : index of corresponding site in the primitive basis'''
+        """int : index of corresponding site in the primitive basis"""
         return self[0]
 
     @property
     def offset(self):
-        '''list of ints : translational offset of the supercell site relative
+        """list of ints : translational offset of the supercell site relative
         to the origin of the primitive cell in units of primitive lattice
-        vectors'''
+        vectors"""
         return self[1:]
 
 
 class Atoms(aseAtoms):
-    '''Minimally augmented version of the ASE Atoms class suitable for handling
+    """Minimally augmented version of the ASE Atoms class suitable for handling
     primitive cell information.
 
     Saves and loads by pickle.
 
-    '''
+    """
     @property
     def basis(self):
-        '''NumPy array : scaled coordinates of the sites in the primitive basis
-        '''
+        """NumPy array : scaled coordinates of the sites in the primitive basis
+        """
         return self.get_scaled_positions()
 
-    def write(self, fileobj):
-        """ Save the object to file.
+    def write(self, f):
+        """ Write the object to file.
 
         Note: Only the cell, basis and numbers are stored!
 
         Parameters
         ----------
-        fileobj : file like object
-            file in which to store the structure
+        f : str or file object
+            name of input file (str) or stream to write to (file object)
         """
         data = {}
         data['cell'] = self.cell
         data['basis'] = self.basis
         data['numbers'] = self.numbers
-        pickle.dump(data, fileobj)
+        if isinstance(f, str):
+            pickle.dump(data, open(f, 'wb'))
+        else:
+            try:
+                pickle.dump(data, f)
+            except Exception:
+                raise Exception('Failed writing to file.')
 
-    def read(fileobj):
+    def read(f):
         """ Load an Atoms object from file.
 
         Parameters
         ----------
-        fileobj : file like object
-            file that contains the structure
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
 
         Returns
         -------
         hiPhive Atoms object
-            atomic configuration
         """
-
-        data = pickle.load(fileobj)
+        if isinstance(f, str):
+            data = pickle.load(open(f, 'rb'))
+        else:
+            try:
+                data = pickle.load(f)
+            except Exception:
+                raise Exception('Failed loading from file.')
         atoms = aseAtoms(numbers=data['numbers'],
                          scaled_positions=data['basis'],
                          cell=data['cell'],
@@ -152,7 +162,7 @@ class Atoms(aseAtoms):
 
 
 def atom_to_spos(atom, basis):
-    '''Helper function for obtaining the position of a supercell atom in scaled
+    """Helper function for obtaining the position of a supercell atom in scaled
     coordinates.
 
     Parameters
@@ -166,12 +176,12 @@ def atom_to_spos(atom, basis):
     -------
     array : NumPy array
         scaled coordinates of an atom in a supercell
-    '''
+    """
     return np.add(atom.offset, basis[atom.site])
 
 
 def spos_to_atom(spos, basis, tol=1e-4):
-    '''Helper function for transforming a supercell position to the primitive
+    """Helper function for transforming a supercell position to the primitive
     basis.
 
     Parameters
@@ -187,7 +197,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
     -------
     hiPhive Atom object
          supercell atom
-    '''
+    """
     # TODO: Fix tolerance
     # Loop over all sites in the basis
     for site, base in enumerate(basis):
@@ -217,7 +227,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
 
 # TODO: This large function maybe deserve its own module?
 def relate_structures(reference, target, symprec=None):
-    '''Finds rotation and translation operations that align two structures with
+    """Finds rotation and translation operations that align two structures with
     periodic boundary conditions.
 
     The rotation and translation in Cartesian coordinates will map the
@@ -238,7 +248,7 @@ def relate_structures(reference, target, symprec=None):
         The rotation matrix in Cartesian coordinates
     T : NumPy (3) array
         The translation vector in Cartesian coordinates
-    '''
+    """
     # TODO: Actually forward the symprec
     # TODO: Should the symprec be fetched from core config?
     # TODO: Make sure the input is what we expect
@@ -369,7 +379,7 @@ def relate_structures(reference, target, symprec=None):
 
 
 def align_super_cell(sc, prim, symprec=None):
-    '''Rotate and translate a supercell configuration such that it is aligned
+    """Rotate and translate a supercell configuration such that it is aligned
     with the target primitive cell.
 
     Parameters
@@ -387,7 +397,7 @@ def align_super_cell(sc, prim, symprec=None):
         The method returns the aligned supercell configuration as well as the
         rotation matrix and the translation vector that related the input to
         the aligned supercell configuration.
-    '''
+    """
 
     # TODO: Make sure the input is what we expect
 

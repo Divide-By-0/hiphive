@@ -7,7 +7,7 @@ import numpy as np
 
 
 class Orbit:
-    '''This class serves as a container for storing data pertaining to an orbit
+    """This class serves as a container for storing data pertaining to an orbit
 
     Attributes
     ----------
@@ -18,7 +18,7 @@ class Orbit:
         symmetry and the second is the permutation
     eigentensors : list of NumPy arrays
         The decomposition of the force constant into symmetry elements
-    '''
+    """
 
     # TODO: Make properties of the parameters
     def __init__(self):
@@ -28,14 +28,20 @@ class Orbit:
 
     @property
     def prototype_index(self):
-        '''int : index of cluster that serves as prototype for this orbit
+        """int : index of cluster that serves as prototype for this orbit
 
         In the code the first symmetry is always the identity so the first
-        orientation family should always correspond to the prototype'''
+        orientation family should always correspond to the prototype"""
         return self.orientation_families[0].cluster_indices[0]
 
-    # TODO: refactor save/load
     def write(self, fileobj):
+        """Write a Orbit instance to a file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
+        """
         tar_file = tarfile.open(mode='w', fileobj=fileobj)
 
         eigentensors = np.array(self.eigentensors)

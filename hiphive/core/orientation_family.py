@@ -39,9 +39,38 @@ class OrientationFamily:
         self.cluster_indices = []
         self.permutation_indices = []
 
-    def save(self, fileobj):
-        pickle.dump(self, fileobj)
+    def write(self, f):
+        """ Write the object to file.
 
-    def load(fileobj):
-        of = pickle.load(fileobj)
-        return of
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to write to (file object)
+        """
+        if isinstance(f, str):
+            pickle.dump(self, open(f, 'wb'))
+        else:
+            try:
+                pickle.dump(self, f)
+            except Exception:
+                raise Exception('Failed writing to file.')
+
+    def read(f):
+        """Load a OrientationFamily object from a pickle file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
+
+        Returns
+        -------
+        OrientationFamily object
+        """
+        if isinstance(f, str):
+            return pickle.load(open(f, 'rb'))
+        else:
+            try:
+                return pickle.load(f)
+            except Exception:
+                raise Exception('Failed loading from file.')
