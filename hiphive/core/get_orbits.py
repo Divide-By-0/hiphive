@@ -301,8 +301,8 @@ def _get_orbits(permutation_map, extended_atoms, clusters,
 
 def generate_translated_clusters(cluster, extended_atoms):
     transformed_cluster_atoms = [extended_atoms[i] for i in cluster]
-    for atom in transformed_cluster_atoms:
-        offset = atom.offset
+    off_set = set((atom.offset for atom in transformed_cluster_atoms))
+    for offset in off_set:
         translated_cluster = []
         for atom in transformed_cluster_atoms:
             new_offset = np.subtract(atom.offset, offset)
