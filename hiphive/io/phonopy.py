@@ -27,8 +27,7 @@ def _filename_to_format(filename):
 
 
 def read_phonopy_fc2(filename, format=None):
-    '''Parse a second order force constant file in phonopy ``FORCE_CONSTANTS``
-    format.
+    '''Parse a second order force constant file in phonopy format.
 
     Parameters
     ----------
@@ -55,8 +54,7 @@ def read_phonopy_fc2(filename, format=None):
 
 
 def write_phonopy_fc2(filename, fc2, format=None):
-    '''Write second order force constant matrix in phonopy ``FORCE_CONSTANTS``
-    format.
+    '''Write second order force constant matrix in phonopy format.
 
     Parameters
     ----------
@@ -82,7 +80,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
     elif isinstance(fc2, np.ndarray):
         fc2_array = fc2
     else:
-        raise ValueError('fc2 should be dict or NumPy array')
+        raise ValueError('fc2 should be ForceConstants, dict or NumPy array')
     Natoms = fc2_array.shape[0]
     assert fc2_array.shape == (Natoms, Natoms, 3, 3)
 
@@ -165,7 +163,8 @@ def _read_phonopy_fc2_hdf5(filename):
         elif 'fc2' in hf.keys():
             fc2 = hf['fc2'][:]
         else:
-            logger.warning('Could not find fc2 data in file %s' % filename)
+            logger.warning('Could not find fc2 data in file {}'.format(
+                filename))
             return
     return fc2
 

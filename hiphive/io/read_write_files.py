@@ -18,6 +18,7 @@ def add_items_to_tarfile_hdf5(tar_file, items, arcname):
     temp_file.seek(0)
     tar_info = tar_file.gettarinfo(arcname=arcname, fileobj=temp_file)
     tar_file.addfile(tar_info, temp_file)
+    temp_file.close()
 
 
 def add_items_to_tarfile_pickle(tar_file, items, arcname):
@@ -27,6 +28,7 @@ def add_items_to_tarfile_pickle(tar_file, items, arcname):
     temp_file.seek(0)
     tar_info = tar_file.gettarinfo(arcname=arcname, fileobj=temp_file)
     tar_file.addfile(tar_info, temp_file)
+    temp_file.close()
 
 
 def add_items_to_tarfile_custom(tar_file, items):
@@ -37,6 +39,7 @@ def add_items_to_tarfile_custom(tar_file, items):
         temp_file.seek(0)
         tar_info = tar_file.gettarinfo(arcname=key, fileobj=temp_file)
         tar_file.addfile(tar_info, temp_file)
+        temp_file.close()
 
 
 def add_list_to_tarfile_custom(tar_file, objects, arcname):
@@ -48,6 +51,7 @@ def add_list_to_tarfile_custom(tar_file, objects, arcname):
         fname = '{}_{}'.format(arcname, i)
         tar_info = tar_file.gettarinfo(arcname=fname, fileobj=temp_file)
         tar_file.addfile(tar_info, temp_file)
+        temp_file.close()
 
 
 def read_items_hdf5(tar_file, arcname):
@@ -58,8 +62,9 @@ def read_items_hdf5(tar_file, arcname):
     temp_file.write(tar_file.extractfile(arcname).read())
     temp_file.seek(0)
     hf = h5py.File(temp_file.name, 'r')
-
-    return {key: value[:] for key, value in hf.items()}
+    items = {key: value[:] for key, value in hf.items()}
+    hf.close()
+    return items
 
 
 def read_items_pickle(tar_file, arcname):
@@ -77,6 +82,7 @@ def read_list_custom(tar_file, arcname, read_function, **kwargs):
             f = tar_file.extractfile(fname)
             obj = read_function(f, **kwargs)
             objects.append(obj)
+            f.close()
         except KeyError:
             break
         i += 1

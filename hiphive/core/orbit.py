@@ -34,7 +34,7 @@ class Orbit:
         orientation family should always correspond to the prototype"""
         return self.orientation_families[0].cluster_indices[0]
 
-    def write(self, f):
+    def write2(self, f):
         """Write a StructureContainer instance to a file.
 
         Parameters
@@ -47,9 +47,8 @@ class Orbit:
             tar_file = tarfile.open(mode='w', name=f)
         else:
             tar_file = tarfile.open(mode='w', fileobj=f)
-        
 
-    def write2(self, fileobj):
+    def write(self, fileobj):
         """Write a Orbit instance to a file.
 
         Parameters
@@ -66,6 +65,7 @@ class Orbit:
         tar_info = tar_file.gettarinfo(arcname='eigentensors',
                                        fileobj=temp_file)
         tar_file.addfile(tar_info, temp_file)
+        temp_file.close()
 
         temp_file = tempfile.TemporaryFile()
         pickle.dump(self.eigensymmetries, temp_file)
@@ -73,16 +73,18 @@ class Orbit:
         tar_info = tar_file.gettarinfo(arcname='eigensymmetries',
                                        fileobj=temp_file)
         tar_file.addfile(tar_info, temp_file)
+        temp_file.close()
 
         temp_file_tar = tempfile.TemporaryFile()
         of_tar = tarfile.open(mode='w', fileobj=temp_file_tar)
         for i, of in enumerate(self.orientation_families):
             temp_file = tempfile.TemporaryFile()
-            of.save(temp_file)
+            of.write(temp_file)
             temp_file.seek(0)
             tar_info = of_tar.gettarinfo(arcname='of'+str(i),
                                          fileobj=temp_file)
             of_tar.addfile(tar_info, temp_file)
+            temp_file.close()
         of_tar.close()
 
         temp_file_tar.seek(0)
@@ -99,6 +101,7 @@ class Orbit:
         temp_file.seek(0)
         tar_info = tar_file.gettarinfo(arcname='meta', fileobj=temp_file)
         tar_file.addfile(tar_info, temp_file)
+        temp_file.close()
 
         tar_file.close()
 
@@ -115,6 +118,7 @@ class Orbit:
         temp_file.seek(0)
         eigentensors = np.load(temp_file)
         orb.eigentensors = [et for et in eigentensors]
+        temp_file.close()
 
         of_tar_file = tar_file.extractfile('orientation_families.tar')
         of_tar_file = tarfile.open(mode='r', fileobj=of_tar_file)
@@ -122,9 +126,10 @@ class Orbit:
         orb.orientation_families = [None] * len(names)
         for name in names:
             i = int(name[2:])
-            of = of_tar_file.extractfile(name)
-            of = pickle.load(of)
+            of_file = of_tar_file.extractfile(name)
+            of = pickle.load(of_file)
             orb.orientation_families[i] = of
+            of_file.close()
 
         meta = tar_file.extractfile('meta')
         meta = pickle.load(meta)
