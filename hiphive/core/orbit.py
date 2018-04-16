@@ -4,6 +4,11 @@ import pickle
 import tarfile
 import tempfile
 import numpy as np
+from hiphive.core.orientation_family import OrientationFamily
+from hiphive.io.read_write_files import add_items_to_tarfile_hdf5, \
+    add_items_to_tarfile_pickle, add_list_to_tarfile_custom
+from hiphive.io.read_write_files import read_items_hdf5, read_items_pickle, \
+    read_list_custom
 
 
 class Orbit:
@@ -34,8 +39,8 @@ class Orbit:
         orientation family should always correspond to the prototype"""
         return self.orientation_families[0].cluster_indices[0]
 
-    def write2(self, f):
-        """Write a StructureContainer instance to a file.
+    def write(self, f):
+        """Write a Orbit instance to a file.
 
         Parameters
         ----------
@@ -48,7 +53,23 @@ class Orbit:
         else:
             tar_file = tarfile.open(mode='w', fileobj=f)
 
-    def write(self, fileobj):
+        # add eigentensors as NumPy array
+        items_hdf5 = dict(eigentensors=np.array(self.eigentensors),
+                          )
+        add_items_to_tarfile_hdf5(tar_file, items_hdf5, 'eigentensors')
+
+        # add eigensymmetries as list
+        items_pickle = dict(eigensymmetries=self.eigensymmetries,
+                            order=self.order, radius=self.radius,
+                            maximum_distance=self.maximum_distance)
+        add_items_to_tarfile_pickle(tar_file, items_pickle, 'attributes')
+
+        # add orientation families
+        add_list_to_tarfile_custom(tar_file, self.orientation_families,
+                                   'orientation_families')
+        tar_file.close()
+
+    def write2(self, fileobj):
         """Write a Orbit instance to a file.
 
         Parameters
@@ -105,7 +126,37 @@ class Orbit:
 
         tar_file.close()
 
-    def read(fileobj):
+    def read(f):
+        """Load a ClusterSpace from file
+
+        Parameters
+        ----------
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
+        """
+
+        orb = Orbit()
+        if type(f) is str:
+            tar_file = tarfile.open(mode='r', name=f)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=f)
+
+        # read eigentensors hdf5
+        items_hdf5 = read_items_hdf5(tar_file, 'eigentensors')
+        orb.eigentensors = [et for et in items_hdf5['eigentensors']]
+
+        # read attributes pickle
+        attributes = read_items_pickle(tar_file, 'attributes')
+        for name, value in attributes.items():
+            orb.__setattr__(name, value)
+
+        # read orientation families
+        ofs = read_list_custom(tar_file, 'orientation_families',
+                               OrientationFamily.read)
+        orb.orientation_families = ofs
+        return orb
+
+    def read2(fileobj):
         orb = Orbit()
         tar_file = tarfile.open(mode='r', fileobj=fileobj)
 

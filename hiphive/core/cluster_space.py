@@ -948,27 +948,23 @@ class ClusterSpace:
         # Done!
         tar_file.close()
 
-    def read(fileobj):
+    def read(f):
         """Load a ClusterSpace from file
-
-        See the save func for more info.
 
         Parameters
         ----------
-        fileobj : str or file-like obj
-            If the input is a string a tar archive will be created in the
-            current directory. If not a string the input must be a valid file
-            like obj.
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
         """
 
         # Instantiate empty cs obj.
         cs = ClusterSpace.__new__(ClusterSpace)
 
         # Load from file on disk or file-like
-        if type(fileobj) is str:
-            tar_file = tarfile.open(mode='r', name=fileobj)
+        if type(f) is str:
+            tar_file = tarfile.open(mode='r', name=f)
         else:
-            tar_file = tarfile.open(mode='r', fileobj=fileobj)
+            tar_file = tarfile.open(mode='r', fileobj=f)
 
         # Attributes
         attributes = read_items_pickle(tar_file, 'attributes')
