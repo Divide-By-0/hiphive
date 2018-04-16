@@ -5,7 +5,6 @@ Helper functions for reading and writing objects to files
 import h5py
 import pickle
 import tempfile
-import numpy as np
 
 
 def add_items_to_tarfile_hdf5(tar_file, items, arcname):

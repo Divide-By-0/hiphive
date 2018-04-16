@@ -932,10 +932,10 @@ class ClusterSpace:
 
         # Constraint matrices and vectors in hdf5 format
         if self.sum_rules:
-            items_hdf5 = {str(key): value for key, value in self._constraint_matrices.items()}
-            add_items_to_tarfile_hdf5(tar_file, items_hdf5, 'constraint_matrices')
-            items_hdf5 = {str(key): value for key, value in self._constraint_vectors.items()}
-            add_items_to_tarfile_hdf5(tar_file, items_hdf5, 'constraint_vectors')
+            items = {str(k): v for k, v in self._constraint_matrices.items()}
+            add_items_to_tarfile_hdf5(tar_file, items, 'constraint_matrices')
+            items = {str(k): v for k, v in self._constraint_vectors.items()}
+            add_items_to_tarfile_hdf5(tar_file, items, 'constraint_vectors')
 
         # Cutoffs and prim with their builtin write/read functions
         items_custom = {'_cutoffs': self._cutoffs, '_prim': self._prim}
@@ -943,7 +943,8 @@ class ClusterSpace:
 
         # Orbits
         add_list_to_tarfile_custom(tar_file, self._orbits, 'orbits')
-        add_list_to_tarfile_custom(tar_file, self._dropped_orbits, 'dropped_orbits')
+        add_list_to_tarfile_custom(tar_file, self._dropped_orbits,
+                                   'dropped_orbits')
 
         # Done!
         tar_file.close()
@@ -973,10 +974,10 @@ class ClusterSpace:
 
         # Load the constraint matrices into their dict
         if cs.sum_rules:
-            items_hdf5 = read_items_hdf5(tar_file, 'constraint_matrices')
-            cs._constraint_matrices = {int(key): value for key, value in items_hdf5.items()}
-            items_hdf5 = read_items_hdf5(tar_file, 'constraint_vectors')
-            cs._constraint_vectors = {int(key): value for key, value in items_hdf5.items()}
+            items = read_items_hdf5(tar_file, 'constraint_matrices')
+            cs._constraint_matrices = {int(k): v for k, v in items.items()}
+            items = read_items_hdf5(tar_file, 'constraint_vectors')
+            cs._constraint_vectors = {int(k): v for k, v in items.items()}
 
         # Cutoffs and prim via custom save funcs
         fileobj = tar_file.extractfile('_cutoffs')
@@ -987,6 +988,7 @@ class ClusterSpace:
 
         # Orbits are stored in a separate archive
         cs._orbits = read_list_custom(tar_file, 'orbits', Orbit.read)
-        cs._dropped_orbits = read_list_custom(tar_file, 'dropped_orbits', Orbit.read)
+        cs._dropped_orbits = read_list_custom(
+            tar_file, 'dropped_orbits', Orbit.read)
 
         return cs

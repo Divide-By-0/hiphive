@@ -80,8 +80,8 @@ class StructureContainer:
 
     @property
     def cluster_space(self):
-        """ ClusterSpace object : copy of the cluster space the structure container
-        is based on"""
+        """ ClusterSpace object : copy of the cluster space the structure
+        container is based on"""
         return self._cs.copy()
 
     def get_structure_indices(self, user_tag):
@@ -145,7 +145,8 @@ class StructureContainer:
         add_items_to_tarfile_custom(tar_file, custom_items)
 
         # save fit structures
-        add_list_to_tarfile_custom(tar_file, self._structure_list, 'fit_structure')
+        add_list_to_tarfile_custom(tar_file, self._structure_list,
+                                   'fit_structure')
 
         tar_file.close()
 
@@ -398,7 +399,8 @@ class FitStructure:
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-        items_pickle = dict(atoms=self._atoms, user_tag=self.user_tag, fit_ready=self.fit_ready)
+        items_pickle = dict(atoms=self._atoms, user_tag=self.user_tag,
+                            fit_ready=self.fit_ready)
         items_hdf5 = dict(fit_matrix=self.fit_matrix)
 
         add_items_to_tarfile_pickle(tar_file, items_pickle, 'items.pickle')
@@ -416,7 +418,8 @@ class FitStructure:
 
         items = read_items_pickle(tar_file, 'items.pickle')
         if items['fit_ready'] and read_fit_matrix:
-            fit_matrix = read_items_hdf5(tar_file, 'fit_matrix.hdf5')['fit_matrix']
+            fit_matrix = read_items_hdf5(
+                tar_file, 'fit_matrix.hdf5')['fit_matrix']
         else:
             fit_matrix = None
 
