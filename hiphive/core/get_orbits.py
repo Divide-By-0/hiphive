@@ -44,6 +44,8 @@ class ProgressManager:
         self.bar.close()
 
 
+# A general data structure suitable for constant lists which requires
+# fast index lookup
 class TupleBiMap:
     def __init__(self):
         self._list = list()
@@ -78,6 +80,7 @@ class TupleBiMap:
         return tbm
 
 
+# Proposed new atom class
 class Atom:
     def __init__(self, *args, site=None, offset=None):
         if args:
@@ -130,6 +133,7 @@ class Atom:
         raise Exception(s.format(spos, basis, tol))
 
 
+# A wrapper of the TupleBiMap handling the atom objects
 class AtomList:
     def __init__(self):
         self._bimap = TupleBiMap()
@@ -164,7 +168,7 @@ class AtomList:
         return (atom.site, *atom.offset)
 
 
-# This is the interface
+# This is the interface accessible for cluster_space
 def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
                permutations, prim):
     '''Generate a list of the orbits for the clusters in a supercell
@@ -217,6 +221,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
 
     return orbits
 
+# All prepares are in case we changes some interface stuff
 
 def prepare_permutations(permutations):
     perms = TupleBiMap()
@@ -270,6 +275,7 @@ def get_permutation_map(atoms, rotations, translations, basis):
     return permutation_map, extended_atoms
 
 
+# The internal function doing the outer loop over orbits
 def _get_orbits(permutation_map, extended_atoms, clusters,
                 basis, cell,
                 rotations, permutations):
@@ -299,6 +305,7 @@ def _get_orbits(permutation_map, extended_atoms, clusters,
     return orbits
 
 
+# Takes a cluster and generates all equivalent, translated clusters
 def generate_translated_clusters(cluster, extended_atoms):
     transformed_cluster_atoms = [extended_atoms[i] for i in cluster]
     off_set = set((atom.offset for atom in transformed_cluster_atoms))
@@ -311,6 +318,7 @@ def generate_translated_clusters(cluster, extended_atoms):
         yield tuple(translated_cluster)
 
 
+# Here is the actual categorization
 def populate_orbit(orbit, permutations, clusters,
                    cluster,
                    permutation_map, extended_atoms,
