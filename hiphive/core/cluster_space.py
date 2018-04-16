@@ -950,7 +950,7 @@ class ClusterSpace:
         tar_file.close()
 
     def read(f):
-        """Load a ClusterSpace from file
+        """Load a ClusterSpace instance from file
 
         Parameters
         ----------
