@@ -1,7 +1,7 @@
-'''
+"""
 This module introduces the ForceConstantPotential object which acts as the
 finalized force constant model.
-'''
+"""
 
 import pickle
 import numpy as np
@@ -15,7 +15,7 @@ from hiphive.core.force_constant_model import ForceConstantModel
 # TODO: Docstring
 # TODO: Fix the relation with cluster space
 class ForceConstantPotential:
-    ''' A finalized force constant model. Can produce force constants for any
+    """ A finalized force constant model. Can produce force constants for any
     structure compatible with the structure for which the model was set up.
 
     Parameters
@@ -24,7 +24,7 @@ class ForceConstantPotential:
         The cluster space the model is based upon
     parameters : array
         The fitted paramteres
-    '''
+    """
 
     def __init__(self, cs, parameters):
 
@@ -61,8 +61,8 @@ class ForceConstantPotential:
             p += len(orb.eigentensors)
 
     @staticmethod
-    def load_from_file(f):
-        '''Load a ForceConstantPotential object from a pickle file.
+    def read(f):
+        """Load a ForceConstantPotential object from a pickle file.
 
         Parameters
         ----------
@@ -73,7 +73,7 @@ class ForceConstantPotential:
         -------
         ForceConstantPotential object
             the original object as stored in the file
-        '''
+        """
         if isinstance(f, str):
             return pickle.load(open(f, 'rb'))
         else:
@@ -82,14 +82,14 @@ class ForceConstantPotential:
             except Exception:
                 raise Exception('Failed loading from file.')
 
-    def save_to_file(self, f):
-        '''Save a ForceConstantPotential instance to a pickle file.
+    def write(self, f):
+        """Write a ForceConstantPotential instance to a pickle file.
 
         Parameters
         ----------
         f : str or file object
-            name of input file (str) or stream to load from (file object)
-        '''
+            name of input file (str) or stream to write to (file object)
+        """
         if isinstance(f, str):
             pickle.dump(self, open(f, 'wb'))
         else:
@@ -100,9 +100,9 @@ class ForceConstantPotential:
 
     @property
     def orbit_data(self):
-        ''' list : list of dictionaries containing detailed information for
+        """ list : list of dictionaries containing detailed information for
                    each orbit, e.g. cluster radius and force constant
-        '''
+        """
         data = []
         for orbit_index, orbit in enumerate(self.orbits):
             d = {}
@@ -125,7 +125,7 @@ class ForceConstantPotential:
         return data
 
     def get_force_constants(self, atoms):
-        ''' Return the force constants of a compatible structure.
+        """ Return the force constants of a compatible structure.
 
         Parameters
         ----------
@@ -135,7 +135,7 @@ class ForceConstantPotential:
         Returns
         -------
         ForceConstants object
-        '''
+        """
         return ForceConstantModel(atoms, self).get_force_constants()
 
     def __str__(self):
