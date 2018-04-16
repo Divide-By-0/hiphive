@@ -136,7 +136,7 @@ class Atoms(aseAtoms):
                 raise Exception('Failed writing to file.')
 
     def read(f):
-        """ Load an Atoms object from file.
+        """ Load an hiPhive Atoms object from file.
 
         Parameters
         ----------
