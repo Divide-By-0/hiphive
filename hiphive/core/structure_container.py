@@ -123,11 +123,19 @@ class StructureContainer:
 
         return StructureContainer(cs, fit_structure_list)
 
-    def write(self, fileobj):
-        if isinstance(fileobj, str):
-            tar_file = tarfile.open(mode='w', name=fileobj)
+    def write(self, f):
+        """Write a StructureContainer instance to a file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to write to (file object)
+        """
+
+        if isinstance(f, str):
+            tar_file = tarfile.open(mode='w', name=f)
         else:
-            tar_file = tarfile.open(mode='w', fileobj=fileobj)
+            tar_file = tarfile.open(mode='w', fileobj=f)
 
         # save cs
         custom_items = dict(cluster_space=self._cs)

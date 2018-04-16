@@ -34,7 +34,22 @@ class Orbit:
         orientation family should always correspond to the prototype"""
         return self.orientation_families[0].cluster_indices[0]
 
-    def write(self, fileobj):
+    def write(self, f):
+        """Write a StructureContainer instance to a file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to write to (file object)
+        """
+
+        if isinstance(f, str):
+            tar_file = tarfile.open(mode='w', name=f)
+        else:
+            tar_file = tarfile.open(mode='w', fileobj=f)
+        
+
+    def write2(self, fileobj):
         """Write a Orbit instance to a file.
 
         Parameters
