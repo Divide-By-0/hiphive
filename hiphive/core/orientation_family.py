@@ -28,7 +28,7 @@ class OrientationFamily:
     ----------
     symmetry_index : int
         The index of the symmetry corresponding to spglibs symmetry
-    cluster_indices : list if ints
+    cluster_indices : list of ints
         The indices of the clusters belonging to this family
     permutation_indices : list of ints
         The indices of the permutation vector
