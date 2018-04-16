@@ -13,8 +13,8 @@ dz_vals = np.linspace(-0.4, 0.4, 21)
 atoms_ideal = read('rattled_structures.extxyz')
 
 # read data
-sc2 = StructureContainer.load_from_file('structure_container2')
-sc3 = StructureContainer.load_from_file('structure_container3')
+sc2 = StructureContainer.read('structure_container2')
+sc3 = StructureContainer.read('structure_container3')
 cs2 = sc2.get_cluster_space()
 cs3 = sc3.get_cluster_space()
 

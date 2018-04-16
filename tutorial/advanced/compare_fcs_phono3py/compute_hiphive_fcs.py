@@ -5,9 +5,9 @@ from hiphive.io.phonopy import write_phonopy_fc2, write_phonopy_fc3
 
 supercell = read('phono3py_calculation/SPOSCAR')
 # Read structure containers and cluster spaces
-sc2 = StructureContainer.load_from_file('structure_container2')
-sc3 = StructureContainer.load_from_file('structure_container3')
-sc4 = StructureContainer.load_from_file('structure_container4')
+sc2 = StructureContainer.read('structure_container2')
+sc3 = StructureContainer.read('structure_container3')
+sc4 = StructureContainer.read('structure_container4')
 cs2 = sc2.get_cluster_space()
 cs3 = sc3.get_cluster_space()
 cs4 = sc4.get_cluster_space()

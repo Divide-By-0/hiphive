@@ -11,7 +11,7 @@ cs = ClusterSpace(rattled_structures[0], [4.0])
 sc = StructureContainer(cs)
 for structure in rattled_structures:
     sc.add_structure(structure)
-sc.save_to_file('structure_container2')
+sc.write('structure_container2')
 
 
 # Third order model
@@ -19,11 +19,11 @@ cs = ClusterSpace(rattled_structures[0], [4.0, 4.0])
 sc = StructureContainer(cs)
 for structure in rattled_structures:
     sc.add_structure(structure)
-sc.save_to_file('structure_container3')
+sc.write('structure_container3')
 
 # Fourth order model
 cs = ClusterSpace(rattled_structures[0], [4.0, 4.0, 4.0])
 sc = StructureContainer(cs)
 for structure in rattled_structures:
     sc.add_structure(structure)
-sc.save_to_file('structure_container4')
+sc.write('structure_container4')
