@@ -55,6 +55,7 @@ class OrientationFamily:
             except Exception:
                 raise Exception('Failed writing to file.')
 
+    @staticmethod
     def read(f):
         """Load a OrientationFamily object from a pickle file.
 

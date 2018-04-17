@@ -135,6 +135,7 @@ class Atoms(aseAtoms):
             except Exception:
                 raise Exception('Failed writing to file.')
 
+    @staticmethod
     def read(f):
         """ Load an hiPhive Atoms object from file.
 
