@@ -219,6 +219,7 @@ class ForceConstants:
 
         tar_file.close()
 
+    @staticmethod
     def read(f):
         """Load a ForceConstants instance from file
 
@@ -228,9 +229,9 @@ class ForceConstants:
             name of input file (string) or stream to load from (file object)
         """
         if isinstance(f, str):
-            tar_file = tarfile.open(mode='w', name=f)
+            tar_file = tarfile.open(mode='r', name=f)
         else:
-            tar_file = tarfile.open(mode='w', fileobj=f)
+            tar_file = tarfile.open(mode='r', fileobj=f)
 
         items = read_items_pickle(tar_file, 'repr')
         return ForceConstants(**items)
