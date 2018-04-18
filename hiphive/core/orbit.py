@@ -1,8 +1,6 @@
 # Contains the Orbit class which hold onformation about equivalent clusters
 
-import pickle
 import tarfile
-import tempfile
 import numpy as np
 from hiphive.core.orientation_family import OrientationFamily
 from hiphive.io.read_write_files import add_items_to_tarfile_hdf5, \

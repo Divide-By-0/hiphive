@@ -132,5 +132,6 @@ class TestForceConstants(unittest.TestCase):
         for c in self.fcs.clusters:
             np.testing.assert_almost_equal(self.fcs[c], fcs_read[c])
 
+
 if __name__ == '__main__':
     unittest.main()
