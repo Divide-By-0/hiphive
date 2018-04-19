@@ -7,9 +7,9 @@ import os
 import tempfile
 
 from hiphive.io.phonopy import (write_phonopy_fc2,
-                           read_phonopy_fc2,
-                           write_phonopy_fc3,
-                           read_phonopy_fc3)
+                                read_phonopy_fc2,
+                                write_phonopy_fc3,
+                                read_phonopy_fc3)
 
 
 tol = 1e-10

@@ -7,7 +7,7 @@ import itertools
 import numpy as np
 
 from hiphive.calculators.numba_calc import (cluster_force_contribution_einsum,
-                                       cluster_force_contribution_numba)
+                                            cluster_force_contribution_numba)
 
 N = 5
 f = np.zeros(3)
