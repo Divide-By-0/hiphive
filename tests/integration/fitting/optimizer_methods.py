@@ -2,7 +2,9 @@
 Make sure all available fit methods run via the Optimizer without issues and
 gives somewhat reasonable fits
 '''
+
 import numpy as np
+
 from hiphive.fitting import Optimizer, available_fit_methods
 
 np.random.seed(42)

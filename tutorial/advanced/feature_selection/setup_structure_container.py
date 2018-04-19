@@ -10,4 +10,4 @@ sc = StructureContainer(cs)
 for structure in structures:
     sc.add_structure(structure)
 
-sc.save_to_file('structure_container')
+sc.write('structure_container')

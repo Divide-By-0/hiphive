@@ -2,16 +2,18 @@
 The ``utilities`` module contains various support functions and classes.
 """
 
+from ase import units
+from ase.geometry import find_mic
+from ase.neighborlist import NeighborList
+
+from itertools import product
 import pickle
 import numpy as np
 from scipy.linalg import eig
 from string import ascii_lowercase, ascii_uppercase
-from itertools import product
-from ase import units
-from ase.geometry import find_mic
-from ase.neighborlist import NeighborList
-from hiphive.core.force_constants import ForceConstants
-from hiphive.io.logging import Progress
+
+from .force_constants import ForceConstants
+from ..io.logging import Progress
 
 __all__ = ['Progress']
 
@@ -35,14 +37,14 @@ class Cutoffs(dict):
                     enumerate(cutoffs)}
         self.update(_cutoffs)
 
-    def save(self, fileobj):
+    def write(self, fileobj):
         cutoffs = []
         for key in sorted(self):
             cutoffs.append(self[key])
         data = {'cutoffs': cutoffs}
         pickle.dump(data, fileobj)
 
-    def load(fileobj):
+    def read(fileobj):
         data = pickle.load(fileobj)
         return Cutoffs(data['cutoffs'])
 

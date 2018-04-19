@@ -6,8 +6,9 @@ import os
 import h5py
 import numpy as np
 from itertools import product
-from hiphive import ForceConstants
-from hiphive.io.logging import logger
+
+from .. import ForceConstants
+from ..io.logging import logger
 
 logger = logger.getChild('io_phonopy')
 

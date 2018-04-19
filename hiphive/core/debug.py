@@ -2,17 +2,19 @@
 """ This module aims to collect debug functions for various parts of the core
 
 """
-from hiphive.core.get_clusters import get_clusters
-import hiphive
-from hiphive.core.force_constant_model import ForceConstantModel
 from ase.build import bulk
 from ase.calculators.emt import EMT
-import numpy as np
-from matplotlib import pyplot as plt
-import spglib as spg
-import itertools
 from ase.neighborlist import NeighborList
-from hiphive.core.atoms import atom_to_spos
+
+from matplotlib import pyplot as plt
+import itertools
+import numpy as np
+import spglib as spg
+
+from .atoms import atom_to_spos
+from .get_clusters import get_clusters
+from .force_constant_model import ForceConstantModel
+from .cluster_space import ClusterSpace
 
 
 def debug_fcm_clusters(fcm, atoms, cutoffs):
@@ -34,7 +36,7 @@ def debug_fcm_clusters(fcm, atoms, cutoffs):
 
 def simple_test():
     prim = bulk('Al')
-    cs = hiphive.ClusterSpace(prim, [5, 5])
+    cs = ClusterSpace(prim, [5, 5])
     atoms = bulk('Al', cubic=True).repeat(3)
     fcm = ForceConstantModel(atoms=atoms, cs=cs)
     atoms.calc = EMT()

@@ -1,8 +1,12 @@
 """
 This module provides functionality for storing and handling of force constants
 """
+import tarfile
 import numpy as np
 from itertools import permutations, product
+
+from ..io.read_write_files import (add_items_to_tarfile_pickle,
+                                   read_items_pickle)
 
 
 class ForceConstants:
@@ -22,11 +26,12 @@ class ForceConstants:
         list of force constants, one force constant for each cluster group
     atoms: ASE Atoms object
         supercell corresponding to the fcs
+
     Attributes
     ----------
     _fc_dict : dict
-        dictionary thatt holds all force constants with clusters as
-        keys and the respective force constant as value
+        dictionary that holds all force constants with clusters as keys and the
+        respective force constant as value
     """
 
     def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None,
@@ -36,6 +41,8 @@ class ForceConstants:
         if fc_dict is None:
             self._setup_fc_dict(cluster_groups, fc_list)
             self._sparse = True
+            self._cluster_groups = cluster_groups
+            self._fc_list = fc_list
         else:
             self._fc_dict = fc_dict
             self._sparse = False
@@ -188,6 +195,47 @@ class ForceConstants:
     @property
     def clusters(self):
         return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
+
+    def write(self, f):
+        """Write a ForceConstants instance to a file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to write to (file object)
+        """
+        if isinstance(f, str):
+            tar_file = tarfile.open(mode='w', name=f)
+        else:
+            tar_file = tarfile.open(mode='w', fileobj=f)
+
+        # add the needed info to recreate the fcs object
+        if self.sparse:
+            items = dict(cluster_groups=self._cluster_groups,
+                         fc_list=self._fc_list, atoms=self.atoms)
+            add_items_to_tarfile_pickle(tar_file, items, 'repr')
+        else:
+            items = dict(fc_dict=self._fc_dict, atoms=self.atoms)
+            add_items_to_tarfile_pickle(tar_file, items, 'repr')
+
+        tar_file.close()
+
+    @staticmethod
+    def read(f):
+        """Load a ForceConstants instance from file
+
+        Parameters
+        ----------
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
+        """
+        if isinstance(f, str):
+            tar_file = tarfile.open(mode='r', name=f)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=f)
+
+        items = read_items_pickle(tar_file, 'repr')
+        return ForceConstants(**items)
 
     def print_cluster(self, cluster: tuple):
         """

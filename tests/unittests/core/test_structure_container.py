@@ -1,10 +1,11 @@
-import unittest
-import tempfile
-
 import numpy as np
+import tempfile
+import unittest
+
 from ase.build import bulk
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
+
 from hiphive import ClusterSpace, StructureContainer
 from hiphive.core.structure_container import FitStructure
 
@@ -15,7 +16,7 @@ class TestStructureContainer(unittest.TestCase):
     """
 
     def __init__(self, *args, **kwargs):
-        super(TestStructureContainer, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         # setup ClusterSpace
         cutoffs = [5.0]
         prim = bulk('Al', 'fcc', a=4.05)
@@ -115,11 +116,11 @@ class TestStructureContainer(unittest.TestCase):
         for i, structure in enumerate(self.rattled_structures):
             self.sc.add_structure(structure, user_tag='tag-{}'.format(i),
                                   compute_fit_matrix=True)
-        self.sc.save_to_file(temp_file)
+        self.sc.write(temp_file)
 
         # read with fit matrices
         temp_file.seek(0)
-        sc_read = StructureContainer.load_from_file(temp_file)
+        sc_read = StructureContainer.read(temp_file)
 
         # check
         self.assertEqual(str(sc_read), str(self.sc))
@@ -130,8 +131,7 @@ class TestStructureContainer(unittest.TestCase):
 
         # read without fit matrices
         temp_file.seek(0)
-        sc_read = StructureContainer.load_from_file(temp_file,
-                                                    ignore_fit_matrices=True)
+        sc_read = StructureContainer.read(temp_file, read_fit_matrices=False)
         temp_file.close()
         self.assertEqual(str(self.sc._cs), str(sc_read._cs))
         self.assertIsNone(sc_read.data_shape)

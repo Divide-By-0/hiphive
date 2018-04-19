@@ -1,15 +1,14 @@
 # Contains the get_orbits function which categorizes clusters into orbits and
 # orientation families
 
-from hiphive.core.atom_list import AtomList
-from hiphive.core.atoms import Atom, atom_to_spos, spos_to_atom
-from hiphive.core.orbit import Orbit
-from hiphive.core.orientation_family import OrientationFamily
-from hiphive.core.utilities import (get_geometrical_radius,
-                                    get_maximum_distance)
+from .atom_list import AtomList
+from .atoms import Atom, atom_to_spos, spos_to_atom
+from .orbit import Orbit
+from .orientation_family import OrientationFamily
+from .utilities import get_geometrical_radius, get_maximum_distance, Progress
+from ..io.logging import logger
+
 import numpy as np
-from hiphive.io.logging import logger
-from hiphive.core.utilities import Progress
 
 logger = logger.getChild('get_orbits')
 

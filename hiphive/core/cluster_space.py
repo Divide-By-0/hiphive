@@ -1,31 +1,35 @@
-""" Contains the ClusterSpace object central to hiPhive
 """
+Contains the ClusterSpace object central to hiPhive
+"""
+
 import itertools
 import numpy as np
 import spglib as spg
+import tarfile
 
-from copy import deepcopy
-from collections import Counter, OrderedDict
-from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
-import tarfile
-import pickle
-import tempfile
-# from hiphive.core.find_nullspace import nullspace
-# from scipy.sparse import lil_matrix
+from collections import Counter, OrderedDict
+from copy import deepcopy
+from scipy.linalg import lu
 
-import hiphive.core.core_config as core_config
-from hiphive.io.logging import logger
-from hiphive.core.atoms import Atom, Atoms, atom_to_spos
-from hiphive.core.atom_list import AtomList
-from hiphive.core.get_clusters import get_clusters
-from hiphive.core.get_orbits import get_orbits
-from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
-from hiphive.core.orbit import Orbit
-from hiphive.core.utilities import (rotation_to_cart_coord,
-                                    rotate_tensor,
-                                    Progress, Cutoffs)
+from . import core_config
+from .atoms import Atom, Atoms, atom_to_spos
+from .atom_list import AtomList
+from .get_clusters import get_clusters
+from .get_orbits import get_orbits
+from .eigentensor_symmetrizer import symmetrize_tensor
+from .orbit import Orbit
+from .utilities import rotation_to_cart_coord, rotate_tensor, Progress, Cutoffs
+from ..io.logging import logger
+from ..io.read_write_files import (add_items_to_tarfile_hdf5,
+                                   add_items_to_tarfile_pickle,
+                                   add_items_to_tarfile_custom,
+                                   add_list_to_tarfile_custom,
+                                   read_items_hdf5,
+                                   read_items_pickle,
+                                   read_list_custom)
+
 
 try:
     import sympy
@@ -748,7 +752,7 @@ class ClusterSpace:
         else:
             dtype = np.float64
         if simplify:
-            from hiphive.core.eigentensor_symmetrizer import _nsimplify
+            from .eigentensor_symmetrizer import _nsimplify
 
         # This is better described in the documentation
         for order in params.keys():
@@ -834,7 +838,7 @@ class ClusterSpace:
             dim = M.shape[1]
             M[np.abs(M) < tol] = 0
             if simplify_before_compress:
-                from hiphive.core.eigentensor_symmetrizer import _nsimplify
+                from .eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if compress_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)
@@ -842,7 +846,7 @@ class ClusterSpace:
             elif compress_mode == 'numeric':
                 M = lu(M)[2]
             if simplify_before_solve:
-                from hiphive.core.eigentensor_symmetrizer import _nsimplify
+                from .eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if solve_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)
@@ -895,8 +899,7 @@ class ClusterSpace:
     def copy(self):
         return deepcopy(self)
 
-    # TODO: Refactor!
-    def save_to_file(self, fileobj):
+    def write(self, fileobj):
         """ Saves to file or to a file-like object
 
         The instance is saved into a custom format based on tar-files. The
@@ -917,157 +920,74 @@ class ClusterSpace:
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-        # These attributes will be pickled
-        attributes = ['_symprec', '_length_scale', '_sum_rules',
-                      '_symmetry_dataset', '_permutations', '_atom_list',
-                      '_cluster_list']
-        for attribute in attributes:
-            # Make a temporary file
-            temp_file = tempfile.TemporaryFile()
-            # dump the attribute into the file
-            pickle.dump(self.__getattribute__(attribute), temp_file)
-            # rewind the pointer to the beginning
-            temp_file.seek(0)
-            # Create a tarinfo obj from the tarfile
-            tar_info = tar_file.gettarinfo(arcname=attribute,
-                                           fileobj=temp_file)
-            # Add the temporary file to the archive
-            tar_file.addfile(tar_info, temp_file)
+        # Attributes in pickle format
+        pickle_attributes = ['_symprec', '_length_scale', '_sum_rules',
+                             '_symmetry_dataset', '_permutations',
+                             '_atom_list', '_cluster_list']
+        items_pickle = dict()
+        for attribute in pickle_attributes:
+            items_pickle[attribute] = self.__getattribute__(attribute)
+        add_items_to_tarfile_pickle(tar_file, items_pickle, 'attributes')
 
-        # numpy objects stored in dicts. See above for detailed description of
-        # process
+        # Constraint matrices and vectors in hdf5 format
         if self.sum_rules:
-            attributes = ['_constraint_matrices', '_constraint_vectors']
-            for attribute in attributes:
-                for order in range(2, max(self.cutoffs.keys()) + 1):
-                    temp_file = tempfile.TemporaryFile()
-                    data = self.__getattribute__(attribute)[order]
-                    np.save(temp_file, data)
-                    temp_file.seek(0)
-                    # Name the attribut and append the order last
-                    tar_info = tar_file.gettarinfo(
-                        arcname=attribute+str(order), fileobj=temp_file)
-                    tar_file.addfile(tar_info, temp_file)
+            items = {str(k): v for k, v in self._constraint_matrices.items()}
+            add_items_to_tarfile_hdf5(tar_file, items, 'constraint_matrices')
+            items = {str(k): v for k, v in self._constraint_vectors.items()}
+            add_items_to_tarfile_hdf5(tar_file, items, 'constraint_vectors')
 
-        # our customs which implements save. See above for detailed description
-        # of process
-        attributes = ['_cutoffs', '_prim']
-        for attribute in attributes:
-            temp_file = tempfile.TemporaryFile()
-            self.__getattribute__(attribute).save(temp_file)
-            temp_file.seek(0)
-            tar_info = tar_file.gettarinfo(arcname=attribute,
-                                           fileobj=temp_file)
-            tar_file.addfile(tar_info, temp_file)
+        # Cutoffs and prim with their builtin write/read functions
+        items_custom = {'_cutoffs': self._cutoffs, '_prim': self._prim}
+        add_items_to_tarfile_custom(tar_file, items_custom)
 
-        # iterables of customs
-        attributes = ['_orbits', '_dropped_orbits']
-        for attribute in attributes:
-            # A bit special here. The orbits are stored in their own archive
-            temp_tar_file = tempfile.TemporaryFile()
-            orb_tar = tarfile.open(mode='w', fileobj=temp_tar_file)
-            # Add the orbits to the new archive
-            for i, orb in enumerate(self.__getattribute__(attribute)):
-                temp_file = tempfile.TemporaryFile()
-                orb.save(temp_file)
-                temp_file.seek(0)
-                tar_info = orb_tar.gettarinfo(arcname='orb'+str(i)+'.tar',
-                                              fileobj=temp_file)
-                orb_tar.addfile(tar_info, temp_file)
-            orb_tar.close()
-            # add the new archive contained in the temp_tar_file tempfile
-            temp_tar_file.seek(0)
-            tar_info = tar_file.gettarinfo(arcname=attribute+'.tar',
-                                           fileobj=temp_tar_file)
-            tar_file.addfile(tar_info, temp_tar_file)
+        # Orbits
+        add_list_to_tarfile_custom(tar_file, self._orbits, 'orbits')
+        add_list_to_tarfile_custom(tar_file, self._dropped_orbits,
+                                   'dropped_orbits')
 
         # Done!
         tar_file.close()
 
-    def load_from_file(fileobj):
-        """Load a ClusterSpace from file
-
-        See the save func for more info.
+    def read(f):
+        """Load a ClusterSpace instance from file
 
         Parameters
         ----------
-        fileobj : str or file-like obj
-            If the input is a string a tar archive will be created in the
-            current directory. If not a string the input must be a valid file
-            like obj.
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
         """
-        # Read save process for more info
 
         # Instantiate empty cs obj.
         cs = ClusterSpace.__new__(ClusterSpace)
 
         # Load from file on disk or file-like
-        if type(fileobj) is str:
-            tar_file = tarfile.open(mode='r', name=fileobj)
+        if type(f) is str:
+            tar_file = tarfile.open(mode='r', name=f)
         else:
-            tar_file = tarfile.open(mode='r', fileobj=fileobj)
+            tar_file = tarfile.open(mode='r', fileobj=f)
 
-        # These is saved in pickle format
-        attributes = ['_symprec', '_length_scale', '_sum_rules',
-                      '_symmetry_dataset', '_permutations', '_atom_list',
-                      '_cluster_list']
-        for att in attributes:
-            cs.__setattr__(att, pickle.load(tar_file.extractfile(att)))
+        # Attributes
+        attributes = read_items_pickle(tar_file, 'attributes')
+        for name, value in attributes.items():
+            cs.__setattr__(name, value)
 
         # Load the constraint matrices into their dict
         if cs.sum_rules:
-            i = 2  # order 2 will always be present
-            cs._constraint_matrices = {}
-            while True:
-                att = '_constraint_matrices'
-                # This will break when no higher order is available
-                temp_file = tempfile.TemporaryFile()
-                try:
-                    temp_file.write(tar_file.extractfile(att + str(i)).read())
-                except KeyError:
-                    break
-                temp_file.seek(0)
-                data = np.load(temp_file)
-                cs.__getattribute__(att)[i] = data
-                i += 1
+            items = read_items_hdf5(tar_file, 'constraint_matrices')
+            cs._constraint_matrices = {int(k): v for k, v in items.items()}
+            items = read_items_hdf5(tar_file, 'constraint_vectors')
+            cs._constraint_vectors = {int(k): v for k, v in items.items()}
 
-            # Load the constraint vectors into their dict
-            i = 2  # order 2 will always be present
-            cs._constraint_vectors = {}
-            while True:
-                att = '_constraint_vectors'
-                # This will break when no higher order is available
-                temp_file = tempfile.TemporaryFile()
-                try:
-                    temp_file.write(tar_file.extractfile(att + str(i)).read())
-                except KeyError:
-                    break
-                temp_file.seek(0)
-                data = np.load(temp_file)
-                cs.__getattribute__(att)[i] = data
-                i += 1
-
-        # Cutoffs and prim uses custom save funcs
+        # Cutoffs and prim via custom save funcs
         fileobj = tar_file.extractfile('_cutoffs')
-        cutoffs = Cutoffs.load(fileobj)
-        cs._cutoffs = cutoffs
+        cs._cutoffs = Cutoffs.read(fileobj)
 
         fileobj = tar_file.extractfile('_prim')
-        prim = Atoms.load(fileobj)
-        cs._prim = prim
+        cs._prim = Atoms.read(fileobj)
 
         # Orbits are stored in a separate archive
-        attributes = ['_orbits', '_dropped_orbits']
-        for attribute in attributes:
-            orb_tar = tar_file.extractfile(attribute + '.tar')
-            orb_tar = tarfile.open(mode='r', fileobj=orb_tar)
-            names = orb_tar.getnames()
-            orbs = [None] * len(names)
-            for name in names:
-                # Extract the orbit index from the name
-                i = int(name[3:-4])
-                orb = orb_tar.extractfile(name)
-                orb = Orbit.load(orb)
-                orbs[i] = orb
-            cs.__setattr__(attribute, orbs)
+        cs._orbits = read_list_custom(tar_file, 'orbits', Orbit.read)
+        cs._dropped_orbits = read_list_custom(
+            tar_file, 'dropped_orbits', Orbit.read)
+
         return cs
