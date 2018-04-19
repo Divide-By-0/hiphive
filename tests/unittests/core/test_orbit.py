@@ -12,7 +12,7 @@ class TestStructureOrbit(unittest.TestCase):
     """
 
     def __init__(self, *args, **kwargs):
-        super(TestStructureOrbit, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         # generate dummy OrientationFamilies
         self.orientation_families = []

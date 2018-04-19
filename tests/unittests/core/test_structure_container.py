@@ -16,7 +16,7 @@ class TestStructureContainer(unittest.TestCase):
     """
 
     def __init__(self, *args, **kwargs):
-        super(TestStructureContainer, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         # setup ClusterSpace
         cutoffs = [5.0]
         prim = bulk('Al', 'fcc', a=4.05)

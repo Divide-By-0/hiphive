@@ -1,4 +1,6 @@
-# Contains the Orbit class which hold onformation about equivalent clusters
+"""
+Contains the Orbit class which hold onformation about equivalent clusters.
+"""
 
 import numpy as np
 import tarfile
@@ -13,7 +15,8 @@ from ..io.read_write_files import (add_items_to_tarfile_hdf5,
 
 
 class Orbit:
-    """This class serves as a container for storing data pertaining to an orbit
+    """
+    This class serves as a container for storing data pertaining to an orbit.
 
     Attributes
     ----------
