@@ -3,6 +3,7 @@ Test get_wrapped_displacements
 '''
 
 import numpy as np
+
 from ase.build import bulk
 from hiphive.core.utilities import get_wrapped_displacements
 

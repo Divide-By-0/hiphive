@@ -3,6 +3,7 @@ Test for sum rules being correctly enforced
 '''
 
 import numpy as np
+
 from ase.build import bulk
 from hiphive import ClusterSpace, ForceConstantPotential
 

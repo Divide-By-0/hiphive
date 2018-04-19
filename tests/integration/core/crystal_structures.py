@@ -1,11 +1,11 @@
 '''
 Tests building CS, FCP, SC for a few different crystal structures.
 '''
+
 import numpy as np
+
 from ase.build import bulk
-from hiphive import ClusterSpace
-from hiphive import StructureContainer
-from hiphive import ForceConstantPotential
+from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 
 
 def generate_supercell(prim, repeat=(4, 4, 5)):

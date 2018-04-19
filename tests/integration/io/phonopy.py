@@ -1,11 +1,15 @@
 '''
 Tests phonopy write and read second and third order force constants
 '''
-import tempfile
-import os
+
 import numpy as np
-from hiphive.io.phonopy import write_phonopy_fc2, read_phonopy_fc2,\
-    write_phonopy_fc3, read_phonopy_fc3
+import os
+import tempfile
+
+from hiphive.io.phonopy import (write_phonopy_fc2,
+                           read_phonopy_fc2,
+                           write_phonopy_fc3,
+                           read_phonopy_fc3)
 
 
 tol = 1e-10

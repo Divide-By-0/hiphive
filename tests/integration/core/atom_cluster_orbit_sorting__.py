@@ -1,11 +1,11 @@
 
 from ase.build import bulk
-from hiphive import ClusterSpace as CS
+from hiphive import ClusterSpace
 
 atoms = bulk('Si')
 
-cs_short = CS(atoms, [4, 4])
-cs_long = CS(atoms, [6, 6])
+cs_short = ClusterSpace(atoms, [4, 4])
+cs_long = ClusterSpace(atoms, [6, 6])
 
 # check that the atom_lists are are equal up to cutoff
 for a1, a2 in zip(cs_short._atom_list, cs_long._atom_list):

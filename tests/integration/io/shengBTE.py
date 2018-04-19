@@ -1,9 +1,10 @@
 '''
 Tests shengBTE write and read third order force constants
 '''
-import tempfile
-import os
+
 import numpy as np
+import os
+import tempfile
 
 from ase.build import bulk
 from itertools import product

@@ -1,10 +1,11 @@
-import unittest
-import tempfile
-
 import numpy as np
+import tempfile
+import unittest
+
 from ase.build import bulk
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
+
 from hiphive import ClusterSpace, StructureContainer
 from hiphive.core.structure_container import FitStructure
 

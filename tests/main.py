@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+
 from hiphive.io.logging import set_config
 
 

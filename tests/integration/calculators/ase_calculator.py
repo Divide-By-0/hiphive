@@ -1,7 +1,9 @@
 '''
 Tests force and energy calculation of simple system
 '''
+
 import numpy as np
+
 from ase import Atoms
 from hiphive import ForceConstants
 from hiphive.calculators import ForceConstantCalculator

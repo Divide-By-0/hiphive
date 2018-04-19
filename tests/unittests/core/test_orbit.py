@@ -1,7 +1,7 @@
-import unittest
-import tempfile
-
 import numpy as np
+import tempfile
+import unittest
+
 from hiphive.core.orbit import Orbit
 from hiphive.core.orientation_family import OrientationFamily
 

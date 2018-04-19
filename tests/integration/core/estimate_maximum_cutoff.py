@@ -1,4 +1,5 @@
 import numpy as np
+
 from ase.build import bulk
 from hiphive.core.utilities import estimate_maxmium_cutoff, is_cutoff_allowed
 
