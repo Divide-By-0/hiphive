@@ -8,16 +8,18 @@ import numpy as np
 from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
 
-from hiphive.io.read_write_files import add_items_to_tarfile_hdf5, \
-    add_items_to_tarfile_pickle, add_items_to_tarfile_custom, \
-    add_list_to_tarfile_custom
-from hiphive.io.read_write_files import read_items_hdf5, read_items_pickle, \
-    read_list_custom
+from ..io.read_write_files import (add_items_to_tarfile_hdf5,
+                                   add_items_to_tarfile_pickle,
+                                   add_items_to_tarfile_custom,
+                                   add_list_to_tarfile_custom)
+from ..io.read_write_files import (read_items_hdf5,
+                                   read_items_pickle,
+                                   read_list_custom)
 
-from hiphive.core.cluster_space import ClusterSpace
-from hiphive.core.force_constant_model import ForceConstantModel
-from hiphive.core.utilities import atoms_equals
-from hiphive.io.logging import logger
+from ..core.cluster_space import ClusterSpace
+from ..core.force_constant_model import ForceConstantModel
+from ..core.utilities import atoms_equals
+from ..io.logging import logger
 logger = logger.getChild('structure_container')
 
 

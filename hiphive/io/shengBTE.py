@@ -9,13 +9,13 @@ write_shengBTE_fc3 and pass the file to shengBTE
 
 '''
 
-
 import numpy as np
 from itertools import product
 from ase.geometry import wrap_positions
-from hiphive.core.atoms import spos_to_atom
-from hiphive.core.utilities import find_pos_in_array
-from hiphive.core.force_constants import get_permuted_fcs
+
+from ..core.atoms import spos_to_atom
+from ..core.utilities import find_pos_in_array
+from ..core.force_constants import get_permuted_fcs
 
 
 def read_shengBTE_fc3(filename, atoms_prim, atoms_super):

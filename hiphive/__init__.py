@@ -1,8 +1,8 @@
-from hiphive.core.cluster_space import ClusterSpace
-from hiphive.core.structure_container import StructureContainer
-from hiphive.core.force_constant_potential import ForceConstantPotential
-from hiphive.core.force_constants import ForceConstants
-from hiphive.core.core_config import core_config
+from .core.cluster_space import ClusterSpace
+from .core.structure_container import StructureContainer
+from .core.force_constant_potential import ForceConstantPotential
+from .core.force_constants import ForceConstants
+from .core.core_config import core_config
 
 
 '''

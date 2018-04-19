@@ -3,13 +3,15 @@ Collection of functions and classes for handling information concerning atoms
 and structures, including the relationship between primitive cell and
 supercells that are derived thereof.
 """
+
 import numpy as np
 import numbers
 import itertools
 import pickle
 import spglib as spg
 from ase import Atoms as aseAtoms
-from hiphive.io.logging import logger
+
+from ..io.logging import logger
 
 # TODO: Rename logger
 logger = logger.getChild('align_supercell')

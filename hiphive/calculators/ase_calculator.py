@@ -7,7 +7,8 @@ import math
 
 from ase.calculators.calculator import Calculator, all_changes
 from ase.geometry import find_mic
-from hiphive.calculators.numba_calc import cluster_force_contribution
+
+from .numba_calc import cluster_force_contribution
 
 
 class ForceConstantCalculator(Calculator):

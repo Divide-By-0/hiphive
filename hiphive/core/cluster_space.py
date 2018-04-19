@@ -1,35 +1,34 @@
-""" Contains the ClusterSpace object central to hiPhive
 """
+Contains the ClusterSpace object central to hiPhive
+"""
+
 import itertools
 import numpy as np
 import spglib as spg
+import tarfile
 
-from copy import deepcopy
-from collections import Counter, OrderedDict
-from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
-import tarfile
-# from hiphive.core.find_nullspace import nullspace
-# from scipy.sparse import lil_matrix
+from collections import Counter, OrderedDict
+from copy import deepcopy
+from scipy.linalg import lu
 
-import hiphive.core.core_config as core_config
-from hiphive.io.logging import logger
-from hiphive.core.atoms import Atom, Atoms, atom_to_spos
-from hiphive.core.atom_list import AtomList
-from hiphive.core.get_clusters import get_clusters
-from hiphive.core.get_orbits import get_orbits
-from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
-from hiphive.core.orbit import Orbit
-from hiphive.core.utilities import (rotation_to_cart_coord,
-                                    rotate_tensor,
-                                    Progress, Cutoffs)
-
-from hiphive.io.read_write_files import add_items_to_tarfile_hdf5, \
-    add_items_to_tarfile_pickle, add_items_to_tarfile_custom, \
-    add_list_to_tarfile_custom
-from hiphive.io.read_write_files import read_items_hdf5, read_items_pickle, \
-    read_list_custom
+from . import core_config
+from .atoms import Atom, Atoms, atom_to_spos
+from .atom_list import AtomList
+from .get_clusters import get_clusters
+from .get_orbits import get_orbits
+from .eigentensor_symmetrizer import symmetrize_tensor
+from .orbit import Orbit
+from .utilities import rotation_to_cart_coord, rotate_tensor, Progress, Cutoffs
+from ..io.logging import logger
+from ..io.read_write_files import (add_items_to_tarfile_hdf5,
+                                   add_items_to_tarfile_pickle,
+                                   add_items_to_tarfile_custom,
+                                   add_list_to_tarfile_custom,
+                                   read_items_hdf5,
+                                   read_items_pickle,
+                                   read_list_custom)
 
 
 try:
@@ -753,7 +752,7 @@ class ClusterSpace:
         else:
             dtype = np.float64
         if simplify:
-            from hiphive.core.eigentensor_symmetrizer import _nsimplify
+            from .eigentensor_symmetrizer import _nsimplify
 
         # This is better described in the documentation
         for order in params.keys():
@@ -839,7 +838,7 @@ class ClusterSpace:
             dim = M.shape[1]
             M[np.abs(M) < tol] = 0
             if simplify_before_compress:
-                from hiphive.core.eigentensor_symmetrizer import _nsimplify
+                from .eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if compress_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)
@@ -847,7 +846,7 @@ class ClusterSpace:
             elif compress_mode == 'numeric':
                 M = lu(M)[2]
             if simplify_before_solve:
-                from hiphive.core.eigentensor_symmetrizer import _nsimplify
+                from .eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if solve_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)

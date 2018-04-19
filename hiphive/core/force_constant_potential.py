@@ -6,10 +6,11 @@ finalized force constant model.
 import pickle
 import numpy as np
 from collections import Counter
-from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
-from hiphive.core.orbit import Orbit
-from hiphive.core.orientation_family import OrientationFamily
-from hiphive.core.force_constant_model import ForceConstantModel
+
+from .force_constant_model import ForceConstantModel
+from .orbit import Orbit
+from .orientation_family import OrientationFamily
+from .utilities import rotation_to_cart_coord, rotate_tensor
 
 
 # TODO: Docstring

@@ -1,6 +1,6 @@
 # Contains the AtomList class which is a list container for Atom objects
 
-from hiphive.core.atoms import Atom
+from .atoms import Atom
 import numpy as np
 
 

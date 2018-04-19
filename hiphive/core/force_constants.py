@@ -4,8 +4,9 @@ This module provides functionality for storing and handling of force constants
 import tarfile
 import numpy as np
 from itertools import permutations, product
-from hiphive.io.read_write_files import add_items_to_tarfile_pickle
-from hiphive.io.read_write_files import read_items_pickle
+
+from ..io.read_write_files import (add_items_to_tarfile_pickle,
+                                   read_items_pickle)
 
 
 class ForceConstants:
