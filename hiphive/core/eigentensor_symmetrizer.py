@@ -9,7 +9,7 @@ import itertools
 import sympy
 
 from .core_config import core_config
-from .utilities import rotate_tensor
+from .tensors import rotate_tensor
 from ..io.logging import logger
 
 config = core_config.eigensymmetries

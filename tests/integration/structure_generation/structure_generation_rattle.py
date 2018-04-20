@@ -5,7 +5,7 @@ Test the rattle structure generation algorithms
 import numpy as np
 
 from ase.build import bulk
-from hiphive.core.utilities import get_wrapped_displacements
+from hiphive.utils import get_wrapped_displacements
 from hiphive.structure_generation import (generate_rattled_structures,
                                           generate_mc_rattled_structures)
 

@@ -753,7 +753,7 @@ class ClusterSpace:
         else:
             dtype = np.float64
         if simplify:
-            from .eigentensor_symmetrizer import _nsimplify
+            from .core.eigentensor_symmetrizer import _nsimplify
 
         # This is better described in the documentation
         for order in params.keys():
@@ -839,7 +839,7 @@ class ClusterSpace:
             dim = M.shape[1]
             M[np.abs(M) < tol] = 0
             if simplify_before_compress:
-                from .eigentensor_symmetrizer import _nsimplify
+                from .core.eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if compress_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)
@@ -847,7 +847,7 @@ class ClusterSpace:
             elif compress_mode == 'numeric':
                 M = lu(M)[2]
             if simplify_before_solve:
-                from .eigentensor_symmetrizer import _nsimplify
+                from .core.eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if solve_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)

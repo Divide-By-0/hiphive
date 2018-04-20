@@ -8,7 +8,7 @@ import numpy as np
 from ase.build import bulk
 from hiphive import ClusterSpace
 from hiphive.calculators import ForceConstantCalculator
-from hiphive.core.force_constant_model import ForceConstantModel
+from hiphive.force_constant_model import ForceConstantModel
 
 
 # Setup prim, atoms and fcp, fcm
