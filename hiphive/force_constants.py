@@ -9,8 +9,7 @@ from itertools import permutations, product
 from scipy.linalg import eig
 from string import ascii_lowercase, ascii_uppercase
 
-from .io.read_write_files import (add_items_to_tarfile_pickle,
-                                   read_items_pickle)
+from .io.read_write_files import add_items_to_tarfile_pickle, read_items_pickle
 
 
 class ForceConstants:
