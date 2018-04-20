@@ -64,6 +64,17 @@ class Progress:
                     .format(int(d), int(h), int(m), s))
 
 
+class ProgressManager:
+    def __init__(self, *args, **kwargs):
+        self.bar = Progress(*args, **kwargs)
+
+    def __enter__(self):
+        return self.bar
+
+    def __exit__(self, *args):
+        self.bar.close()
+
+
 def set_config(filename=None, level=None, continuous=None):
     """ Alters the way logging is handled
 

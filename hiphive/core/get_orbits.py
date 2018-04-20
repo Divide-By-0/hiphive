@@ -1,171 +1,17 @@
 # Contains the get_orbits function which categorizes clusters into orbits and
 # orientation families
 
-from hiphive.core.atoms import spos_to_atom
+from hiphive.core.atoms import spos_to_atom, Atom
+from hiphive.core.atom_list import AtomList
 from hiphive.core.orbit import Orbit
 from hiphive.core.orientation_family import OrientationFamily
 from hiphive.core.utilities import (get_geometrical_radius,
                                     get_maximum_distance)
 import numpy as np
-import numbers
-from hiphive.io.logging import logger
-from hiphive.core.utilities import Progress
+from hiphive.io.logging import logger, ProgressManager
+from hiphive.core.utilities import TupleBiMap
 
 logger = logger.getChild('get_orbits')
-
-'''
-# Instead of
-
-bar = Progress(num)
-for a in b:
-    do_something()
-    bar.tick()
-bar.close()
-
-# you can write
-
-with ProgressManager(num) as bar:
-    for a in b:
-        do_something()
-        bar.tick()
-
-# Very pythonic
-'''
-
-
-class ProgressManager:
-    def __init__(self, *args, **kwargs):
-        self.bar = Progress(*args, **kwargs)
-
-    def __enter__(self):
-        return self.bar
-
-    def __exit__(self, *args):
-        self.bar.close()
-
-
-# A general data structure suitable for constant lists which requires
-# fast index lookup
-class TupleBiMap:
-    def __init__(self):
-        self._list = list()
-        self._dict = dict()
-
-    def __contains__(self, tup):
-        assert type(tup) is tuple
-        return tup in self._dict
-
-    def __getitem__(self, index):
-        return self._list[index]
-
-    def append(self, tup):
-        assert type(tup) is tuple
-        self._dict[tup] = len(self._list)
-        self._list.append(tup)
-
-    def __len__(self):
-        return len(self._list)
-
-    def index(self, tup):
-        assert type(tup) is tuple
-        try:
-            return self._dict[tup]
-        except KeyError:
-            raise ValueError('{} is not in list'.format(tup))
-
-    def copy(self):
-        tbm = TupleBiMap()
-        tbm._list = self._list.copy()
-        tbm._dict = self._dict.copy()
-        return tbm
-
-
-# Proposed new atom class
-class Atom:
-    def __init__(self, *args, site=None, offset=None):
-        if args:
-            assert len(args) == 2
-            assert site is None
-            assert offset is None
-            site = args[0]
-            offset = args[1]
-        assert(isinstance(site, numbers.Integral))
-        assert len(offset) == 3
-        for i in offset:
-            assert(isinstance(i, numbers.Integral))
-        self._site = site
-        self._offset = tuple(offset)
-
-    @property
-    def site(self):
-        return self._site
-
-    @property
-    def offset(self):
-        return self._offset
-
-    def __repr__(self):
-        return 'Atom({}, {})'.format(self._site, self._offset)
-
-    def spos(atom, basis):
-        return np.add(basis[atom.site], atom.offset)
-
-    def pos(atom, basis, cell):
-        spos = atom.spos(basis)
-        return np.dot(spos, cell)
-
-    @staticmethod
-    def spos_to_atom(spos, basis, tol=None):
-        if not tol:
-            # TODO: Link to config file
-            tol = 1e-4
-        for site, base in enumerate(basis):
-            offset = np.subtract(spos, base)
-            diff = offset - np.round(offset, 0)
-            if np.linalg.norm(diff) < tol:
-                offset = np.round(offset, 0).astype(int)
-                atom = Atom(site, offset)
-                assert np.linalg.norm(spos - atom.spos(basis)) < tol, (
-                    '{} with basis {} != {}'.format(atom, basis, spos))
-                return atom
-
-        s = '{} not compatible with {} and tolerance {}'
-        raise Exception(s.format(spos, basis, tol))
-
-
-# A wrapper of the TupleBiMap handling the atom objects
-class AtomList:
-    def __init__(self):
-        self._bimap = TupleBiMap()
-
-    def __contains__(self, atom):
-        return self._atom_to_tup(atom) in self._bimap
-
-    def __getitem__(self, index):
-        a = self._bimap[index]
-        return Atom(a[0], a[1:])
-
-    def append(self, atom):
-        tup = self._atom_to_tup(atom)
-        self._bimap.append(tup)
-
-    def __len__(self):
-        return len(self._bimap)
-
-    def index(self, atom):
-        tup = self._atom_to_tup(atom)
-        try:
-            return self._bimap.index(tup)
-        except ValueError:
-            raise ValueError('{} is not in list'.format(atom))
-
-    def copy(self):
-        al = AtomList()
-        al._bimap = self._bimap.copy()
-        return al
-
-    def _atom_to_tup(self, atom):
-        return (atom.site, *atom.offset)
 
 
 # This is the interface accessible for cluster_space
