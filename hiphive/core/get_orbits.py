@@ -3,9 +3,9 @@
 
 from .atom_list import AtomList
 from .atoms import Atom, atom_to_spos, spos_to_atom
-from .orbit import Orbit
+from .orbit import Orbit, get_geometrical_radius, get_maximum_distance
 from .orientation_family import OrientationFamily
-from .utilities import get_geometrical_radius, get_maximum_distance, Progress
+from .utilities import Progress
 from ..io.logging import logger
 
 import numpy as np

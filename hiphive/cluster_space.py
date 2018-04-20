@@ -13,22 +13,23 @@ from collections import Counter, OrderedDict
 from copy import deepcopy
 from scipy.linalg import lu
 
-from . import core_config
-from .atoms import Atom, Atoms, atom_to_spos
-from .atom_list import AtomList
-from .get_clusters import get_clusters
-from .get_orbits import get_orbits
-from .eigentensor_symmetrizer import symmetrize_tensor
-from .orbit import Orbit
-from .utilities import rotation_to_cart_coord, rotate_tensor, Progress, Cutoffs
-from ..io.logging import logger
-from ..io.read_write_files import (add_items_to_tarfile_hdf5,
-                                   add_items_to_tarfile_pickle,
-                                   add_items_to_tarfile_custom,
-                                   add_list_to_tarfile_custom,
-                                   read_items_hdf5,
-                                   read_items_pickle,
-                                   read_list_custom)
+from .core import core_config
+from .core.atoms import Atom, Atoms, atom_to_spos
+from .core.atom_list import AtomList
+from .core.get_clusters import get_clusters
+from .core.get_orbits import get_orbits
+from .core.eigentensor_symmetrizer import symmetrize_tensor
+from .core.orbit import Orbit
+from .core.tensors import rotation_to_cart_coord, rotate_tensor
+from .core.utilities import Progress, Cutoffs
+from .io.logging import logger
+from .io.read_write_files import (add_items_to_tarfile_hdf5,
+                                  add_items_to_tarfile_pickle,
+                                  add_items_to_tarfile_custom,
+                                  add_list_to_tarfile_custom,
+                                  read_items_hdf5,
+                                  read_items_pickle,
+                                  read_list_custom)
 
 
 try:

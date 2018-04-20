@@ -8,18 +8,17 @@ import numpy as np
 from collections import OrderedDict
 from ase.calculators.singlepoint import SinglePointCalculator
 
-from ..io.read_write_files import (add_items_to_tarfile_hdf5,
-                                   add_items_to_tarfile_pickle,
-                                   add_items_to_tarfile_custom,
-                                   add_list_to_tarfile_custom)
-from ..io.read_write_files import (read_items_hdf5,
-                                   read_items_pickle,
-                                   read_list_custom)
+from .io.read_write_files import (add_items_to_tarfile_hdf5,
+                                  add_items_to_tarfile_pickle,
+                                  add_items_to_tarfile_custom,
+                                  add_list_to_tarfile_custom,
+                                  read_items_hdf5,
+                                  read_items_pickle,
+                                  read_list_custom)
 
-from ..core.cluster_space import ClusterSpace
-from ..core.force_constant_model import ForceConstantModel
-from ..core.utilities import atoms_equals
-from ..io.logging import logger
+from .cluster_space import ClusterSpace
+from .force_constant_model import ForceConstantModel
+from .io.logging import logger
 logger = logger.getChild('structure_container')
 
 
@@ -427,3 +426,40 @@ class FitStructure:
 
         return FitStructure(items['atoms'], user_tag=items['user_tag'],
                             fit_matrix=fit_matrix)
+
+
+def atoms_equals(atoms1, atoms2, tol=1e-10):
+    """ Compare if two atoms are equals within some tolerance
+
+    Parameters
+    ----------
+    atoms1 : ASE Atoms object
+        atoms object 1
+    atoms2 : ASE Atoms object
+        atoms object 2
+
+    Returns
+    -------
+    bool
+        True if atoms are equal, else False
+    """
+
+    # pbc
+    if not all(atoms1.pbc == atoms2.pbc):
+        return False
+
+    # cell
+    if not np.allclose(atoms1.cell, atoms2.cell, atol=tol, rtol=0.0):
+        return False
+
+    # arrays
+    if not len(atoms1.arrays.keys()) == len(atoms2.arrays.keys()):
+        return False
+    for key, array1 in atoms1.arrays.items():
+        if key not in atoms2.arrays.keys():
+            return False
+        if not np.allclose(array1, atoms2.arrays[key], atol=tol, rtol=0.0):
+            return False
+
+    # passed all test, atoms must be equal
+    return True
