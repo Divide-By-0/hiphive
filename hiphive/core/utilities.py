@@ -2,46 +2,11 @@
 The ``utilities`` module contains various support functions and classes.
 """
 
-
-import pickle
 import numpy as np
 from ase.neighborlist import NeighborList
 
-
-# TODO: Remove this
 from ..io.logging import Progress
 __all__ = ['Progress']
-
-
-# TODO: Finish this class
-class Cutoffs(dict):
-    """This is the start of a container to hold information related to cutoffs.
-
-    Right now it only checks that the lower-order cutoffs are larger than
-    the higher-order cutoffs.
-
-    Parameters
-    ----------
-    cutoffs : list of floats
-        list of cutoffs by order
-    """
-    def __init__(self, cutoffs):
-        for i in range(len(cutoffs) - 1):
-            assert cutoffs[i] >= cutoffs[i + 1]
-        _cutoffs = {order + 2: cutoff for order, cutoff in
-                    enumerate(cutoffs)}
-        self.update(_cutoffs)
-
-    def write(self, fileobj):
-        cutoffs = []
-        for key in sorted(self):
-            cutoffs.append(self[key])
-        data = {'cutoffs': cutoffs}
-        pickle.dump(data, fileobj)
-
-    def read(fileobj):
-        data = pickle.load(fileobj)
-        return Cutoffs(data['cutoffs'])
 
 
 def is_cutoff_allowed(atoms, cutoff):
@@ -110,3 +75,39 @@ def estimate_maxmium_cutoff(atoms, max_iter=11):
         else:
             upper = cutoff
     return lower
+
+
+# A general data structure suitable for constant lists which requires
+# fast index lookup
+class TupleBiMap:
+    def __init__(self):
+        self._list = list()
+        self._dict = dict()
+
+    def __contains__(self, tup):
+        assert type(tup) is tuple
+        return tup in self._dict
+
+    def __getitem__(self, index):
+        return self._list[index]
+
+    def append(self, tup):
+        assert type(tup) is tuple
+        self._dict[tup] = len(self._list)
+        self._list.append(tup)
+
+    def __len__(self):
+        return len(self._list)
+
+    def index(self, tup):
+        assert type(tup) is tuple
+        try:
+            return self._dict[tup]
+        except KeyError:
+            raise ValueError('{} is not in list'.format(tup))
+
+    def copy(self):
+        tbm = TupleBiMap()
+        tbm._list = self._list.copy()
+        tbm._dict = self._dict.copy()
+        return tbm

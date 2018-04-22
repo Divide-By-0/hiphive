@@ -65,7 +65,7 @@ class ForceConstantModel:
                 rotations.append(rotation_to_cart_coord(R, cs.prim.cell))
 
         def get_atom_index(atom):
-            tupd_atom = tuple(atom)
+            tupd_atom = (atom.site, *atom.offset)
             if tupd_atom in atom_lookup:
                 return atom_lookup[tupd_atom]
             spos = atom_to_spos(atom, cs.prim.basis)
