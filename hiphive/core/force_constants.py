@@ -1,52 +1,61 @@
-'''
+"""
 This module provides functionality for storing and handling of force constants
-'''
+"""
+import tarfile
 import numpy as np
 from itertools import permutations, product
 
+from ..io.read_write_files import (add_items_to_tarfile_pickle,
+                                   read_items_pickle)
+
 
 class ForceConstants:
-    ''' Container class for force constants
+    """Container class for force constants.
+
+    Either specify `fc_dict` or both `cluster_groups` and `fc_list`.
+
+    Parameters
+    ----------
+    fc_dict : dict
+        dict which holds all force constants with clusters as keys and the
+        respective force constant as value
+    cluster_groups : list
+        list of groups of clusters, clusters in the same group should have
+        identical force constants.
+    fc_list : list
+        list of force constants, one force constant for each cluster group
+    atoms: ASE Atoms object
+        supercell corresponding to the fcs
 
     Attributes
     ----------
     _fc_dict : dict
-        dict which holds all forceconstants with clusters as keys and the
-        respective forceconstant as value
-     '''
+        dictionary that holds all force constants with clusters as keys and the
+        respective force constant as value
+    """
 
-    def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None):
-        ''' Force constant init
-
-        Either specify fc_dict or both cluster_groups and fc_list.
-
-        Parameters
-        ----------
-        fc_dict : dict
-            dict which holds all forceconstants with clusters as keys and the
-            respective forceconstant as value
-        cluster_groups : list
-            list of groups of clusters, clusters in the same group should have
-            identical force constants.
-        fc_list : list
-            list of force constants, one force constant for each cluster group
-        '''
+    def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None,
+                 atoms=None):
 
         # setup fc_dict
         if fc_dict is None:
             self._setup_fc_dict(cluster_groups, fc_list)
             self._sparse = True
+            self._cluster_groups = cluster_groups
+            self._fc_list = fc_list
         else:
             self._fc_dict = fc_dict
             self._sparse = False
 
+        # find which orders are in the fc_dict
         orders = np.unique([len(c) for c in self._fc_dict.keys()])
         self._orders = orders.tolist()
-        atom_indices = [ind for c in self._fc_dict.keys() for ind in c]
-        self._natoms = np.max(atom_indices) + 1
+
+        # setup atoms and allowed_atoms
+        self._setup_atoms(atoms)
 
     def _setup_fc_dict(self, cluster_groups, fc_list):
-        ''' Setup fc_dict from cluster_groups and fc_list '''
+        """ Setup fc_dict from cluster_groups and fc_list """
         if cluster_groups is None or fc_list is None:
             raise ValueError('Invalid input')
         assert len(cluster_groups) == len(fc_list)
@@ -54,23 +63,42 @@ class ForceConstants:
         fc_dict = {}
         for clusters, fc in zip(cluster_groups, fc_list):
             for cluster in clusters:
+                permutation = np.argsort(cluster)
+                cluster = tuple(sorted(cluster))
                 assert cluster not in fc_dict.keys(), 'Duplicate cluster'
-                fc_dict[cluster] = fc
+                fc_dict[cluster] = fc.transpose(permutation)
+
         self._fc_dict = fc_dict
 
+    def _setup_atoms(self, atoms):
+        """ Setup atoms and sanity check its properties with fc_dict """
+        cluster_indices = [ind for c in self._fc_dict.keys() for ind in c]
+        natoms = np.max(cluster_indices) + 1
+        if atoms is None:
+            self._atoms = None
+        else:
+            self._atoms = atoms.copy()
+            assert natoms == len(self.atoms), \
+                'Atoms and ForceConstants have different number of atoms'
+
+        self._allowed_atoms = set(range(natoms))
+        assert len(self._allowed_atoms - set(cluster_indices)) == 0, \
+            'Not all atoms are part of a force constant'
+
     def get_fc_array(self, order):
-        ''' Return fcs in array format for specific order
+        """ Return force constants in array format for specified order.
 
         Parameters
         ----------
         order : int
-            fcs returned for this order
+            force constants for this order will be returned
 
         Returns
         -------
-        numpy array
-            numpy array with shape (Natoms,)*order + (3,)*order
-        '''
+        NumPy array
+            NumPy array with shape `(N,)*order + (3,)*order` where `N` is
+            the number of atoms
+        """
         if order not in self.orders:
             raise ValueError('Order not in orders')
 
@@ -80,7 +108,7 @@ class ForceConstants:
         return fc_array
 
     def get_fc_dict(self, order=None, permutations=False):
-        ''' Return force constant dictionary for one specific order
+        """ Return force constant dictionary for one specific order.
 
         Parameters
         ----------
@@ -95,7 +123,7 @@ class ForceConstants:
         dict
             dictionary with keys corresponding to clusters and values to the
             respective force constant
-         '''
+         """
 
         # Return all fcs
         if order is None:
@@ -126,6 +154,10 @@ class ForceConstants:
         if isinstance(cluster, (tuple, list)):
             if len(cluster) not in self.orders:
                 raise ValueError('Cluster order not in orders')
+            if len(self._allowed_atoms.intersection(set(cluster))) != \
+                    len(set(cluster)):
+                raise ValueError('Cluster outside range of atomic indices')
+
             try:
                 sorted_cluster = tuple(sorted(cluster))
                 if cluster == sorted_cluster:
@@ -137,59 +169,137 @@ class ForceConstants:
         else:
             raise ValueError('Cluster must be tuple or list')
 
+    def __len__(self):
+        return len(self._fc_dict)
+
+    @property
+    def atoms(self):
+        """ ASE Atoms object: supercell corresponding to force constants """
+        return self._atoms
+
     @property
     def natoms(self):
-        ''' int : Number of atoms (maximum index in a cluster +1) '''
-        return self._natoms
+        """ int : Number of atoms (maximum index in a cluster +1) """
+        return len(self._allowed_atoms)
 
     @property
     def orders(self):
-        ''' list : List of the orders for which force constants exists '''
+        """ list : List of the orders for which force constants exists """
         return self._orders
 
     @property
     def sparse(self):
-        ''' bool : If true means that the object was initialized with sparse
-        data '''
+        """ bool : If True the object was initialized with sparse data """
         return self._sparse
 
-    def __len__(self):
-        return len(self._fc_dict)
+    @property
+    def clusters(self):
+        return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
+
+    def write(self, f):
+        """Write a ForceConstants instance to a file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to write to (file object)
+        """
+        if isinstance(f, str):
+            tar_file = tarfile.open(mode='w', name=f)
+        else:
+            tar_file = tarfile.open(mode='w', fileobj=f)
+
+        # add the needed info to recreate the fcs object
+        if self.sparse:
+            items = dict(cluster_groups=self._cluster_groups,
+                         fc_list=self._fc_list, atoms=self.atoms)
+            add_items_to_tarfile_pickle(tar_file, items, 'repr')
+        else:
+            items = dict(fc_dict=self._fc_dict, atoms=self.atoms)
+            add_items_to_tarfile_pickle(tar_file, items, 'repr')
+
+        tar_file.close()
+
+    @staticmethod
+    def read(f):
+        """Load a ForceConstants instance from file
+
+        Parameters
+        ----------
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
+        """
+        if isinstance(f, str):
+            tar_file = tarfile.open(mode='r', name=f)
+        else:
+            tar_file = tarfile.open(mode='r', fileobj=f)
+
+        items = read_items_pickle(tar_file, 'repr')
+        return ForceConstants(**items)
+
+    def print_cluster(self, cluster: tuple):
+        """
+        Prints ForceConstants[cluster] in a nice format.
+
+        Parameters
+        ----------
+        cluster : tuple
+            tuple of ints indicating the sites belonging to the cluster
+        """
+        print(self._repr_fc(cluster))
 
     def __str__(self):
         s = []
-        if len(self) > 30:
-            c_list = sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
-            for c in c_list[:10]:
-                s.append(_repr_fc(c, self[c]))
+        s.append(' ForceConstants '.center(54, '='))
+        s.append('Orders: {}'.format(self.orders))
+        s.append('Atoms: {}'.format(self.atoms))
+        s.append('')
+        if len(self) > 10:
+            for c in self.clusters[:3]:
+                s.append(self._repr_fc(c)+'\n')
             s.append('...')
-            for c in c_list[-10:]:
-                s.append(_repr_fc(c, self[c]))
+            for c in self.clusters[-3:]:
+                s.append(self._repr_fc(c)+'\n')
         else:
-            for c in sorted(self._fc_dict.keys(), key=lambda c: (len(c), c)):
-                s.append(_repr_fc(c, self[c]))
+            for c in self.clusters:
+                s.append(self._repr_fc(c)+'\n')
         return '\n'.join(s)
 
     def __repr__(self):
-        return str(self)
+        fc_dict_str = '{{{}: {}, ..., {}: {}}}'.format(
+            self.clusters[0], self[self.clusters[0]].round(5),
+            self.clusters[-1], self[self.clusters[-1]].round(5))
+        return 'ForceConstants(fc_dict={}, atoms={!r})'.format(
+            fc_dict_str, self.atoms)
 
+    def _repr_fc(self, cluster: tuple, precision=5, suppress=True) -> str:
+        """
+        Representation for single cluster and its force constant.
 
-def _repr_fc(cluster, fc):
-    ''' representation for single cluster and its fc '''
-    s = 'Cluster {}\n'.format(cluster)
-    s += str(fc)
-    return s
+        Parameters
+        ----------
+        cluster : tuple
+            tuple of ints indicating the sites belonging to the cluster
+        """
+        s = []
+        s.append('Cluster: {}'.format(cluster))
+        for atom_index in cluster:
+            s.append(str(self.atoms[atom_index]))
+        s.append('force constant:')
+        s.append(np.array_str(self[cluster], precision=precision,
+                 suppress_small=suppress))
+        return '\n'.join(s)
 
 
 def get_permuted_fcs(cluster, fc):
-    '''Generate all permutations of cluster and their force constant given a
+    """Generate all permutations of cluster and their force constant given a
     single cluster and its force constant.
 
     Parameters
     ----------
     cluster : tuple
-        tuple of ints
-    fc : numpy array
+        tuple of ints indicating the sites belonging to the cluster
+    fc : NumPy array
         force constant for cluster
 
     Returns
@@ -197,7 +307,7 @@ def get_permuted_fcs(cluster, fc):
     dict
         dict with keys corresponding to clusters and values to their force
         constant
-    '''
+    """
     fc_dict = {}
     fc = fc.transpose(np.argsort(cluster))
     for perm_cluster in set(permutations(cluster)):
@@ -208,7 +318,7 @@ def get_permuted_fcs(cluster, fc):
 
 
 def fc_array_to_dict(fc_array, cut_tol=1e-8):
-    '''Convert a force constant from array to dictionary format.
+    """Convert a force constant from array to dictionary format.
 
     Parameters
     ----------
@@ -222,7 +332,7 @@ def fc_array_to_dict(fc_array, cut_tol=1e-8):
     dict
         sparse dictionary with keys corresponding to clusters and values to the
         respective force constant
-    '''
+    """
 
     fc_dict = {}
     Natoms = fc_array.shape[0]

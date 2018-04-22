@@ -1,25 +1,29 @@
-"""This module contains the ForceConstantPotential object which acts as the
+"""
+This module introduces the ForceConstantPotential object which acts as the
 finalized force constant model.
 """
+
+import pickle
 import numpy as np
 from collections import Counter
-from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
-from hiphive.core.orbit import Orbit
-from hiphive.core.orientation_family import OrientationFamily
-from hiphive.core.force_constant_model import ForceConstantModel
+
+from .force_constant_model import ForceConstantModel
+from .orbit import Orbit
+from .orientation_family import OrientationFamily
+from .utilities import rotation_to_cart_coord, rotate_tensor
 
 
 # TODO: Docstring
-# TODO: Fix the relation with clusterspace
+# TODO: Fix the relation with cluster space
 class ForceConstantPotential:
-    """A finalized force constant model. Can produce force constants for any
-    compatible atoms object.
+    """ A finalized force constant model. Can produce force constants for any
+    structure compatible with the structure for which the model was set up.
 
     Parameters
     ----------
-    cs : ClusterSpace
+    cs : ClusterSpace object
         The cluster space the model is based upon
-    paramters : array
+    parameters : array
         The fitted paramteres
     """
 
@@ -57,71 +61,107 @@ class ForceConstantPotential:
             self.orbits.append(new_orbit)
             p += len(orb.eigentensors)
 
-    def get_orbit_data(self):
-        '''Retrieve detailed information about the force constant potential.
+    @staticmethod
+    def read(f):
+        """Load a ForceConstantPotential object from a pickle file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
 
         Returns
         -------
-        list
-            a list of dictionaries, each of which represents one orbit and
-            contains information concerning e.g.,
+        ForceConstantPotential object
+            the original object as stored in the file
+        """
+        if isinstance(f, str):
+            return pickle.load(open(f, 'rb'))
+        else:
+            try:
+                return pickle.load(f)
+            except Exception:
+                raise Exception('Failed loading from file.')
 
-            * the index of the orbit (`index`)
-            * the order of the force constant (`order`)
-            * the geometric radius of the cluster (`radius`)
-            * the prototypical cluster (`prototype-cluster`)
-            * the force constant for the prototype cluster (`force-constant`)
-        '''
+    def write(self, f):
+        """Write a ForceConstantPotential instance to a pickle file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to write to (file object)
+        """
+        if isinstance(f, str):
+            pickle.dump(self, open(f, 'wb'))
+        else:
+            try:
+                pickle.dump(self, f)
+            except Exception:
+                raise Exception('Failed writing to file.')
+
+    @property
+    def orbit_data(self):
+        """ list : list of dictionaries containing detailed information for
+                   each orbit, e.g. cluster radius and force constant
+        """
         data = []
         for orbit_index, orbit in enumerate(self.orbits):
             d = {}
             d['index'] = orbit_index
             d['order'] = orbit.order
             d['radius'] = orbit.radius
-            d['maximum-distance'] = orbit.maximum_distance
-            d['number-of-clusters'] = len(orbit.orientation_families)
+            d['maximum_distance'] = orbit.maximum_distance
+            d['number_of_clusters'] = len(orbit.orientation_families)
 
             types = []
             for a in self.cluster_list[orbit.prototype_index]:
                 types.append(self.prim.numbers[self.atom_list[a][0]])
-            d['prototype-cluster'] = self.cluster_list[orbit.prototype_index]
-            d['prototype-atom-types'] = types
+            d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
+            d['prototype_atom_types'] = types
 
-            d['geometrical-order'] = len(set(d['prototype-cluster']))
-            d['force constant'] = orbit.force_constant
-            d['force-constant-norm'] = np.linalg.norm(orbit.force_constant)
+            d['geometrical_order'] = len(set(d['prototype_cluster']))
+            d['force_constant'] = orbit.force_constant
+            d['force_constant_norm'] = np.linalg.norm(orbit.force_constant)
             data.append(d)
         return data
 
-    def print_summary(self):
-        """ prints a summary of the model"""
-        orbits = self.get_orbit_data()
+    def get_force_constants(self, atoms):
+        """ Return the force constants of a compatible structure.
+
+        Parameters
+        ----------
+        atoms : ASE Atoms object
+            input structure
+
+        Returns
+        -------
+        ForceConstants object
+        """
+        return ForceConstantModel(atoms, self).get_force_constants()
+
+    def __str__(self):
+        orbits = self.orbit_data
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
         cluster_counts = Counter()
         for orbit in orbits:
-            cluster_counts[orbit['order']] += orbit['number-of-clusters']
-        print('Spacegroup {}'.format(self.spacegroup))
-        print('Cell:\n{}'.format(self.prim.cell))
-        print('Basis: {}'.format(self.prim.basis))
-        print('Numbers: {}'.format(self.prim.numbers))
+            cluster_counts[orbit['order']] += orbit['number_of_clusters']
+
+        n = 54
+        s = []
+        s.append(' ForceConstantPotential '.center(n, '='))
+        s.append('Spacegroup {}'.format(self.spacegroup))
+        s.append('Cell:\n{}'.format(self.prim.cell))
+        s.append('Basis:\n{}'.format(self.prim.basis))
+        s.append('Numbers: {}'.format(self.prim.numbers))
         for order in sorted(orbit_counts.keys()):
-            print('Order {}, #orbits {}, #cluster {}'.format(
-                  order, orbit_counts[order], cluster_counts[order]))
-        s = 'Total number of orbits {}, '.format(len(orbits))
-        s += ('total number of clusters {} '
-              .format(sum(cluster_counts.values())))
-        print(s)
+            s.append('Order {}, #orbits {}, #cluster {}'.format(
+                     order, orbit_counts[order], cluster_counts[order]))
+        s.append('Total number of orbits: {} '.format(len(orbits)))
+        s.append('total number of clusters: {} '
+                 .format(sum(cluster_counts.values())))
+        s.append(''.center(n, '='))
+        return '\n'.join(s)
 
-    def get_force_constants(self, atoms):
-        """ Returns the force constants of a compatible atoms obj
-
-        Paramters
-        ---------
-        atoms : ASE Atoms
-        
-        Returns
-        -------
-        force constants : ForceConstants
-
-        """
-        return ForceConstantModel(atoms, self).get_force_constants()
+    def __repr__(self):
+        return 'ForceConstantPotential(ClusterSpace({!r}, ...), [...])'.format(
+            self.prim)

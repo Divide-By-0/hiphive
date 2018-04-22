@@ -27,7 +27,7 @@ run_tests:
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     - cd tests
     # run tests via coverage
-    - coverage run --source $INSTDIR __init__.py
+    - coverage run --source $INSTDIR main.py
     - coverage report -m
     # generate html version of detailed coverage report
     - coverage html
@@ -37,14 +37,14 @@ run_tests:
       - tests/htmlcov
     expire_in: 14 days
 
-run_pyflakes_pep8:
+run_flake8:
   stage: test
   tags:
     - linux
   script:
     - export PATH=${PATH}:${HOME}/.local/bin
     - cd tests
-    - python3 check_pep8_pyflakes__.py
+    - python3 check_flake8__.py
   allow_failure: true
 
 pages:
@@ -53,20 +53,23 @@ pages:
     - build_linux
     - run_tests
   script:
+    # prepare homepage
+    - mkdir public
+    # letsencrypt setup
+    - fname=`awk '{split($0, s, "."); print s[1]}' doc/letsencrypt-setup.html`
+    - mkdir -p public/.well-known/acme-challenge/
+    - mv doc/letsencrypt-setup.html public/.well-known/acme-challenge/$fname
+    # code coverage report
+    - cp -dr tests/htmlcov/ public/coverage/
+    # build user guide
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
-    # prepare public directory
-    - mkdir -p public/
-    - cp doc/homepage/robots.txt public/
-    # prepare main homepage
-    - wget https://github.com/jasonlong/cayman-theme/archive/master.zip
-    - unzip master.zip
-    - mv cayman-theme-master public/.test/
-    - cp doc/homepage/index.html public/.test/index.html
-    # build user guide
-    - sphinx-build doc/userguide/source/ public/.test/userguide/
-    # code coverage report
-    - cp -dr tests/htmlcov/ public/.test/coverage/
+    - python3 -m pip install cloud_sptheme
+    - sphinx-build doc/source/ public/
+    # clean up
+    - ls -l public/.well-known/acme-challenge/
+    - ls -l public/
+    - chmod go-rwX -R public/
   artifacts:
     paths:
       - public

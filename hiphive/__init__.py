@@ -1,22 +1,31 @@
-from hiphive.core.cluster_space import ClusterSpace
-from hiphive.core.structure_container import StructureContainer
-from hiphive.core.force_constant_potential import ForceConstantPotential
-from hiphive.core.force_constants import ForceConstants
+from .core.cluster_space import ClusterSpace
+from .core.structure_container import StructureContainer
+from .core.force_constant_potential import ForceConstantPotential
+from .core.force_constants import ForceConstants
+from .core.core_config import core_config
 
 
 '''
-HiPhive module
+hiPhive module.
 '''
 
-__description__ = 'higher order force constants for the masses'
-__authors__ = 'Fredrik Eriksson, Erik Fransson, Paul Erhart'
-__copyright__ = ''
-__license__ = ''
-__credits__ = ['Fredrik Eriksson', 'Erik Fransson', 'Paul Erhart']
-__version__ = '0.11'
-__all__ = ['ClusterSpace', 'StructureContainer', 'ForceConstantPotential',
-           'ForceConstants']
-__maintainer__ = 'Fredrik Eriksson'
-__email__ = 'freeriks@student.chalmers.se'
+__project__ = 'hiPhive'
+__description__ = 'High-order force constants for the masses'
+__authors__ = ['Fredrik Eriksson',
+               'Erik Fransson',
+               'Paul Erhart']
+__copyright__ = '2018'
+__license__ = 'MIT'
+__credits__ = ['Fredrik Eriksson',
+               'Erik Fransson',
+               'Paul Erhart']
+__version__ = '0.1.3.post11'
+__all__ = ['ClusterSpace',
+           'StructureContainer',
+           'ForceConstantPotential',
+           'ForceConstants',
+           'core_config']
+__maintainer__ = 'The hiPhive developers team'
+__maintainer_email__ = 'hiphive@materialsmodeling.org'
 __status__ = 'beta-version'
-__url__ = 'http://www.hiphive.org/'
+__url__ = 'http://hiphive.materialsmodeling.org/'

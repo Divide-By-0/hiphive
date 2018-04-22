@@ -1,29 +1,29 @@
-""" Contains the force constant modell (FCM) which handles cluster and force
+"""
+Contains the force constant modell (FCM) which handles cluster and force
 constant information of a super cell object.
 """
 import math
 import numpy as np
-import hiphive
-from hiphive.core.atom_list import AtomList
-from hiphive.core.atoms import Atom
-from hiphive.core.orbit import Orbit
-from hiphive.core.orientation_family import OrientationFamily
-from hiphive.core.atoms import (atom_to_spos, spos_to_atom,
-                                align_super_cell)
-from hiphive.core.cluster_list import ClusterList
-from hiphive.core.force_constants import ForceConstants
-from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
-from hiphive.io.logging import hiphive_logger
-from hiphive.core.utilities import Progress
-from hiphive.calculators.numba_calc import cluster_force_contribution
-logger = hiphive_logger.getChild('fcm')
+
+from .cluster_space import ClusterSpace
+from .atoms import Atom, atom_to_spos, spos_to_atom, align_super_cell
+from .atom_list import AtomList
+from .orbit import Orbit
+from .orientation_family import OrientationFamily
+from .cluster_list import ClusterList
+from .force_constants import ForceConstants
+from .utilities import rotation_to_cart_coord, rotate_tensor, Progress
+from ..io.logging import logger
+from ..calculators.numba_calc import cluster_force_contribution
+
+logger = logger.getChild('fcm')
 
 
 class ForceConstantModel:
     '''Transfers a cluster space onto a super structure
 
-    Contains the full description of all clusters and the force constants within
-    a super cell with periodic boundary conditions.
+    Contains the full description of all clusters and the force constants
+    within a super cell with periodic boundary conditions.
 
     Parameters
     ----------
@@ -64,7 +64,7 @@ class ForceConstantModel:
                 rotations.append(rotation_to_cart_coord(R, cs.prim.cell))
 
         def get_atom_index(atom):
-            tupd_atom = tuple(atom)
+            tupd_atom = (atom.site, *atom.offset)
             if tupd_atom in atom_lookup:
                 return atom_lookup[tupd_atom]
             spos = atom_to_spos(atom, cs.prim.basis)
@@ -121,7 +121,7 @@ class ForceConstantModel:
                                                           scR)
 
                 cluster = cs.cluster_list[of.cluster_indices[0]]
-                if isinstance(cs, hiphive.ClusterSpace):
+                if isinstance(cs, ClusterSpace):
                     perm = cs.permutations[of.permutation_indices[0]]
                     cluster = [cluster[i] for i in np.argsort(perm)]
                 for atom in atom_list:
@@ -141,18 +141,18 @@ class ForceConstantModel:
             self.orbits.append(new_orbit)
             bar.tick()
         bar.close()
-        if isinstance(cs, hiphive.ClusterSpace):
-            self.parameters = np.zeros(self.cs.number_of_degrees_of_freedom)
+        if isinstance(cs, ClusterSpace):
+            self.parameters = np.zeros(self.cs.number_of_dofs)
 
     def get_force_constants(self):
         '''Obtain the force constants of the super cell
-        
+
         The force constants are given in a dict-like format and can be used to
         set up for example a :class:`calculator` object.
 
         Returns
         -------
-        force constants : ForceConstants obj 
+        force constants : ForceConstants obj
             the complete set of force constants
         '''
 
@@ -167,23 +167,36 @@ class ForceConstantModel:
                     cluster = self.cluster_list[cluster_index]
                     of_clusters.append(tuple(cluster))
                 clusters.append(of_clusters)
-        return ForceConstants(cluster_groups=clusters, fc_list=fcs)
+        return ForceConstants(
+            cluster_groups=clusters, fc_list=fcs, atoms=self.atoms)
 
     def set_parameters(self, parameters):
         """ Sets the parameters of the model
+
+        Parameters
+        ----------
+        parameters : list
         """
         # TODO: Property of this?
         self.parameters = parameters
         mapped_parameters = self.cs._map_parameters(parameters)
         p = 0
         for orb in self.orbits:
+            fc_is_zero = np.allclose(orb.force_constant, 0)
+            params_is_zero = np.allclose(
+                mapped_parameters[p: p+len(orb.eigentensors)], 0)
+            if fc_is_zero and params_is_zero:
+                p += len(orb.eigentensors)
+                continue
             orb.force_constant *= 0
-            for et, a in zip(orb.eigentensors, mapped_parameters[p:]):
-                orb.force_constant += et * a
+            if not params_is_zero:
+                for et, a in zip(orb.eigentensors, mapped_parameters[p:]):
+                    orb.force_constant += et * a
             for of in orb.orientation_families:
                 of.force_constant *= 0
-                for et, a in zip(of.eigentensors, mapped_parameters[p:]):
-                    of.force_constant += et * a
+                if not params_is_zero:
+                    for et, a in zip(of.eigentensors, mapped_parameters[p:]):
+                        of.force_constant += et * a
             p += len(orb.eigentensors)
 
     def get_parameters(self):

@@ -1,261 +1,21 @@
-"""This module contains the main function + helper function which calculates
-the eigentensors of a force constant given eigensymmetries. The main function
-is called symmetrize_tensor.
+"""
+The ``eigentensor_symmetrizer`` module contains the main function and helper
+functions for calculating the eigentensors of a force constant given the
+eigensymmetries. The main function is called symmetrize_tensor.
 """
 
 import numpy as np
 import itertools
-from scipy.linalg import lu  # Used for the numeric compression
-import numbers  # Used to assert certain numbers are of integer like
-from hiphive.io.logging import hiphive_logger
-import hiphive.core.core_config as core_config
+import sympy
 
-# Try to import the non standard library sympy.
-try:
-    import sympy
-    hiphive_logger.debug('Sympy present.')
-except ImportError:
-    # TODO: This is now only a warning but should be handled better. The
-    # default core_config assumes sympy exist.
-    hiphive_logger.warning('Sympy not present! Check core config!')
+from .core_config import core_config
+from .utilities import rotate_tensor
+from ..io.logging import logger
+
+config = core_config.eigensymmetries
 
 # TODO: give better name
-logger = hiphive_logger.getChild('etsym')  # This is the module logger
-
-
-def _get_multiplicity_constraint(cluster):
-    '''Constructs a matrix representing the permutation symmetry of a cluster
-
-    The force constant tensor indices must obey this symmetry. The idea is very
-    simple. Assume the cluster is [0,1,1] and we live in 2D. This means that a
-    force constant multi-index looks something like [z,x,y] or [y,y,x]. The
-    symmetry in the last two indices of the cluster means that e.g. [x,y,z] is
-    equal to [x,z,y] since the two last can be freely interchanged. By mapping
-    every milti-index to a unique integer a matrix can be constructed that
-    encodes that the two multi-indices must be equal. E.g. [x,y,z] can be
-    represented by a trinary number [0,1,2] which can be mapped do decimal 5.
-    In the same manner [x,z,y] <=> [0,2,1] is mapped to 7. This constraint is
-    represented by a eigen-problem Ma=a where a is an allowed flat eigentensor
-    and row number 7 is zero except for column 5 which is 1 M[7,5].
-
-    # TODO: Ref the thesis
-
-    '''
-    # TODO: Add parameters to docstring?
-    # TODO: This function could use a separate unit test
-
-    logger.debug('Constructing multiplicity constraint matrix')
-
-    # First assert that the cluster is sorted and consists of int types.
-    # TODO: Should this be a separate function?
-    for i in cluster:
-        assert_text = 'cluster should have ints! {}'.format(cluster)
-        assert isinstance(i, numbers.Integral), assert_text
-    assert_text = 'cluster is not sorted! {}'.format(cluster)
-    assert sorted(cluster) == list(cluster), assert_text
-    # TODO: More checks? Non negative?
-
-    order = len(cluster)
-
-    logger.debug('Got cluster {}, order {}'.format(cluster, order))
-
-    # Find the multiplicities of each atom
-    # E.g. [0,0,1,3,3,3] -> [2,1,3]
-    multiplicities = np.unique(cluster, return_counts=True)[1]
-    # TODO: Check multiplicities?
-
-    logger.debug('Cluster multiplicities {}'.format(multiplicities))
-
-    # Transforms a multi-index to a number by interpreting it in base-3
-    # order=3 -> bcv = [3**2, 3**1, 3**0]
-    # E.g. flatten([0,2,1]) = 0*9+2*3+1*1=7
-    # TODO: Could this be solved more elegant?
-    bcv = np.power(3, list(reversed(range(order))))
-
-    def flatten(indices):
-        return np.dot(indices, bcv)
-    # TODO: Assert that this inner function work as expected? Unittest?
-
-    # dim is the number of elements in the force constant and the resulting
-    # constrait matrix maps multi-indices to sorted equivalent
-    dim = 3**order
-    M = np.zeros((dim, dim), dtype=np.int64)  # TODO: np.int64 or int?
-
-    # Loop over all (multi)-indices
-    for multi_index in itertools.product([0, 1, 2], repeat=order):
-        # Map it to its integer repr
-        row = flatten(multi_index)
-        # Rearange the indices to produce the lowest number when mapped
-        sorted_multi_index = []
-        j = 0
-        for m in multiplicities:
-            sorted_multi_index.extend(sorted(multi_index[j:j + m]))
-            j += m
-        col = flatten(sorted_multi_index)
-        M[row, col] = 1
-
-    # Remove the diagonal to produce a homogeneous system
-    M -= np.eye(3**order, dtype=np.int64)  # TODO: np.int64 or int?
-
-    # TODO: Sane checks? logger output?
-    return M
-
-
-def _get_numpy_symmetry_constraint(perm, R):
-    # TODO: More docstring with parameters?
-    # TODO: Ref thesis
-    order = len(perm)
-    assert order > 1, 'The permutation must be at least two long'
-    dim = 3**order
-    a = list(range(order))
-    b = list(range(order, order + order))
-    perm_inv = np.argsort(perm)
-    einsum_input = []
-    for i in range(order):
-        einsum_input.append(R)
-        einsum_input.append([b[perm_inv[i]], a[i]])
-    M = np.einsum(*einsum_input)
-    # TODO: Make sure the reshape is correct. Unit test?
-    M = M.reshape((dim, dim))
-    M -= np.eye(dim, dtype=M.dtype)
-    return M
-
-
-def _compress(M, M_tmp, compress_mode, simplify):
-    """Combines two constraint matrices into one and can also compress the
-    resulting recatngular matrix by symbolic or numeric techinques
-    """
-    # TODO: If compress_mode is numeric the code assumes M and M_tmp is numpy
-    # ndarrays
-    # TODO: Docstrings?
-    # TODO: Should the modes be sent via the call or global config?
-    # TODO: Sane check input? e.g. dims, types etc.
-    if compress_mode == 'numeric':
-        # If the compression is set to numeric the two constraint matrices will
-        # first be stacked and then compressed by lu factorization. This will
-        # probably not be very stable since the matrix is factorized by lu many
-        # times
-        # TODO: Fix smarter way of compressing if numeric is True
-        M = np.vstack((M, M_tmp))
-        M = lu(M)[2]
-    elif compress_mode == 'symbolic':
-        # First the matrix is cast to a sympy sparse
-        # TODO: Is this neccessary?
-        M_tmp = sympy.SparseMatrix(M_tmp)
-        # It might also be simplified before compression
-        if simplify:  # TODO: Fix mode config
-            M_tmp = _nsimplify(M_tmp)
-        # Stack the matrices
-        M = sympy.SparseMatrix.vstack(M, M_tmp)
-        # And compress with sympys row reduce echelon form algorithm
-        M = sympy.Matrix.rref(M)[0]
-    else:
-        # This is the default and should not be to large under normal usage
-        return np.vstack((M, M_tmp))
-
-
-def _nsimplify(M, tol=None):
-    """ Simplifies a matrix with sympy.
-    """
-    # TODO: Fix tolerance handling
-    # TODO: Docstrings?
-    M_simplify = sympy.SparseMatrix(*M.shape, 0)
-    for i in range(M.shape[0]):
-        for j in range(M.shape[1]):
-            M_simplify[i, j] = sympy.nsimplify(M[i, j], tolerance=tol)
-    # Returns sympy matrix ofc
-    return M_simplify
-
-
-def _solve_symbolic(M):
-    # TODO: Docstring?
-    # TODO: Sane check input?
-    eigvecs = []
-    dim = M.shape[1]  # dim=3**order
-    nullspace = M.nullspace()  # TODO: Time heavy funcs?
-    # Each col in the nullspace is a basis vector which can be used as an
-    # eigentensor
-    for col in nullspace:
-        # The eigvec will become an eigentensor later
-        eigvec = np.zeros(dim)
-        for i, num in enumerate(col):
-            eigvec[i] = np.float64(num)  # np.float64 or float?
-        eigvecs.append(eigvec)
-    # since the symbolic solution guarantees eigenvalues which is zero we
-    # construct them that way.
-    eigvals = np.zeros(len(eigvecs))
-    # The tolerance is arbitrary set to 1 (>0) because of the above
-    eigentensors = _get_eigentensors(eigvecs, eigvals, 1)
-    # TODO: Sane check result?
-    return eigentensors
-
-
-def _solve_numeric(M, tol=1e-10):
-    # TODO: Docstring?
-    # TODO: Fix tolerance
-    M_tmp = np.zeros(M.shape)
-    # Loop over the matrix and make sure it is an numpy obj.
-    for i in range(M.shape[0]):
-        for j in range(M.shape[1]):
-            M_tmp[i, j] = np.float64(M[i, j])  # TODO: float or np.float64
-    # TODO: Sane check M_tmp?
-    # Do an svd, the right eigvecs with eigval close to zero spans the
-    # nullspace. Be carefull when dealing with the transpose of the right
-    # eigspace.
-    _, eigvals, eigvecs = np.linalg.svd(M_tmp)
-    # TODO: Sane check right eigvecs so it is transposed in the right way?
-    eigentensors = _get_eigentensors(eigvecs, eigvals, tol)
-    # TODO: Sane check eigentensors?
-    return eigentensors
-
-
-def _get_eigentensors(eigvecs, eigvals, tol):
-    # TODO: Docstring?
-    # If no eigvecs then no eigentensors
-    if len(eigvecs) == 0:  # TODO: Can this happen?
-        # TODO: Is this debug neccessary?
-        logger.debug('Force constant not permitted by symmetry')
-        return []
-    # TODO: Very ugly way to calculate the order. Should it be passed instead?
-    order = int((np.log(len(eigvecs[0]))/np.log(3)).round(0))
-    eigentensors = []
-    for (eigval, eigvec) in zip(eigvals, eigvecs):
-        # TODO: Fix tolerance
-        # If the eigenvalue is smaller than tol the eigvec is a solution
-        if abs(eigval) < tol:
-            # Reshape the vector representation of the eigentensor to ndarray
-            eigentensor = eigvec.reshape((3,) * order)
-            eigentensors.append(eigentensor)
-    # TODO: Sane check eigentensors here or elswhere
-    return eigentensors
-
-
-def _prepare_rotations(rotations, tol):
-    # TODO: More docstrings?
-    # TODO: Sane check input? rotations not empty etc.
-    """Checks if the rotations are close to integer matrices and if so changes
-    type to int
-    """
-    # The maximum element diff between the rotation and the nearest integer
-    # matrix
-    max_diff = 0.0
-    logger.debug('Preparing rotations')
-    for R in rotations:
-        R_diff = R - R.round(0)
-        max_diff_tmp = np.max(np.abs(R_diff))
-        max_diff = max(max_diff_tmp, max_diff)
-    # TODO: Fix tolerance
-    integer_rotations = max_diff < tol
-    if integer_rotations:
-        logger.debug('Rotations close to int, changing type. Diff:{}. Tol:{}'
-                     .format(max_diff, tol))
-        # TODO: Should np.int64 or int be used?
-        rotations = [R.round(0).astype(np.int64) for R in rotations]
-    else:
-        logger.debug('Rotations not close to integer, ' +
-                     'Diff:{}, Tol:{}'
-                     .format(max_diff, tol))
-    return rotations
+logger = logger.getChild('eigensymmetries')  # This is the module logger
 
 
 def symmetrize_tensor(rotations, permutations, prototype):
@@ -275,6 +35,10 @@ def symmetrize_tensor(rotations, permutations, prototype):
         A list representing the atoms in the cluster. Used to deduce the
         atom label permutation symmetries. Must be sorted and integer.
 
+    TODO
+    ----
+    Reference the thesis
+
     Returns
     -------
     eigentensors : list of ndarrays
@@ -283,60 +47,149 @@ def symmetrize_tensor(rotations, permutations, prototype):
 
     logger.debug('Symmetrizing tensor')
 
-    # TODO: Fix better access to configuration
-    compress_mode = core_config.eigentensor_compress_mode
-    integer_tolerance = core_config.integer_tolerance
-    simplify_before_compress = core_config.eigentensor_simplify_before_compress
-    simplify_before_last_compress = \
-        core_config.eigentensor_simplify_before_last_compress
-    compress_before_solve = core_config.eigentensor_compress_before_solve
-    simplify_before_solve = core_config.eigentensor_simplify_before_solve
-    solve_mode = core_config.eigentensor_solve_mode
-
     # If the rotation matrices are integer matrices, change type to int
-    rotations = _prepare_rotations(rotations, integer_tolerance)
+
+    rotations = prepare_rotations(rotations)
     # TODO: Should the rotation matrices be double checked here?
 
-    # Get the constraint matrix encoding the multiplicity symmetry
-    M = _get_multiplicity_constraint(prototype)  # M is integer matrix
-    # TODO: Should the constraint matrix be double checked?
+    method = config.method
+    args = (rotations, permutations, prototype)
+    if method == 'iterative':
+        return iterative_symmetrization(*args)
+    else:
+        raise NotImplementedError('method {} not implemented'.format(method))
 
-    if compress_mode == 'symbolic':
-        M = sympy.SparseMatrix(M)
 
+def prepare_rotations(rotations):
+    """Checks if the rotations are close to integer matrices and if so changes
+    type to int
+    """
+    logger.debug('Preparing rotations')
+    # The maximum element diff between the rotation and the nearest integer
+    # matrix
+    max_diff = 0.0
+    for R in rotations:
+        max_diff = max(np.max(np.abs(R - R.round(0))), max_diff)
+    # compare with the tolerance in the config to determine if the rotations
+    # are integer or not.
+    integer_tol = config.rotation_integer_tolerance
+    integer_rotations = max_diff < integer_tol
+    logger.debug('Integer rotations: {}, max diff: {}, config tolerance: {}'
+                 .format(integer_rotations, max_diff, integer_tol))
+    if integer_rotations:
+        rotations = [R.round(0).astype(np.int64) for R in rotations]
+        for i, R1 in enumerate(rotations):
+            for R2 in rotations[i+1:]:
+                assert not np.allclose(R1, R2)
+    else:
+        assert all(R.dtype == np.float64 for R in rotations)
+    return rotations
+
+
+def iterative_symmetrization(rotations, permutations, prototype):
+    ets = init_ets_from_label_symmetry(prototype)
+    if not config.crystal_symmetries:
+        return ets
     for R, perm in zip(rotations, permutations):
-        # M_tmp will be the same type as the rotations
-        M_tmp = _get_numpy_symmetry_constraint(perm, R)
-        # Small elements might be introduced by einsum if rotations are not int
-        M_tmp[np.abs(M_tmp) < integer_tolerance] = 0  # TODO: Fix conf
-        # Compress (combine) the new constraint matrix with the previous
-        M = _compress(M, M_tmp, compress_mode, simplify_before_compress)
+        if np.allclose(R, np.eye(3)) and list(perm) == sorted(perm):
+            continue
+        ets = apply_symmetry_to_ets(ets, R, perm)
+        if not ets:
+            return ets
+    return ets
 
-    # TODO: Sane check assembled constraint matrix
 
-    if simplify_before_last_compress:
-        M = _nsimplify(M)
+def init_ets_from_label_symmetry(cluster):
+    order = len(cluster)
+    assert sorted(cluster) == list(cluster)
+    multiplicities = np.unique(cluster, return_counts=True)[1]
+    ets = {}
+    # Loop over all elements, represented by multi indices
+    for multi_index in itertools.product([0, 1, 2], repeat=order):
+        # Sort the multi index based on the multiplicities
+        # e.g. cluster [1 1 2]
+        # -> [z y x] == [y z x]
+        sorted_multi_index = []
+        j = 0
+        for m in multiplicities:
+            sorted_multi_index.extend(sorted(multi_index[j:j + m]))
+            j += m
+        sorted_multi_index = tuple(sorted_multi_index)
+        if sorted_multi_index not in ets:
+            ets[sorted_multi_index] = np.zeros([3]*order, dtype=np.int64)
+        ets[sorted_multi_index][multi_index] = 1
+    return list(ets.values())
 
-    if compress_before_solve == 'symbolic':
-        M = sympy.SparseMatrix.rref(M)[0]
-    elif compress_before_solve == 'numeric':
-        M = lu(M)[2]
 
-    if simplify_before_solve:
-        M = _nsimplify(M)
+def apply_symmetry_to_ets(ets, R, p):
+    # TODO: Add logging
+    conf = config.iterative
+    order = len(p)
+    dim = 3**order
+    # integer mode or not?
+    if ets[0].dtype == np.float64 or R.dtype == np.float64:
+        dtype = np.float64
+    else:
+        dtype = np.int64
+    M = np.zeros((dim, len(ets)), dtype=dtype)
 
-    if solve_mode == 'symbolic':
-        M = sympy.SparseMatrix(M)
-        eigentensors = _solve_symbolic(M)
-    elif solve_mode == 'numeric':
-        eigentensors = _solve_numeric(M)
+    # This is the matrix
+    for i, et in enumerate(ets):
+        tmp = rotate_tensor(et, R.T).transpose(p)
+        tmp = et - tmp
+        M[:, i] = tmp.flatten()
 
-    # TODO: summarize computation
+    # Remove small elements
+    M[np.abs(M) < conf.zero_tolerance] = 0
 
-    # Check so that no pair of eigentensors are equal
-    for i, j in itertools.combinations(range(len(eigentensors)), 2):
-        assert not np.allclose(eigentensors[i], eigentensors[j])
+    # Create sympy matrix to solve
+    M_sym = sympy.SparseMatrix.zeros(*M.shape)
 
-    # TODO: More et-checks, e.g. they solve the original constraints.
+    # If float use sympys simplify
+    # TODO: simplify is also in sympy.Matrix.nullspace()
+    if dtype is np.float64:
+        tol = conf.simplify_tolerance
+        for i, j in zip(*M.nonzero()):
+            M_sym[i, j] = sympy.nsimplify(M[i, j], tolerance=tol)
+    elif dtype is np.int64:
+        for i, j in zip(*M.nonzero()):
+            M_sym[i, j] = M[i, j]
 
-    return eigentensors
+    # This is currently the only method
+    if conf.method == 'symbolic':
+        nullspace = M_sym.nullspace()
+        new_ets = []
+        for col in nullspace:
+            eigvec = np.zeros(dim)
+            for i, num in enumerate(col):
+                eigvec[i] = np.float64(num)
+            new_et = np.zeros(ets[0].shape)
+            for i, et in zip(eigvec, ets):
+                new_et += i * et
+            new_ets.append(new_et)
+    else:
+        raise NotImplementedError
+
+    integer = True
+    for i, et in enumerate(new_ets):
+        if not np.allclose(et - et.round(0), 0):
+            integer = False
+            break
+    if integer:
+        for i, et in enumerate(new_ets):
+            new_ets[i] = et.round(0).astype(np.int64)
+
+    return new_ets
+
+
+def _nsimplify(M, tol=None):
+    """ Simplifies a matrix with sympy.
+    """
+    # TODO: Fix tolerance handling
+    # TODO: Docstrings?
+    M_simplify = sympy.SparseMatrix(*M.shape, 0)
+    for i in range(M.shape[0]):
+        for j in range(M.shape[1]):
+            M_simplify[i, j] = sympy.nsimplify(M[i, j], tolerance=tol)
+    # Returns sympy matrix ofc
+    return M_simplify

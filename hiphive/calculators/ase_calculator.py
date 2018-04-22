@@ -7,7 +7,8 @@ import math
 
 from ase.calculators.calculator import Calculator, all_changes
 from ase.geometry import find_mic
-from hiphive.calculators.numba_calc import cluster_force_contribution
+
+from .numba_calc import cluster_force_contribution
 
 
 class ForceConstantCalculator(Calculator):
@@ -17,24 +18,32 @@ class ForceConstantCalculator(Calculator):
     of this class one must provide the ideal atomic configuration along with a
     compatible force constant model.
 
-    Attributes
+    Parameters
     -----------
-    ideal_atoms : ASE Atoms object
+    atoms_ideal : ASE Atoms object
         ideal (reference) configuration (i.e. without displacements)
-    fcs: class:`hiphive.ForceConstants` object
-        ForceConstants object must match the atoms_ideal
+    fcs: ForceConstants object
+        the ForceConstants object must be compatible with the ideal
+        (reference) configuration
     '''
 
     implemented_properties = ['energy', 'forces']
 
-    def __init__(self, ideal_atoms, fcs):
+    def __init__(self, fcs):
         Calculator.__init__(self)
-        self.ideal_atoms = ideal_atoms.copy()
+
+        if fcs.atoms is None:
+            raise ValueError('ForceConstants has no atoms object')
+        self.atoms_ideal = fcs.atoms.copy()
+
+        # Nearest neighbor distance used as maximum displacement allowed,
+        # stops exploding MD simulations.
+        self.max_allowed_disp = 2 * np.min(sorted(np.unique(
+            self.atoms_ideal.get_all_distances(mic=True).round(4)))[1])
 
         self.force_constants = []
         self.unique_representation = []
         self.multiplicities = []
-        self.clusters = []
         self.clusters = []
         # The main idea is to precompute the prefactor and multiplicities of
         # belonging to each cluster
@@ -50,31 +59,38 @@ class ForceConstantCalculator(Calculator):
     def calculate(self, atoms=None, properties=['energy'],
                   system_changes=all_changes):
         Calculator.calculate(self, atoms, properties, system_changes)
-        self.__check_atoms()
-        self.__compute_displacements()
+        self._check_atoms()
+        self._compute_displacements()
 
         if 'forces' in properties or 'energy' in properties:
             E, forces = self.compute_energy_and_forces()
             self.results['forces'] = forces
             self.results['energy'] = E
 
-    def __check_atoms(self):
+    def _check_atoms(self):
         '''Check that the atomic configuration, with which the calculator is
         associated, is compatible with the ideal configuration provided during
         initialization.'''
-        assert len(self.atoms) == len(self.ideal_atoms)
-        assert all(self.atoms.numbers == self.ideal_atoms.numbers)
+        assert len(self.atoms) == len(self.atoms_ideal)
+        assert all(self.atoms.numbers == self.atoms_ideal.numbers)
 
-    def __compute_displacements(self):
+    def _compute_displacements(self):
         '''Evaluate the atomic displacements between the current and the ideal
         (reference) configuration.'''
         displacements = []
         for pos, ideal_pos in zip(self.atoms.positions,
-                                  self.ideal_atoms.positions):
+                                  self.atoms_ideal.positions):
             v_ij = np.array([pos - ideal_pos])
             displacements.append(find_mic(v_ij, self.atoms.cell,
                                           pbc=True)[0][0])
         self.displacements = np.array(displacements)
+
+        # sanity check that displacements are not too large
+        max_disp = np.max(np.linalg.norm(self.displacements, axis=1))
+        if max_disp > self.max_allowed_disp:
+            raise ValueError(
+                'Displacement {:.5f} larger than maximum allowed displacement'
+                ' {:.5f}'.format(max_disp, self.max_allowed_disp))
 
     def compute_energy_and_forces(self):
         '''Compute energy and forces.
@@ -106,3 +122,10 @@ class ForceConstantCalculator(Calculator):
                 E += - np.dot(self.displacements[i], forces_tmp[i]) / order
             forces += forces_tmp
         return E, forces
+
+    def __repr__(self):
+        fc_dict_str = '{{{}: {}, ...}}'.format(
+            self.clusters[0], self.force_constants[0])
+        fcs_str = 'ForceConstants(fc_dict={}, atoms={!r})'.format(
+            fc_dict_str, self.atoms_ideal)
+        return 'ForceConstantCalculator({})'.format(fcs_str)

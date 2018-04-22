@@ -1,51 +1,58 @@
-""" Contains the ClusterSpace object central to HiPhive
 """
+Contains the ClusterSpace object central to hiPhive
+"""
+
 import itertools
 import numpy as np
 import spglib as spg
+import tarfile
 
-from copy import deepcopy
-from collections import Counter, OrderedDict
-from scipy.linalg import lu
 from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
-from timeit import default_timer as timer
-import tarfile
-import pickle
-import tempfile
-import functools
+from collections import Counter, OrderedDict
+from copy import deepcopy
+from scipy.linalg import lu
 
-import hiphive.core.core_config as core_config
-from hiphive.io.logging import hiphive_logger
-from hiphive.core.atoms import Atom, Atoms, atom_to_spos
-from hiphive.core.atom_list import AtomList
-from hiphive.core.cluster_list import ClusterList
-from hiphive.core.get_clusters import get_clusters
-from hiphive.core.get_orbits import get_orbits
-from hiphive.core.eigentensor_symmetrizer import symmetrize_tensor
-from hiphive.core.orbit import Orbit
-from hiphive.core.utilities import (rotation_to_cart_coord, rotate_tensor,
-                                    Progress, Cutoffs, get_maximum_distance)
+from .cluster_filter import Cutoffs, CutoffMaximumBody
+
+from . import core_config
+from .atoms import Atom, Atoms, atom_to_spos
+from .atom_list import AtomList
+from .get_clusters import get_clusters
+from .get_orbits import get_orbits
+from .eigentensor_symmetrizer import symmetrize_tensor
+from .orbit import Orbit
+from .utilities import rotation_to_cart_coord, rotate_tensor, Progress
+from ..io.logging import logger
+from ..io.read_write_files import (add_items_to_tarfile_hdf5,
+                                   add_items_to_tarfile_pickle,
+                                   add_items_to_tarfile_custom,
+                                   add_list_to_tarfile_custom,
+                                   read_items_hdf5,
+                                   read_items_pickle,
+                                   read_list_custom)
+
 
 try:
     import sympy
 except ImportError:
-    hiphive_logger.warning('Sympy not present')
+    logger.warning('Sympy not present')
 
-logger = hiphive_logger.getChild('cs')  # TODO: Give better name?
+logger = logger.getChild('cs')  # TODO: Give better name?
 
 
 class ClusterSpace:
     # TODO: Inherit from base class to ease the use of FCP
     # TODO: Is this type of docstring correct?
-    '''Primitive object handling cluster and force constants for a structure.
+    # TODO: Fix cutoffs parameter when new Cutoffs objects is implemented
+    """Primitive object handling cluster and force constants for a structure.
 
-    Attributes
+    Parameters
     ----------
     prototype_struture : ASE Atoms object
         prototype structure; spglib will be used to find a suitable cell based
         on this structure.
-    cutoffs : list  # TODO: fix this when new Cutoffs obj is implemented
+    cutoffs : list or Cutoffs obj
         cutoff radii for different orders starting with second order
     sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
@@ -57,29 +64,33 @@ class ClusterSpace:
     length_scale : float
         This will be used as a normalization constant for the eigentensors
 
-
     Examples
     --------
-    To instantiate a CS object, one has to specify a prototype structure and
-    cutoff radii for each cluster order to be included. For example the
-    following snippet will set up a FCP object for a BCC structure including
-    second order terms up to a distance of 5.3 A and third order terms up to
-    a size of 3.5 A.
+    To instantiate a ClusterSpace object one has to specify a prototype
+    structure and cutoff radii for each cluster order that should be included.
+    For example the following snippet will set up a ClusterSpace object for a
+    BCC structure including second order terms up to a distance of 5 A and
+    third order terms up to a distance of 4 A.
 
     >>> from ase.build import bulk
-    >>> prim = bulk('W', a=3.2)  # Tungsten is bcc
-    >>> fcp = ForceConstantPotential(prim, [5.3, 3.5])
-    '''
+    >>> prim = bulk('W')
+    >>> cs = ClusterSpace(prim, [5.0, 4.0])
+    """
     # TODO: This class probably need some more documentation and a reference to
     # the thesis
+    # TODO: Fix doc for n-body cutoff
 
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):
-        # TODO: Docstring
+
+        if isinstance(cutoffs, Cutoffs):
+            self._cutoffs = cutoffs
+        if isinstance(cutoffs, list):
+            self._cutoffs = CutoffMaximumBody(cutoffs, len(cutoffs) + 1)
+
         self._symprec = symprec
         self._length_scale = length_scale
         self._sum_rules = sum_rules
-        self._cutoffs = Cutoffs(cutoffs)
 
         self._atom_list = AtomList()
         self._cluster_list = None
@@ -93,31 +104,31 @@ class ClusterSpace:
         # stored?
         self._constraint_matrices = None
         # Is this the best way or should the prim be instantiated separately?
- 
+
         self._build(prototype_structure)
 
     # TODO: Should everything here be properties? deepcopy/ref etc.?
     # TODO: Docstrings for properties
     @property
-    def number_of_degrees_of_freedom(self):
+    def number_of_dofs(self):
         """int : The number of free parameters in the model
-        
+
         If the sum rules are not enforced the number of DOF is the same as the
         total number of eigentensors in all orbits
         """
-        if self.sum_rules:
-            return sum((len(cv) for cv in self._constraint_vectors.values()))
-        else:
-            return sum((len(orb.eigentensors) for orb in self.orbits))
+        return sum(self._get_number_of_dofs(order) for order in
+                   self.cutoffs.orders)
 
     @property
     def cutoffs(self):
-        """ Cutoffs obj : The cutoffs used to construct the cluster space"""
+        """ Cutoffs obj : The cutoffs used for construcring the cluster space
+        """
         return deepcopy(self._cutoffs)
 
     @property
     def symprec(self):
-        """ float : The symprec used when constructing the cluster space"""
+        """ float : The symprec value used when constructing the cluster space
+        """
         return self._symprec
 
     @property
@@ -174,23 +185,14 @@ class ClusterSpace:
 
     @property
     def orbits(self):  # TODO: maybe implement a __getitem__ class?
-        """ list of Orbit : The orbits of the structure"""
+        """ list of Orbit objects : The orbits of the structure"""
         return self._orbits
 
-    def get_orbit_data(self):  # TODO: Pandas?
-        '''Retrieve detailed information about the cluster space orbits.
-
-        Returns
-        -------
-        list
-            a list of dictionaries, each of which represents one orbit and
-            contains information concerning e.g.,
-
-            * the index of the orbit (`index`)
-            * the order of the force constant (`order`)
-            * the geometric radius of the cluster (`radius`)
-            * the prototypical cluster (`prototype-cluster`)
-        '''
+    @property
+    def orbit_data(self):
+        """ list : list of dictionaries containing detailed  information for
+                   each orbit, e.g. cluster radius and atom types.
+        """
         data = []
         p = 0
         for orbit_index, orbit in enumerate(self.orbits):
@@ -198,20 +200,22 @@ class ClusterSpace:
             d['index'] = orbit_index
             d['order'] = orbit.order
             d['radius'] = orbit.radius
-            d['maximum-distance'] = orbit.maximum_distance
-            d['number-of-clusters'] = len(orbit.orientation_families)
+            d['maximum_distance'] = orbit.maximum_distance
+            d['number_of_clusters'] = len(orbit.orientation_families)
             d['eigentensors'] = orbit.eigentensors
+            d['number_of_parameters'] = len(d['eigentensors'])
 
             types, wyckoff_sites = [], []
             for a in self.cluster_list[orbit.prototype_index]:
-                types.append(self.prim.numbers[self.atom_list[a][0]])
+                types.append(self.prim.numbers[
+                                 self.atom_list[a][0]])
                 wyckoff_sites.append(self.wyckoff_sites[self.atom_list[a][0]])
-            d['prototype-cluster'] = self.cluster_list[orbit.prototype_index]
-            d['prototype-atom-types'] = tuple(types)
-            d['prototype-wyckoff-sites'] = tuple(wyckoff_sites)
+            d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
+            d['prototype_atom_types'] = tuple(types)
+            d['prototype_wyckoff_sites'] = tuple(wyckoff_sites)
 
-            d['geometrical-order'] = len(set(d['prototype-cluster']))
-            d['parameter-indices'] = np.arange(p, p + len(orbit.eigentensors))
+            d['geometrical_order'] = len(set(d['prototype_cluster']))
+            d['parameter_indices'] = np.arange(p, p + len(orbit.eigentensors))
 
             p += len(orbit.eigentensors)
             data.append(d)
@@ -219,21 +223,21 @@ class ClusterSpace:
         return data
 
     def print_orbits(self):
-        ''' Prints a list of all orbits.'''
-        orbits = self.get_orbit_data()
+        """ Prints a list of all orbits."""
+        orbits = self.orbit_data
 
-        def repr_orbit(index, orbit):
+        def str_orbit(index, orbit):
             elements = ' '.join(chemical_symbols[n] for n in
-                                orbit['prototype-atom-types'])
+                                orbit['prototype_atom_types'])
             fields = OrderedDict([
-                ('index',     '{:^3}'.format(index)),
-                ('order',     '{:^3}'.format(orbit['order'])),
-                ('elements',     '{:^24}'.format(elements)),
-                ('radius',     '{:^8.5f}'.format(orbit['radius'])),
-                ('prototype',     '{:^24}'
-                 .format(str(orbit['prototype-cluster']))),
-                ('clusters',     '{:^4}'.format(orbit['number-of-clusters'])),
-                ('parameters',     '{:^3}'.format(len(orbit['eigentensors']))),
+                ('index',        '{:^3}'.format(index)),
+                ('order',        '{:^3}'.format(orbit['order'])),
+                ('elements',     '{:^18}'.format(elements)),
+                ('radius',       '{:^8.4f}'.format(orbit['radius'])),
+                ('prototype',    '{:^18}'
+                 .format(str(orbit['prototype_cluster']))),
+                ('clusters',     '{:^4}'.format(orbit['number_of_clusters'])),
+                ('parameters',   '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
 
             s = []
@@ -245,47 +249,96 @@ class ClusterSpace:
                     s += ['{s:^{n}}'.format(s=value, n=n)]
             return ' | '.join(s)
 
-        width = max(len(repr_orbit(-1, orbits[-1])),
-                    len(repr_orbit(0, orbits[-1])))
-        print(''.center(width, '-'))
-        print(repr_orbit(-1, orbits[0]))
+        # table header
+        width = max(len(str_orbit(-1, orbits[-1])),
+                    len(str_orbit(0, orbits[-1])))
+        print(' List of Orbits '.center(width, '='))
+        print(str_orbit(-1, orbits[0]))
         print(''.center(width, '-'))
 
+        # table body
         for i, orbit in enumerate(orbits):
-            print(repr_orbit(i, orbit))
+            print(str_orbit(i, orbit))
+        print(''.center(width, '='))
+
+    def _get_number_of_dofs(self, order):
+        """ Returns number of degrees of freedom per order """
+        if self.sum_rules:
+            return len(self._constraint_vectors[order])
+        else:
+            return sum((len(orb.eigentensors) for orb in self.orbits
+                        if orb.order == order))
 
     def __str__(self):
-        orbits = self.get_orbit_data()
 
-        orbit_counts = Counter([orbit['order'] for orbit in orbits])
-        param_counts, cluster_counts = Counter(), Counter()
+        def str_order(order, header=False):
+            formats = {'order':        '{:2}',
+                       'num_orbits':   '{:5}',
+                       'num_params':   '{:5}',
+                       'num_clusters': '{:5}'}
+            s = []
+            for name, value in order.items():
+                str_repr = formats[name].format(value)
+                n = max(len(name), len(str_repr))
+                if header:
+                    s += ['{s:^{n}}'.format(s=name, n=n)]
+                else:
+                    s += ['{s:^{n}}'.format(s=str_repr, n=n)]
+            return ' | '.join(s)
+
+        # collect data
+        orbits = self.orbit_data
+        orders = OrderedDict(
+            (order, OrderedDict(order=order)) for order in self.cutoffs.orders)
         for orbit in orbits:
-            param_counts[orbit['order']] += len(orbit['eigentensors'])
-            cluster_counts[orbit['order']] += orbit['number-of-clusters']
-        s = ''
-        s += ('Spacegroup: {}\n'.format(self.spacegroup))
-        s += ('Symprec: {}\n'.format(self.symprec))
-        s += ('Sum rules: {}\n'.format(self.sum_rules))
-        s += ('length scale {}\n'.format(self.length_scale))
-        s += ('Cutoffs {:}\n'.format(self.cutoffs))
-        s += ('Cell:\n{}\n'.format(self.prim.cell))
-        s += ('Basis: {}\n'.format(self.prim.basis))
-        s += ('Numbers: {}\n'.format(self.prim.numbers))
-        for order in sorted(orbit_counts.keys()):
-            s += ('Order {}, #orbits {}, #params {}, #cluster {}\n'.format(
-                  order, orbit_counts[order], param_counts[order],
-                  cluster_counts[order]))
-        s += 'Total number of orbits {}, '.format(len(orbits))
-        s += 'total number of params {}, '.format(sum(param_counts.values()))
-        s += 'total number of clusters {}'.format(sum(cluster_counts.values()))
-        return s
+            k = orbit['order']
+            orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
+            orders[k]['num_clusters'] = orders[k].get('num_clusters', 0) + \
+                orbit['number_of_clusters']
+        for order, order_summary in orders.items():
+            order_summary['num_params'] = self._get_number_of_dofs(order)
+
+        # basic information
+        prototype = orders[list(orders.keys())[-1]]
+        n = max(len(str_order(prototype)), 54)
+        s = []
+        s.append(' Cluster Space '.center(n, '='))
+        data = [('Spacegroup',                 self.spacegroup),
+                ('symprec',                    self.symprec),
+                ('Sum Rules',                  self.sum_rules),
+                ('Length scale',               self.length_scale),
+                ('Cutoffs',                    self.cutoffs),
+                ('Cell',                       self.prim.cell),
+                ('Basis',                      self.prim.basis),
+                ('Numbers',                    self.prim.numbers),
+                ('Total number of orbits',     len(orbits)),
+                ('Total number of clusters',
+                 sum([order['num_clusters'] for order in orders.values()])),
+                ('Total number of parameters',
+                 sum([order['num_params'] for order in orders.values()]))]
+        for field, value in data:
+            if str(value).count('\n') > 1:
+                s.append('{:26} :\n{}'.format(field, value))
+            else:
+                s.append('{:26} : {}'.format(field, value))
+
+        # table header
+        s.append(''.center(n, '-'))
+        s.append(str_order(prototype, header=True))
+        s.append(''.center(n, '-'))
+        for order in orders.values():
+            s.append(str_order(order).rstrip())
+        s.append(''.center(n, '='))
+        return '\n'.join(s)
 
     def __repr__(self):
-        return str(self)
+        s = 'ClusterSpace({!r}, {!r}, {!r}, {!r}, {!r})'
+        return s.format(self.prim, self.cutoffs, self.sum_rules, self.symprec,
+                        self.length_scale)
 
     # TODO: Fix this mess
     def _build(self, prototype_structure):
-        '''This internal method builds the cluster space
+        """This internal method builds the cluster space
 
         The steps are
         1. Populate the permutation list
@@ -296,15 +349,13 @@ class ClusterSpace:
         6. Categorize the orbits
         7. Finding the eigentensors of the orbits
         # TODO: Fill in the rest and link to thesis
-        '''
+        """
 
         # TODO: state the difference between this and the permutation map
         logger.debug('Populating permutation list...')
         # Populate a list with all the different permutations possible from
         # order 2 up to the maximum order. Used as a lookup.
-        # TODO: Cutoffs could have this as a property (e.g.
-        # for order in cutoffs.orders)
-        for order in self.cutoffs.keys():
+        for order in self.cutoffs.orders:
             for permutation in itertools.permutations(range(order)):
                 self._permutations.append(list(permutation))
 
@@ -343,15 +394,15 @@ class ClusterSpace:
             self._atom_list.append(Atom(i, [0, 0, 0]))
 
         # TODO: Large scope, refactor!
-        logger.debug('Finding neighbors...')
+        logger.info('Starting finding neighbors')
         logger.info('Using cutoffs {}'.format(self.cutoffs))
         # Find all the atoms which is neighbors to the atoms in the center cell
         # The pair cutoff should be larger or equal than the others
         # TODO: fix how cutoffs access larges cutoff
-        cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
+        cutoffs = [self.cutoffs.max_cutoff / 2] * len(self.prim)
         nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
                           bothways=True)
-        nl.build(self.prim)
+        nl.update(self.prim)
         for i in range(len(self.prim)):
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
@@ -364,10 +415,10 @@ class ClusterSpace:
         # TODO: Also why this should be refactored
         # TODO: Fix random tol 0.01
         nl = NeighborList(
-            cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2]
-            * len(self.prim), skin=0, self_interaction=True,
+            cutoffs=[(self.cutoffs.max_cutoff + 0.01) / 2] *
+            len(self.prim), skin=0, self_interaction=True,
             bothways=True)  # TODO: Fix these ugly lines
-        nl.build(self.prim)
+        nl.update(self.prim)
         # TODO: Get rid of breaks and continues
         # Do the same thing again...
         for i in range(len(self.prim)):
@@ -380,9 +431,14 @@ class ClusterSpace:
             else:
                 continue
             break
-        logger.info('Found {0} center atoms with {2} images totaling {1} atoms'
-                    .format(len(self.prim), len(self._atom_list),
-                            -len(self.prim) + len(self._atom_list)))
+        logger.info('Finished finding neighbors')
+        logger.info('Found {0} center atom{3}'
+                    ' with {1} images'
+                    ' totaling {2} atoms'
+                    .format(len(self.prim),
+                            len(self._atom_list) - len(self.prim),
+                            len(self._atom_list),
+                            's' if len(self.prim) > 1 else ''))
 
         logger.debug('Creating cluster list...')
         # Convert the atom list from site/offset to scaled positions
@@ -392,74 +448,72 @@ class ClusterSpace:
                       scaled_positions=spos,
                       pbc=False)
 
-        positions = atoms.positions
-        argsort_z = np.argsort(positions[:,2], kind='merge')
-        positions = positions[argsort_z]
-        argsort_y = np.argsort(positions[:,1], kind='merge')
-        positions = positions[argsort_y]
-        argsort_x = np.argsort(positions[:,0], kind='merge')
-        positions = positions[argsort_x]
-
-        spos = np.array(spos)
-        spos = spos[argsort_z]
-        spos = spos[argsort_y]
-        spos = spos[argsort_x]
-
-        atoms = Atoms(cell=self.prim.cell,
-                      scaled_positions=spos,
-                      pbc=False)
-
-        new_order = np.arange(len(atoms), dtype=int)
-        new_order = new_order[argsort_z]
-        new_order = new_order[argsort_y]
-        new_order = new_order[argsort_x]
-
-        distance_to_center_atoms = np.zeros((len(self.prim), len(atoms)))
-        for i in range(len(self.prim)):
-            j = new_order.tolist().index(i)
-            distance_to_center_atoms[i,:] = atoms.get_distances(j, [...])
-        distance_to_center_atoms = np.min(distance_to_center_atoms, axis=0)
-        argsort_d = np.argsort(distance_to_center_atoms, kind='merge')
-
-        new_order = new_order[argsort_d]
-
-        new_atom_list = AtomList()
-        for i in new_order:
-            new_atom_list.append(self._atom_list[i])
-        self._atom_list = new_atom_list
-
-            
-        spos = [atom_to_spos(a, self.prim.basis) for a in self._atom_list]
-
-
-        # Make an atoms obect out of the scaled positions
-        atoms = Atoms(cell=self.prim.cell,
-                      scaled_positions=spos,
-                      pbc=False)
-
-        # TODO: Assert sorting
-
+#        positions = atoms.positions
+#        argsort_z = np.argsort(positions[:, 2], kind='merge')
+#        positions = positions[argsort_z]
+#        argsort_y = np.argsort(positions[:, 1], kind='merge')
+#        positions = positions[argsort_y]
+#        argsort_x = np.argsort(positions[:, 0], kind='merge')
+#        positions = positions[argsort_x]
+#
+#        spos = np.array(spos)
+#        spos = spos[argsort_z]
+#        spos = spos[argsort_y]
+#        spos = spos[argsort_x]
+#
+#        atoms = Atoms(cell=self.prim.cell,
+#                      scaled_positions=spos,
+#                      pbc=False)
+#
+#        new_order = np.arange(len(atoms), dtype=int)
+#        new_order = new_order[argsort_z]
+#        new_order = new_order[argsort_y]
+#        new_order = new_order[argsort_x]
+#
+#        distance_to_center_atoms = np.zeros((len(self.prim), len(atoms)))
+#        for i in range(len(self.prim)):
+#            j = new_order.tolist().index(i)
+#            distance_to_center_atoms[i, :] = atoms.get_distances(j, [...])
+#        distance_to_center_atoms = np.min(distance_to_center_atoms, axis=0)
+#        argsort_d = np.argsort(distance_to_center_atoms, kind='merge')
+#
+#        new_order = new_order[argsort_d]
+#
+#        new_atom_list = AtomList()
+#        for i in new_order:
+#            new_atom_list.append(self._atom_list[i])
+#        self._atom_list = new_atom_list
+#
+#        spos = [atom_to_spos(a, self.prim.basis) for a in self._atom_list]
+#
+#        # Make an atoms obect out of the scaled positions
+#        atoms = Atoms(cell=self.prim.cell,
+#                      scaled_positions=spos,
+#                      pbc=False)
+#
+#        # TODO: Assert sorting
 
         # Pass atoms and cutoffs to function which generates the clusters
+        logger.info('Starting generating clusters')
         self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
+        logger.info('Finished generating clusters')
 
-        new_cluster_list = []
-        for c in self._cluster_list:
-            new_cluster_list.append(tuple(c))
-        new_cluster_list.sort(key= lambda c : get_maximum_distance(atoms.positions[c, :]))
-        new_cluster_list.sort(key= lambda c : len(c))
-
-        self._cluster_list = ClusterList()
-        for c in new_cluster_list:
-            self._cluster_list.append(c)
-
-
+#        new_cluster_list = []
+#        for c in self._cluster_list:
+#            new_cluster_list.append(tuple(c))
+#        new_cluster_list.sort(
+#                key=lambda c: get_maximum_distance(atoms.positions[c, :]))
+#        new_cluster_list.sort(key=lambda c: len(c))
+#
+#        self._cluster_list = ClusterList()
+#        for c in new_cluster_list:
+#            self._cluster_list.append(c)
 
         # TODO: This functionality could be implemented in the cluster list
         count = Counter([len(c) for c in self._cluster_list])
         logger.info('Found {} clusters'.format(dict(count)))
 
-        logger.debug('Populating orbits...')
+        logger.info('Starting categorizing clusters')
         # I.e. categorize the clusters
         self._orbits = get_orbits(self._cluster_list,
                                   self._atom_list,
@@ -468,16 +522,17 @@ class ClusterSpace:
                                   self.permutations,
                                   self.prim)
         # The count is used later too
+        logger.info('Finished categorizing clusters')
         count = Counter([orbit.order for orbit in self.orbits])
         logger.info('Found {} orbits'.format(dict(count)))
 
-        logger.info('Finding eigentensors...')
+        logger.info('Starting finding eigentensors')
         # Some orbits may not be allowed due to symmetry. However we still want
         # to keep them for the sake for completeness
         orbits_to_drop = []
         # TODO: Refactor
         # For each order...
-        for order in self.cutoffs.keys():
+        for order in self.cutoffs.orders:
             logger.info('Order {}'.format(order))
             # Init the progress bar
             bar = Progress(count[order])
@@ -517,8 +572,7 @@ class ClusterSpace:
         for i in range(len(self.orbits)):
             if i in orbits_to_drop:
                 cluster = self._cluster_list[self.orbits[i].prototype_index]
-                logger.info('  Dropping orbit {}: {}. Keeping clusters'.
-                            format(i, cluster))
+                logger.info('  Dropping orbit {}: {}'.format(i, cluster))
                 # Either it is archived
                 self._dropped_orbits.append(self.orbits[i])
             else:
@@ -542,42 +596,73 @@ class ClusterSpace:
                     orb.eigentensors[i] = np.int64(et.round(0))
 
         self._orbits = reduced_orbits
+        logger.info('Finished finding eigentensors')
         if orbits_to_drop:
             logger.info('Found {} orbits after drop'.format(len(self.orbits)))
-        # Print the total number of eigentensors found (the number of
-        # parameters)
-        nEts = sum((len(orb.eigentensors) for orb in self.orbits))
-        logger.info('Found {} eigentensors'.format(nEts))
+
+        n_ets = dict()
+        for order in self.cutoffs.orders:
+            n_ets[order] = sum(len(orb.eigentensors) for orb in self.orbits
+                               if orb.order == order)
+        logger.info('Found {} eigentensors'.format(n_ets))
 
         # If the sum rules should be enforced calculate the constraint matrices
         # and find their null space to give the constraint vectors
         if self.sum_rules:
+            logger.info('Starting constructing constraint matrices')
             M = self.get_sum_rule_constraint_matrices()
             self._constraint_matrices = M
+            logger.info('Finished constructing constraint matrices')
+
+            logger.info('Starting constructing constraint vectors')
             cvs = self._get_constraint_vectors(M)
             self._constraint_vectors = cvs
+
+            # Normalize cv by L1 in place
+            for cv in cvs.values():
+                for i, row in enumerate(cv):
+                    cv[i, :] /= sum(abs(row))
+
+            logger.info('Finished constructing constraint vectors')
         # Here is the rescaling.
         # TODO: refactor
+        ets_is_integer = True
         for orbit in self.orbits:
-            # This is an arbitrary choise which seem to work
-            rescale = self.length_scale**(orbit.order - 1)
-            for eigentensor in orbit.eigentensors:
-                if eigentensor.dtype == int:
-                    logger.debug('Rescaling int')
-                    eigentensor *= max(int(1/rescale), 1)
-                else:
-                    eigentensor /= rescale
-            if self.sum_rules:
-                for of in orbit.orientation_families:
-                    for eigentensor in of.eigentensors:
-                        if eigentensor.dtype == int:
-                            logger.debug('Rescaling int')
-                            eigentensor *= max(int(1/rescale), 1)
-                        else:
-                            eigentensor /= rescale
+            for et in orbit.eigentensors:
+                if et.dtype == np.float64:
+                    ets_is_integer = False
+                    break
+            else:
+                continue
+            break
+        if ets_is_integer:
+            for orbit in self.orbits:
+                rescale = self.length_scale**(orbit.order - 1)
+                for et in orbit.eigentensors:
+                    assert np.allclose(et, et.round())
+                    assert et.dtype == np.int64
+                    et *= max(round(1/rescale), 1)
+                if self.sum_rules:
+                    for of in orbit.orientation_families:
+                        for et in of.eigentensors:
+                            assert np.allclose(et, et.round())
+                            assert et.dtype == np.int64
+                            et *= max(round(1/rescale), 1)
+        else:
+            for orbit in self.orbits:
+                rescale = self.length_scale**(orbit.order - 1)
+                for et in orbit.eigentensors:
+                    et = et.astype(np.float64)
+                    et /= rescale
+                if self.sum_rules:
+                    for of in orbit.orientation_families:
+                        for et in of.eigentensors:
+                            et = et.astype(np.float64)
+                            et /= rescale
 
-        logger.info('Number of degrees of freedom: {}'
-                    .format(self.number_of_degrees_of_freedom))
+        n_dofs = {order: self._get_number_of_dofs(order) for order in
+                  self.cutoffs.orders}
+        logger.info('Number of degrees of freedom: {}'.format(n_dofs))
 
     # TODO: refactor
     # TODO: fix how we want to use the config
@@ -585,7 +670,7 @@ class ClusterSpace:
     # TODO: Make private
     def get_sum_rule_constraint_matrices(self, symbolic=True,
                                          rotational=False):
-        '''Return the constraint matrices needed for imposing the
+        """Return the constraint matrices needed for imposing the
         (acoustic=translational) sum rule.
 
         Returns
@@ -594,13 +679,12 @@ class ClusterSpace:
             dictionary of constraint matrices, where the key is the order of
             the respective constraint matrix
 
-        '''
+        """
 
         compress_mode = core_config.sum_rule_constraint_mode
         simplify = core_config.sum_rule_constraint_simplify
         tol = core_config.integer_tolerance
 
-        logger.info('Precomputing eigentensors...')
         if compress_mode == 'symbolic':
             logger.debug('Using symbolic mode for sum rules')
             import sympy
@@ -623,8 +707,6 @@ class ClusterSpace:
 
         # Create a lookup dict to store the eigentensors for each cluster
         lookup = {}
-        tot = sum((len(orb.orientation_families) for orb in self.orbits))
-        bar = Progress(tot)
         integer_ets = True
         for orbit_index, orbit in enumerate(self.orbits):
             for of in orbit.orientation_families:
@@ -649,8 +731,6 @@ class ClusterSpace:
                     perm = self._permutations[perm_index]
                     lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                               of.eigentensors], orbit_index
-                bar.tick()
-        bar.close()
 
         # Make sure the orbits are sorted by order
         previous_order = 2
@@ -676,10 +756,9 @@ class ClusterSpace:
         else:
             dtype = np.float64
         if simplify:
-            from hiphive.core.eigentensor_symmetrizer import _nsimplify
+            from .eigentensor_symmetrizer import _nsimplify
 
         # This is better described in the documentation
-        logger.info('Constructing constraint matrices...')
         for order in params.keys():
             nParams = max(params[order][max(params[order])]) + 1
             if compress_mode == 'symbolic':
@@ -695,14 +774,16 @@ class ClusterSpace:
                 for orbit in self.orbits:
                     if orbit.order != order - 1:
                         continue
-                    if orbit.maximum_distance > self.cutoffs[order]:
+                    if (orbit.maximum_distance >
+                            np.max(self.cutoffs._cutoff_matrix[:, order - 2])):
                         continue
                     prefix = list(self.cluster_list[orbit.prototype_index])
                     prefix_list.append(prefix)
                 for orbit in self._dropped_orbits:
                     if orbit.order != order - 1:
                         continue
-                    if orbit.maximum_distance > self.cutoffs[order]:
+                    if (orbit.maximum_distance >
+                            np.max(self.cutoffs._cutoff_matrix[:, order - 2])):
                         continue
                     prefix = list(self.cluster_list[orbit.prototype_index])
                     prefix_list.append(prefix)
@@ -747,10 +828,8 @@ class ClusterSpace:
 
     # TODO: This can be refactored to a new module since it is general
     def _get_constraint_vectors(self, constraint_matrices, tol=1e-11):
-        '''Constructs the map from irreducible parameters to the real parameters
-        '''
-        logger.info('Computing constraint vectors')
-
+        """Constructs the map from irreducible parameters to the real parameters
+        """
         simplify_before_compress = \
             core_config.constraint_vectors_simplify_before_compress
         compress_mode = core_config.constraint_vectors_compress_mode
@@ -759,13 +838,13 @@ class ClusterSpace:
         solve_mode = core_config.constraint_vectors_solve_mode
         cvs = {}
         for order, M in constraint_matrices.items():
-            start = timer()
+            bar = Progress(tot=None, estimate_remaining=False)
             logger.info('Order {}'.format(order))
             cvs[order] = []
             dim = M.shape[1]
             M[np.abs(M) < tol] = 0
             if simplify_before_compress:
-                from hiphive.core.eigentensor_symmetrizer import _nsimplify
+                from .eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if compress_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)
@@ -773,7 +852,7 @@ class ClusterSpace:
             elif compress_mode == 'numeric':
                 M = lu(M)[2]
             if simplify_before_solve:
-                from hiphive.core.eigentensor_symmetrizer import _nsimplify
+                from .eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if solve_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)
@@ -802,7 +881,7 @@ class ClusterSpace:
                 txt = 'cv {} and cv {} is not orthogonal, dot={}'\
                       .format(i, j, dot)
                 assert abs(dot/(norm_i * norm_j)) < 1 - tol, txt
-            print('.......... {:.3f}s'.format(timer() - start))
+            bar.close()
         return cvs
 
     def _map_parameters(self, parameters):
@@ -810,8 +889,8 @@ class ClusterSpace:
         the eigentensors
         """
         txt = ('Please provide {} parameters'
-               .format(self.number_of_degrees_of_freedom))
-        assert len(parameters) == self.number_of_degrees_of_freedom, txt
+               .format(self.number_of_dofs))
+        assert len(parameters) == self.number_of_dofs, txt
         if self.sum_rules:
             parameters_tmp = []
             n = 0
@@ -826,8 +905,7 @@ class ClusterSpace:
     def copy(self):
         return deepcopy(self)
 
-    # TODO: Refactor!
-    def save(self, fileobj):
+    def write(self, fileobj):
         """ Saves to file or to a file-like object
 
         The instance is saved into a custom format based on tar-files. The
@@ -843,160 +921,79 @@ class ClusterSpace:
             like obj.
         """
         # Create a tar archive
-        if type(fileobj) is str:
+        if isinstance(fileobj, str):
             tar_file = tarfile.open(name=fileobj, mode='w')
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-        # These attributes will be pickled
-        attributes = ['_symprec', '_length_scale', '_sum_rules',
-                      '_symmetry_dataset', '_permutations', '_atom_list',
-                      '_cluster_list']
-        for attribute in attributes:
-            # Make a temporary file
-            temp_file = tempfile.TemporaryFile()
-            # dump the attribute into the file
-            pickle.dump(self.__getattribute__(attribute), temp_file)
-            # rewind the pointer to the beginning
-            temp_file.seek(0)
-            # Create a tarinfo obj from the tarfile
-            tar_info = tar_file.gettarinfo(arcname=attribute,
-                                           fileobj=temp_file)
-            # Add the temporary file to the archive
-            tar_file.addfile(tar_info, temp_file)
+        # Attributes in pickle format
+        pickle_attributes = ['_symprec', '_length_scale', '_sum_rules',
+                             '_symmetry_dataset', '_permutations',
+                             '_atom_list', '_cluster_list']
+        items_pickle = dict()
+        for attribute in pickle_attributes:
+            items_pickle[attribute] = self.__getattribute__(attribute)
+        add_items_to_tarfile_pickle(tar_file, items_pickle, 'attributes')
 
-        # numpy objects stored in dicts. See above for detailed description of
-        # process
-        attributes = ['_constraint_matrices', '_constraint_vectors']
-        for attribute in attributes:
-            for order in range(2, max(self.cutoffs.keys()) + 1):
-                temp_file = tempfile.TemporaryFile()
-                data = self.__getattribute__(attribute)[order]
-                np.save(temp_file, data)
-                temp_file.seek(0)
-                # Name the attribut and append the order last
-                tar_info = tar_file.gettarinfo(arcname=attribute+str(order),
-                                               fileobj=temp_file)
-                tar_file.addfile(tar_info, temp_file)
+        # Constraint matrices and vectors in hdf5 format
+        if self.sum_rules:
+            items = {str(k): v for k, v in self._constraint_matrices.items()}
+            add_items_to_tarfile_hdf5(tar_file, items, 'constraint_matrices')
+            items = {str(k): v for k, v in self._constraint_vectors.items()}
+            add_items_to_tarfile_hdf5(tar_file, items, 'constraint_vectors')
 
-        # our customs which implements save. See above for detailed description
-        # of process
-        attributes = ['_cutoffs', '_prim']
-        for attribute in attributes:
-            temp_file = tempfile.TemporaryFile()
-            self.__getattribute__(attribute).save(temp_file)
-            temp_file.seek(0)
-            tar_info = tar_file.gettarinfo(arcname=attribute,
-                                           fileobj=temp_file)
-            tar_file.addfile(tar_info, temp_file)
+        # Cutoffs and prim with their builtin write/read functions
+        items_custom = {'_cutoffs': self._cutoffs, '_prim': self._prim}
+        add_items_to_tarfile_custom(tar_file, items_custom)
 
-        # iterables of customs
-        attributes = ['_orbits', '_dropped_orbits']
-        for attribute in attributes:
-            # A bit special here. The orbits are stored in their own archive
-            temp_tar_file = tempfile.TemporaryFile()
-            orb_tar = tarfile.open(mode='w', fileobj=temp_tar_file)
-            # Add the orbits to the new archive
-            for i, orb in enumerate(self.__getattribute__(attribute)):
-                temp_file = tempfile.TemporaryFile()
-                orb.save(temp_file)
-                temp_file.seek(0)
-                tar_info = orb_tar.gettarinfo(arcname='orb'+str(i)+'.tar',
-                                              fileobj=temp_file)
-                orb_tar.addfile(tar_info, temp_file)
-            orb_tar.close()
-            # add the new archive contained in the temp_tar_file tempfile
-            temp_tar_file.seek(0)
-            tar_info = tar_file.gettarinfo(arcname=attribute+'.tar',
-                                           fileobj=temp_tar_file)
-            tar_file.addfile(tar_info, temp_tar_file)
+        # Orbits
+        add_list_to_tarfile_custom(tar_file, self._orbits, 'orbits')
+        add_list_to_tarfile_custom(tar_file, self._dropped_orbits,
+                                   'dropped_orbits')
 
         # Done!
         tar_file.close()
 
-    def load(fileobj):
-        """Load a ClusterSpace from file
-
-        See the save func for more info.
+    def read(f):
+        """Load a ClusterSpace instance from file
 
         Parameters
         ----------
-        fileobj : str or file-like obj
-            If the input is a string a tar archive will be created in the
-            current directory. If not a string the input must be a valid file
-            like obj.
+        f : string or file object
+            name of input file (string) or stream to load from (file object)
         """
-        # Read save process for more info
 
         # Instantiate empty cs obj.
         cs = ClusterSpace.__new__(ClusterSpace)
 
         # Load from file on disk or file-like
-        if type(fileobj) is str:
-            tar_file = tarfile.open(mode='r', name=fileobj)
+        if type(f) is str:
+            tar_file = tarfile.open(mode='r', name=f)
         else:
-            tar_file = tarfile.open(mode='r', fileobj=fileobj)
+            tar_file = tarfile.open(mode='r', fileobj=f)
 
-        # These is saved in pickle format
-        attributes = ['_symprec', '_length_scale', '_sum_rules',
-                      '_symmetry_dataset', '_permutations', '_atom_list',
-                      '_cluster_list']
-        for att in attributes:
-            cs.__setattr__(att, pickle.load(tar_file.extractfile(att)))
+        # Attributes
+        attributes = read_items_pickle(tar_file, 'attributes')
+        for name, value in attributes.items():
+            cs.__setattr__(name, value)
 
         # Load the constraint matrices into their dict
-        i = 2  # order 2 will always be present
-        cs._constraint_matrices = {}
-        while True:
-            att = '_constraint_matrices'
-            # This will break when no higher order is available
-            temp_file = tempfile.TemporaryFile()
-            try:
-                temp_file.write(tar_file.extractfile(att + str(i)).read())
-            except KeyError:
-                break
-            temp_file.seek(0)
-            data = np.load(temp_file)
-            cs.__getattribute__(att)[i] = data
-            i += 1
+        if cs.sum_rules:
+            items = read_items_hdf5(tar_file, 'constraint_matrices')
+            cs._constraint_matrices = {int(k): v for k, v in items.items()}
+            items = read_items_hdf5(tar_file, 'constraint_vectors')
+            cs._constraint_vectors = {int(k): v for k, v in items.items()}
 
-        # Load the constraint vectors into their dict
-        i = 2  # order 2 will always be present
-        cs._constraint_vectors = {}
-        while True:
-            att = '_constraint_vectors'
-            # This will break when no higher order is available
-            temp_file = tempfile.TemporaryFile()
-            try:
-                temp_file.write(tar_file.extractfile(att + str(i)).read())
-            except KeyError:
-                break
-            temp_file.seek(0)
-            data = np.load(temp_file)
-            cs.__getattribute__(att)[i] = data
-            i += 1
-
-        # Cutoffs and prim uses custom save funcs
+        # Cutoffs and prim via custom save funcs
         fileobj = tar_file.extractfile('_cutoffs')
-        cutoffs = Cutoffs.load(fileobj)
-        cs._cutoffs = cutoffs
+        cs._cutoffs = Cutoffs.read(fileobj)
 
         fileobj = tar_file.extractfile('_prim')
-        prim = Atoms.load(fileobj)
-        cs._prim = prim
+        cs._prim = Atoms.read(fileobj)
 
         # Orbits are stored in a separate archive
-        attributes = ['_orbits', '_dropped_orbits']
-        for attribute in attributes:
-            orb_tar = tar_file.extractfile(attribute + '.tar')
-            orb_tar = tarfile.open(mode='r', fileobj=orb_tar)
-            names = orb_tar.getnames()
-            orbs = [None] * len(names)
-            for name in names:
-                # Extract the orbit index from the name
-                i = int(name[3:-4])
-                orb = orb_tar.extractfile(name)
-                orb = Orbit.load(orb)
-                orbs[i] = orb
-            cs.__setattr__(attribute, orbs)
+        cs._orbits = read_list_custom(tar_file, 'orbits', Orbit.read)
+        cs._dropped_orbits = read_list_custom(
+            tar_file, 'dropped_orbits', Orbit.read)
+
         return cs
