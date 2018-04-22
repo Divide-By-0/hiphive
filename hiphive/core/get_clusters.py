@@ -1,11 +1,12 @@
 # Contains the get_clusters function which generates clusters
 
-from hiphive.core.cluster_list import ClusterList
-import numpy as np
 from ase.neighborlist import NeighborList
+import numpy as np
 import itertools as it
-from hiphive.io.logging import logger
-from hiphive.core.utilities import Progress
+
+from .cluster_list import ClusterList
+from .utilities import Progress
+from ..io.logging import logger
 
 logger = logger.getChild('get_clusters')
 

@@ -1,15 +1,15 @@
 # Contains the get_orbits function which categorizes clusters into orbits and
 # orientation families
 
-from hiphive.core.atoms import spos_to_atom, Atom
-from hiphive.core.atom_list import AtomList
-from hiphive.core.orbit import Orbit
-from hiphive.core.orientation_family import OrientationFamily
-from hiphive.core.utilities import (get_geometrical_radius,
-                                    get_maximum_distance)
+from .utilities import TupleBiMap
+from .atom_list import AtomList
+from .atoms import Atom
+from .orbit import Orbit
+from .orientation_family import OrientationFamily
+from .utilities import get_geometrical_radius, get_maximum_distance
+from ..io.logging import logger, ProgressManager
+
 import numpy as np
-from hiphive.io.logging import logger, ProgressManager
-from hiphive.core.utilities import TupleBiMap
 
 logger = logger.getChild('get_orbits')
 
@@ -111,7 +111,7 @@ def get_permutation_map(atoms, rotations, translations, basis):
         for atom_index, spos in enumerate(scaled_positions):
 
             new_spos = np.dot(R, spos) + T
-            new_atom = spos_to_atom(new_spos, basis)
+            new_atom = Atom.spos_to_atom(new_spos, basis)
 
             if new_atom not in extended_atoms:
                 extended_atoms.append(new_atom)

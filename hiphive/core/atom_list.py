@@ -1,7 +1,8 @@
 # Contains the AtomList class which is a list container for Atom objects
 
-from hiphive.core.atoms import Atom
-from hiphive.core.utilities import TupleBiMap
+from .utilities import TupleBiMap
+from .atoms import Atom
+import numpy as np
 
 
 class AtomList:

@@ -3,11 +3,12 @@ Tests that the ForceConstantCalculator and ForceConstantModel yield the same
 forces.
 '''
 
-from hiphive import ClusterSpace
-from hiphive.core.force_constant_model import ForceConstantModel
 import numpy as np
+
 from ase.build import bulk
+from hiphive import ClusterSpace
 from hiphive.calculators import ForceConstantCalculator
+from hiphive.core.force_constant_model import ForceConstantModel
 
 
 # Setup prim, atoms and fcp, fcm

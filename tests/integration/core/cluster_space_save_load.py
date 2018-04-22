@@ -1,20 +1,22 @@
 '''
 Test the save/load functionality for the cluster space object.
 '''
-import hiphive
-from ase.build import bulk
+
 import tempfile
 
+from ase.build import bulk
+from hiphive import ClusterSpace
 
 prim = bulk('Ti')
 cutoffs = [5, 5]
 
-cs_original = hiphive.ClusterSpace(prim, cutoffs, sum_rules=False)
-temp_file = tempfile.TemporaryFile()
-cs_original.save_to_file(temp_file)
+for sum_rules in [True, False]:
+    cs_original = ClusterSpace(prim, cutoffs, sum_rules=sum_rules)
+    temp_file = tempfile.TemporaryFile()
+    cs_original.write(temp_file)
 
-temp_file.seek(0)
-cs_loaded = hiphive.ClusterSpace.load_from_file(temp_file)
+    temp_file.seek(0)
+    cs_loaded = ClusterSpace.read(temp_file)
 
-assert str(cs_original) == str(cs_loaded), \
-    'Loaded ClusterSpace object appears different from original'
+    assert str(cs_original) == str(cs_loaded), \
+        'Loaded ClusterSpace object appears different from original'

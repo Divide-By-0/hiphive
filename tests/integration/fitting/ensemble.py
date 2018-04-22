@@ -3,6 +3,7 @@ Simple test for using ensemble optimizer and if correctly can identify outliers
 '''
 
 import numpy as np
+
 from hiphive.fitting import EnsembleOptimizer
 
 

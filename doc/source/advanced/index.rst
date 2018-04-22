@@ -24,3 +24,4 @@ instructions.
    learning_curve
    feature_selection
    anharmonic_energy_surface
+   interface_with_sklearn

@@ -6,10 +6,11 @@ eigensymmetries. The main function is called symmetrize_tensor.
 
 import numpy as np
 import itertools
-from hiphive.io.logging import logger
-from hiphive.core.utilities import rotate_tensor
-from hiphive.core.core_config import core_config
 import sympy
+
+from .core_config import core_config
+from .utilities import rotate_tensor
+from ..io.logging import logger
 
 config = core_config.eigensymmetries
 

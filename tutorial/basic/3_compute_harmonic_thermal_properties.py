@@ -29,7 +29,7 @@ phonopy = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
                   primitive_matrix=None)
 
 # get force constants
-fcp = ForceConstantPotential.load_from_file('fcc-nickel.fcp')
+fcp = ForceConstantPotential.read('fcc-nickel.fcp')
 supercell = phonopy.get_supercell()
 supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
                   scaled_positions=supercell.get_scaled_positions())

@@ -38,7 +38,7 @@ lambda_inds = [4, 19]
 f_inds = [0, 8]
 
 # load data
-sc = StructureContainer.load_from_file('structure_container')
+sc = StructureContainer.read('structure_container')
 cs = sc.cluster_space
 A, y = sc.get_fit_data()
 test_size = A.shape[0] - training_size

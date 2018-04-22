@@ -35,8 +35,8 @@ chosen supercell size.
 
 Now we can load the FCP generated :ref:`previously
 <tutorial_construct_fcp>` from a file using the
-:func:`ForceConstantPotential.load_from_file
-<hiphive.ForceConstantPotential.load_from_file>` function and retrieve
+:func:`ForceConstantPotential.read
+<hiphive.ForceConstantPotential.read>` function and retrieve
 the supercell (``supercell``) from the `phonopy` object, for which we
 want to set up the second and third-order force constant matrices. The latter
 are then generated using the

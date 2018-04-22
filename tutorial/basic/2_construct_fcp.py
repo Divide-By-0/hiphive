@@ -30,5 +30,5 @@ print(opt)
 
 # construct force constant potential
 fcp = ForceConstantPotential(cs, opt.parameters)
-fcp.save_to_file('fcc-nickel.fcp')
+fcp.write('fcc-nickel.fcp')
 print(fcp)

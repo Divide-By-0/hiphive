@@ -15,7 +15,7 @@ atoms_ideal = read('rattled_structures.extxyz')
 
 
 # read data
-sc = StructureContainer.load_from_file('structure_container3')
+sc = StructureContainer.read('structure_container3')
 cs = sc.cluster_space
 
 # training

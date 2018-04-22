@@ -1,21 +1,21 @@
-""" Contains the force constant modell (FCM) which handles cluster and force
+"""
+Contains the force constant modell (FCM) which handles cluster and force
 constant information of a super cell object.
 """
 import math
 import numpy as np
-import hiphive
-from hiphive.core.atom_list import AtomList
-from hiphive.core.atoms import Atom
-from hiphive.core.orbit import Orbit
-from hiphive.core.orientation_family import OrientationFamily
-from hiphive.core.atoms import (atom_to_spos, spos_to_atom,
-                                align_super_cell)
-from hiphive.core.cluster_list import ClusterList
-from hiphive.core.force_constants import ForceConstants
-from hiphive.core.utilities import rotation_to_cart_coord, rotate_tensor
-from hiphive.io.logging import logger
-from hiphive.core.utilities import Progress
-from hiphive.calculators.numba_calc import cluster_force_contribution
+
+from .cluster_space import ClusterSpace
+from .atoms import Atom, atom_to_spos, spos_to_atom, align_super_cell
+from .atom_list import AtomList
+from .orbit import Orbit
+from .orientation_family import OrientationFamily
+from .cluster_list import ClusterList
+from .force_constants import ForceConstants
+from .utilities import rotation_to_cart_coord, rotate_tensor, Progress
+from ..io.logging import logger
+from ..calculators.numba_calc import cluster_force_contribution
+
 logger = logger.getChild('fcm')
 
 
@@ -121,7 +121,7 @@ class ForceConstantModel:
                                                           scR)
 
                 cluster = cs.cluster_list[of.cluster_indices[0]]
-                if isinstance(cs, hiphive.ClusterSpace):
+                if isinstance(cs, ClusterSpace):
                     perm = cs.permutations[of.permutation_indices[0]]
                     cluster = [cluster[i] for i in np.argsort(perm)]
                 for atom in atom_list:
@@ -141,7 +141,7 @@ class ForceConstantModel:
             self.orbits.append(new_orbit)
             bar.tick()
         bar.close()
-        if isinstance(cs, hiphive.ClusterSpace):
+        if isinstance(cs, ClusterSpace):
             self.parameters = np.zeros(self.cs.number_of_dofs)
 
     def get_force_constants(self):

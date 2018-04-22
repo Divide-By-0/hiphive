@@ -2,23 +2,25 @@
 The ``utilities`` module contains various support functions and classes.
 """
 
+from ase import units
+from ase.geometry import find_mic
+from ase.neighborlist import NeighborList
+
+from itertools import product
 import pickle
 import numpy as np
 from scipy.linalg import eig
 from string import ascii_lowercase, ascii_uppercase
-from itertools import product
-from ase import units
-from ase.geometry import find_mic
-from ase.neighborlist import NeighborList
-from hiphive.core.force_constants import ForceConstants
-from hiphive.io.logging import Progress
+
+from .force_constants import ForceConstants
+from ..io.logging import Progress
 
 __all__ = ['Progress']
 
 
 # TODO: Finish this class
 class Cutoffs(dict):
-    '''This is the start of a container to hold information related to cutoffs.
+    """This is the start of a container to hold information related to cutoffs.
 
     Right now it only checks that the lower-order cutoffs are larger than
     the higher-order cutoffs.
@@ -27,7 +29,7 @@ class Cutoffs(dict):
     ----------
     cutoffs : list of floats
         list of cutoffs by order
-    '''
+    """
     def __init__(self, cutoffs):
         for i in range(len(cutoffs) - 1):
             assert cutoffs[i] >= cutoffs[i + 1]
@@ -35,14 +37,14 @@ class Cutoffs(dict):
                     enumerate(cutoffs)}
         self.update(_cutoffs)
 
-    def save(self, fileobj):
+    def write(self, fileobj):
         cutoffs = []
         for key in sorted(self):
             cutoffs.append(self[key])
         data = {'cutoffs': cutoffs}
         pickle.dump(data, fileobj)
 
-    def load(fileobj):
+    def read(fileobj):
         data = pickle.load(fileobj)
         return Cutoffs(data['cutoffs'])
 
@@ -58,7 +60,7 @@ def get_einsum_path(indices_list, optimize='optimal'):
 
 
 def rotate_tensor(T, R):
-    '''Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ... '''
+    """Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ... """
     order = len(T.shape)
     einsum_input = [T, list(range(order))]
     for i in range(order):
@@ -68,12 +70,12 @@ def rotate_tensor(T, R):
 
 
 def rotation_to_cart_coord(R, cell):
-    '''Return the rotation matrix in cart coord given a cell metric '''
+    """Return the rotation matrix in cart coord given a cell metric """
     return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))
 
 
 def get_wrapped_displacements(positions, ideal_positions, cell):
-    '''Compute the smallest possible displacements from positions and
+    """Compute the smallest possible displacements from positions and
     ideal_positions given cell.
 
     Notes
@@ -94,7 +96,7 @@ def get_wrapped_displacements(positions, ideal_positions, cell):
     -------
     array
         array with wrapped displacements
-    '''
+    """
 
     displacements = []
     for pos, ideal_pos in zip(positions, ideal_positions):
@@ -104,7 +106,7 @@ def get_wrapped_displacements(positions, ideal_positions, cell):
 
 
 def get_geometrical_radius(positions):
-    '''Compute the geometrical size of a 3-dimensional point cloud. The
+    """Compute the geometrical size of a 3-dimensional point cloud. The
     geometrical size is defined as the average distance to the geometric
     center.
 
@@ -117,13 +119,13 @@ def get_geometrical_radius(positions):
     -------
     float
         geometric size of point cloud
-    '''
+    """
     geometric_center = np.mean(positions, axis=0)
     return np.mean(np.sqrt(np.sum((positions - geometric_center)**2, axis=1)))
 
 
 def get_maximum_distance(positions):
-    '''Compute the maximum distance between any two points in a 3-dimensional
+    """Compute the maximum distance between any two points in a 3-dimensional
     point cloud. This is equivalent to the "size" criterion used when imposing
     a certain (pair) cutoff criterion during construction of a set of clusters.
 
@@ -136,7 +138,7 @@ def get_maximum_distance(positions):
     -------
     float
         maximum distance betwee any two points
-    '''
+    """
     if len(positions) == 0:
         return 0.0
     max_distance = 0.0
@@ -147,7 +149,7 @@ def get_maximum_distance(positions):
 
 
 def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
-    '''Return index of an entry specified by value in a list or an array.
+    """Return index of an entry specified by value in a list or an array.
 
     Parameters
     ----------
@@ -162,7 +164,7 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
     -------
     int
         index of matching entry in pos_array; None if no match has been found
-    '''
+    """
 
     diff = np.abs(pos_array - pos).sum(axis=1)
     ind = np.argmin(diff)
@@ -174,7 +176,7 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
 
 
 def is_cutoff_allowed(atoms, cutoff):
-    ''' Checks if atoms is compatible with cutoff
+    """ Checks if atoms is compatible with cutoff
 
     Parameters
     ----------
@@ -187,7 +189,7 @@ def is_cutoff_allowed(atoms, cutoff):
     -------
     bool
         True if cutoff compatible with atoms object, else False
-    '''
+    """
     nbrlist = NeighborList(cutoffs=[cutoff / 2] * len(atoms), skin=0,
                            self_interaction=False, bothways=True)
     nbrlist.update(atoms)
@@ -202,7 +204,7 @@ def is_cutoff_allowed(atoms, cutoff):
 
 
 def estimate_maxmium_cutoff(atoms, max_iter=11):
-    ''' Estimates the maximum possible cutoff given the atoms object
+    """ Estimates the maximum possible cutoff given the atoms object
 
     Parameters
     ----------
@@ -210,7 +212,7 @@ def estimate_maxmium_cutoff(atoms, max_iter=11):
         structure used for checking compatibility with cutoff
     max_iter : int
         number of iterations in binary search
-    '''
+    """
 
     # First upper boundary of cutoff
     upper_cutoff = min(np.linalg.norm(atoms.cell, axis=1))
@@ -242,7 +244,7 @@ def estimate_maxmium_cutoff(atoms, max_iter=11):
 
 
 def assert_acoustic_sum_rules(fcs, order=None, tol=1e-6):
-    ''' Asserts that acoustic sum rules are enforced for fcs
+    """ Asserts that acoustic sum rules are enforced for fcs
 
     Parameters
     ----------
@@ -254,7 +256,7 @@ def assert_acoustic_sum_rules(fcs, order=None, tol=1e-6):
     Asserts
     -------
     This will yield assert error if sum rules are not enforced.
-    '''
+    """
 
     # setup orders
     if order is None:
@@ -278,7 +280,7 @@ def assert_acoustic_sum_rules(fcs, order=None, tol=1e-6):
 
 
 def compute_gamma_frequencies(fc2, masses):
-    ''' Computes gamma frequencies using second order force constants
+    """ Computes gamma frequencies using second order force constants
 
     Assumes fc2 is in eV/A2
 
@@ -293,7 +295,7 @@ def compute_gamma_frequencies(fc2, masses):
     -------
     gamma_frequencies : NumPy array
         array of gamma frequencies in THz
-    '''
+    """
 
     # get fc2_array
     if isinstance(fc2, ForceConstants):
@@ -329,7 +331,7 @@ def compute_gamma_frequencies(fc2, masses):
 
 
 def symbolize_force_constant(fc, tol=1e-10):
-    '''Carry out a symbolic symmetrization of a force constant tensor.
+    """Carry out a symbolic symmetrization of a force constant tensor.
 
     Parameters
     ----------
@@ -342,7 +344,7 @@ def symbolize_force_constant(fc, tol=1e-10):
     -------
     NumPy array
         symbolic representation of force constant matrix
-    '''
+    """
 
     fc_int = np.round(fc / tol).astype(int)
 
@@ -363,7 +365,7 @@ def symbolize_force_constant(fc, tol=1e-10):
 
 
 def atoms_equals(atoms1, atoms2, tol=1e-10):
-    ''' Compare if two atoms are equals within some tolerance
+    """ Compare if two atoms are equals within some tolerance
 
     Parameters
     ----------
@@ -376,7 +378,7 @@ def atoms_equals(atoms1, atoms2, tol=1e-10):
     -------
     bool
         True if atoms are equal, else False
-    '''
+    """
 
     # pbc
     if not all(atoms1.pbc == atoms2.pbc):

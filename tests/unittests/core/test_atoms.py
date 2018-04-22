@@ -1,5 +1,6 @@
-from hiphive.core.atoms import Atom
 import unittest
+
+from hiphive.core.atoms import Atom
 
 
 class AtomTest(unittest.TestCase):

@@ -22,12 +22,13 @@ logger.propagate = False
 ch = logging.StreamHandler(sys.stdout)
 logger.addHandler(ch)
 
-continuous_logging = True
+continuous_logging = False
 
 
 # TODO: use Context management protocol instead
 class Progress:
-    '''Progress bar like functionality. '''
+    """ Progress bar like functionality. """
+
     def __init__(self, tot=None, mode='frac', estimate_remaining=True):
         if tot is None:
             self._tot = '?'
@@ -76,16 +77,18 @@ class ProgressManager:
 
 
 def set_config(filename=None, level=None, continuous=None):
-    """ Alters the way logging is handled
+    """
+    Alters the way logging is handled.
 
     Parameters
     ----------
     filename : str
-        The name of the file the log should be put
+        name of file the log should be sent to
     level : int
-        The loglevel. See the Python logging library for details
+        verbosity level; see `Python logging library
+        <https://docs.python.org/3/library/logging.html>`_ for details
     continuous : bool
-        Whether to continuously update the bar
+        if True the progress will be continously updated
     """
 
     # If a filename is provided a logfile will be created
