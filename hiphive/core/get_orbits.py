@@ -6,7 +6,6 @@ from .atom_list import AtomList
 from .atoms import Atom
 from .orbit import Orbit, get_geometrical_radius, get_maximum_distance
 from .orientation_family import OrientationFamily
-from .utilities import Progress
 from ..io.logging import logger, ProgressManager
 
 import numpy as np
