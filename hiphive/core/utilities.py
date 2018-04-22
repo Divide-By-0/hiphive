@@ -7,46 +7,13 @@ from ase.geometry import find_mic
 from ase.neighborlist import NeighborList
 
 from itertools import product
-import pickle
 import numpy as np
 from scipy.linalg import eig
 from string import ascii_lowercase, ascii_uppercase
 
 from .force_constants import ForceConstants
 from ..io.logging import Progress
-
 __all__ = ['Progress']
-
-
-# TODO: Finish this class
-class Cutoffs(dict):
-    """This is the start of a container to hold information related to cutoffs.
-
-    Right now it only checks that the lower-order cutoffs are larger than
-    the higher-order cutoffs.
-
-    Parameters
-    ----------
-    cutoffs : list of floats
-        list of cutoffs by order
-    """
-    def __init__(self, cutoffs):
-        for i in range(len(cutoffs) - 1):
-            assert cutoffs[i] >= cutoffs[i + 1]
-        _cutoffs = {order + 2: cutoff for order, cutoff in
-                    enumerate(cutoffs)}
-        self.update(_cutoffs)
-
-    def write(self, fileobj):
-        cutoffs = []
-        for key in sorted(self):
-            cutoffs.append(self[key])
-        data = {'cutoffs': cutoffs}
-        pickle.dump(data, fileobj)
-
-    def read(fileobj):
-        data = pickle.load(fileobj)
-        return Cutoffs(data['cutoffs'])
 
 
 def get_einsum_path(indices_list, optimize='optimal'):
