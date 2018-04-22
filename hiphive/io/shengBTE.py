@@ -14,8 +14,7 @@ from itertools import product
 from ase.geometry import wrap_positions
 
 from ..core.atoms import spos_to_atom
-from ..core.utilities import find_pos_in_array
-from ..core.force_constants import get_permuted_fcs
+from ..force_constants import get_permuted_fcs
 
 
 def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
@@ -147,3 +146,30 @@ def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
                 f.write((3*' {:}').format(x+1, y+1, z+1))
                 f.write('    {:14.10f}\n'.format(fc_ijk[x, y, z]))
             f.write('\n')
+
+
+def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
+    """Return index of an entry specified by value in a list or an array.
+
+    Parameters
+    ----------
+    pos : list/NumPy array
+        target value
+    pos_array : list of lists/NumPy arrays
+        list/array to search
+    dist_tol : float
+        tolerance imposed during testing
+
+    Returns
+    -------
+    int
+        index of matching entry in pos_array; None if no match has been found
+    """
+
+    diff = np.abs(pos_array - pos).sum(axis=1)
+    ind = np.argmin(diff)
+    if diff[ind] < dist_tol:
+        return ind
+    else:
+        print('Could not find pos in array')
+        return None

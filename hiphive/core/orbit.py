@@ -103,3 +103,46 @@ class Orbit:
                                OrientationFamily.read)
         orb.orientation_families = ofs
         return orb
+
+
+def get_geometrical_radius(positions):
+    """Compute the geometrical size of a 3-dimensional point cloud. The
+    geometrical size is defined as the average distance to the geometric
+    center.
+
+    Parameters
+    ----------
+    positions : list of 3-dimensional vectors
+        positions of points in cloud
+
+    Returns
+    -------
+    float
+        geometric size of point cloud
+    """
+    geometric_center = np.mean(positions, axis=0)
+    return np.mean(np.sqrt(np.sum((positions - geometric_center)**2, axis=1)))
+
+
+def get_maximum_distance(positions):
+    """Compute the maximum distance between any two points in a 3-dimensional
+    point cloud. This is equivalent to the "size" criterion used when imposing
+    a certain (pair) cutoff criterion during construction of a set of clusters.
+
+    Parameters
+    ----------
+    positions : list of 3-dimensional vectors
+        positions of points in cloud
+
+    Returns
+    -------
+    float
+        maximum distance betwee any two points
+    """
+    if len(positions) == 0:
+        return 0.0
+    max_distance = 0.0
+    for pt1 in positions[:-1]:
+        for pt2 in positions[1:]:
+            max_distance = max(max_distance, np.linalg.norm(pt1 - pt2))
+    return max_distance

@@ -13,24 +13,23 @@ from collections import Counter, OrderedDict
 from copy import deepcopy
 from scipy.linalg import lu
 
-from .cluster_filter import Cutoffs, CutoffMaximumBody
-
-from . import core_config
-from .atoms import Atom, Atoms, atom_to_spos
-from .atom_list import AtomList
-from .get_clusters import get_clusters
-from .get_orbits import get_orbits
-from .eigentensor_symmetrizer import symmetrize_tensor
-from .orbit import Orbit
-from .utilities import rotation_to_cart_coord, rotate_tensor, Progress
-from ..io.logging import logger
-from ..io.read_write_files import (add_items_to_tarfile_hdf5,
-                                   add_items_to_tarfile_pickle,
-                                   add_items_to_tarfile_custom,
-                                   add_list_to_tarfile_custom,
-                                   read_items_hdf5,
-                                   read_items_pickle,
-                                   read_list_custom)
+from .core import core_config
+from .core.atoms import Atom, Atoms
+from .core.atom_list import AtomList
+from .core.get_clusters import get_clusters
+from .core.get_orbits import get_orbits
+from .core.eigentensor_symmetrizer import symmetrize_tensor
+from .core.orbit import Orbit
+from .core.tensors import rotation_to_cart_coord, rotate_tensor
+from .io.logging import logger, Progress
+from .io.read_write_files import (add_items_to_tarfile_hdf5,
+                                  add_items_to_tarfile_pickle,
+                                  add_items_to_tarfile_custom,
+                                  add_list_to_tarfile_custom,
+                                  read_items_hdf5,
+                                  read_items_pickle,
+                                  read_list_custom)
+from .core.cluster_filter import Cutoffs, CutoffMaximumBody
 
 
 try:
@@ -442,7 +441,7 @@ class ClusterSpace:
 
         logger.debug('Creating cluster list...')
         # Convert the atom list from site/offset to scaled positions
-        spos = [atom_to_spos(a, self.prim.basis) for a in self._atom_list]
+        spos = [a.spos(self.prim.basis) for a in self._atom_list]
         # Make an atoms obect out of the scaled positions
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
@@ -756,7 +755,7 @@ class ClusterSpace:
         else:
             dtype = np.float64
         if simplify:
-            from .eigentensor_symmetrizer import _nsimplify
+            from .core.eigentensor_symmetrizer import _nsimplify
 
         # This is better described in the documentation
         for order in params.keys():
@@ -844,7 +843,7 @@ class ClusterSpace:
             dim = M.shape[1]
             M[np.abs(M) < tol] = 0
             if simplify_before_compress:
-                from .eigentensor_symmetrizer import _nsimplify
+                from .core.eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if compress_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)
@@ -852,7 +851,7 @@ class ClusterSpace:
             elif compress_mode == 'numeric':
                 M = lu(M)[2]
             if simplify_before_solve:
-                from .eigentensor_symmetrizer import _nsimplify
+                from .core.eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if solve_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)
