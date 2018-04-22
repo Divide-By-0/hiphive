@@ -2,7 +2,6 @@
 
 from .utilities import TupleBiMap
 from .atoms import Atom
-import numpy as np
 
 
 class AtomList:

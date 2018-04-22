@@ -4,7 +4,6 @@ and structures, including the relationship between primitive cell and
 supercells that are derived thereof.
 """
 
-import numpy as np
 import numbers
 import itertools
 import pickle
@@ -117,7 +116,6 @@ class Atom(list):
 
         s = '{} not compatible with {} and tolerance {}'
         raise Exception(s.format(spos, basis, tol))
-        return self[1:]
 
 
 class Atoms(aseAtoms):
