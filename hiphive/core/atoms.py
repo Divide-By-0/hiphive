@@ -9,6 +9,7 @@ import itertools
 import pickle
 import spglib as spg
 from ase import Atoms as aseAtoms
+import numpy as np
 
 from ..io.logging import logger
 
