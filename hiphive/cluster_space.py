@@ -29,7 +29,7 @@ from .io.read_write_files import (add_items_to_tarfile_hdf5,
                                   read_items_hdf5,
                                   read_items_pickle,
                                   read_list_custom)
-from .cluster_filter import Cutoffs, CutoffMaximumBody
+from .core.cluster_filter import Cutoffs, CutoffMaximumBody
 
 
 try:
