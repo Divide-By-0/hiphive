@@ -4,7 +4,7 @@ from ase.build import bulk
 from ase.neighborlist import NeighborList
 import numpy as np
 import spglib
-
+import itertools
 
 def find_geometrical_center(positions):
     '''Return geometrical center of a point cloud.
@@ -141,6 +141,7 @@ def array_in_list(array, list_of_arrays):
             return True
     return False
 
+
 def structures_equal(pos1, num1, pos2, num2):
     '''Compares two structures based in positions and element type.
 
@@ -158,11 +159,8 @@ def structures_equal(pos1, num1, pos2, num2):
         Numbers of the second structure
     '''
 
-    length = len(pos1)
-    assert length == len(pos2)
-    assert length == len(num1)
-    assert length == len(num2)
-    assert sorted(num1) == sorted(num2)
+    if not len(pos1) == len(pos2): return False
+    if not sorted(num1) == sorted(num2): return False
 
     argsort = [None] * length
 
@@ -188,18 +186,20 @@ def basic_check(pos, num, pos2, num2):
     return True
 
 
-def check_sites(cluster1, cluster2, sites):
-    '''Does a check if two clusters can be equal based on sites
+def get_permutation(pos1, num1, pos2, num2):
+    permutation = []
 
-    Parameters
-    ----------
-    cluster1 : array
-        The first cluster
-    cluster2 : array
-        The second cluster
-    sites : array
-        A list of sites based on atom number
-    '''
+    for p2, n2 in zip(pos2, num2):
+        for i, (p1, n1) in enumerate(zip(pos1, num1)):
+            if n1 == n2 and np.allclose(p1, p2):
+                permutation.append(i)
+                break
+        else:
+            return False
+    return permutation
+
+
+def check_sites(cluster1, cluster2, sites):
     if sorted(sites[cluster1]) != sorted(sites[cluster2]):
         return False
     return True
@@ -229,28 +229,28 @@ def check_shells(pos, num, pos2, num2):
             return False
     return True
 
-def check_with_spglib(rot_list, atoms, atol=None, rtol=None):
-    tols = {}
-    if atol is not None:
-        tols['atol'] = atol
-    if rtol is not None:
-        tols['rtol'] = rtol
-    spgrot = spglib.get_symmetry_dataset(atoms)['rotations']
-    c_T = atoms.cell.T
-    c_T_inv = np.linalg.inv(c_T)
-    spgrot = [np.linalg.multi_dot((c_T, R, c_T_inv)) for R in spgrot]
-    for i, R in enumerate(rot_list):                             
-        for R2 in spgrot:
-            if np.allclose(R,R2, **tols):
-                break
-        else:
-            print('Rotation {} not in spglib'.format(i))
-    for i, R in enumerate(spgrot):                                              
-        for R2 in rot_list:
-            if np.allclose(R,R2, **kwargs):
-                break
-        else:
-            print('Rotation {} not found in spglib'.format(i))
+#def check_with_spglib(rot_list, atoms, atol=None, rtol=None):
+#    tols = {}
+#    if atol is not None:
+#        tols['atol'] = atol
+#    if rtol is not None:
+#        tols['rtol'] = rtol
+#    spgrot = spglib.get_symmetry_dataset(atoms)['rotations']
+#    c_T = atoms.cell.T
+#    c_T_inv = np.linalg.inv(c_T)
+#    spgrot = [np.linalg.multi_dot((c_T, R, c_T_inv)) for R in spgrot]
+#    for i, R in enumerate(rot_list):                             
+#        for R2 in spgrot:
+#            if np.allclose(R,R2, **tols):
+#                break
+#        else:
+#            print('Rotation {} not in spglib'.format(i))
+#    for i, R in enumerate(spgrot):                                              
+#        for R2 in rot_list:
+#            if np.allclose(R,R2, **kwargs):
+#                break
+#        else:
+#            print('Rotation {} not found in spglib'.format(i))
 
 def get_neighbor_list(atoms, cutoff):
     nl = NeighborList(bothways=True, cutoffs=[cutoff / 2] * len(atoms),
@@ -265,33 +265,35 @@ def get_distance_matrix(atoms):
             M[a1.index, a2.index] = np.linalg.norm(a1.position - a2.position)
     return M
 
-
 def get_neighbors(atoms, indices, nl):
     neighbors = set()
     for i in indices:
-        neighbors.uppdate(set(nl.get_neighbors(i)[0]))
+        neighbors.update(set(nl.get_neighbors(i)[0]))
     return neighbors
 
 def categorize_atoms(atoms, nl):
-    environs = []
+    positions = np.array(atoms.positions, dtype=float)
+    numbers = np.array(atoms.numbers, dtype=int)
+    neighborhoods = []
     sites = []
     for atom in atoms:
-        pos, num = extract_local_environment(atoms, [atom.index], nl)
+        neighbors = list(get_neighbors(atoms, [atom.index], nl))
+        pos = positions[neighbors, :]
+        num = numbers[neighbors]
         pos -= atom.position
-        for site, (pos2, num2) in enumerate(environs):
-            if not basic_sanity_check(pos, num, pos2, num2):
+        for site, (pos2, num2) in enumerate(neighborhoods):
+            if not sorted(num) == sorted(num2):
                 continue
-            if not sanity_check_shells(pos, num, pos2, num2, **tols):
+            if not check_shells(pos, num, pos2, num2):
                 continue
-            R_list = get_rot(pos, num, pos2, num2, return_one=True, **tols)
-            if R_list:
+            if is_equivalent(pos, num, pos2, num2):
                 sites.append(site)
                 break
         else:
-            sites.append(len(environs))
-            environs.append((pos, num))
+            sites.append(len(neighborhoods))
+            neighborhoods.append((pos, num))
     sites = np.array(sites, dtype=int)
-    return environs, sites
+    return sites
 
 
 
@@ -308,15 +310,19 @@ def generate_three_points(pos):
 
 
 def generate_rotations(pos, num, pos2, num2):
+
+    pos = pos - find_geometrical_center(pos)
+    pos2 = pos2 - find_geometrical_center(pos2)
+
     P1 = next(generate_three_points(pos))
 
-    for P2 in generate_three_points(pos):
+    for P2 in generate_three_points(pos2):
 
         R = np.linalg.solve(P2.T, P1.T)
 
         if not is_orthonormal(R):
             continue
-        
+
         rot_pos = np.dot(R, pos.T).T
         if not structures_equal(rot_pos, num, pos2, num2):
             continue
@@ -381,6 +387,26 @@ def is_equivalent(pos, num, pos2, num2):
 #                    R_list.append(R)
 #    return R_list
 
+class Orbit:
+    def __init__(self):
+        self.neighborhood = []
+        self.prototype = None
+        self.clusters = []
+        self.rotations = []
+        self.permutations = []
+        self.eigensymmetries = []
+
+
+def generate_clusters(atoms, nl, order):
+    clusters = []
+    for cluster in itertools.combinations(range(len(atoms)), r=order):
+        intersection = set(nl.get_neighbors(cluster[0])[0])
+        for i in cluster[1:]:
+            intersection = set.intersection(intersection, set(nl.get_neighbors(i)[0]))
+        if set(cluster).issubset(intersection):
+            clusters.append(cluster)
+    return clusters
+            
 
 class Orbit:
     def __init__(self):
@@ -390,7 +416,7 @@ class Orbit:
         self.rotations = []
         self.eigensymmetries = []
 
-def categorize_clusters(atoms, clusters, nl):
+def categorize_clusters_1(atoms, clusters, nl):
 
     orbits = []
 
@@ -468,7 +494,59 @@ def categorize_clusters(atoms, clusters, nl):
     return orbits
 
 
-def get_permutation(pos1, num1, pos2, num2):
+def categorize_clusters_2(atoms, clusters, nl):
 
+    orbits = []
+    positions = np.array(atoms.positions, dtype=float)
+    numbers = np.array(atoms.numbers, dtype=int)
 
+    for cluster_index, cluster in enumerate(clusters):
+        print(cluster_index,'/',len(clusters),end='\r',flush=True)
 
+        neighborhood = list(get_neighbors(atoms, cluster, nl))
+
+        pos1 = positions[neighborhood, :]
+        pos1 -= find_geometrical_center(positions[cluster, :])
+        num1 = numbers[neighborhood]
+
+        permutation = False
+        for orbit in orbits:
+
+            prototype = clusters[orbit.prototype]
+            pos2 = positions[orbit.neighborhood, :]
+            pos2 -= find_geometrical_center(positions[prototype, :])
+            num2 = numbers[orbit.neighborhood]
+
+            pos1_tmp = positions[cluster, :]
+            pos1_tmp -= find_geometrical_center(pos1_tmp)
+            num1_tmp = numbers[list(cluster)]
+
+            pos2_tmp = positions[prototype, :]
+            pos2_tmp -= find_geometrical_center(pos2_tmp)
+            num2_tmp = numbers[list(prototype)]
+
+            permutation = False
+
+            for R in generate_rotations(pos2, num2, pos1, num1):
+                pos2_tmp_rotated = np.dot(R, pos2_tmp.T).T
+
+                permutation = structures_equal(pos2_tmp_rotated, num2_tmp,
+                                               pos1_tmp, num1_tmp)
+                if permutation is False:
+                    continue
+                else:
+                    break
+            if permutation is False:
+                continue
+            else:
+                break
+        if permutation is False:
+            orbit = Orbit()
+            orbit.neighborhood = neighborhood
+            orbit.prototype = cluster_index
+            orbits.append(orbit)
+        else:
+            orbit.clusters.append(cluster_index)
+            orbit.rotations.append(R)
+            orbit.permutations.append(permutation)
+    return orbits

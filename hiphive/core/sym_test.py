@@ -1,5 +1,50 @@
 from ase.build import bulk
 import hiphive.core.local_symmetry as ls
+from ase.cluster import Icosahedron
+import numpy as np
+import spglib
+
+
+atoms = bulk('Al', crystalstructure='sc', a=1).repeat(4)
+atoms.pbc = False
+cutoff = 1.1
+
+atoms = Icosahedron(latticeconstant=1, symbol='Au', noshells=7)
+
+atoms_spg = atoms.copy()
+atoms_spg.cell += np.eye(3)*2*cutoff
+atoms_spg.positions += cutoff
+atoms_spg.pbc = True
+
+print('spg sites:', len(set(spglib.get_symmetry_dataset(atoms_spg)['equivalent_atoms'])))
+
+nl = ls.get_neighbor_list(atoms, cutoff)
+
+sites = ls.categorize_atoms(atoms, nl)
+
+
+
+
+
+print('sites:', len(set(sites)))
+
+asd
+
+clusters = ls.generate_clusters(atoms, nl, 2)
+
+orbits = ls.categorize_clusters(atoms, clusters, nl)
+print('orbits:', len(orbits))
+
+
+
+
+
+
+
+
+
+asd
+
 from hiphive.core.get_clusters import get_clusters
 print('Categorize atoms in a simple cubic cluster')
 atoms = bulk('Al', crystalstructure='sc', a=1).repeat(4)
