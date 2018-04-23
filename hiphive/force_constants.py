@@ -3,10 +3,13 @@ This module provides functionality for storing and handling of force constants
 """
 import tarfile
 import numpy as np
-from itertools import permutations, product
 
-from ..io.read_write_files import (add_items_to_tarfile_pickle,
-                                   read_items_pickle)
+from ase import units
+from itertools import permutations, product
+from scipy.linalg import eig
+from string import ascii_lowercase, ascii_uppercase
+
+from .io.read_write_files import add_items_to_tarfile_pickle, read_items_pickle
 
 
 class ForceConstants:
@@ -168,6 +171,41 @@ class ForceConstants:
                 return np.zeros((3,)*len(cluster))
         else:
             raise ValueError('Cluster must be tuple or list')
+
+    def assert_acoustic_sum_rules(self, order=None, tol=1e-6):
+        """ Asserts that acoustic sum rules are enforced for fcs
+
+        Parameters
+        ----------
+        order : int, Optional
+            specifies which order to check, if None all are checked
+        tol : float
+            numeric tolerance for checking sum rules.
+
+        Asserts
+        -------
+        This will yield assert error if sum rules are not enforced.
+        """
+
+        # setup orders
+        if order is None:
+            orders = self.orders
+        else:
+            if order not in self.orders:
+                raise ValueError('Order not available in FCS')
+            orders = [order]
+
+        atomic_indices = range(self.natoms)
+        for order in orders:
+            assert_msg = 'Acoustic sum rule order {} not enforced for atom' + \
+                ' {}'*(order-1) + ' x'
+            for ijk in product(atomic_indices, repeat=order-1):
+                fc_sum_ijk = np.zeros((3, )*order)
+                for l in atomic_indices:
+                    cluster = ijk + (l, )
+                    fc_sum_ijk += self[cluster]
+                assert np.linalg.norm(fc_sum_ijk) < tol, \
+                    assert_msg.format(order, *ijk)
 
     def __len__(self):
         return len(self._fc_dict)
@@ -344,3 +382,88 @@ def fc_array_to_dict(fc_array, cut_tol=1e-8):
             if cluster == tuple(sorted(cluster)):
                 fc_dict[cluster] = fc_array[cluster]
     return fc_dict
+
+
+def compute_gamma_frequencies(fc2, masses):
+    """ Computes gamma frequencies using second order force constants
+
+    Assumes fc2 is in eV/A2
+
+    Parameters
+    ----------
+    fc2 : ForceConstants object, NumPy array
+        Second order force constants
+    masses : list
+        list of masses for each atom
+
+    Returns
+    -------
+    gamma_frequencies : NumPy array
+        array of gamma frequencies in THz
+    """
+
+    # get fc2_array
+    if isinstance(fc2, ForceConstants):
+        fc2 = fc2.get_fc_array(order=2)
+
+    N = fc2.shape[0]
+    assert len(masses) == N, 'masses not compatible with fc2'
+    mass_matrix = np.sqrt(np.outer(masses, masses))
+
+    # divide with mass matrix
+    fc2_tmp = np.zeros((N, N, 3, 3))
+    for pair in product(range(N), repeat=2):
+        fc2_tmp[pair] = fc2[pair] / mass_matrix[pair]
+
+    # reshape into matrix and solve eigenvalues
+    fc2_tmp = fc2_tmp.transpose([0, 2, 1, 3]).reshape(N * 3, N * 3)
+    eigen_vals, _ = eig(fc2_tmp)
+    eigen_vals *= 1e20 / units.J * units.kg  # [1/s**2]
+    eigen_vals.sort()
+
+    # if negative eigenval, set frequency to negative
+    gamma_frequencies = []
+    for val in eigen_vals.real:
+        if val >= 0:
+            gamma_frequencies.append(np.sqrt(val))
+        else:
+            gamma_frequencies.append(-np.sqrt(np.abs(val)))
+
+    # Sort and convert to THz
+    gamma_frequencies = np.array(gamma_frequencies) / 1e12 / (2 * np.pi)
+    gamma_frequencies.sort()
+    return gamma_frequencies
+
+
+def symbolize_force_constant(fc, tol=1e-10):
+    """Carry out a symbolic symmetrization of a force constant tensor.
+
+    Parameters
+    ----------
+    fc : NumPy array
+        force constant tensor
+    tol : float
+        tolerance used to decide whether two elements are identical
+
+    Returns
+    -------
+    NumPy array
+        symbolic representation of force constant matrix
+    """
+
+    fc_int = np.round(fc / tol).astype(int)
+
+    fc_chars = np.empty(fc_int.shape, dtype=object).flatten()
+    all_chars = ascii_lowercase + ascii_uppercase
+    lookup_chars = {}
+    for i, val in enumerate(fc_int.flatten()):
+        if val == 0:
+            fc_chars[i] = 0
+        elif val in lookup_chars.keys():
+            fc_chars[i] = lookup_chars[val]
+        elif -val in lookup_chars.keys():
+            fc_chars[i] = '-{:}'.format(lookup_chars[-val])
+        else:
+            lookup_chars[val] = all_chars[len(lookup_chars.keys())]
+            fc_chars[i] = lookup_chars[val]
+    return fc_chars.reshape(fc_int.shape)

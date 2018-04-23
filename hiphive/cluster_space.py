@@ -13,22 +13,23 @@ from collections import Counter, OrderedDict
 from copy import deepcopy
 from scipy.linalg import lu
 
-from . import core_config
-from .atoms import Atom, Atoms, atom_to_spos
-from .atom_list import AtomList
-from .get_clusters import get_clusters
-from .get_orbits import get_orbits
-from .eigentensor_symmetrizer import symmetrize_tensor
-from .orbit import Orbit
-from .utilities import rotation_to_cart_coord, rotate_tensor, Progress, Cutoffs
-from ..io.logging import logger
-from ..io.read_write_files import (add_items_to_tarfile_hdf5,
-                                   add_items_to_tarfile_pickle,
-                                   add_items_to_tarfile_custom,
-                                   add_list_to_tarfile_custom,
-                                   read_items_hdf5,
-                                   read_items_pickle,
-                                   read_list_custom)
+from .core import core_config
+from .core.atoms import Atom, Atoms
+from .core.atom_list import AtomList
+from .core.get_clusters import get_clusters
+from .core.get_orbits import get_orbits
+from .core.eigentensor_symmetrizer import symmetrize_tensor
+from .core.orbit import Orbit
+from .core.tensors import rotation_to_cart_coord, rotate_tensor
+from .io.logging import logger, Progress
+from .io.read_write_files import (add_items_to_tarfile_hdf5,
+                                  add_items_to_tarfile_pickle,
+                                  add_items_to_tarfile_custom,
+                                  add_list_to_tarfile_custom,
+                                  read_items_hdf5,
+                                  read_items_pickle,
+                                  read_list_custom)
+from .core.cluster_filter import Cutoffs, CutoffMaximumBody
 
 
 try:
@@ -50,7 +51,7 @@ class ClusterSpace:
     prototype_struture : ASE Atoms object
         prototype structure; spglib will be used to find a suitable cell based
         on this structure.
-    cutoffs : list
+    cutoffs : list or Cutoffs obj
         cutoff radii for different orders starting with second order
     sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
@@ -80,11 +81,15 @@ class ClusterSpace:
 
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):
-        # TODO: Docstring
+
+        if isinstance(cutoffs, Cutoffs):
+            self._cutoffs = cutoffs
+        if isinstance(cutoffs, list):
+            self._cutoffs = CutoffMaximumBody(cutoffs, len(cutoffs) + 1)
+
         self._symprec = symprec
         self._length_scale = length_scale
         self._sum_rules = sum_rules
-        self._cutoffs = Cutoffs(cutoffs)
 
         self._atom_list = AtomList()
         self._cluster_list = None
@@ -111,7 +116,7 @@ class ClusterSpace:
         the total number of eigentensors in all orbits.
         """
         return sum(self._get_number_of_dofs(order) for order in
-                   self.cutoffs.keys())
+                   self.cutoffs.orders)
 
     @property
     def cutoffs(self):
@@ -284,7 +289,7 @@ class ClusterSpace:
         # collect data
         orbits = self.orbit_data
         orders = OrderedDict(
-            (order, OrderedDict(order=order)) for order in self.cutoffs.keys())
+            (order, OrderedDict(order=order)) for order in self.cutoffs.orders)
         for orbit in orbits:
             k = orbit['order']
             orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
@@ -353,9 +358,7 @@ class ClusterSpace:
         logger.debug('Populating permutation list...')
         # Populate a list with all the different permutations possible from
         # order 2 up to the maximum order. Used as a lookup.
-        # TODO: Cutoffs could have this as a property (e.g.
-        # for order in cutoffs.orders)
-        for order in self.cutoffs.keys():
+        for order in self.cutoffs.orders:
             for permutation in itertools.permutations(range(order)):
                 self._permutations.append(list(permutation))
 
@@ -399,7 +402,7 @@ class ClusterSpace:
         # Find all the atoms which is neighbors to the atoms in the center cell
         # The pair cutoff should be larger or equal than the others
         # TODO: fix how cutoffs access larges cutoff
-        cutoffs = [self.cutoffs[2] / 2] * len(self.prim)
+        cutoffs = [self.cutoffs.max_cutoff / 2] * len(self.prim)
         nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
                           bothways=True)
         nl.update(self.prim)
@@ -415,7 +418,7 @@ class ClusterSpace:
         # TODO: Also why this should be refactored
         # TODO: Fix random tol 0.01
         nl = NeighborList(
-            cutoffs=[(max(self.cutoffs.values()) + 0.01) / 2] *
+            cutoffs=[(self.cutoffs.max_cutoff + 0.01) / 2] *
             len(self.prim), skin=0, self_interaction=True,
             bothways=True)  # TODO: Fix these ugly lines
         nl.update(self.prim)
@@ -442,7 +445,7 @@ class ClusterSpace:
 
         logger.debug('Creating cluster list...')
         # Convert the atom list from site/offset to scaled positions
-        spos = [atom_to_spos(a, self.prim.basis) for a in self._atom_list]
+        spos = [a.spos(self.prim.basis) for a in self._atom_list]
         # Make an atoms obect out of the scaled positions
         atoms = Atoms(cell=self.prim.cell,
                       scaled_positions=spos,
@@ -532,7 +535,7 @@ class ClusterSpace:
         orbits_to_drop = []
         # TODO: Refactor
         # For each order...
-        for order in self.cutoffs.keys():
+        for order in self.cutoffs.orders:
             logger.info('Order {}'.format(order))
             # Init the progress bar
             bar = Progress(count[order])
@@ -601,7 +604,7 @@ class ClusterSpace:
             logger.info('Found {} orbits after drop'.format(len(self.orbits)))
 
         n_ets = dict()
-        for order in self.cutoffs.keys():
+        for order in self.cutoffs.orders:
             n_ets[order] = sum(len(orb.eigentensors) for orb in self.orbits
                                if orb.order == order)
         logger.info('Found {} eigentensors'.format(n_ets))
@@ -661,7 +664,7 @@ class ClusterSpace:
                             et /= rescale
 
         n_dofs = {order: self._get_number_of_dofs(order) for order in
-                  self.cutoffs.keys()}
+                  self.cutoffs.orders}
         logger.info('Number of degrees of freedom: {}'.format(n_dofs))
 
     # TODO: refactor
@@ -755,7 +758,7 @@ class ClusterSpace:
         else:
             dtype = np.float64
         if simplify:
-            from .eigentensor_symmetrizer import _nsimplify
+            from .core.eigentensor_symmetrizer import _nsimplify
 
         # This is better described in the documentation
         for order in params.keys():
@@ -773,14 +776,16 @@ class ClusterSpace:
                 for orbit in self.orbits:
                     if orbit.order != order - 1:
                         continue
-                    if orbit.maximum_distance > self.cutoffs[order]:
+                    if (orbit.maximum_distance >
+                            np.max(self.cutoffs._cutoff_matrix[:, order - 2])):
                         continue
                     prefix = list(self.cluster_list[orbit.prototype_index])
                     prefix_list.append(prefix)
                 for orbit in self._dropped_orbits:
                     if orbit.order != order - 1:
                         continue
-                    if orbit.maximum_distance > self.cutoffs[order]:
+                    if (orbit.maximum_distance >
+                            np.max(self.cutoffs._cutoff_matrix[:, order - 2])):
                         continue
                     prefix = list(self.cluster_list[orbit.prototype_index])
                     prefix_list.append(prefix)
@@ -842,7 +847,7 @@ class ClusterSpace:
             dim = M.shape[1]
             M[np.abs(M) < tol] = 0
             if simplify_before_compress:
-                from .eigentensor_symmetrizer import _nsimplify
+                from .core.eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if compress_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)
@@ -850,7 +855,7 @@ class ClusterSpace:
             elif compress_mode == 'numeric':
                 M = lu(M)[2]
             if simplify_before_solve:
-                from .eigentensor_symmetrizer import _nsimplify
+                from .core.eigentensor_symmetrizer import _nsimplify
                 M = _nsimplify(M)
             if solve_mode == 'symbolic':
                 M = sympy.SparseMatrix(M)

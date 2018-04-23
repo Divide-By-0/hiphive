@@ -6,15 +6,16 @@ import math
 import numpy as np
 
 from .cluster_space import ClusterSpace
-from .atoms import Atom, atom_to_spos, spos_to_atom, align_super_cell
-from .atom_list import AtomList
-from .orbit import Orbit
-from .orientation_family import OrientationFamily
-from .cluster_list import ClusterList
+from .core.atoms import Atom, atom_to_spos, spos_to_atom, align_super_cell
+from .core.atom_list import AtomList
+from .core.orbit import Orbit
+from .core.orientation_family import OrientationFamily
+from .core.cluster_list import ClusterList
+from .core.tensors import rotation_to_cart_coord, rotate_tensor
+from .core.utilities import Progress
 from .force_constants import ForceConstants
-from .utilities import rotation_to_cart_coord, rotate_tensor, Progress
-from ..io.logging import logger
-from ..calculators.numba_calc import cluster_force_contribution
+from .io.logging import logger
+from .calculators.numba_calc import cluster_force_contribution
 
 logger = logger.getChild('fcm')
 
@@ -64,7 +65,7 @@ class ForceConstantModel:
                 rotations.append(rotation_to_cart_coord(R, cs.prim.cell))
 
         def get_atom_index(atom):
-            tupd_atom = tuple(atom)
+            tupd_atom = (atom.site, *atom.offset)
             if tupd_atom in atom_lookup:
                 return atom_lookup[tupd_atom]
             spos = atom_to_spos(atom, cs.prim.basis)

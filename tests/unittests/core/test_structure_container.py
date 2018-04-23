@@ -7,7 +7,7 @@ from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
 
 from hiphive import ClusterSpace, StructureContainer
-from hiphive.core.structure_container import FitStructure
+from hiphive.structure_container import FitStructure
 
 
 class TestStructureContainer(unittest.TestCase):

@@ -6,7 +6,7 @@ import numpy as np
 
 from numpy.linalg import norm
 from hiphive import ForceConstants
-from hiphive.core.force_constants import fc_array_to_dict
+from hiphive.force_constants import fc_array_to_dict
 
 TOL = 1e-8
 
