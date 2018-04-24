@@ -229,7 +229,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
 
 
 # TODO: This large function maybe deserve its own module?
-def relate_structures(reference, target, symprec=None):
+def relate_structures(reference, target):
     """Finds rotation and translation operations that align two structures with
     periodic boundary conditions.
 
@@ -260,9 +260,12 @@ def relate_structures(reference, target, symprec=None):
     prims = {}
     for struct, name in zip([reference, target], ['reference', 'target']):
 
-        logger.debug(name + ' cell:\n{}'.format(struct.cell))
-        logger.debug(name + ' spos:\n{}'.format(struct.get_scaled_positions()))
-        logger.debug(name + ' numbers:\n{}'.format(struct.numbers))
+        logger.debug('{} cell:\n{}'
+                     .format(name, struct.cell))
+        logger.debug('{} spos:\n{}'
+                     .format(name, struct.get_scaled_positions()))
+        logger.debug('{} numbers:\n{}'
+                     .format(name, struct.numbers))
 
         spg_prim = spg.standardize_cell(struct, to_primitive=True,
                                         no_idealize=True)
@@ -271,9 +274,9 @@ def relate_structures(reference, target, symprec=None):
         basis = spg_prim[1]
         numbers = spg_prim[2]
 
-        logger.debug(name + ' primitive cell:\n{}'.format(cell))
-        logger.debug(name + ' primitive basis:\n{}'.format(basis))
-        logger.debug(name + ' primitive numbers:\n{}'.format(numbers))
+        logger.debug('{} primitive cell:\n{}'.format(name, cell))
+        logger.debug('{} primitive basis:\n{}'.format(name, basis))
+        logger.debug('{} primitive numbers:\n{}'.format(name, numbers))
 
         # Check so that spglib does not return 0.9999... like basis
         if np.any(np.isclose(basis, 1)):  # TODO: Fix random tol
@@ -308,77 +311,108 @@ def relate_structures(reference, target, symprec=None):
     for perm in itertools.permutations([0, 1, 2]):
         R = np.dot(tar.cell.T, np.linalg.inv(ref.cell[perm, :].T))
         # Make sure the improper rotations are included
-        for perm2 in itertools.product([1, -1], repeat=3):
-            R = np.dot(R, np.diag(perm2))
+        for inv in itertools.product([1, -1], repeat=3):
+            R = np.dot(R, np.diag(inv))
             # Make sure the rotation is orthonormal
             if np.allclose(np.dot(R, R.T), np.eye(3)):  # TODO: fix tolerance
                 rotations.append(R)
     logger.debug('Found {} rotations'.format(len(rotations)))
+    assert_text = ('Found no rotations! Reference cell:\n{}'
+                   '\nTarget cell:\n{}'.format(ref.cell, tar.cell))
+    assert rotations, assert_text
 
     # Remove duplicate rotations
     # TODO: This type of operation is common. Break out into util func?
     rotations_unique = []
     for R in rotations:
         for R_unique in rotations_unique:
-            if np.allclose(R, R_unique):
+            if np.allclose(R, R_unique):  # TODO: tol
                 break
         else:
             rotations_unique.append(R)
     rotations = rotations_unique
     logger.debug('Found {} unique rotations'.format(len(rotations)))
 
-    assert_text = ('Found no rotations! Reference cell:\n{}'
-                   '\nTarget cell:\n{}'.format(ref.cell, tar.cell))
-    assert rotations, assert_text
-
-    logger.debug('Finding translations...')
-    # Test all possible translations between the two basis sets
-    # TODO: Fix this mess
+    logger.debug('Finding transformations...')
     for R in rotations:
-        # This is the rotation matrix in scaled coordinates
-        S = np.dot(np.linalg.inv(tar.cell.T), np.dot(R, ref.cell.T))
-        # Rotate the ref basis with the rotation
-        new_ref_basis = [np.dot(S, ref_base) for ref_base in ref.basis]
-        # Try all the translations by using the diff from the first atom
-        for tar_base in tar.basis:
-            # This will map atom 0 in the ref base onto tar_base in the
-            # target basis
-            T = np.subtract(tar_base, new_ref_basis[0])
-            # Translate the reference basis
-            for i, new_ref_base in enumerate(new_ref_basis):
-                new_translated_ref_base = np.add(new_ref_base, T)
-                # Eventually wrap into the cell again
-                # TODO: Fix random round
-                new_translated_ref_base = new_translated_ref_base.round(8) % 1
-                # Check that they match
-                for tar_base, tar_num in zip(tar.basis, tar.numbers):
-                    if (ref.numbers[i] == tar_num and
-                            np.allclose(new_translated_ref_base, tar_base)):
-                        # Found match! Now try the next ref site
-                        break
-                else:
-                    # Found no match. This can not be the correct translation
-                    break
-                # Pass here and try the next ref site
-            else:
-                # Found match for all ref atoms!
-                break
-            # Pass here and try another translations
-        else:
-            # Try the next rotation
-            continue
-        # We came here because all atoms had a match
-        break
+        rotated_ref = rotate_atoms(ref, R)
+        T = find_translation(rotated_ref, tar)
+        if T is not None:
+            break
     else:
         raise Exception('Found no translation! Ref basis:\n{}\nTar basis:\n{}'
                         .format(ref.basis, tar.basis))
 
-    # Transform the translations to cart coordinates
-    T = np.dot(T, tar.cell)
-
     logger.debug('Found rotation\n{}\nand translation\n{}'.format(R, T))
 
     return R, T
+
+
+def rotate_atoms(atoms, rotation):
+    """Rotates the cell and positions of Atoms and returns copy"""
+    cell = np.dot(rotation, atoms.cell.T).T
+    positions = np.dot(rotation, atoms.positions.T).T
+    return Atoms(cell=cell, positions=positions, numbers=atoms.numbers,
+                 pbc=atoms.pbc)
+
+
+def find_translation(ref, tar):
+    """Given two compatible atoms returns the translation
+
+    I.e. the two atoms obj must describe the same structure when infinitely
+    repeated but differ by a translation
+    """
+
+    ref_pos = ref.positions
+    ref_numbers = ref.numbers
+
+    ref = Atoms(cell=tar.cell, positions=ref_pos, numbers=ref_numbers,
+                pbc=True)
+    ref.wrap()
+
+    ref_atom_0 = ref[0]
+    for atom in tar:
+        if ref_atom_0.symbol != atom.symbol:
+            continue
+        T = atom.position - ref_atom_0.position
+        ref_copy = ref.copy()
+        ref_copy.positions += T
+        if structures_equal(ref_copy, tar):
+            return T
+    return None
+
+
+def structures_equal(s1, s2, tol=1e-4):
+    """Compares two pbc atoms structures
+
+    The atoms should have the same
+    * cell
+    * elements
+    * scaled positions (mod 1)
+    * pbc
+
+    Compared to Atoms.__eq__ the order of the atoms does not matter
+    """
+    nAtoms = len(s1)
+    if not (np.allclose(s1.cell, s2.cell, atol=tol) and
+            nAtoms == len(s2) and
+            sorted(s1.numbers) == sorted(s2.numbers) and
+            all(s1.pbc == s2.pbc)):
+        return False
+    new_cell = (s1.cell + s2.cell) / 2
+    pos = [a.position for a in s1] + [a.position for a in s2]
+    num = [a.number for a in s1] + [a.number for a in s2]
+    s3 = Atoms(cell=new_cell, positions=pos, numbers=num, pbc=True)
+    for i in range(nAtoms):
+        for j in range(nAtoms, len(s3)):
+            d = s3.get_distance(i, j, mic=True)
+            if abs(d) < tol:
+                if s3[i].number != s3[j].number:
+                    return False
+                break
+        else:
+            return False
+    return True
 
 
 def align_super_cell(sc, prim, symprec=None):
