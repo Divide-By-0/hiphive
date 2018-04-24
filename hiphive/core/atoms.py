@@ -246,7 +246,7 @@ def spos_to_atom(spos, basis, tol=1e-4):
 
 
 # TODO: This large function maybe deserve its own module?
-def relate_structures(reference, target):
+def relate_structures(ref, tar):
     """Finds rotation and translation operations that align two structures with
     periodic boundary conditions.
 
@@ -269,100 +269,97 @@ def relate_structures(reference, target):
     T : NumPy (3) array
         The translation vector in Cartesian coordinates
     """
-    # TODO: Actually forward the symprec
-    # TODO: Should the symprec be fetched from core config?
-    # TODO: Make sure the input is what we expect
 
-    # We start by finding the prim structures of the two inputs
-    prims = {}
-    for struct, name in zip([reference, target], ['reference', 'target']):
+    logger.debug('Reference atoms:')
+    debug_log_atoms(ref)
+    ref_prim = get_prim(ref)
+    logger.debug('Reference prim')
+    debug_log_atoms(ref_prim)
 
-        logger.debug('{} cell:\n{}'
-                     .format(name, struct.cell))
-        logger.debug('{} spos:\n{}'
-                     .format(name, struct.get_scaled_positions()))
-        logger.debug('{} numbers:\n{}'
-                     .format(name, struct.numbers))
+    logger.debug('Target atoms:')
+    debug_log_atoms(tar)
+    tar_prim = get_prim(tar)
+    logger.debug('Target prim')
+    debug_log_atoms(tar_prim)
 
-        spg_prim = spg.standardize_cell(struct, to_primitive=True,
-                                        no_idealize=True)
+    logger.debug('Asserting...')
+    assert_numbers(ref_prim, tar_prim)
+    assert_volume(ref_prim, tar_prim)
 
-        cell = spg_prim[0]
-        basis = spg_prim[1]
-        numbers = spg_prim[2]
+    logger.debug('Finding rotations...')
+    rotations = find_rotations(ref_prim.cell, tar_prim.cell)
 
-        logger.debug('{} primitive cell:\n{}'.format(name, cell))
-        logger.debug('{} primitive basis:\n{}'.format(name, basis))
-        logger.debug('{} primitive numbers:\n{}'.format(name, numbers))
+    logger.debug('Finding transformations...')
+    for R in rotations:
+        rotated_ref_prim = rotate_atoms(ref_prim, R)
+        T = find_translation(rotated_ref_prim, tar_prim)
+        if T is not None:
+            break
+    else:
+        raise Exception('Found no translation! Ref basis:\n{}\nTar basis:\n{}'
+                        .format(ref_prim.basis, tar_prim.basis))
 
-        # Check so that spglib does not return 0.9999... like basis
-        if np.any(np.isclose(basis, 1)):  # TODO: Fix random tol
-            logger.debug('Found {} basis close to 1 when '
-                         'relating structures! Basis:\n{}'.format(name, basis))
-            basis = basis.round(8) % 1  # TODO: Fix random round
-            logger.debug('Wrapping to:\n{}'.format(basis))
-        prims[name] = Atoms(cell=cell, scaled_positions=basis,
-                            numbers=numbers, pbc=True)
-    ref = prims['reference']
-    tar = prims['target']
+    logger.debug('Found rotation\n{}\nand translation\n{}'.format(R, T))
 
-    # Assert that the species match
+    return R, T
+
+
+def find_rotations(ref_cell, tar_cell):
+    # Test all the permutations of the cell transformation
+    rotations = []
+    for perm in itertools.permutations([0, 1, 2]):
+        R = np.dot(tar_cell.T, np.linalg.inv(ref_cell[perm, :].T))
+        # Make sure the improper rotations are included
+        for inv in itertools.product([1, -1], repeat=3):
+            R = np.dot(R, np.diag(inv))
+            # Make sure the rotation is orthonormal
+            if np.allclose(np.dot(R, R.T), np.eye(3)):  # TODO: tolerance
+                for R_tmp in rotations:
+                    if np.allclose(R, R_tmp):
+                        break
+                else:
+                    rotations.append(R)
+    logger.debug('Found {} rotations'.format(len(rotations)))
+    assert_text = ('Found no rotations! Reference cell:\n{}'
+                   '\nTarget cell:\n{}'.format(ref_cell, tar_cell))
+    assert rotations, assert_text
+    return rotations
+
+
+def assert_numbers(ref, tar):
     ref_num = sorted(ref.numbers)
     tar_num = sorted(tar.numbers)
     assert_text = ('Atom species do not match. Ref:{}, Tar:{}'
                    .format(ref_num, tar_num))
     assert ref_num == tar_num, assert_text
 
+
+def assert_volume(ref, tar):
     # Assert cell size
     ref_det = np.linalg.det(ref.cell)
     tar_det = np.linalg.det(tar.cell)
     assert_text = ('Cell sizes do not match. Check lattice constants!\n'
-                   'Ref: det = {:.3f}, cell = \n{}\n'
-                   'Tar: det = {:.3f}, cell = \n{}'
+                   'Ref: det = {:.3f}, prim cell = \n{}\n'
+                   'Tar: det = {:.3f}, prim cell = \n{}'
                    .format(ref_det, ref.cell, tar_det, tar.cell))
     assert np.isclose(ref_det, tar_det), assert_text  # TODO: tolerance
 
-    # Test all the permutations of the cell transformation
-    logger.debug('Finding rotations...')
-    rotations = []
-    for perm in itertools.permutations([0, 1, 2]):
-        R = np.dot(tar.cell.T, np.linalg.inv(ref.cell[perm, :].T))
-        # Make sure the improper rotations are included
-        for inv in itertools.product([1, -1], repeat=3):
-            R = np.dot(R, np.diag(inv))
-            # Make sure the rotation is orthonormal
-            if np.allclose(np.dot(R, R.T), np.eye(3)):  # TODO: fix tolerance
-                rotations.append(R)
-    logger.debug('Found {} rotations'.format(len(rotations)))
-    assert_text = ('Found no rotations! Reference cell:\n{}'
-                   '\nTarget cell:\n{}'.format(ref.cell, tar.cell))
-    assert rotations, assert_text
 
-    # Remove duplicate rotations
-    # TODO: This type of operation is common. Break out into util func?
-    rotations_unique = []
-    for R in rotations:
-        for R_unique in rotations_unique:
-            if np.allclose(R, R_unique):  # TODO: tol
-                break
-        else:
-            rotations_unique.append(R)
-    rotations = rotations_unique
-    logger.debug('Found {} unique rotations'.format(len(rotations)))
+def get_prim(atoms):
+    spg_prim = spg.standardize_cell(atoms, to_primitive=True,
+                                    no_idealize=True)
+    prim = Atoms(cell=spg_prim[0],
+                 scaled_positions=spg_prim[1],
+                 numbers=spg_prim[2],
+                 pbc=True)
+    return prim
 
-    logger.debug('Finding transformations...')
-    for R in rotations:
-        rotated_ref = rotate_atoms(ref, R)
-        T = find_translation(rotated_ref, tar)
-        if T is not None:
-            break
-    else:
-        raise Exception('Found no translation! Ref basis:\n{}\nTar basis:\n{}'
-                        .format(ref.basis, tar.basis))
 
-    logger.debug('Found rotation\n{}\nand translation\n{}'.format(R, T))
-
-    return R, T
+def debug_log_atoms(atoms):
+    logger.debug('cell:\n{}'.format(atoms.cell))
+    logger.debug('spos:\n{}'.format(atoms.get_scaled_positions()))
+    logger.debug('pos:\n{}'.format(atoms.positions))
+    logger.debug('numbers:\n{}'.format(atoms.numbers))
 
 
 def rotate_atoms(atoms, rotation):
@@ -399,7 +396,7 @@ def find_translation(ref, tar):
     return None
 
 
-def structures_equal(s1, s2, tol=1e-4):
+def structures_equal(s1, s2, tol=1e-1):
     """Compares two pbc atoms structures
 
     The atoms should have the same
