@@ -379,8 +379,10 @@ def find_translation(ref, tar):
 
     ref_pos = ref.positions
     ref_numbers = ref.numbers
+    # This is the critical bit!
+    tar_cell = tar.cell
 
-    ref = Atoms(cell=tar.cell, positions=ref_pos, numbers=ref_numbers,
+    ref = Atoms(cell=tar_cell, positions=ref_pos, numbers=ref_numbers,
                 pbc=True)
     ref.wrap()
 
