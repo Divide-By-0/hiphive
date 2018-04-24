@@ -4,12 +4,12 @@ and structures, including the relationship between primitive cell and
 supercells that are derived thereof.
 """
 
-import numpy as np
 import numbers
 import itertools
 import pickle
 import spglib as spg
 from ase import Atoms as aseAtoms
+import numpy as np
 
 from ..io.logging import logger
 
@@ -59,35 +59,24 @@ class Atom(list):
         # If only one argument it must be a list (#3 in examples)
         if len(args) == 1:
             site = args[0][0]
-            offset_x = args[0][1]
-            offset_y = args[0][2]
-            offset_z = args[0][3]
+            offset = tuple(args[0][1:])
         # If two arguments it must be a site and an offset array (#2)
         elif len(args) == 2:
             site = args[0]
-            offset_x = args[1][0]
-            offset_y = args[1][1]
-            offset_z = args[1][2]
+            offset = tuple(args[1])
         # If four arguments it must be (#3)
         elif len(args) == 4:
             site = args[0]
-            offset_x = args[1]
-            offset_y = args[2]
-            offset_z = args[3]
+            offset = tuple(args[1:])
         else:
             raise TypeError
 
-        atom_repr = [site, offset_x, offset_y, offset_z]
+        assert isinstance(site, numbers.Integral)
+        assert all(isinstance(i, numbers.Integral) for i in offset)
+        assert len(offset) == 3
+        assert site >= 0
 
-        # Assert that the sites and offsets are integral types
-        integral_error_text = ('Input must be integral type, got {}'
-                               .format(atom_repr))
-        for number in atom_repr:
-            assert(isinstance(number, numbers.Integral)), integral_error_text
-
-        assert site >= 0, 'Site can not be negative, site: {}'.format(site)
-
-        super().__init__(atom_repr)
+        super().__init__((site, *offset))
 
     @property
     def site(self):
@@ -99,7 +88,35 @@ class Atom(list):
         """list of ints : translational offset of the supercell site relative
         to the origin of the primitive cell in units of primitive lattice
         vectors"""
-        return self[1:]
+        return tuple(self[1:])
+
+    def __repr__(self):
+        return 'Atom({}, {})'.format(self.site, self.offset)
+
+    def spos(atom, basis):
+        return np.add(basis[atom.site], atom.offset)
+
+    def pos(atom, basis, cell):
+        spos = atom.spos(basis)
+        return np.dot(spos, cell)
+
+    @staticmethod
+    def spos_to_atom(spos, basis, tol=None):
+        if not tol:
+            # TODO: Link to config file
+            tol = 1e-4
+        for site, base in enumerate(basis):
+            offset = np.subtract(spos, base)
+            diff = offset - np.round(offset, 0)
+            if np.linalg.norm(diff) < tol:
+                offset = np.round(offset, 0).astype(int)
+                atom = Atom(site, offset)
+                assert np.linalg.norm(spos - atom.spos(basis)) < tol, (
+                    '{} with basis {} != {}'.format(atom, basis, spos))
+                return atom
+
+        s = '{} not compatible with {} and tolerance {}'
+        raise Exception(s.format(spos, basis, tol))
 
 
 class Atoms(aseAtoms):

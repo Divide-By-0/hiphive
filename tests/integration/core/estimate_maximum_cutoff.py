@@ -1,7 +1,7 @@
 import numpy as np
 
 from ase.build import bulk
-from hiphive.core.utilities import estimate_maxmium_cutoff, is_cutoff_allowed
+from hiphive.cluster_filter import estimate_maxmium_cutoff, is_cutoff_allowed
 
 tol = 1e-3  # precision of estimated maximum cutoff
 

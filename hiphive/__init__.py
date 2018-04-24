@@ -1,7 +1,7 @@
-from .core.cluster_space import ClusterSpace
-from .core.structure_container import StructureContainer
-from .core.force_constant_potential import ForceConstantPotential
-from .core.force_constants import ForceConstants
+from .cluster_space import ClusterSpace
+from .structure_container import StructureContainer
+from .force_constant_potential import ForceConstantPotential
+from .force_constants import ForceConstants
 from .core.core_config import core_config
 
 
