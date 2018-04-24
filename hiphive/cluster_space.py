@@ -536,7 +536,7 @@ class ClusterSpace:
         # TODO: Refactor
         # For each order...
         for order in self.cutoffs.orders:
-            logger.info('Order {}'.format(order))
+            logger.info('Order {}:'.format(order))
             # Init the progress bar
             bar = Progress(count[order])
             # ... loop over all orbits
@@ -842,7 +842,7 @@ class ClusterSpace:
         cvs = {}
         for order, M in constraint_matrices.items():
             bar = Progress(tot=None, estimate_remaining=False)
-            logger.info('Order {}'.format(order))
+            logger.info('Order {}:'.format(order))
             cvs[order] = []
             dim = M.shape[1]
             M[np.abs(M) < tol] = 0
