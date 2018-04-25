@@ -2,7 +2,6 @@
 The ``utilities`` module contains various support functions and classes.
 """
 
-import numpy as np
 from ..io.logging import Progress
 __all__ = ['Progress']
 
