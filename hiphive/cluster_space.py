@@ -185,7 +185,8 @@ class ClusterSpace:
 
     @property
     def orbits(self):  # TODO: add __getitem__ method
-        """ list of Orbit objects : orbits associated with the lattice structure"""
+        """ list of Orbit objects : orbits associated with the lattice
+                                    structure. """
         return self._orbits
 
     @property
