@@ -399,7 +399,7 @@ class ClusterSpace:
 
         # TODO: Large scope, refactor!
         logger.info('Starting finding neighbors')
-        logger.info('Using cutoffs {}'.format(self.cutoffs))
+        logger.info('Using cutoffs\n{}'.format(self.cutoffs))
         # Find all the atoms which is neighbors to the atoms in the center cell
         # The pair cutoff should be larger or equal than the others
         # TODO: fix how cutoffs access larges cutoff
