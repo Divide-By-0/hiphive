@@ -305,6 +305,7 @@ def relate_structures(ref, tar):
 
 
 def find_rotations(ref_cell, tar_cell):
+    """Generate all proper and improper rotations taking ref to tar"""
     # Test all the permutations of the cell transformation
     rotations = []
     for perm in itertools.permutations([0, 1, 2]):
@@ -327,6 +328,7 @@ def find_rotations(ref_cell, tar_cell):
 
 
 def assert_numbers(ref, tar):
+    """assert two atoms contains the same number and types of atoms"""
     ref_num = sorted(ref.numbers)
     tar_num = sorted(tar.numbers)
     assert_text = ('Atom species do not match. Ref:{}, Tar:{}'
@@ -335,7 +337,7 @@ def assert_numbers(ref, tar):
 
 
 def assert_volume(ref, tar):
-    # Assert cell size
+    """Assert cell sizes are equal"""
     ref_det = np.linalg.det(ref.cell)
     tar_det = np.linalg.det(tar.cell)
     assert_text = ('Cell sizes do not match. Check lattice constants!\n'
@@ -346,6 +348,7 @@ def assert_volume(ref, tar):
 
 
 def get_prim(atoms):
+    """Get prim atoms obj from spglib"""
     spg_prim = spg.standardize_cell(atoms, to_primitive=True,
                                     no_idealize=True)
     prim = Atoms(cell=spg_prim[0],
@@ -398,7 +401,7 @@ def find_translation(ref, tar):
     return None
 
 
-def structures_equal(s1, s2, tol=1e-1):
+def structures_equal(s1, s2, tol=1e-4):
     """Compares two pbc atoms structures
 
     The atoms should have the same
