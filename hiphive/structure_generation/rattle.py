@@ -90,7 +90,8 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
     for _ in range(n_configs):
         atoms_tmp = atoms.copy()
         seed = rs.randint(1, 1000000000)
-        displacements = mc_rattle(atoms_tmp, rattle_std, d_min, seed, **kwargs)
+        displacements = mc_rattle(atoms_tmp, rattle_std, d_min, seed=seed,
+                                  **kwargs)
         atoms_tmp.positions += displacements
         atoms_list.append(atoms_tmp)
     return atoms_list
