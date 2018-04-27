@@ -15,7 +15,7 @@ from scipy.linalg import lu
 
 from .core import core_config
 from .core.atoms import Atom, Atoms
-from .core.atom_list import AtomList
+from .core.utilities import BiMap
 from .core.get_clusters import get_clusters
 from .core.get_orbits import get_orbits
 from .core.eigentensor_symmetrizer import symmetrize_tensor
@@ -91,7 +91,7 @@ class ClusterSpace:
         self._length_scale = length_scale
         self._sum_rules = sum_rules
 
-        self._atom_list = AtomList()
+        self._atom_list = BiMap()
         self._cluster_list = None
         self._symmetry_dataset = None
         self._permutations = []
@@ -174,13 +174,13 @@ class ClusterSpace:
 
     @property
     def atom_list(self):
-        """ AtomList object : atoms inside the cutoff relative to the of the
-                              center cell """
+        """ BiMap object : atoms inside the cutoff relative to the of the
+                           center cell """
         return self._atom_list
 
     @property
     def cluster_list(self):
-        """ ClusterList object : clusters possible within the cutoff """
+        """ BiMap object : clusters possible within the cutoff """
         return self._cluster_list
 
     @property
@@ -207,10 +207,10 @@ class ClusterSpace:
             d['number_of_parameters'] = len(d['eigentensors'])
 
             types, wyckoff_sites = [], []
-            for a in self.cluster_list[orbit.prototype_index]:
-                types.append(self.prim.numbers[
-                                 self.atom_list[a][0]])
-                wyckoff_sites.append(self.wyckoff_sites[self.atom_list[a][0]])
+            for atom_index in self.cluster_list[orbit.prototype_index]:
+                atom = self.atom_list[atom_index]
+                types.append(self.prim.numbers[atom.site])
+                wyckoff_sites.append(self.wyckoff_sites[atom.site])
             d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
             d['prototype_atom_types'] = tuple(types)
             d['prototype_wyckoff_sites'] = tuple(wyckoff_sites)

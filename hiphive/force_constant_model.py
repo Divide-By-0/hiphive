@@ -7,12 +7,10 @@ import numpy as np
 
 from .cluster_space import ClusterSpace
 from .core.atoms import Atom, atom_to_spos, spos_to_atom, align_super_cell
-from .core.atom_list import AtomList
 from .core.orbit import Orbit
 from .core.orientation_family import OrientationFamily
-from .core.cluster_list import ClusterList
 from .core.tensors import rotation_to_cart_coord, rotate_tensor
-from .core.utilities import Progress
+from .core.utilities import Progress, BiMap
 from .force_constants import ForceConstants
 from .io.logging import logger
 from .calculators.numba_calc import cluster_force_contribution
@@ -37,7 +35,7 @@ class ForceConstantModel:
 
         self.atoms = atoms.copy()
         self.orbits = []
-        self.cluster_list = ClusterList()
+        self.cluster_list = BiMap()
         self.cs = cs
         self._populate_orbits(atoms)
 
@@ -55,10 +53,10 @@ class ForceConstantModel:
         sc = aligned_super_cell.copy()
         sc.pbc = False
         sc.cell = cs.prim.cell
-        atom_list = AtomList()
+        atom_list = BiMap()
         for spos in sc.basis:
             atom_list.append(spos_to_atom(spos, cs.prim.basis))
-        sorted_cluster_list = ClusterList()
+        sorted_cluster_list = BiMap()
         if hasattr(cs, 'rotation_matrices'):
             rotations = []
             for R in cs.rotation_matrices:
@@ -129,8 +127,8 @@ class ForceConstantModel:
                     if not atom.site == cs.atom_list[cluster[0]].site:
                         continue
                     offset = atom.offset
-                    new_cluster = get_mapped_cluster(cluster, offset)
-                    sorted_new_cluster = sorted(new_cluster)
+                    new_cluster = tuple(get_mapped_cluster(cluster, offset))
+                    sorted_new_cluster = tuple(sorted(new_cluster))
                     if sorted_new_cluster in sorted_cluster_list:
                         raise Exception('Found cluster {} twice, check '
                                         'cutoff!'.format(sorted_new_cluster))

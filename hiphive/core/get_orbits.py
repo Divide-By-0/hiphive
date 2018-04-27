@@ -1,8 +1,7 @@
 # Contains the get_orbits function which categorizes clusters into orbits and
 # orientation families
 
-from .utilities import TupleBiMap
-from .atom_list import AtomList
+from .utilities import BiMap
 from .atoms import Atom
 from .orbit import Orbit, get_geometrical_radius, get_maximum_distance
 from .orientation_family import OrientationFamily
@@ -27,9 +26,9 @@ def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
 
     Parameters
     ----------
-    cluster_list : ClusterList object
+    cluster_list : BiMap object
         a list of clusters
-    atom_list : AtomList object
+    atom_list : BiMap object
         a list of atoms in a supercell
     rotation_matrices : list of NumPy (3,3) arrays
         rotational symmetries to be imposed (e.g., from spglib)
@@ -70,21 +69,21 @@ def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
 # All prepares are in case we changes some interface stuff
 
 def prepare_permutations(permutations):
-    perms = TupleBiMap()
+    perms = BiMap()
     for p in permutations:
         perms.append(tuple(p))
     return perms
 
 
 def prepare_atoms(atom_list):
-    atoms = AtomList()
+    atoms = BiMap()
     for atom in atom_list:
         atoms.append(atom)
     return atoms
 
 
 def prepare_clusters(cluster_list):
-    clusters = TupleBiMap()
+    clusters = BiMap()
     for cluster in cluster_list:
         clusters.append(tuple(cluster))
     return clusters
