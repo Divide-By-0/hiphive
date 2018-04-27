@@ -5,7 +5,7 @@ import numpy as np
 import itertools as it
 from collections import defaultdict
 
-from .cluster_list import ClusterList
+from .utilities import BiMap
 from ..io.logging import logger
 
 logger = logger.getChild('get_clusters')
@@ -63,7 +63,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
                 if cutoff < cutoffs.get_cutoff(nbody=nbody, order=order):
                     clusters = extend_cluster(cluster, order)
                     cluster_dict[order].extend(clusters)
-    cluster_list = ClusterList()
+    cluster_list = BiMap()
     for key in sorted(cluster_dict):
         for cluster in sorted(cluster_dict[key]):
             cluster_list.append(cluster)
