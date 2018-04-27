@@ -8,35 +8,33 @@ __all__ = ['Progress']
 
 # A general data structure suitable for constant lists which requires
 # fast index lookup
-class TupleBiMap:
+class BiMap:
     def __init__(self):
         self._list = list()
         self._dict = dict()
 
-    def __contains__(self, tup):
-        assert type(tup) is tuple
-        return tup in self._dict
+    def __contains__(self, v):
+        return v in self._dict
 
     def __getitem__(self, index):
         return self._list[index]
 
-    def append(self, tup):
-        assert type(tup) is tuple
-        self._dict[tup] = len(self._list)
-        self._list.append(tup)
+    def append(self, v):
+        self._dict[v] = len(self._list)
+        self._list.append(v)
 
     def __len__(self):
         return len(self._list)
 
-    def index(self, tup):
-        assert type(tup) is tuple
+    def index(self, v):
         try:
-            return self._dict[tup]
+            return self._dict[v]
         except KeyError:
-            raise ValueError('{} is not in list'.format(tup))
+            print(self._dict)
+            raise ValueError('{} is not in list'.format(v))
 
     def copy(self):
-        tbm = TupleBiMap()
+        tbm = BiMap()
         tbm._list = self._list.copy()
         tbm._dict = self._dict.copy()
         return tbm

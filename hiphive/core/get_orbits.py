@@ -1,7 +1,7 @@
 # Contains the get_orbits function which categorizes clusters into orbits and
 # orientation families
 
-from .utilities import TupleBiMap
+from .utilities import BiMap
 from .atom_list import AtomList
 from .atoms import Atom
 from .orbit import Orbit, get_geometrical_radius, get_maximum_distance
@@ -70,7 +70,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
 # All prepares are in case we changes some interface stuff
 
 def prepare_permutations(permutations):
-    perms = TupleBiMap()
+    perms = BiMap()
     for p in permutations:
         perms.append(tuple(p))
     return perms
@@ -84,7 +84,7 @@ def prepare_atoms(atom_list):
 
 
 def prepare_clusters(cluster_list):
-    clusters = TupleBiMap()
+    clusters = BiMap()
     for cluster in cluster_list:
         clusters.append(tuple(cluster))
     return clusters

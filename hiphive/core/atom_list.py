@@ -1,9 +1,13 @@
 # Contains the AtomList class which is a list container for Atom objects
 
-from .utilities import TupleBiMap
+from .utilities import BiMap
 from .atoms import Atom
 
 
+class AtomList(BiMap):
+    pass
+
+"""
 class AtomList:
     # TODO: Should inherit some better base class
     '''A collection for storing the atoms in a cell.
@@ -13,7 +17,7 @@ class AtomList:
     that atoms can not be deleted from the list.
     '''
     def __init__(self):
-        self._bimap = TupleBiMap()
+        self._bimap = BiMap()
 
     def append(self, atom):
         '''Append an atom.
@@ -63,3 +67,4 @@ class AtomList:
     @staticmethod
     def _atom_to_tup(atom):
         return (atom.site, *atom.offset)
+"""

@@ -17,7 +17,7 @@ from ..io.logging import logger
 logger = logger.getChild('align_supercell')
 
 
-class Atom(list):
+class Atom:
     # TODO: This class should inherit some immutable to make it clear that
     # there is no reference to any other obj
     """Unique representation of an atom in a lattice with a basis
@@ -76,19 +76,20 @@ class Atom(list):
         assert len(offset) == 3
         assert site >= 0
 
-        super().__init__((site, *offset))
+        self._site = site
+        self._offset = offset
 
     @property
     def site(self):
         """int : index of corresponding site in the primitive basis"""
-        return self[0]
+        return self._site
 
     @property
     def offset(self):
         """list of ints : translational offset of the supercell site relative
         to the origin of the primitive cell in units of primitive lattice
         vectors"""
-        return tuple(self[1:])
+        return self._offset
 
     def __repr__(self):
         return 'Atom({}, {})'.format(self.site, self.offset)
@@ -117,6 +118,14 @@ class Atom(list):
 
         s = '{} not compatible with {} and tolerance {}'
         raise Exception(s.format(spos, basis, tol))
+
+    def __hash__(self):
+        return hash((self._site, *self.offset))
+
+    def __eq__(self, other):
+        if not isinstance(other, Atom):
+            return False
+        return self.site == other.site and self.offset == other.offset
 
 
 class Atoms(aseAtoms):
