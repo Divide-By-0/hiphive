@@ -8,7 +8,7 @@ from ase.io import read
 from logging import Formatter, FileHandler
 from hiphive.io.logging import logger
 from hiphive import ClusterSpace
-from hiphive.core.force_constant_model import ForceConstantModel
+from hiphive.force_constant_model import ForceConstantModel
 
 
 available_systems = ['Ti-6', 'clathrate-2', 'Ta-vacancy-2']
