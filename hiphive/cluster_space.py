@@ -207,10 +207,10 @@ class ClusterSpace:
             d['number_of_parameters'] = len(d['eigentensors'])
 
             types, wyckoff_sites = [], []
-            for a in self.cluster_list[orbit.prototype_index]:
-                types.append(self.prim.numbers[
-                                 self.atom_list[a].site])
-                wyckoff_sites.append(self.wyckoff_sites[self.atom_list[a].site])
+            for atom_index in self.cluster_list[orbit.prototype_index]:
+                atom = self.atom_list[atom_index]
+                types.append(self.prim.numbers[atom.site])
+                wyckoff_sites.append(self.wyckoff_sites[atom.site])
             d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
             d['prototype_atom_types'] = tuple(types)
             d['prototype_wyckoff_sites'] = tuple(wyckoff_sites)
