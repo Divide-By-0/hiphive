@@ -20,8 +20,6 @@ def relate_structures(reference, target):
         The reference structure to be mapped
     target : ASE Atoms
         The target structure
-    symprec: Float
-        Forwarded to spglib
 
     Returns
     -------
@@ -84,12 +82,23 @@ def relate_structures(reference, target):
 
 
 def is_rotation(R, cell_metric=None):
+    """Checks if rotation matrix is orthonormal
+
+    A cell metric can be passed of the rotation matrix is in scaled coordinates
+
+    Parameters
+    ----------
+    R : Numpy 3x3 matrix
+        The rotation matrix
+    cell_metric: Numpy 3x3 matrix
+        Optinal cell metric if the rotation is in scaled coordinates
+    """
     if not cell_metric:
         cell_metric = np.eye(3)
 
     V = cell_metric
     V_inv = np.linalg.inv(V)
-    lhs = np.linalg.multidot(V, R.T, V_inv, V_inv.T, R, V.T)
+    lhs = np.linalg.multi_dot([V_inv, R.T, V, V.T, R, V_inv.T])
 
     return np.allclose(lhs, np.eye(3), atol=1e-4)  # TODO: tol
 
@@ -149,7 +158,16 @@ def _assert_volume_match(reference_cell, target_cell):
 
 # TODO: tol
 def get_primitive_cell(atoms, to_primitive=True, no_idealize=True):
-    """Get primitive cell from spglib"""
+    """Get primitive cell from spglib
+
+    Parameters
+    ----------
+    atoms: ASE Atoms object
+    to_primitive: bool
+        passed to spglib
+    no_idealize: bool
+        passed to spglib
+    """
     spg_prim = spg.standardize_cell(atoms, to_primitive=True,
                                     no_idealize=True)
     prim = atoms_module.Atoms(cell=spg_prim[0],
@@ -167,7 +185,14 @@ def _debug_log_atoms(atoms):
 
 
 def rotate_atoms(atoms, rotation):
-    """Rotates the cell and positions of Atoms and returns copy"""
+    """Rotates the cell and positions of Atoms and returns a copy
+
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+    rotation: Numpy 3x3 matrix
+    """
+
     cell = np.dot(rotation, atoms.cell.T).T
     positions = np.dot(rotation, atoms.positions.T).T
     return atoms_module.Atoms(cell=cell, positions=positions,
