@@ -48,8 +48,10 @@ def relate_structures(reference, target):
     _debug_log_atoms(target_primitive_cell)
 
     logger.debug('Sane check that primitive cells can match...')
-    _assert_numbers_match(reference_primitive_cell, target_primitive_cell)
-    _assert_volume_match(reference_primitive_cell, target_primitive_cell)
+    _assert_numbers_match(reference_primitive_cell.numbers,
+                          target_primitive_cell.numbers)
+    _assert_volume_match(reference_primitive_cell.cell,
+                         target_primitive_cell.cell)
 
     logger.debug('Finding rotations...')
     rotations = _find_rotations(reference_primitive_cell.cell,
@@ -120,11 +122,11 @@ def _find_rotations(reference_cell_matric, target_cell_matric):
     return rotations
 
 
-def _assert_numbers_match(reference, target):
+def _assert_numbers_match(reference_numbers, target_numbers):
     """ Asserts that two configurations contain the same number and types of
     atoms. """
-    reference_numbers = sorted(reference.numbers)
-    target_numbers = sorted(target.numbers)
+    reference_numbers = sorted(reference_numbers)
+    target_numbers = sorted(target_numbers)
     assert_text = ('Atom species do not match.\n'
                    'Reference: {}\n'
                    'Target: {}').format(reference_numbers, target_numbers)
