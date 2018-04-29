@@ -7,7 +7,7 @@ eigensymmetries. The main function is called symmetrize_tensor.
 import numpy as np
 import itertools
 import sympy
-
+from scipy.sparse import coo_matrix, vstack
 from .core_config import core_config
 from .tensors import rotate_tensor
 from ..io.logging import logger
@@ -18,8 +18,24 @@ config = core_config.eigensymmetries
 logger = logger.getChild('eigensymmetries')  # This is the module logger
 
 
-def symmetrize_tensor(rotations, permutations, prototype):
-    # TODO: Sane check inputs?
+def calculate_eigentensors(cs):
+
+    for order in cs.cutoffs.orders:
+        for orbit_index, orbit in enumerate(cs.orbits):
+            if orbit.order != order:
+                continue
+
+            R_list = []
+            p_list = []
+            for eigensymmetry in orbit.eigensymmetries:
+                R_list.append(cs.rotation_matrices[eigensymmetry[0]])
+                p_list.append(cs._permutations[eigensymmetry[1]])
+            cluster = cs._cluster_list[orbit.prototype_index]
+
+            orbit.eigentensors = symmetrize_tensor(R_list, p_list, cluster)
+
+
+def symmetrize_tensor(scaled_rotations, permutations, prototype):
     """Takes eigensymmeries for a cluster and returns eigentensors.
 
     # TODO: Write short description and fix thesis so it can be used as ref
@@ -47,59 +63,17 @@ def symmetrize_tensor(rotations, permutations, prototype):
 
     logger.debug('Symmetrizing tensor')
 
-    # If the rotation matrices are integer matrices, change type to int
+    ets = _init_ets_from_label_symmetry(prototype)
 
-    rotations = prepare_rotations(rotations)
-    # TODO: Should the rotation matrices be double checked here?
+    constraint_matrix = \
+        _construct_constraint_matrix(ets, scaled_rotations, permutations)
 
-    method = config.method
-    args = (rotations, permutations, prototype)
-    if method == 'iterative':
-        return iterative_symmetrization(*args)
-    else:
-        raise NotImplementedError('method {} not implemented'.format(method))
+    ets = _calculate_nullspace(constraint_matrix, ets)
 
-
-def prepare_rotations(rotations):
-    """Checks if the rotations are close to integer matrices and if so changes
-    type to int
-    """
-    logger.debug('Preparing rotations')
-    # The maximum element diff between the rotation and the nearest integer
-    # matrix
-    max_diff = 0.0
-    for R in rotations:
-        max_diff = max(np.max(np.abs(R - R.round(0))), max_diff)
-    # compare with the tolerance in the config to determine if the rotations
-    # are integer or not.
-    integer_tol = config.rotation_integer_tolerance
-    integer_rotations = max_diff < integer_tol
-    logger.debug('Integer rotations: {}, max diff: {}, config tolerance: {}'
-                 .format(integer_rotations, max_diff, integer_tol))
-    if integer_rotations:
-        rotations = [R.round(0).astype(np.int64) for R in rotations]
-        for i, R1 in enumerate(rotations):
-            for R2 in rotations[i+1:]:
-                assert not np.allclose(R1, R2)
-    else:
-        assert all(R.dtype == np.float64 for R in rotations)
-    return rotations
-
-
-def iterative_symmetrization(rotations, permutations, prototype):
-    ets = init_ets_from_label_symmetry(prototype)
-    if not config.crystal_symmetries:
-        return ets
-    for R, perm in zip(rotations, permutations):
-        if np.allclose(R, np.eye(3)) and list(perm) == sorted(perm):
-            continue
-        ets = apply_symmetry_to_ets(ets, R, perm)
-        if not ets:
-            return ets
     return ets
 
 
-def init_ets_from_label_symmetry(cluster):
+def _init_ets_from_label_symmetry(cluster):
     order = len(cluster)
     assert sorted(cluster) == list(cluster)
     multiplicities = np.unique(cluster, return_counts=True)[1]
@@ -121,75 +95,41 @@ def init_ets_from_label_symmetry(cluster):
     return list(ets.values())
 
 
-def apply_symmetry_to_ets(ets, R, p):
-    # TODO: Add logging
-    conf = config.iterative
-    order = len(p)
+def _construct_constraint_matrix(ets, rotations, permutations):
+    order = len(ets[0].shape)
     dim = 3**order
-    # integer mode or not?
-    if ets[0].dtype == np.float64 or R.dtype == np.float64:
-        dtype = np.float64
-    else:
-        dtype = np.int64
-    M = np.zeros((dim, len(ets)), dtype=dtype)
 
     # This is the matrix
-    for i, et in enumerate(ets):
-        tmp = rotate_tensor(et, R.T).transpose(p)
-        tmp = et - tmp
-        M[:, i] = tmp.flatten()
+    M = coo_matrix((dim, len(ets)), dtype=np.int64)
+    m_dense = np.zeros(shape=(dim, len(ets)), dtype=np.int64)
+    for R, p in zip(rotations, permutations):
+        for i, et in enumerate(ets):
+            tmp = rotate_tensor(et, R.T).transpose(p)
+            tmp = et - tmp
+            m_dense[:, i] = tmp.flatten()
+        m_sparse = coo_matrix(m_dense)
+        M = vstack([M, m_sparse])
 
-    # Remove small elements
-    M[np.abs(M) < conf.zero_tolerance] = 0
-
-    # Create sympy matrix to solve
     M_sym = sympy.SparseMatrix.zeros(*M.shape)
 
-    # If float use sympys simplify
-    # TODO: simplify is also in sympy.Matrix.nullspace()
-    if dtype is np.float64:
-        tol = conf.simplify_tolerance
-        for i, j in zip(*M.nonzero()):
-            M_sym[i, j] = sympy.nsimplify(M[i, j], tolerance=tol)
-    elif dtype is np.int64:
-        for i, j in zip(*M.nonzero()):
-            M_sym[i, j] = M[i, j]
+    for v, (i, j) in enumerate(zip(*M.nonzero())):
+        M_sym[i, j] = M.data[v]
 
-    # This is currently the only method
-    if conf.method == 'symbolic':
-        nullspace = M_sym.nullspace()
-        new_ets = []
-        for col in nullspace:
-            eigvec = np.zeros(dim)
-            for i, num in enumerate(col):
-                eigvec[i] = np.float64(num)
-            new_et = np.zeros(ets[0].shape)
-            for i, et in zip(eigvec, ets):
-                new_et += i * et
-            new_ets.append(new_et)
-    else:
-        raise NotImplementedError
+    return M_sym
 
-    integer = True
-    for i, et in enumerate(new_ets):
-        if not np.allclose(et - et.round(0), 0):
-            integer = False
-            break
-    if integer:
-        for i, et in enumerate(new_ets):
-            new_ets[i] = et.round(0).astype(np.int64)
+
+def _calculate_nullspace(M, ets):
+
+    nullspace = M.nullspace()
+    new_ets = []
+    dim = 3**len(ets[0].shape)
+    for col in nullspace:
+        eigvec = np.zeros(dim)
+        for i, num in enumerate(col):
+            eigvec[i] = np.int64(num)
+        new_et = np.zeros(ets[0].shape)
+        for i, et in zip(eigvec, ets):
+            new_et += i * et
+        new_ets.append(new_et)
 
     return new_ets
-
-
-def _nsimplify(M, tol=None):
-    """ Simplifies a matrix with sympy.
-    """
-    # TODO: Fix tolerance handling
-    # TODO: Docstrings?
-    M_simplify = sympy.SparseMatrix(*M.shape, 0)
-    for i in range(M.shape[0]):
-        for j in range(M.shape[1]):
-            M_simplify[i, j] = sympy.nsimplify(M[i, j], tolerance=tol)
-    # Returns sympy matrix ofc
-    return M_simplify
