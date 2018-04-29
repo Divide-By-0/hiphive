@@ -114,8 +114,8 @@ class ForceConstantPotential:
             d['number_of_clusters'] = len(orbit.orientation_families)
 
             types = []
-            for a in self.cluster_list[orbit.prototype_index]:
-                types.append(self.prim.numbers[self.atom_list[a].site])
+            for atom_index in self.cluster_list[orbit.prototype_index]:
+                types.append(self.prim.numbers[self.atom_list[atom_index].site])
             d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
             d['prototype_atom_types'] = types
 
