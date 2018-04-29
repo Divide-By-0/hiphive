@@ -7,8 +7,7 @@ from ..io.logging import logger
 logger = logger.getChild('relate_structures')
 
 
-# TODO: This large function maybe deserve its own module?
-def relate_structures(ref, tar):
+def relate_structures(reference, target):
     """Finds rotation and translation operations that align two structures with
     periodic boundary conditions.
 
@@ -33,86 +32,122 @@ def relate_structures(ref, tar):
     """
 
     logger.debug('Reference atoms:')
-    debug_log_atoms(ref)
-    ref_prim = get_prim(ref)
-    logger.debug('Reference prim')
-    debug_log_atoms(ref_prim)
+    _debug_log_atoms(reference)
+
+    reference_primitive_cell = get_primitive_cell(reference)
+
+    logger.debug('Reference primitive cell')
+    _debug_log_atoms(reference_primitive_cell)
 
     logger.debug('Target atoms:')
-    debug_log_atoms(tar)
-    tar_prim = get_prim(tar)
-    logger.debug('Target prim')
-    debug_log_atoms(tar_prim)
+    _debug_log_atoms(target)
 
-    logger.debug('Asserting...')
-    assert_numbers(ref_prim, tar_prim)
-    assert_volume(ref_prim, tar_prim)
+    target_primitive_cell = get_primitive_cell(target)
+
+    logger.debug('Target primitive cell')
+    _debug_log_atoms(target_primitive_cell)
+
+    logger.debug('Sane check that primitive cells can match...')
+    _assert_numbers_match(reference_primitive_cell, target_primitive_cell)
+    _assert_volume_match(reference_primitive_cell, target_primitive_cell)
 
     logger.debug('Finding rotations...')
-    rotations = find_rotations(ref_prim.cell, tar_prim.cell)
+    rotations = _find_rotations(reference_primitive_cell.cell,
+                                target_primitive_cell.cell)
 
     logger.debug('Finding transformations...')
     for R in rotations:
-        rotated_ref_prim = rotate_atoms(ref_prim, R)
-        T = find_translation(rotated_ref_prim, tar_prim)
+        rotated_reference_primitive_cell = \
+            rotate_atoms(reference_primitive_cell, R)
+        T = _find_translation(rotated_reference_primitive_cell,
+                              target_primitive_cell)
         if T is not None:
             break
     else:
-        raise Exception('Found no translation! Reference basis:'
-                        '\n{}\nTarget basis:\n{}'
-                        .format(ref_prim.basis, tar_prim.basis))
+        raise Exception(('Found no translation!\n'
+                         'Reference primitive cell basis:\n'
+                         '{}\n'
+                         'Target primitive cell basis:\n'
+                         '{}')
+                        .format(reference_primitive_cell.basis,
+                                target_primitive_cell.basis))
 
-    logger.debug('Found rotation\n{}\nand translation\n{}'.format(R, T))
+    logger.debug(('Found rotation\n'
+                  '{}\n'
+                  'and translation\n'
+                  '{}')
+                 .format(R, T))
 
     return R, T
 
 
-def find_rotations(ref_cell, tar_cell):
-    """Generate all proper and improper rotations taking ref to tar"""
-    # Test all the permutations of the cell transformation
+def is_rotation(R, cell_metric=None):
+    if not cell_metric:
+        cell_metric = np.eye(3)
+
+    V = cell_metric
+    V_inv = np.linalg.inv(V)
+    lhs = np.linalg.multidot(V, R.T, V_inv, V_inv.T, R, V.T)
+
+    return np.allclose(lhs, np.eye(3), atol=1e-4)  # TODO: tol
+
+
+def _find_rotations(reference_cell_matric, target_cell_matric):
+    """Generate all proper and improper rotations aligning two cell metrics"""
+
     rotations = []
     for perm in itertools.permutations([0, 1, 2]):
-        R = np.dot(tar_cell.T, np.linalg.inv(ref_cell[perm, :].T))
+        R = np.dot(target_cell_matric.T,
+                   np.linalg.inv(reference_cell_matric[perm, :].T))
         # Make sure the improper rotations are included
         for inv in itertools.product([1, -1], repeat=3):
             R = np.dot(R, np.diag(inv))
             # Make sure the rotation is orthonormal
-            if np.allclose(np.dot(R, R.T), np.eye(3)):  # TODO: tolerance
+            if is_rotation(R):
                 for R_tmp in rotations:
-                    if np.allclose(R, R_tmp):
+                    if np.allclose(R, R_tmp):  # TODO: tol
                         break
                 else:
                     rotations.append(R)
+
+    assert rotations, ('Found no rotations! Reference cell metric:\n'
+                       '{}\n'
+                       'Target cell metric:\n'
+                       '{}').format(reference_cell_matric, target_cell_matric)
+
     logger.debug('Found {} rotations'.format(len(rotations)))
-    assert_text = ('Found no rotations! Reference cell:\n{}'
-                   '\nTarget cell:\n{}'.format(ref_cell, tar_cell))
-    assert rotations, assert_text
+
     return rotations
 
 
-def assert_numbers(ref, tar):
+def _assert_numbers_match(reference, target):
     """ Asserts that two configurations contain the same number and types of
     atoms. """
-    ref_num = sorted(ref.numbers)
-    tar_num = sorted(tar.numbers)
-    assert_text = ('Atom species do not match. Ref:{}, Tar:{}'
-                   .format(ref_num, tar_num))
-    assert ref_num == tar_num, assert_text
+    reference_numbers = sorted(reference.numbers)
+    target_numbers = sorted(target.numbers)
+    assert_text = ('Atom species do not match.\n'
+                   'Reference: {}\n'
+                   'Target: {}').format(reference_numbers, target_numbers)
+
+    assert reference_numbers == target_numbers, assert_text
 
 
-def assert_volume(ref, tar):
+def _assert_volume_match(reference_cell, target_cell):
     """Assert cell sizes are equal"""
-    ref_det = np.linalg.det(ref.cell)
-    tar_det = np.linalg.det(tar.cell)
+    reference_volume = np.linalg.det(reference_cell)
+    target_volume = np.linalg.det(target_cell)
     assert_text = ('Cell sizes do not match. Check lattice constants!\n'
-                   'Ref: det = {:.3f}, prim cell = \n{}\n'
-                   'Tar: det = {:.3f}, prim cell = \n{}'
-                   .format(ref_det, ref.cell, tar_det, tar.cell))
-    assert np.isclose(ref_det, tar_det), assert_text  # TODO: tolerance
+                   'Reference volume: {}, primitive cell metric:\n{}\n'
+                   'Target colume: {}, primitive cell metric:\n{}'
+                   .format(reference_volume, reference_cell,
+                           target_volume, target_cell))
+    # TODO: tol
+    assert np.isclose(reference_volume, target_volume), assert_text
 
 
-def get_prim(atoms):
-    """Get prim atoms obj from spglib"""
+# TODO: tol
+def get_primitive_cell(atoms, to_primitive=True, no_idealize=True):
+    """Get primitive cell from spglib"""
     spg_prim = spg.standardize_cell(atoms, to_primitive=True,
                                     no_idealize=True)
     prim = atoms_module.Atoms(cell=spg_prim[0],
@@ -122,7 +157,7 @@ def get_prim(atoms):
     return prim
 
 
-def debug_log_atoms(atoms):
+def _debug_log_atoms(atoms):
     logger.debug('cell:\n{}'.format(atoms.cell))
     logger.debug('spos:\n{}'.format(atoms.get_scaled_positions()))
     logger.debug('pos:\n{}'.format(atoms.positions))
@@ -137,35 +172,32 @@ def rotate_atoms(atoms, rotation):
                               numbers=atoms.numbers, pbc=atoms.pbc)
 
 
-def find_translation(ref, tar):
+def _find_translation(reference, target):
     """Given two compatible atoms returns the translation
 
     I.e. the two atoms obj must describe the same structure when infinitely
     repeated but differ by a translation
     """
 
-    ref_pos = ref.positions
-    ref_numbers = ref.numbers
-    # This is the critical bit!
-    tar_cell = tar.cell
+    atoms = atoms_module.Atoms(cell=target.cell,
+                               positions=reference.positions,
+                               numbers=reference.numbers,
+                               pbc=True)
+    atoms.wrap()
 
-    ref = atoms_module.Atoms(cell=tar_cell, positions=ref_pos,
-                             numbers=ref_numbers, pbc=True)
-    ref.wrap()
-
-    ref_atom_0 = ref[0]
-    for atom in tar:
-        if ref_atom_0.symbol != atom.symbol:
+    atoms_atom_0 = atoms[0]
+    for atom in target:
+        if atoms_atom_0.symbol != atom.symbol:
             continue
-        T = atom.position - ref_atom_0.position
-        ref_copy = ref.copy()
-        ref_copy.positions += T
-        if structures_equal(ref_copy, tar):
+        T = atom.position - atoms_atom_0.position
+        atoms_copy = atoms.copy()
+        atoms_copy.positions += T
+        if atoms_equal(atoms_copy, target):
             return T
     return None
 
 
-def structures_equal(s1, s2, tol=1e-4):
+def atoms_equal(atoms_1, atoms_2):
     """Compares two configurations with periodic boundary conditions.
 
     The atoms should have the same
@@ -176,21 +208,22 @@ def structures_equal(s1, s2, tol=1e-4):
 
     Compared to Atoms.__eq__ the order of the atoms does not matter
     """
-    nAtoms = len(s1)
-    if not (np.allclose(s1.cell, s2.cell, atol=tol) and
-            nAtoms == len(s2) and
-            sorted(s1.numbers) == sorted(s2.numbers) and
-            all(s1.pbc == s2.pbc)):
+    nAtoms = len(atoms_1)
+    # TODO: tol
+    if not (np.allclose(atoms_1.cell, atoms_2.cell, atol=1e-4) and
+            nAtoms == len(atoms_2) and
+            sorted(atoms_1.numbers) == sorted(atoms_2.numbers) and
+            all(atoms_1.pbc == atoms_2.pbc)):
         return False
-    new_cell = (s1.cell + s2.cell) / 2
-    pos = [a.position for a in s1] + [a.position for a in s2]
-    num = [a.number for a in s1] + [a.number for a in s2]
+    new_cell = (atoms_1.cell + atoms_2.cell) / 2
+    pos = [a.position for a in atoms_1] + [a.position for a in atoms_2]
+    num = [a.number for a in atoms_1] + [a.number for a in atoms_2]
     s3 = atoms_module.Atoms(cell=new_cell, positions=pos, numbers=num,
                             pbc=True)
     for i in range(nAtoms):
         for j in range(nAtoms, len(s3)):
             d = s3.get_distance(i, j, mic=True)
-            if abs(d) < tol:
+            if abs(d) < 1e-4:  # TODO: tol
                 if s3[i].number != s3[j].number:
                     return False
                 break
