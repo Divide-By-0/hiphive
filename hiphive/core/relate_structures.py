@@ -170,9 +170,9 @@ def get_primitive_cell(atoms, to_primitive=True, no_idealize=True):
     """
     spg_primitive_cell = spg.standardize_cell(atoms, to_primitive=True,
                                               no_idealize=True)
-    primitive_cell = atoms_module.Atoms(cell=spg_prim[0],
-                                        scaled_positions=spg_prim[1],
-                                        numbers=spg_prim[2],
+    primitive_cell = atoms_module.Atoms(cell=spg_primitive_cell[0],
+                                        scaled_positions=spg_primitive_cell[1],
+                                        numbers=spg_primitive_cell[2],
                                         pbc=True)
     return primitive_cell
 
