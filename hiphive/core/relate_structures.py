@@ -168,13 +168,13 @@ def get_primitive_cell(atoms, to_primitive=True, no_idealize=True):
     no_idealize: bool
         passed to spglib
     """
-    spg_prim = spg.standardize_cell(atoms, to_primitive=True,
-                                    no_idealize=True)
-    prim = atoms_module.Atoms(cell=spg_prim[0],
-                              scaled_positions=spg_prim[1],
-                              numbers=spg_prim[2],
-                              pbc=True)
-    return prim
+    spg_primitive_cell = spg.standardize_cell(atoms, to_primitive=True,
+                                              no_idealize=True)
+    primitive_cell = atoms_module.Atoms(cell=spg_prim[0],
+                                        scaled_positions=spg_prim[1],
+                                        numbers=spg_prim[2],
+                                        pbc=True)
+    return primitive_cell
 
 
 def _debug_log_atoms(atoms):
