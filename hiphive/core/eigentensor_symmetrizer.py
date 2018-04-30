@@ -11,6 +11,9 @@ from scipy.sparse import coo_matrix, vstack
 from .core_config import core_config
 from .tensors import rotate_tensor
 from ..io.logging import logger
+from .utilities import SparseMatrix
+
+
 
 config = core_config.eigensymmetries
 
@@ -18,13 +21,12 @@ config = core_config.eigensymmetries
 logger = logger.getChild('eigensymmetries')  # This is the module logger
 
 
-def calculate_eigentensors(cs):
+def get_eigentensors(cs):
 
     for order in cs.cutoffs.orders:
         for orbit_index, orbit in enumerate(cs.orbits):
             if orbit.order != order:
                 continue
-
             R_list = []
             p_list = []
             for eigensymmetry in orbit.eigensymmetries:
@@ -60,7 +62,6 @@ def symmetrize_tensor(scaled_rotations, permutations, prototype):
     eigentensors : list of ndarrays
         A list of eigentensors represented as ndarrays
     """
-
     logger.debug('Symmetrizing tensor')
 
     ets = _init_ets_from_label_symmetry(prototype)
@@ -95,25 +96,28 @@ def _init_ets_from_label_symmetry(cluster):
     return list(ets.values())
 
 
+#TODO: make sparse
 def _construct_constraint_matrix(ets, rotations, permutations):
     order = len(ets[0].shape)
     dim = 3**order
-
     # This is the matrix
-    M = coo_matrix((dim, len(ets)), dtype=np.int64)
-    m_dense = np.zeros(shape=(dim, len(ets)), dtype=np.int64)
+    #M = coo_matrix((dim, len(ets)), dtype=np.float64)
+    M = np.zeros((dim, len(ets)), dtype=np.int64)
+    m_dense = np.zeros(shape=M.shape, dtype=np.int64)
     for R, p in zip(rotations, permutations):
-        for i, et in enumerate(ets):
-            tmp = rotate_tensor(et, R.T).transpose(p)
-            tmp = et - tmp
-            m_dense[:, i] = tmp.flatten()
-        m_sparse = coo_matrix(m_dense)
-        M = vstack([M, m_sparse])
 
-    M_sym = sympy.SparseMatrix.zeros(*M.shape)
+        for i, et in enumerate(ets):
+            tmp = rotate_tensor(et, R)
+            tmp = et.transpose(np.argsort(p)) - tmp
+            m_dense[:, i] = tmp.flatten()
+        #m_sparse = coo_matrix(m_dense)
+        #M = vstack([M, m_sparse])
+        M = np.vstack([M, m_dense])
+
+    M_sym = SparseMatrix.zeros(*M.shape)
 
     for v, (i, j) in enumerate(zip(*M.nonzero())):
-        M_sym[i, j] = M.data[v]
+        M_sym[i, j] = sympy.nsimplify(M[i,j])#M.data[v])
 
     return M_sym
 
@@ -124,12 +128,10 @@ def _calculate_nullspace(M, ets):
     new_ets = []
     dim = 3**len(ets[0].shape)
     for col in nullspace:
-        eigvec = np.zeros(dim)
-        for i, num in enumerate(col):
-            eigvec[i] = np.int64(num)
         new_et = np.zeros(ets[0].shape)
-        for i, et in zip(eigvec, ets):
-            new_et += i * et
+        for i, et in zip(col, ets):
+            new_et += np.float64(i) * et
         new_ets.append(new_et)
+
 
     return new_ets
