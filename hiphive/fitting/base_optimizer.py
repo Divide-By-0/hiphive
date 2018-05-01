@@ -42,7 +42,7 @@ class BaseOptimizer:
         seed for pseudo random number generator
     """
 
-    def __init__(self, fit_data, fit_method, seed):
+    def __init__(self, fit_data, fit_method, seed=42):
         """
         Attributes
         ----------
@@ -177,7 +177,5 @@ class BaseOptimizer:
 
     @property
     def seed(self):
-        """
-        int : seed used to initialize pseudo random number of generator.
-        """
+        """ int : seed used to initialize pseudo random number generator."""
         return self._seed

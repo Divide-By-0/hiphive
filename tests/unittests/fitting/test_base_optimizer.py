@@ -1,0 +1,47 @@
+import numpy as np
+import unittest
+
+from hiphive.fitting.base_optimizer import BaseOptimizer, fit_methods
+
+
+class TestBaseOptimizer(unittest.TestCase):
+    """
+    Unittest class for BaseOptimizer..
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.n_rows = 400
+        self.n_cols = 100
+
+        # setup dummy linear problem data
+        self.A = np.random.normal(0, 1, (self.n_rows, self.n_cols))
+        self.x = np.random.normal(0, 5, (self.n_cols, ))
+        self.noise = np.random.normal(0, 0.1, (self.n_rows, ))
+        self.y = np.dot(self.A, self.x) + self.noise
+
+    def setUp(self):
+        pass
+
+    def test_init(self):
+        """
+        Test initializing BaseOptimizer.
+        """
+
+        # test init with all fit_methods
+        for fit_method in fit_methods.keys():
+            BaseOptimizer((self.A, self.y), fit_method)
+
+        # test init with a fit_method not available
+        with self.assertRaises(ValueError):
+            BaseOptimizer((self.A, self.y), 'asdasd')
+
+        # test init with a non-aligned fit data
+        with self.assertRaises(ValueError):
+            A_faulty = np.random.normal(0, 1, (self.n_rows+20, self.n_cols))
+            BaseOptimizer((A_faulty, self.y), 'least-squares')
+
+
+if __name__ == '__main__':
+    unittest.main()
