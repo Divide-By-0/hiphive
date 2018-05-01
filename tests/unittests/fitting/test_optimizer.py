@@ -4,7 +4,6 @@ import unittest
 from hiphive.fitting import Optimizer
 
 
-
 class TestOptimizer(unittest.TestCase):
     """
     Unittest class for Optimizer.
@@ -15,6 +14,8 @@ class TestOptimizer(unittest.TestCase):
 
         self.n_rows = 400
         self.n_cols = 100
+        self.tol = 1.0 / self.n_rows
+        self.float_tol = 1e-10
 
         # setup dummy linear problem data
         self.A = np.random.normal(0, 1, (self.n_rows, self.n_cols))
@@ -25,7 +26,121 @@ class TestOptimizer(unittest.TestCase):
     def setUp(self):
         pass
 
+    def test_get_rows_via_sizes(self):
+        """
+        Test _get_rows_via_sizes functionality.
+        """
 
+        opt = Optimizer((self.A, self.y))
+
+        # test with only train_size defined
+        train_size, test_size = int(0.8 * self.n_rows), None
+        train_set, test_set = opt._get_rows_via_sizes(train_size, test_size)
+        self.assertEqual(train_size, len(train_set))
+        self.assertEqual(self.n_rows - train_size, len(test_set))
+
+        # test with only test_size defined
+        train_size, test_size = None, int(0.8 * self.n_rows)
+        train_set, test_set = opt._get_rows_via_sizes(train_size, test_size)
+        self.assertEqual(test_size, len(test_set))
+        self.assertEqual(self.n_rows - test_size, len(train_set))
+
+        # test with both defined
+        train_size, test_size = int(0.8 * self.n_rows), int(0.15 * self.n_rows)
+        train_set, test_set = opt._get_rows_via_sizes(train_size, test_size)
+        self.assertEqual(train_size, len(train_set))
+        self.assertEqual(test_size, len(test_set))
+
+        # test with fractions
+        train_size, test_size = 0.7, 0.2
+        train_set, test_set = opt._get_rows_via_sizes(train_size, test_size)
+        self.assertLess(abs(train_size*self.n_rows - len(train_set)), self.tol)
+        self.assertLess(abs(test_size*self.n_rows - len(test_set)), self.tol)
+
+        # test edge case with full training set
+        test_size = None
+        for train_size in [1.0, self.n_rows]:
+            train_set, test_set = opt._get_rows_via_sizes(train_size, test_size)
+            self.assertEqual(len(train_set), self.n_rows)
+            self.assertIsNone(test_set)
+
+        # test invalid sizes
+        with self.assertRaises(ValueError):
+            train_size, test_size = None, 1.0
+            opt._get_rows_via_sizes(train_size, test_size)
+        with self.assertRaises(ValueError):
+            train_size, test_size = None, None
+            opt._get_rows_via_sizes(train_size, test_size)
+
+    def test_get_rows_from_indices(self):
+        """
+        Test _get_rows_from_indices
+        """
+        opt = Optimizer((self.A, self.y))
+        all_rows = np.arange(self.n_rows)
+
+        train_size = int(0.8 * self.n_rows)
+        train_set_target = np.random.choice(all_rows, train_size, replace=False)
+        test_set_target = sorted(np.setdiff1d(all_rows, train_set_target))
+
+        # specify only train_set, test set should default to remaining rows
+        train_set, test_set = opt._get_rows_from_indices(train_set_target, None)
+        self.assertSequenceEqual(sorted(train_set_target), sorted(train_set))
+        self.assertSequenceEqual(sorted(test_set_target), sorted(test_set))
+
+        # specify only test_set, train set should default to remaining rows
+        train_set, test_set = opt._get_rows_from_indices(None, test_set_target)
+        self.assertSequenceEqual(sorted(train_set_target), sorted(train_set))
+        self.assertSequenceEqual(sorted(test_set_target), sorted(test_set))
+
+        # specify partial sets meaning not all rows are used
+        train_set_target = np.delete(train_set_target, [0, 1, 2])
+        test_set_target = np.delete(test_set_target, [0, 1, 2])
+        train_set, test_set = opt._get_rows_from_indices(train_set_target, test_set_target)
+        self.assertSequenceEqual(sorted(train_set_target), sorted(train_set))
+        self.assertSequenceEqual(sorted(test_set_target), sorted(test_set))
+
+        # test invalid input
+        with self.assertRaises(ValueError):
+            opt._get_rows_from_indices(None, None)
+
+    def test_setup_rows(self):
+        """
+        Test _setup_rows
+
+        Simply test that function raise when no training data available
+        """
+        opt = Optimizer((self.A, self.y))
+
+        # no training data from train_size
+        with self.assertRaises(ValueError):
+            train_size, test_size = 0, 0.5
+            opt._setup_rows(train_size, test_size, None, None)
+
+        # no training data from train_set
+        with self.assertRaises(ValueError):
+            train_set, test_set = [], np.arange(0, int(0.5*self.n_rows))
+            opt._setup_rows(None, None, train_set, test_set)
+
+    def test_summary_property(self):
+        """
+        Test summary property
+        """
+
+        # without having trained
+        opt = Optimizer((self.A, self.y))
+        self.assertIsInstance(opt.summary, dict)
+
+        # with having trained
+        opt.train()
+        self.assertIsInstance(opt.summary, dict)
+
+    def test_repr(self):
+        """
+        Test repr dunder
+        """
+        opt = Optimizer((self.A, self.y))
+        self.assertIsInstance(repr(opt), str)
 
 if __name__ == '__main__':
     unittest.main()

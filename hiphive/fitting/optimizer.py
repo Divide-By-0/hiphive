@@ -111,9 +111,9 @@ class Optimizer(BaseOptimizer):
         """
 
         if training_set is None and test_set is None:
-            # get rows from fractions
+            # get rows from sizes
             training_set, test_set = \
-                self._get_rows_via_fractions(training_size, test_size)
+                self._get_rows_via_sizes(training_size, test_size)
         else:  # get rows from specified rows
             training_set, test_set = \
                 self._get_rows_from_indices(training_set, test_set)
@@ -124,18 +124,19 @@ class Optimizer(BaseOptimizer):
         self._training_set = training_set
         self._test_set = test_set
 
-    def _get_rows_via_fractions(self, training_size, test_size):
-        """ Gets row via fractions. """
+    def _get_rows_via_sizes(self, training_size, test_size):
+        """ Gets train and test rows via sizes. """
 
         # Handle special cases
         if test_size is None and training_size is None:
             raise ValueError('Both train fraction and test fraction are None')
         elif training_size is None and abs(test_size - 1.0) < 1e-10:
             raise ValueError('train rows is empty for these fractions')
-        elif test_size is None and abs(training_size - 1.0) < 1e-10:
-            training_set = np.arange(self._Nrows)
-            test_set = None
-            return training_set, test_set
+        elif test_size is None:
+            if training_size == self._Nrows or abs(training_size - 1.0) < 1e-10:
+                training_set = np.arange(self._Nrows)
+                test_set = None
+                return training_set, test_set
 
         # split
         training_set, test_set = \
@@ -145,8 +146,6 @@ class Optimizer(BaseOptimizer):
                              random_state=self.seed)
         if len(test_set) == 0:
             test_set = None
-        if len(training_set) == 0:
-            raise ValueError('train rows is empty, too small training_size')
 
         return training_set, test_set
 
