@@ -345,16 +345,7 @@ class ClusterSpace:
         txt = ('Please provide {} parameters'
                .format(self.number_of_dofs))
         assert len(parameters) == self.number_of_dofs, txt
-        if self.sum_rules:
-            parameters_tmp = []
-            n = 0
-            for order in sorted(self._constraint_vectors):
-                cv = self._constraint_vectors[order]
-                params = parameters[n:n + cv.shape[0]]
-                n += cv.shape[0]
-                parameters_tmp.extend(np.dot(params, cv))
-            parameters = parameters_tmp
-        return parameters.copy()
+        return self._constraint_vectors.dot(parameters)
 
     def copy(self):
         return deepcopy(self)

@@ -102,9 +102,9 @@ def _get_constraint_vectors(cs):
     row = []
     col = []
     data = []
-    for r, vec in enumerate(nullspace):
-        for c, _, v in vec.row_list():
+    for c, vec in enumerate(nullspace):
+        for r, _, v in vec.row_list():
             row.append(r)
             col.append(c)
             data.append(v)
-    cs._cvs = coo_matrix((data, (row, col)), shape=(r+1, len(vec)))
+    cs._cvs = coo_matrix((data, (row, col)), shape=(r+1, c+1))
