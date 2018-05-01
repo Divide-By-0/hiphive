@@ -107,8 +107,8 @@ def _construct_constraint_matrix(ets, rotations, permutations):
     for R, p in zip(rotations, permutations):
 
         for i, et in enumerate(ets):
-            tmp = rotate_tensor(et, R)
-            tmp = et.transpose(np.argsort(p)) - tmp
+            tmp = rotate_tensor(et.transpose(np.argsort(p)), R)
+            tmp = tmp - et
             m_dense[:, i] = tmp.flatten()
         #m_sparse = coo_matrix(m_dense)
         #M = vstack([M, m_sparse])

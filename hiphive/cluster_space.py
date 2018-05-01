@@ -116,8 +116,7 @@ class ClusterSpace:
         If the sum rules are not enforced the number of DOFs is the same as
         the total number of eigentensors in all orbits.
         """
-        return sum(self._get_number_of_dofs(order) for order in
-                   self.cutoffs.orders)
+        return self._get_number_of_dofs()
 
     @property
     def cutoffs(self):
@@ -263,13 +262,9 @@ class ClusterSpace:
             print(str_orbit(i, orbit))
         print(''.center(width, '='))
 
-    def _get_number_of_dofs(self, order):
+    def _get_number_of_dofs(self):
         """ Returns the number of degrees of freedom per order. """
-        if self.sum_rules:
-            return len(self._constraint_vectors[order])
-        else:
-            return sum((len(orb.eigentensors) for orb in self.orbits
-                        if orb.order == order))
+        return self._cvs.shape[1]
 
     def __str__(self):
 
@@ -345,7 +340,7 @@ class ClusterSpace:
         txt = ('Please provide {} parameters'
                .format(self.number_of_dofs))
         assert len(parameters) == self.number_of_dofs, txt
-        return self._constraint_vectors.dot(parameters)
+        return self._cvs.dot(parameters)
 
     def copy(self):
         return deepcopy(self)

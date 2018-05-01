@@ -10,7 +10,8 @@ from .get_orbits import get_orbits
 from .eigentensor_symmetrizer import symmetrize_tensor
 from ..io.logging import logger, Progress
 from .eigentensor_symmetrizer import get_eigentensors
-from .sum_rules import get_sum_rule_constraint_matrices, _get_constraint_vectors
+from .sum_rules import get_constraint_map
+from .tensors import rotate_tensor
 
 def get_permutations(cs):
     for order in cs.cutoffs.orders:
@@ -173,12 +174,65 @@ def build_cluster_space(cs, prototype_structure):
     logger.debug('Dropping orbits...')
     drop_orbits(cs)
 
-    logger.info('Starting constructing constraint matrices')
-    get_sum_rule_constraint_matrices(cs)
+    logger.debug('Rotateing eigentensors...')
+    populate_ofs_with_ets(cs)
 
-    logger.info('Starting constructing constraint vectors')
-    _get_constraint_vectors(cs)
+    logger.info('Constructing constraint map')
+    get_constraint_map(cs)
 
-    #normalize_constraint_vectors(cs)
+    rescale_eigentensors(cs)
 
-    #rescale_eigentensors(cs)
+    normalize_constraint_vectors(cs)
+
+    rotate_eigentensors(cs)
+
+
+def populate_ofs_with_ets(cs):
+
+    # Create a lookup dict to store the eigentensors for each cluster
+    for orbit_index, orbit in enumerate(cs.orbits):
+        for of in orbit.orientation_families:
+            R = cs.rotation_matrices[of.symmetry_index]
+            R_inv = np.linalg.inv(R)
+            of.eigentensors = []
+            for et in orbit.eigentensors:
+                rotated_et = rotate_tensor(et, R_inv)
+                of.eigentensors.append(rotated_et)
+
+
+def rotate_eigentensors(cs):
+    V = np.linalg.inv(cs.prim.cell.T)
+    for orb in cs.orbits:
+        orb.eigentensors = [rotate_tensor(et, V) for et in orb.eigentensors]
+        for of in orb.orientation_families:
+            of.eigentensors = [rotate_tensor(et, V) for et in of.eigentensors]
+
+def normalize_constraint_vectors(cs):
+    M = cs._cvs
+
+    norms = np.zeros(M.shape[1])
+    for c, v in zip(M.col, M.data):
+        norms[c] += v**2
+    for i in range(len(norms)):
+        norms[i] = np.sqrt(norms[i])
+    for i, c in enumerate(M.col):
+        M.data[i] /= norms[c]
+
+def rescale_eigentensors(cs):
+    for orbit in cs.orbits:
+        order = orbit.order
+        norm = cs.length_scale**order
+        for et in orbit.eigentensors:
+            et /= norm
+        for of in orbit.orientation_families:
+            for et in of.eigentensors:
+                et /= norm
+
+    orders = []
+    for orbit in cs.orbits:
+        for et in orbit.eigentensors:
+            orders.append(orbit.order)
+
+    M = cs._cvs
+    for i, r in enumerate(M.row):
+        M.data[i] *= cs.length_scale**orders[r]
