@@ -179,6 +179,8 @@ class EnsembleOptimizer(BaseOptimizer):
         """
         float : ensemble average of root mean squared error over training sets.
         """
+        if self.rmse_training_ensemble is None:
+            return None
         return np.sqrt(np.mean((self.rmse_training_ensemble)**2))
 
     @property
@@ -192,6 +194,8 @@ class EnsembleOptimizer(BaseOptimizer):
         """
         float : ensemble average of root mean squared error over test sets.
         """
+        if self.rmse_test_ensemble is None:
+            return None
         return np.sqrt(np.mean((self.rmse_test_ensemble)**2))
 
     @property
