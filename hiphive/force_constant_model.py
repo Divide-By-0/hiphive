@@ -49,25 +49,27 @@ class ForceConstantModel:
         atom_lookup = {}
         cs = self.cs
 
-        aligned_super_cell, scR, _ = align_super_cell(atoms, cs.prim)
+        aligned_super_cell, scR, _ = align_super_cell(
+            atoms, cs.primitive_structure)
         sc = aligned_super_cell.copy()
         sc.pbc = False
-        sc.cell = cs.prim.cell
+        sc.cell = cs.primitive_structure.cell
         atom_list = BiMap()
         for spos in sc.basis:
-            atom_list.append(spos_to_atom(spos, cs.prim.basis))
+            atom_list.append(spos_to_atom(spos, cs.primitive_structure.basis))
         sorted_cluster_list = BiMap()
         if hasattr(cs, 'rotation_matrices'):
             rotations = []
             for R in cs.rotation_matrices:
-                rotations.append(rotation_to_cart_coord(R, cs.prim.cell))
+                rotations.append(rotation_to_cart_coord(
+                    R, cs.primitive_structure.cell))
 
         def get_atom_index(atom):
             tupd_atom = (atom.site, *atom.offset)
             if tupd_atom in atom_lookup:
                 return atom_lookup[tupd_atom]
-            spos = atom_to_spos(atom, cs.prim.basis)
-            pos = np.dot(spos, cs.prim.cell)
+            spos = atom_to_spos(atom, cs.primitive_structure.basis)
+            pos = np.dot(spos, cs.primitive_structure.cell)
             spos = np.dot(pos, np.linalg.inv(aligned_super_cell.cell))
             atom = spos_to_atom(spos, aligned_super_cell.basis)
             atom_lookup[tupd_atom] = atom.site
