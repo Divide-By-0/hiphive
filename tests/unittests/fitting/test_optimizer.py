@@ -15,16 +15,12 @@ class TestOptimizer(unittest.TestCase):
         self.n_rows = 400
         self.n_cols = 100
         self.tol = 1.0 / self.n_rows
-        self.float_tol = 1e-10
 
         # setup dummy linear problem data
         self.A = np.random.normal(0, 1, (self.n_rows, self.n_cols))
         self.x = np.random.normal(0, 5, (self.n_cols, ))
         self.noise = np.random.normal(0, 0.1, (self.n_rows, ))
         self.y = np.dot(self.A, self.x) + self.noise
-
-    def setUp(self):
-        pass
 
     def test_get_rows_via_sizes(self):
         """
@@ -122,6 +118,26 @@ class TestOptimizer(unittest.TestCase):
             train_set, test_set = [], np.arange(0, int(0.5*self.n_rows))
             opt._setup_rows(None, None, train_set, test_set)
 
+        # overlapping indices in train_set and test_set
+        with self.assertRaises(ValueError):
+            train_set, test_set = [1, 2, 3, 4, 5], [5, 6, 7, 8, 9, 10]
+            opt._setup_rows(None, None, train_set, test_set)
+
+    def test_train(self):
+        """
+        Test train
+        """
+        opt = Optimizer((self.A, self.y))
+        self.assertIsNone(opt._rmse_training)
+        self.assertIsNone(opt._rmse_test)
+        self.assertIsNone(opt.training_scatter_data)
+        self.assertIsNone(opt.test_scatter_data)
+        opt.train()
+        self.assertIsNotNone(opt._rmse_training)
+        self.assertIsNotNone(opt._rmse_test)
+        self.assertIsNotNone(opt.training_scatter_data)
+        self.assertIsNotNone(opt.test_scatter_data)
+
     def test_summary_property(self):
         """
         Test summary property
@@ -141,6 +157,29 @@ class TestOptimizer(unittest.TestCase):
         """
         opt = Optimizer((self.A, self.y))
         self.assertIsInstance(repr(opt), str)
+
+    def test_size_propeties(self):
+        """
+        Test the properties in regards to training/test sets and sizes.
+        """
+
+        # test without test_set
+        train_set = np.arange(0, self.n_rows)
+        opt = Optimizer((self.A, self.y), training_set=train_set)
+        self.assertSequenceEqual(opt.training_set.tolist(), train_set.tolist())
+        self.assertEqual(len(train_set), opt.training_size)
+        self.assertEqual(1.0, opt.training_fraction)
+        self.assertIsNone(opt.test_set)
+        self.assertEqual(opt.test_size, 0)
+        self.assertEqual(opt.test_fraction, 0)
+
+        # test with test set
+        test_set = np.arange(int(0.7 * self.n_rows), int(0.8 * self.n_rows))
+        opt = Optimizer((self.A, self.y), test_set=test_set)
+        self.assertSequenceEqual(test_set.tolist(), opt.test_set.tolist())
+        self.assertEqual(opt.test_size, len(test_set))
+        self.assertAlmostEqual(opt.test_fraction, len(test_set) / self.n_rows)
+
 
 if __name__ == '__main__':
     unittest.main()
