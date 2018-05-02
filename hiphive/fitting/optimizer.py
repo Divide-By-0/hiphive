@@ -140,7 +140,7 @@ class Optimizer(BaseOptimizer):
         elif training_size is None and abs(test_size - 1.0) < 1e-10:
             raise ValueError('train rows is empty for these fractions')
         elif test_size is None:
-            if training_size == self._Nrows or abs(training_size - 1.0) < 1e-10:
+            if training_size == self._Nrows or abs(training_size-1.0) < 1e-10:
                 training_set = np.arange(self._Nrows)
                 test_set = None
                 return training_set, test_set

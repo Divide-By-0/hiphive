@@ -42,5 +42,6 @@ class TestOptimizer(unittest.TestCase):
         res = fit_methods['elasticnet'](self.A, self.y, alpha=1e-5)
         self.assertIsNotNone(res['parameters'])
 
+
 if __name__ == '__main__':
     unittest.main()

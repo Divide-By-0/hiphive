@@ -50,5 +50,6 @@ class TestFittingTools(unittest.TestCase):
         # check v0-v2 correlation is minus one
         self.assertAlmostEqual(C[0][2], -1)
 
+
 if __name__ == '__main__':
     unittest.main()

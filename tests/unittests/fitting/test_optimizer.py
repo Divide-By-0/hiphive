@@ -56,7 +56,8 @@ class TestOptimizer(unittest.TestCase):
         # test edge case with full training set
         test_size = None
         for train_size in [1.0, self.n_rows]:
-            train_set, test_set = opt._get_rows_via_sizes(train_size, test_size)
+            train_set, test_set = opt._get_rows_via_sizes(
+                train_size, test_size)
             self.assertEqual(len(train_set), self.n_rows)
             self.assertIsNone(test_set)
 
@@ -76,11 +77,13 @@ class TestOptimizer(unittest.TestCase):
         all_rows = np.arange(self.n_rows)
 
         train_size = int(0.8 * self.n_rows)
-        train_set_target = np.random.choice(all_rows, train_size, replace=False)
+        train_set_target = np.random.choice(
+            all_rows, train_size, replace=False)
         test_set_target = sorted(np.setdiff1d(all_rows, train_set_target))
 
         # specify only train_set, test set should default to remaining rows
-        train_set, test_set = opt._get_rows_from_indices(train_set_target, None)
+        train_set, test_set = opt._get_rows_from_indices(
+            train_set_target, None)
         self.assertSequenceEqual(sorted(train_set_target), sorted(train_set))
         self.assertSequenceEqual(sorted(test_set_target), sorted(test_set))
 
@@ -92,7 +95,8 @@ class TestOptimizer(unittest.TestCase):
         # specify partial sets meaning not all rows are used
         train_set_target = np.delete(train_set_target, [0, 1, 2])
         test_set_target = np.delete(test_set_target, [0, 1, 2])
-        train_set, test_set = opt._get_rows_from_indices(train_set_target, test_set_target)
+        train_set, test_set = opt._get_rows_from_indices(
+            train_set_target, test_set_target)
         self.assertSequenceEqual(sorted(train_set_target), sorted(train_set))
         self.assertSequenceEqual(sorted(test_set_target), sorted(test_set))
 
