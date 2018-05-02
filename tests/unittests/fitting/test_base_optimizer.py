@@ -42,6 +42,13 @@ class TestBaseOptimizer(unittest.TestCase):
             A_faulty = np.random.normal(0, 1, (self.n_rows+20, self.n_cols))
             BaseOptimizer((A_faulty, self.y), 'least-squares')
 
+    def test_str(self):
+        """
+        Test str dunder
+        """
+        bopt = BaseOptimizer((self.A, self.y), 'least-squares')
+        self.assertIsInstance(str(bopt), str)
+
 
 if __name__ == '__main__':
     unittest.main()
