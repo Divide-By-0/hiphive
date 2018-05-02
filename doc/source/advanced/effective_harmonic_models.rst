@@ -36,7 +36,7 @@ the structure decreases as evident from the root-mean-square errors over the
 training and test sets:
 
     =============== ===================== ==================
-    Temperature (K) Training RMSE (meV/A)  Test RMSE (meV/A)
+    Temperature (K) Train RMSE (meV/A)  Test RMSE (meV/A)
     =============== ===================== ==================
     200              74.6                  75.3
     800             289.8                 272.8
