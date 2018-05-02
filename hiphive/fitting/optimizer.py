@@ -155,7 +155,7 @@ class Optimizer(BaseOptimizer):
                         if i not in train_set]
         elif train_set is None:
             train_set = [i for i in range(self._Nrows)
-                            if i not in test_set]
+                         if i not in test_set]
         return np.array(train_set), np.array(test_set)
 
     @property
