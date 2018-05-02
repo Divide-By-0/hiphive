@@ -87,7 +87,7 @@ class BaseOptimizer:
         float
             root mean squared error
         """
-        return compute_rmse(A, self.parameters, y)
+        return compute_rmse(self.predict(A), y)
 
     def predict(self, A):
         """

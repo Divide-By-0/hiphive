@@ -62,7 +62,12 @@ class EnsembleOptimizer(BaseOptimizer):
         self._ensemble_size = ensemble_size
         self._bootstrap = bootstrap
         self._kwargs = kwargs
-        self._parameters_stddev = None
+        self._training_set_list = None
+        self._test_set_list = None
+        self._parameter_vectors = None
+        self._parameters_std = None
+        self._rmse_training_ensemble = None
+        self._rmse_test_ensemble = None
 
     def train(self):
         """
@@ -93,7 +98,8 @@ class EnsembleOptimizer(BaseOptimizer):
             optimizers.append(opt)
 
         # collect data from each fit
-        self._parameters_set = np.array([opt.parameters for opt in optimizers])
+        self._parameter_vectors = np.array(
+            [opt.parameters for opt in optimizers])
         self._training_set_list = [opt.training_set for opt in optimizers]
         self._test_set_list = [opt.test_set for opt in optimizers]
         self._rmse_training_ensemble = np.array(
@@ -107,7 +113,7 @@ class EnsembleOptimizer(BaseOptimizer):
         """
         self._fit_results['parameters'] = np.mean(
             self.parameter_vectors, axis=0)
-        self._parameters_stddev = np.std(self.parameter_vectors, axis=0)
+        self._parameters_std = np.std(self.parameter_vectors, axis=0)
 
     def get_errors(self):
         """ Get the errors for each fit and each target value.
@@ -129,7 +135,7 @@ class EnsembleOptimizer(BaseOptimizer):
         info = super().summary
 
         # Add class specific data
-        info['parameters_stddev'] = self.parameters_stddev
+        info['parameters_std'] = self.parameters_std
         info['ensemble_size'] = self.ensemble_size
         info['rmse_training'] = self.rmse_training
         info['rmse_training_ensemble'] = self.rmse_training_ensemble
@@ -154,14 +160,14 @@ class EnsembleOptimizer(BaseOptimizer):
             ', '.join('{}={}'.format(*kwarg) for kwarg in kwargs.items()))
 
     @property
-    def parameters_stddev(self):
+    def parameters_std(self):
         """ NumPy array : standard deviation for each parameter. """
-        return self._parameters_stddev
+        return self._parameters_std
 
     @property
     def parameter_vectors(self):
         """ list : all parameter vectors in the ensemble. """
-        return self._parameters_set
+        return self._parameter_vectors
 
     @property
     def ensemble_size(self):

@@ -121,6 +121,13 @@ class Optimizer(BaseOptimizer):
         if len(training_set) == 0:
             raise ValueError('No training rows was selected from fit_data')
 
+        if test_set is not None:  # then check overlap between train and test
+            if len(np.intersect1d(training_set, test_set)):
+                raise ValueError('Overlap between train set and test set')
+
+        if len(test_set) == 0:
+            test_set = None
+
         self._training_set = training_set
         self._test_set = test_set
 
