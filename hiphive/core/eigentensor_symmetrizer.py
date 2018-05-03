@@ -12,7 +12,8 @@ from .core_config import core_config
 from .tensors import rotate_tensor
 from ..io.logging import logger
 from .utilities import SparseMatrix
-
+from .timings import timings
+from timeit import default_timer as timer
 
 
 config = core_config.eigensymmetries
@@ -110,7 +111,12 @@ def iterative_solver(ets, rotations, permutations):
         for v, (i, j) in enumerate(zip(*M.nonzero())):
             M_sym[i, j] = sympy.nsimplify(M[i, j])
 
+        start = timer()
         nullspace = M_sym.nullspace()
+        time = timer() - start
+        timings['null'] += time
+        
+        start = timer()
         new_ets = []
         for col in nullspace:
             gcm = 1
@@ -126,6 +132,8 @@ def iterative_solver(ets, rotations, permutations):
                 assert np.isclose(np.int64(i), np.float64(i)), i
                 new_et += np.int64(i) * et
             new_ets.append(new_et)
+        time = timer() - start
+        timings['col'] += time
         ets = new_ets
         if not ets:
             return ets

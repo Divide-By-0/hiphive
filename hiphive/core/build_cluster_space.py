@@ -204,6 +204,9 @@ def build_cluster_space(cs, prototype_structure):
     rotate_eigentensors(cs)
     logger.debug('Finished building ClusterSpace')
 
+    from .timings import timings
+    print(timings)
+
 
 def populate_ofs_with_ets(cs):
 

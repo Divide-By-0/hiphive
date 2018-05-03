@@ -88,6 +88,7 @@ def get_constraint_map(cs):
     logger.info('Finished constructing constraint matrices')
     logger.info('Starting constructing constraint vectors')
     nullspace = M.nullspace()
+    logger.info('Assembling solutions...')
     row = []
     col = []
     data = []
