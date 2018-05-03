@@ -62,14 +62,9 @@ def symmetrize_tensor(scaled_rotations, permutations, prototype):
     eigentensors : list of ndarrays
         A list of eigentensors represented as ndarrays
     """
-    logger.debug('Symmetrizing tensor')
-
     ets = _init_ets_from_label_symmetry(prototype)
 
-    constraint_matrix = \
-        _construct_constraint_matrix(ets, scaled_rotations, permutations)
-
-    ets = _calculate_nullspace(constraint_matrix, ets)
+    ets = iterative_solver(ets, scaled_rotations, permutations)
 
     return ets
 
@@ -97,41 +92,45 @@ def _init_ets_from_label_symmetry(cluster):
 
 
 #TODO: make sparse
-def _construct_constraint_matrix(ets, rotations, permutations):
+def iterative_solver(ets, rotations, permutations):
     order = len(ets[0].shape)
     dim = 3**order
     # This is the matrix
     #M = coo_matrix((dim, len(ets)), dtype=np.float64)
-    M = np.zeros((dim, len(ets)), dtype=np.int64)
-    m_dense = np.zeros(shape=M.shape, dtype=np.int64)
     for R, p in zip(rotations, permutations):
 
+        M = np.zeros(shape=(dim, len(ets)), dtype=np.int64)
         for i, et in enumerate(ets):
             tmp = rotate_tensor(et.transpose(np.argsort(p)), R)
             tmp = tmp - et
-            m_dense[:, i] = tmp.flatten()
-        #m_sparse = coo_matrix(m_dense)
-        #M = vstack([M, m_sparse])
-        M = np.vstack([M, m_dense])
+            assert tmp.dtype == np.int64
+            M[:, i] = tmp.flatten()
 
-    M_sym = SparseMatrix.zeros(*M.shape)
+        M_sym = SparseMatrix.zeros(*M.shape)
+        for v, (i, j) in enumerate(zip(*M.nonzero())):
+            M_sym[i, j] = sympy.nsimplify(M[i,j])
 
-    for v, (i, j) in enumerate(zip(*M.nonzero())):
-        M_sym[i, j] = sympy.nsimplify(M[i,j])#M.data[v])
+        nullspace = M_sym.nullspace()
+        new_ets = []
+        for col in nullspace:
+            gcm = 1
+            for i in col:
+                if type(i) == sympy.Rational:
+                    num, den = i.as_numer_denom()
+                    gcd = sympy.gcd([gcm, den])
+                    tmp = int(den) / int(gcd)
+                    gcm = gcm * tmp
+            col = col * gcm
+            new_et = np.zeros([3] * order)
+            for i, et in zip(col, ets):
+                assert np.isclose(np.int64(i), np.float64(i))
+                new_et += np.int64(i) * et
+            assert np.allclose(new_et.round(0), new_et), new_et
+            tmp = new_et
+            new_et = new_et.round(0).astype(np.int64)
+            assert np.allclose(new_et, tmp)
+            assert new_et.dtype == np.int64
+            new_ets.append(new_et)
+        ets = new_ets
 
-    return M_sym
-
-
-def _calculate_nullspace(M, ets):
-
-    nullspace = M.nullspace()
-    new_ets = []
-    dim = 3**len(ets[0].shape)
-    for col in nullspace:
-        new_et = np.zeros(ets[0].shape)
-        for i, et in zip(col, ets):
-            new_et += np.float64(i) * et
-        new_ets.append(new_et)
-
-
-    return new_ets
+    return ets

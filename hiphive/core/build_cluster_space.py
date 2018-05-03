@@ -159,22 +159,25 @@ def build_cluster_space(cs, prototype_structure):
     logger.debug('Finding symmetries...')
     get_symmetry_data(cs)
 
-    logger.info('Starting finding neighbors')
+    logger.debug('Finding neighbors')
     get_neighbors(cs)
 
-    logger.info('Creating cluster list...')
+    logger.info('Starting generating clusters')
     _get_clusters(cs)
+    logger.debug('Finished generating clusters')
 
     logger.info('Starting categorizing clusters')
     _get_orbits(cs)
+    logger.debug('Finished categorizing clusters')
 
     logger.info('Starting finding eigentensors')
     get_eigentensors(cs)
+    logger.debug('Finished finding eigentensors')
 
     logger.debug('Dropping orbits...')
     drop_orbits(cs)
 
-    logger.debug('Rotateing eigentensors...')
+    logger.debug('Rotating eigentensors...')
     populate_ofs_with_ets(cs)
 
     logger.info('Constructing constraint map')
@@ -185,6 +188,7 @@ def build_cluster_space(cs, prototype_structure):
     normalize_constraint_vectors(cs)
 
     rotate_eigentensors(cs)
+    logger.debug('Finished building ClusterSpace')
 
 
 def populate_ofs_with_ets(cs):

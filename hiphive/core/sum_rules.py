@@ -14,6 +14,7 @@ logger = logger.getChild('sum_rules')
 
 def get_constraint_map(cs):
 
+    logger.info('Starting constructing constraint matrices')
     params = []
     n = 0
     for orbit_index, orbit in enumerate(cs.orbits):
@@ -86,6 +87,8 @@ def get_constraint_map(cs):
             if M.nnz() > 1e6:
                 M = SparseMatrix.rref(M)[0]
     
+    logger.info('Finished constructing constraint matrices')
+    logger.info('Starting constructing constraint vectors')
     nullspace = M.nullspace()
     row = []
     col = []
@@ -96,5 +99,6 @@ def get_constraint_map(cs):
             col.append(c)
             data.append(np.float64(v))
     cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
+    logger.info('Finished constructing constraint vectors')
 
 
