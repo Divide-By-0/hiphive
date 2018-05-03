@@ -1,6 +1,7 @@
 import itertools
 import numpy as np
 import spglib as spg
+from collections import defaultdict
 
 from ase.neighborlist import NeighborList
 
@@ -41,12 +42,13 @@ def get_primitive_cell(cs, prototype_structure):
 def get_symmetry_data(cs):
     cs._symmetry_dataset = \
         spg.get_symmetry_dataset(cs.prim, symprec=cs.symprec)
-    logger.info('Found Spacegroup: {}'.format(cs.spacegroup))
-    logger.debug('Cell:\n{}'.format(cs._prim.cell))
-    logger.debug('Basis: {}'.format(cs._prim.basis))
-    logger.debug('Numbers: {}'.format(cs._prim.numbers))
-    logger.info('Found {} symmetry operations'
+    logger.info('Spacegroup: {}'.format(cs.spacegroup))
+    logger.info('Unique atoms: {}'.format(len(set(cs.wyckoff_sites))))
+    logger.info('Symmetry operations: {}'
                 ''.format(len(cs.rotation_matrices)))
+    logger.debug('Cell:\n{}'.format(cs._prim.cell))
+    logger.debug('Basis:\n{}'.format(cs._prim.basis))
+    logger.debug('Numbers: {}'.format(cs._prim.numbers))
 
 
 def get_neighbors(cs):
@@ -55,7 +57,7 @@ def get_neighbors(cs):
         cs._atom_list.append(Atom(i, [0, 0, 0]))
 
     # TODO: Large scope, refactor!
-    logger.info('Using cutoffs\n{}'.format(cs.cutoffs))
+    logger.info('Cutoffs\n{}'.format(cs.cutoffs))
     # Find all the atoms which is neighbors to the atoms in the center cell
     # The pair cutoff should be larger or equal than the others
     # TODO: fix how cutoffs access larges cutoff
@@ -91,7 +93,7 @@ def get_neighbors(cs):
         else:
             continue
         break
-    logger.info('Finished finding neighbors')
+    logger.debug('Finished finding neighbors')
     logger.info('Found {0} center atom{3}'
                 ' with {1} images'
                 ' totaling {2} atoms'
@@ -109,6 +111,14 @@ def _get_clusters(cs):
                   pbc=False)
 
     cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs.prim))
+    counter = defaultdict(lambda: 0)
+    for c in cs._cluster_list:
+        counter[len(c)] += 1
+    logger.info('Number of force constants: {}'.format(dict(counter)))
+    counter = defaultdict(lambda: 0)
+    for c in cs._cluster_list:
+        counter[len(set(c))] += 1
+    logger.info('Number of clusters: {}'.format(dict(counter)))
 
 
 def _get_orbits(cs):
@@ -119,6 +129,10 @@ def _get_orbits(cs):
                             cs.translation_vectors,
                             cs.permutations,
                             cs.prim)
+    counter = defaultdict(lambda: 0)
+    for orb in cs._orbits:
+        counter[orb.order] += 1
+    logger.info('Number of orbits: {}'.format(dict(counter)))
 
 
 def drop_orbits(cs):
@@ -162,15 +176,15 @@ def build_cluster_space(cs, prototype_structure):
     logger.debug('Finding neighbors')
     get_neighbors(cs)
 
-    logger.info('Starting generating clusters')
+    logger.debug('Starting generating clusters')
     _get_clusters(cs)
     logger.debug('Finished generating clusters')
 
-    logger.info('Starting categorizing clusters')
+    logger.debug('Starting categorizing clusters')
     _get_orbits(cs)
     logger.debug('Finished categorizing clusters')
 
-    logger.info('Starting finding eigentensors')
+    logger.debug('Starting finding eigentensors')
     get_eigentensors(cs)
     logger.debug('Finished finding eigentensors')
 
@@ -180,7 +194,7 @@ def build_cluster_space(cs, prototype_structure):
     logger.debug('Rotating eigentensors...')
     populate_ofs_with_ets(cs)
 
-    logger.info('Constructing constraint map')
+    logger.debug('Constructing constraint map')
     get_constraint_map(cs)
 
     rescale_eigentensors(cs)
@@ -198,9 +212,14 @@ def populate_ofs_with_ets(cs):
         for of in orbit.orientation_families:
             R = cs.rotation_matrices[of.symmetry_index]
             R_inv = np.linalg.inv(R)
+            assert np.allclose(R_inv, R_inv.round(0)), (R_inv, R)
+            tmp = R_inv
+            R_inv = R_inv.astype(np.int64)
+            assert np.allclose(R_inv, tmp)
             of.eigentensors = []
             for et in orbit.eigentensors:
                 rotated_et = rotate_tensor(et, R_inv)
+                assert rotated_et.dtype == np.int64
                 of.eigentensors.append(rotated_et)
 
 
@@ -224,13 +243,16 @@ def normalize_constraint_vectors(cs):
 
 def rescale_eigentensors(cs):
     for orbit in cs.orbits:
-        order = orbit.order
-        norm = cs.length_scale**order
-        for et in orbit.eigentensors:
-            et /= norm
+        norm = cs.length_scale**orbit.order
+        ets = orbit.eigentensors
+        for i, et in enumerate(ets):
+            ets[i] = et.astype(np.float64)
+            ets[i] /= norm
         for of in orbit.orientation_families:
-            for et in of.eigentensors:
-                et /= norm
+            ets = of.eigentensors
+            for i, et in enumerate(ets):
+                ets[i] = et.astype(np.float64)
+                ets[i] /= norm
 
     orders = []
     for orbit in cs.orbits:

@@ -14,7 +14,7 @@ logger = logger.getChild('sum_rules')
 
 def get_constraint_map(cs):
 
-    logger.info('Starting constructing constraint matrices')
+    logger.debug('Starting constructing constraint matrices')
     params = []
     n = 0
     for orbit_index, orbit in enumerate(cs.orbits):
@@ -39,12 +39,10 @@ def get_constraint_map(cs):
                 lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                           of.eigentensors], orbit_index
 
-
     M = SparseMatrix(1, n, 0)
     for order in cs.cutoffs.orders:
-        logger.info('Order {}: '.format(order))
+        logger.debug('Order {}: '.format(order))
         m = SparseMatrix(3**order, M.shape[1], 0)
-
 
         prefix_list = []
         if order == 2:
@@ -86,9 +84,9 @@ def get_constraint_map(cs):
             M = SparseMatrix.vstack(M, m)
             if M.nnz() > 1e6:
                 M = SparseMatrix.rref(M)[0]
-    
-    logger.info('Finished constructing constraint matrices')
-    logger.info('Starting constructing constraint vectors')
+
+    logger.debug('Finished constructing constraint matrices')
+    logger.debug('Starting constructing constraint vectors')
     nullspace = M.nullspace()
     row = []
     col = []
@@ -99,6 +97,7 @@ def get_constraint_map(cs):
             col.append(c)
             data.append(np.float64(v))
     cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
-    logger.info('Finished constructing constraint vectors')
+    logger.info('{} degrees of freedom'.format(cs._cvs.shape[1]))
+    logger.debug('Finished constructing constraint vectors')
 
 

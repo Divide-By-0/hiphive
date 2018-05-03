@@ -108,29 +108,26 @@ def iterative_solver(ets, rotations, permutations):
 
         M_sym = SparseMatrix.zeros(*M.shape)
         for v, (i, j) in enumerate(zip(*M.nonzero())):
-            M_sym[i, j] = sympy.nsimplify(M[i,j])
+            M_sym[i, j] = sympy.nsimplify(M[i, j])
 
         nullspace = M_sym.nullspace()
         new_ets = []
         for col in nullspace:
             gcm = 1
             for i in col:
-                if type(i) == sympy.Rational:
-                    num, den = i.as_numer_denom()
-                    gcd = sympy.gcd([gcm, den])
-                    tmp = int(den) / int(gcd)
-                    gcm = gcm * tmp
+                i = sympy.Rational(i)
+                den = i.q
+                gcd = sympy.gcd([gcm, den])
+                tmp = den / gcd
+                gcm = gcm * tmp
             col = col * gcm
-            new_et = np.zeros([3] * order)
+            new_et = np.zeros([3] * order, dtype=np.int64)
             for i, et in zip(col, ets):
-                assert np.isclose(np.int64(i), np.float64(i))
+                assert np.isclose(np.int64(i), np.float64(i)), i
                 new_et += np.int64(i) * et
-            assert np.allclose(new_et.round(0), new_et), new_et
-            tmp = new_et
-            new_et = new_et.round(0).astype(np.int64)
-            assert np.allclose(new_et, tmp)
-            assert new_et.dtype == np.int64
             new_ets.append(new_et)
         ets = new_ets
+        if not ets:
+            return ets
 
     return ets

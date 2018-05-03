@@ -48,7 +48,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
         which refer to the atoms in the input supercell
     '''
 
-    logger.info('Generating clusters...')
+    logger.debug('Generating clusters...')
     cluster_dict = defaultdict(list)
     for i in range(nPrim):
         for order in cutoffs.orders:
