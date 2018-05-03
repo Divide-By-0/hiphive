@@ -180,13 +180,13 @@ def build_cluster_space(cs, prototype_structure):
     _get_clusters(cs)
     logger.debug('Finished generating clusters')
 
-    logger.debug('Starting categorizing clusters')
+    logger.info('Starting categorizing clusters')
     _get_orbits(cs)
-    logger.debug('Finished categorizing clusters')
+    logger.info('Finished categorizing clusters')
 
-    logger.debug('Starting finding eigentensors')
+    logger.info('Starting finding eigentensors')
     get_eigentensors(cs)
-    logger.debug('Finished finding eigentensors')
+    logger.info('Finished finding eigentensors')
 
     logger.debug('Dropping orbits...')
     drop_orbits(cs)
