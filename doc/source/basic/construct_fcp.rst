@@ -172,9 +172,9 @@ A concise overview of state of the optimizer after training is obtained via
   fit_method                : least-squares
   number_of_target-values   : 3840
   number_of_parameters      : 119
-  rmse_train             : 0.01469551
+  rmse_train                : 0.01469551
   rmse_test                 : 0.0161488
-  train_size             : 2880
+  train_size                : 2880
   test_size                 : 960
   ======================================================
 

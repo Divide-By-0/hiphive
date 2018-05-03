@@ -35,13 +35,13 @@ With increasing temperature the ability of an EHM to map the forces present in
 the structure decreases as evident from the root-mean-square errors over the
 training and test sets:
 
-    =============== ===================== ==================
-    Temperature (K) Train RMSE (meV/A)  Test RMSE (meV/A)
-    =============== ===================== ==================
-    200              74.6                  75.3
-    800             289.8                 272.8
-    1400            525.8                 497.2
-    =============== ===================== ==================
+    =============== ================== ==================
+    Temperature (K) Train RMSE (meV/A) Test RMSE (meV/A)
+    =============== ================== ==================
+    200              74.6               75.3
+    800             289.8              272.8
+    1400            525.8              497.2
+    =============== ================== ==================
 
 The phonon dispersions obtained in this fashion are shown in the following
 figure.
