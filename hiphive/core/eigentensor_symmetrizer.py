@@ -99,6 +99,8 @@ def iterative_solver(ets, rotations, permutations):
     # This is the matrix
     #M = coo_matrix((dim, len(ets)), dtype=np.float64)
     for R, p in zip(rotations, permutations):
+        if np.allclose(R, np.eye(3)) and p == tuple(range(order)):
+            continue
 
         M = np.zeros(shape=(dim, len(ets)), dtype=np.int64)
         for i, et in enumerate(ets):
@@ -111,16 +113,13 @@ def iterative_solver(ets, rotations, permutations):
         for v, (i, j) in enumerate(zip(*M.nonzero())):
             M_sym[i, j] = sympy.nsimplify(M[i, j])
 
-        start = timer()
         nullspace = M_sym.nullspace()
-        time = timer() - start
-        timings['null'] += time
-        
-        start = timer()
+
         new_ets = []
         for col in nullspace:
             gcm = 1
             for i in col:
+                if int(i) == i: continue
                 i = sympy.Rational(i)
                 den = i.q
                 gcd = sympy.gcd([gcm, den])
@@ -132,8 +131,6 @@ def iterative_solver(ets, rotations, permutations):
                 assert np.isclose(np.int64(i), np.float64(i)), i
                 new_et += np.int64(i) * et
             new_ets.append(new_et)
-        time = timer() - start
-        timings['col'] += time
         ets = new_ets
         if not ets:
             return ets
