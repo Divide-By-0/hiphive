@@ -25,7 +25,7 @@ def parse_logfile(logfile):
 def _parse_cluster_space_log(logfile):
     main_key = 'building ClusterSpace'
     task_keys = [
-        'finding neighbors', 'categorizing clusters', 'finding eigentensors',
+        'categorizing clusters', 'finding eigentensors',
         'constructing constraint matrices', 'constructing constraint vectors']
 
     main_task = Task(main_key, _parse_task_time(logfile, main_key))
