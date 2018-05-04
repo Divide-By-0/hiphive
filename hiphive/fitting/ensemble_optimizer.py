@@ -129,6 +129,38 @@ class EnsembleOptimizer(BaseOptimizer):
             error_matrix[:, i] = np.dot(self._A, parameters) - self._y
         return error_matrix
 
+    def predict(self, A, return_std=False):
+        """
+        Predict data given an input matrix `A`, i.e., `Ax`, where `x` is
+        the vector of the fitted parameters.
+
+        By using all parameter vectors in the ensemble a standard deviation of
+        the prediction can be obtained.
+
+        Parameters
+        ----------
+        A : NumPy (N, M) array
+            fit matrix where `N` (=rows of `A`, elements of `y`) equals the
+            number of target values and `M` (=columns of `A`) equals the number
+            of parameters
+        return_std : bool
+            whether or not to return the standard deviation of the prediction
+        Returns
+        -------
+        (NumPy (N) array, NumPy (N) array) or (float, float)
+            vector of predicted values, vector of standard deviations
+        """
+        prediction = np.dot(A, self.parameters)
+        if return_std:
+            predictions = np.dot(A, self.parameter_vectors.T)
+            if len(predictions.shape) == 1:  # shape is (N, )
+                std = np.std(predictions)
+            else:  # shape is (N, M)
+                std = np.std(predictions, axis=1)
+            return prediction, std
+        else:
+            return prediction
+
     @property
     def summary(self):
         """ dict : Comprehensive information about the optimizer. """
