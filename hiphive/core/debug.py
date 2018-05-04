@@ -53,33 +53,34 @@ def simple_test():
 def validate_cs(cs):
 
     # Use spglib to try to find a primitive cell
-    spg_prim = spg.standardize_cell(cs.prim, no_idealize=True,
+    spg_prim = spg.standardize_cell(cs.primitive_structure, no_idealize=True,
                                     to_primitive=True, symprec=cs.symprec)
 
     # is the cell a valid cell?
-    det = np.linalg.det(cs.prim.cell.T)
+    det = np.linalg.det(cs.primitive_structure.cell.T)
     assert det > 1e-12
 
     # is the cell the same size as spglibs?
     assert np.isclose(det, np.linalg.det(spg_prim[0].T))
 
     # is the basis compatible?
-    assert sorted(cs.prim.numbers) == sorted(spg_prim[2])
+    assert sorted(cs.primitive_structure.numbers) == sorted(spg_prim[2])
 
-    assert cs.spacegroup == spg.get_spacegroup(cs.prim, symprec=cs.symprec)
+    assert cs.spacegroup == spg.get_spacegroup(cs.primitive_structure,
+                                               symprec=cs.symprec)
 
     # Is the prim spos within prim cell?
-    for spos in cs.prim.basis:
+    for spos in cs.primitive_structure.basis:
         for s in spos:
             assert s >= 0 and s < 1-1e-4
 
     # Did the cs find the correct amount of atoms?
     cutoff = cs.cutoffs[2]
-    nl = NeighborList([cutoff/2] * len(cs.prim), skin=0, self_interaction=True,
-                      bothways=True)
-    nl.update(cs.prim)
+    nl = NeighborList([cutoff/2] * len(cs.primitive_structure), skin=0,
+                      self_interaction=True, bothways=True)
+    nl.update(cs.primitive_structure)
     atom_list = []
-    for i in range(len(cs.prim)):
+    for i in range(len(cs.primitive_structure)):
         for site, offset in zip(*nl.get_neighbors(i)):
             atom = (site, *offset)
             if atom not in atom_list:
@@ -91,18 +92,19 @@ def validate_cs(cs):
         assert tuple(atom) in atom_list
 
     # Is the first atoms in the atom list the center atoms?
-    for i in range(len(cs.prim)):
+    for i in range(len(cs.primitive_structure)):
         atom = cs.atom_list[i]
         assert atom.site == i and tuple(atom.offset) == (0, 0, 0)
 
     # Does all clusters contain any of the center atoms?
-    prim_set = set(range(len(cs.prim)))
+    prim_set = set(range(len(cs.primitive_structure)))
     for cluster in cs.cluster_list:
         assert not prim_set.isdisjoint(cluster)
 
     # Does the clusters obey the cutoff
-    spos = [atom_to_spos(atom, cs.prim.basis) for atom in cs.atom_list]
-    pos = [np.dot(spos, cs.prim.cell) for sp in spos]
+    spos = [atom_to_spos(atom, cs.primitive_structure.basis)
+            for atom in cs.atom_list]
+    pos = [np.dot(spos, cs.primitive_structure.cell) for sp in spos]
     for cluster in cs.cluster_list:
         order = len(cluster)
         cutoff = cs.cutoffs[order]
