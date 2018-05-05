@@ -1,16 +1,13 @@
 import sympy
 from scipy.sparse import coo_matrix
-import itertools
 import numpy as np
-from scipy.linalg import lu
 
-from . import core_config
-from .tensors import rotation_to_cart_coord, rotate_tensor
-from ..io.logging import logger, Progress
+from ..io.logging import logger
 from .utilities import SparseMatrix
 
 
 logger = logger.getChild('sum_rules')
+
 
 def get_constraint_map(cs):
 
@@ -100,5 +97,3 @@ def get_constraint_map(cs):
     cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
     logger.info('{} degrees of freedom'.format(cs._cvs.shape[1]))
     logger.info('Finished constructing constraint vectors')
-
-

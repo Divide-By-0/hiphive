@@ -85,7 +85,7 @@ def iterative_solver(ets, rotations, permutations):
     
     for R, p in zip(rotations, permutations):
 
-        assert R.dtype == np.int64
+        assert R.dtype == np.int32, (R, R.dtype)
         
         # Skip if the symmetry is trivial
         if np.allclose(R, np.eye(3)) and p == tuple(range(order)):
