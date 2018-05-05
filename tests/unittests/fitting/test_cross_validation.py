@@ -13,8 +13,8 @@ class TestCrossValidationEstimator(unittest.TestCase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.n_rows = 400
-        self.n_cols = 100
+        self.n_rows = 200
+        self.n_cols = 50
         self.tol = 1.0 / self.n_rows
         self.float_tol = 1e-10
 

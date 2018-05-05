@@ -12,8 +12,8 @@ class TestEnsemble(unittest.TestCase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.n_rows = 400
-        self.n_cols = 100
+        self.n_rows = 200
+        self.n_cols = 50
 
         # setup dummy linear problem data
         self.A = np.random.normal(0, 1, (self.n_rows, self.n_cols))
@@ -59,6 +59,23 @@ class TestEnsemble(unittest.TestCase):
         eopt.train()
         error_matrix = eopt.get_errors()
         self.assertEqual(error_matrix.shape, (self.n_rows, ensemble_size))
+
+    def test_predict(self):
+        """
+        Test predict..
+        """
+        ensemble_size = 50
+        eopt = EnsembleOptimizer((self.A, self.y), ensemble_size=ensemble_size)
+        eopt.train()
+
+        # test correct output from predict
+        predictions = eopt.predict(self.A)
+        self.assertSequenceEqual(predictions.shape, (self.n_rows,))
+
+        # test correct output from predict with return_std
+        predictions, stds = eopt.predict(self.A, return_std=True)
+        self.assertSequenceEqual(predictions.shape, (self.n_rows,))
+        self.assertSequenceEqual(stds.shape, (self.n_rows,))
 
     def test_summary_property(self):
         """

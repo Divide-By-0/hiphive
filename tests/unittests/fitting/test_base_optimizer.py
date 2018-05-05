@@ -12,8 +12,8 @@ class TestBaseOptimizer(unittest.TestCase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.n_rows = 400
-        self.n_cols = 100
+        self.n_rows = 200
+        self.n_cols = 50
 
         # setup dummy linear problem data
         self.A = np.random.normal(0, 1, (self.n_rows, self.n_cols))
@@ -48,6 +48,19 @@ class TestBaseOptimizer(unittest.TestCase):
         """
         bopt = BaseOptimizer((self.A, self.y), 'least-squares')
         self.assertIsInstance(str(bopt), str)
+
+    def test_get_contributions(self):
+        """
+        Test get_contributions.
+        """
+
+        A = np.array([[1, 2], [-3, -4]])
+        parameters = np.array([1, 10])
+        target = np.array([2, 30])
+
+        bopt = BaseOptimizer((self.A, self.y), 'least-squares')
+        bopt._fit_results['parameters'] = parameters
+        np.testing.assert_almost_equal(target, bopt.get_contributions(A))
 
 
 if __name__ == '__main__':
