@@ -9,7 +9,13 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from hiphive import StructureContainer, ForceConstantPotential
 from hiphive.fitting import Optimizer, EnsembleOptimizer
-from hiphive.fitting.tools import compute_rmse
+
+
+def compute_rmse(A, x, y):
+    y_predicted = np.dot(A, x)
+    delta_y = y_predicted - y
+    rmse = np.sqrt(np.mean(delta_y**2))
+    return rmse
 
 
 def test_pruned_model(features):

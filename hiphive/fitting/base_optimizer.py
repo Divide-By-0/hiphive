@@ -4,7 +4,6 @@ BaseOptimizer serves as base for all optimizers.
 
 import numpy as np
 from collections import OrderedDict
-from .tools import compute_rmse
 from .fit_methods import (fit_least_squares,
                           fit_lasso,
                           fit_elasticnet,
@@ -87,7 +86,10 @@ class BaseOptimizer:
         float
             root mean squared error
         """
-        return compute_rmse(self.predict(A), y)
+        y_predicted = self.predict(A)
+        delta_y = y_predicted - y
+        rmse = np.sqrt(np.mean(delta_y**2))
+        return rmse
 
     def predict(self, A):
         """
