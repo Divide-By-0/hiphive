@@ -16,6 +16,7 @@ available_systems = ['Ti-6', 'clathrate-2', 'Ta-vacancy-2']
 logger.setLevel(10)
 logger.handlers[0].setLevel(20)
 
+
 def setup_system(system):
     assert system in available_systems
     if system == 'Ti-6':
