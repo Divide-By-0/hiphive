@@ -6,6 +6,7 @@ import itertools
 import numpy as np
 import spglib as spg
 import tarfile
+import sympy
 
 from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
@@ -33,12 +34,7 @@ from .io.read_write_files import (add_items_to_tarfile_hdf5,
 from .cluster_filter import Cutoffs, CutoffMaximumBody
 
 
-try:
-    import sympy
-except ImportError:
-    logger.warning('Sympy not present')
-
-logger = logger.getChild('cs')  # TODO: Give better name?
+logger = logger.getChild('ClusterSpace')
 
 
 class ClusterSpace:
