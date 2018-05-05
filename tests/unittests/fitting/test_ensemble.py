@@ -25,16 +25,27 @@ class TestEnsemble(unittest.TestCase):
         """
         Test _run_ensemble.
         """
-        eopt = EnsembleOptimizer((self.A, self.y))
+
+        size = 10
+        eopt = EnsembleOptimizer((self.A, self.y), ensemble_size=size)
+        
         self.assertIsNone(eopt._parameter_vectors)
         self.assertIsNone(eopt._train_set_list)
         self.assertIsNone(eopt._test_set_list)
         self.assertIsNone(eopt._rmse_train_ensemble)
         self.assertIsNone(eopt._rmse_test_ensemble)
+        
         eopt._run_ensemble()
+        
         self.assertIsNotNone(eopt._parameter_vectors)
+        self.assertEqual(eopt._parameter_vectors.shape, (size, self.n_cols))
+        
         self.assertIsNotNone(eopt._train_set_list)
+        self.assertEqual(len(eopt._train_set_list), size)
+        
         self.assertIsNotNone(eopt._test_set_list)
+        self.assertEqual(len(eopt._test_set_list), size)
+
         self.assertIsNotNone(eopt._rmse_train_ensemble)
         self.assertIsNotNone(eopt._rmse_test_ensemble)
 
@@ -70,7 +81,7 @@ class TestEnsemble(unittest.TestCase):
 
         # test correct output from predict
         predictions = eopt.predict(self.A)
-        self.assertSequenceEqual(predictions.shape, (self.n_rows,))
+        self.assertEqual(predictions.shape, (self.n_rows,))
 
         # test correct output from predict with return_std
         predictions, stds = eopt.predict(self.A, return_std=True)
