@@ -9,11 +9,9 @@ import itertools
 import sympy
 from scipy.sparse import coo_matrix, vstack
 from .core_config import core_config
-from .tensors import rotate_tensor
+from .tensors import rotate_tensor, get_einsum_path
 from ..io.logging import logger
 from .utilities import SparseMatrix
-from .timings import timings
-from timeit import default_timer as timer
 
 
 config = core_config.eigensymmetries
@@ -95,23 +93,30 @@ def _init_ets_from_label_symmetry(cluster):
 #TODO: make sparse
 def iterative_solver(ets, rotations, permutations):
     order = len(ets[0].shape)
+    indices_list = [list(range(order))]
+    for i in range(order):
+        indices_list.append([i, order+i])
+    path = get_einsum_path(indices_list)
     dim = 3**order
     # This is the matrix
     #M = coo_matrix((dim, len(ets)), dtype=np.float64)
     for R, p in zip(rotations, permutations):
         if np.allclose(R, np.eye(3)) and p == tuple(range(order)):
             continue
-
-        M = np.zeros(shape=(dim, len(ets)), dtype=np.int64)
+        p_inv = np.argsort(p)
+        #M = np.zeros(shape=(dim, len(ets)), dtype=np.int64)
+        M_sym = SparseMatrix.zeros(dim, len(ets))
         for i, et in enumerate(ets):
-            tmp = rotate_tensor(et.transpose(np.argsort(p)), R)
+            tmp = rotate_tensor(et.transpose(p), R, path=path)
             tmp = tmp - et
             assert tmp.dtype == np.int64
-            M[:, i] = tmp.flatten()
-
-        M_sym = SparseMatrix.zeros(*M.shape)
-        for v, (i, j) in enumerate(zip(*M.nonzero())):
-            M_sym[i, j] = sympy.nsimplify(M[i, j])
+            for j, v in enumerate(tmp.flat):
+                if v != 0:
+                    M_sym[j, i] = v
+            #M[:, i] = tmp.flatten()
+        #M_sym = SparseMatrix.zeros(*M.shape)
+        #for v, (i, j) in enumerate(zip(*M.nonzero())):
+        #    M_sym[i, j] = sympy.nsimplify(M[i, j])
 
         nullspace = M_sym.nullspace()
 

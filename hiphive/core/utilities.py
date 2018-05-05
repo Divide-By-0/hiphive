@@ -1,16 +1,92 @@
 """
 The ``utilities`` module contains various support functions and classes.
 """
-
+from collections import defaultdict
 from ..io.logging import Progress
 from sympy.core import S
 import sympy
 __all__ = ['Progress']
 
+def fma(d1, m, d2):
+    keys_to_delete = []
+    for k, v in d2.items():
+        d1[k] += m * v
+        if d1[k] == 0:
+            keys_to_delete.append(k)
+    for k in keys_to_delete:
+        del d1[k]
 
 class SparseMatrix(sympy.SparseMatrix):
+
+    def rref2(self, simplify=False):
+        M = defaultdict(lambda: defaultdict(lambda: 0))
+        for r, c, v in self.row_list():
+            M[r][c] = v
+        M = list(M.values())
+
+        pivots = []
+        r = 0
+        c = 0
+        nRows = len(M)
+        nCols = self.shape[1]
+        while r < nRows and c < nCols:
+            row = M[r]
+            if c not in row:
+                for r2 in range(r + 1, nRows):
+                    row2 = M[r2]
+                    if c in row2:
+                        M[r] = row2
+                        M[r2] = row
+                        row = row2
+                        break
+                else:
+                    c += 1
+                    continue
+            pivots.append((r, c))
+            row_c = row[c]
+            for k in row:
+                row[k] /= row_c
+            r2 = r + 1
+            while r2 < nRows:
+                row2 = M[r2]
+                if not c in row2:
+                    r2 += 1
+                    continue
+                fma(row2, -row2[c], row)
+                if len(row2) == 0:
+                    nRows -= 1
+                    del M[r2]
+                    continue
+                r2 += 1
+            r += 1
+            c += 1
+            
+        for (r, p) in pivots:
+            row_p = M[r]
+            for i in range(r):
+                row = M[i]
+                if p in row:
+                    fma(row, -row[p], row_p)
+
+        M2 = SparseMatrix(*self.shape, 0)
+        for i, d in enumerate(M):
+            for j, v in d.items():
+                M2[i,j] = v
+
+        pivots = tuple(p[1] for p in pivots)
+
+        return M2, pivots
+
+
     def nullspace(self, simplify=False):
-        reduced, pivots = self.rref(simplify=simplify)
+        if (max(*self.shape) < 10):
+            reduced, pivots = self.rref(simplify=simplify)
+        else:
+            reduced, pivots = self.rref2(simplify=simplify)
+        #reduced2, pivots2 = self.rref2(simplify=simplify)
+        #assert reduced == reduced2, (reduced, reduced2)
+        #assert pivots == pivots2, (pivots, pivots2)
+        #assert reduced == reduced2, (reduced, reduced2)
 
         free_vars = [i for i in range(self.cols) if i not in pivots]
 

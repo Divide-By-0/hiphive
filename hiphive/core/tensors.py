@@ -15,14 +15,17 @@ def get_einsum_path(indices_list, optimize='optimal'):
     return path[0]
 
 
-def rotate_tensor(T, R):
+def rotate_tensor(T, R, path=None):
     """Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ... """
+    kw = dict()
+    if path is not None:
+        kw['optimize'] = path
     order = len(T.shape)
     einsum_input = [T, list(range(order))]
     for i in range(order):
         einsum_input.append(R)
         einsum_input.append([i, order + i])
-    return np.einsum(*einsum_input)
+    return np.einsum(*einsum_input, **kw)
 
 
 def rotation_to_cart_coord(R, cell):
