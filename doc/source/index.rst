@@ -32,7 +32,7 @@ dynamics (MD) simulations or analyzed using e.g., `phonopy
     opt.train()
     fcp = ForceConstantPotential(cs, opt.parameters)
 
-The list of training structures employed in the code anove can be prepared for
+The list of training structures employed in the code above can be prepared for
 example as follows::
 
     from ase.build import bulk

@@ -20,7 +20,7 @@ cs = sc.cluster_space
 
 # training
 eopt = EnsembleOptimizer(
-    sc.get_fit_data(), training_size=0.5, ensemble_size=ensemble_size)
+    sc.get_fit_data(), train_size=0.5, ensemble_size=ensemble_size)
 eopt.train()
 
 # average model

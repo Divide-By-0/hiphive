@@ -124,7 +124,7 @@ class ClusterSpace:
         return self._length_scale
 
     @property
-    def prim(self):
+    def primitive_structure(self):
         """ ASE Atoms object : structure of the lattice """
         return self._prim.copy()
 
@@ -192,7 +192,7 @@ class ClusterSpace:
             types, wyckoff_sites = [], []
             for atom_index in self.cluster_list[orbit.prototype_index]:
                 atom = self.atom_list[atom_index]
-                types.append(self.prim.numbers[atom.site])
+                types.append(self.primitive_structure.numbers[atom.site])
                 wyckoff_sites.append(self.wyckoff_sites[atom.site])
             d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
             d['prototype_atom_types'] = tuple(types)
@@ -281,15 +281,15 @@ class ClusterSpace:
         n = max(len(str_order(prototype)), 54)
         s = []
         s.append(' Cluster Space '.center(n, '='))
-        data = [('Spacegroup',                 self.spacegroup),
-                ('symprec',                    self.symprec),
-                ('Sum Rules',                  self.sum_rules),
-                ('Length scale',               self.length_scale),
-                ('Cutoffs',                    self.cutoffs),
-                ('Cell',                       self.prim.cell),
-                ('Basis',                      self.prim.basis),
-                ('Numbers',                    self.prim.numbers),
-                ('Total number of orbits',     len(orbits)),
+        data = [('Spacegroup',               self.spacegroup),
+                ('symprec',                  self.symprec),
+                ('Sum Rules',                self.sum_rules),
+                ('Length scale',             self.length_scale),
+                ('Cutoffs',                  self.cutoffs),
+                ('Cell',                     self.primitive_structure.cell),
+                ('Basis',                    self.primitive_structure.basis),
+                ('Numbers',                  self.primitive_structure.numbers),
+                ('Total number of orbits',   len(orbits)),
                 ('Total number of clusters',
                  sum([order['num_clusters'] for order in orders.values()])),
                 ('Total number of parameters',
@@ -312,8 +312,8 @@ class ClusterSpace:
 
     def __repr__(self):
         s = 'ClusterSpace({!r}, {!r}, {!r}, {!r}, {!r})'
-        return s.format(self.prim, self.cutoffs, self.sum_rules, self.symprec,
-                        self.length_scale)
+        return s.format(self.primitive_structure, self.cutoffs, self.sum_rules,
+                        self.symprec, self.length_scale)
 
     def _map_parameters(self, parameters):
         """ Maps irreducible parameters to the real parameters associated with

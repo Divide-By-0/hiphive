@@ -93,7 +93,7 @@ def get_primitive_cell(cs, prototype_structure):
 # TODO: Look over properties to acccess symmetry_dataset
 def get_symmetry_data(cs):
     cs._symmetry_dataset = \
-        spg.get_symmetry_dataset(cs.prim, symprec=cs.symprec)
+        spg.get_symmetry_dataset(cs._prim, symprec=cs.symprec)
     logger.info('Spacegroup: {}'.format(cs.spacegroup))
     logger.debug('Unique atoms: {}'.format(len(set(cs.wyckoff_sites))))
     logger.info('Symmetry operations: {}'
@@ -106,17 +106,17 @@ def get_neighbors(cs):
     tol = cs.symprec
 
     # Populating the atom list with the center atoms
-    for i in range(len(cs.prim)):
+    for i in range(len(cs._prim)):
         cs._atom_list.append(Atom(i, [0, 0, 0]))
 
     logger.info('Maximum cutoff: {}'.format(cs.cutoffs.max_cutoff))
     # Find all the atoms which is neighbors to the atoms in the center cell
     # The pair cutoff should be larger or equal than the others
-    cutoffs = [(cs.cutoffs.max_cutoff - tol) / 2] * len(cs.prim)
+    cutoffs = [(cs.cutoffs.max_cutoff - tol) / 2] * len(cs._prim)
     nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
                       bothways=True)
-    nl.update(cs.prim)
-    for i in range(len(cs.prim)):
+    nl.update(cs._prim)
+    for i in range(len(cs._prim)):
         for index, offset in zip(*nl.get_neighbors(i)):
             atom = Atom(index, offset)
             if atom not in cs._atom_list:
@@ -124,18 +124,18 @@ def get_neighbors(cs):
 
     nl = NeighborList(
         cutoffs=[(cs.cutoffs.max_cutoff + tol) / 2] *
-        len(cs.prim), skin=0, self_interaction=True,
+        len(cs._prim), skin=0, self_interaction=True,
         bothways=True)
-    nl.update(cs.prim)
+    nl.update(cs._prim)
     distance_from_cutoff = tol
-    for i in range(len(cs.prim)):
+    for i in range(len(cs._prim)):
         for index, offset in zip(*nl.get_neighbors(i)):
             atom = Atom(index, offset)
             # ... and check that no new atom is found
             if atom not in cs._atom_list:
-                pos = atom.pos(cs.prim.basis, cs.prim.cell)
+                pos = atom.pos(cs._prim.basis, cs._prim.cell)
                 distance = min(np.linalg.norm(pos - atom.position)
-                               for atom in cs.prim) - cs.cutoffs.max_cutoff
+                               for atom in cs._prim) - cs.cutoffs.max_cutoff
                 distance_from_cutoff = min(distance, distance_from_cutoff)
     assert_text = 'Maximum cutoff close to neighbor shell! Change cutoff!'
     assert distance_from_cutoff == tol, assert_text
@@ -143,22 +143,22 @@ def get_neighbors(cs):
     logger.info('Found {0} center atom{3}'
                 ' with {1} images'
                 ' totaling {2} atoms'
-                .format(len(cs.prim),
-                        len(cs._atom_list) - len(cs.prim),
+                .format(len(cs._prim),
+                        len(cs._atom_list) - len(cs._prim),
                         len(cs._atom_list),
-                        's' if len(cs.prim) > 1 else ''))
+                        's' if len(cs._prim) > 1 else ''))
 
 
 # TODO: add atoms property to cs
 def _get_clusters(cs):
     # Convert the atom list from site/offset to scaled positions
-    spos = [a.spos(cs.prim.basis) for a in cs._atom_list]
+    spos = [a.spos(cs._prim.basis) for a in cs._atom_list]
     # Make an atoms obect out of the scaled positions
-    atoms = Atoms(cell=cs.prim.cell,
+    atoms = Atoms(cell=cs._prim.cell,
                   scaled_positions=spos,
                   pbc=False)
 
-    cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs.prim))
+    cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs._prim))
 
     counter = defaultdict(lambda: 0)
     for c in cs._cluster_list:
@@ -178,7 +178,7 @@ def _get_orbits(cs):
                             cs.rotation_matrices,
                             cs.translation_vectors,
                             cs.permutations,
-                            cs.prim)
+                            cs._prim)
     counter = defaultdict(lambda: 0)
     for orb in cs._orbits:
         counter[orb.order] += 1
@@ -229,7 +229,7 @@ def populate_ofs_with_ets(cs):
 
 
 def rotate_eigentensors(cs):
-    V_invT = np.linalg.inv(cs.prim.cell.T)
+    V_invT = np.linalg.inv(cs._prim.cell.T)
     for orb in cs.orbits:
         orb.eigentensors = \
             [rotate_tensor(et, V_invT) for et in orb.eigentensors]
