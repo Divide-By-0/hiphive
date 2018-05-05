@@ -12,12 +12,13 @@ import numpy as np
 import spglib as spg
 
 
-from .atoms import atom_to_spos, Atom
+from .atoms import Atom
 from .get_clusters import get_clusters
 from ..force_constant_model import ForceConstantModel
 from ..cluster_space import ClusterSpace
 from .utilities import BiMap
 from .tensors import rotation_to_cart_coord, rotate_tensor
+
 
 def debug_fcm_clusters(fcm, atoms, cutoffs):
     fcm_cluster_list = fcm.cluster_list
@@ -51,7 +52,6 @@ def simple_test():
     plt.plot(F, np.dot(M, a),  '.')
     plt.savefig('test.pdf')
     return (prim, cs, atoms, fcm)
-
 
 
 def validate_cs(cs):
@@ -119,7 +119,7 @@ def validate_cs(cs):
     for orbit in cs.orbits:
         prototype_index = orbit.prototype_index
         assert (orbit.orientation_families[0].cluster_indices[0] ==
-            prototype_index)
+                prototype_index)
         perm = orbit.orientation_families[0].permutation_indices[0]
         assert cs.permutations[perm] == tuple(range(orbit.order))
         prototype_cluster = cs.cluster_list[prototype_index]
@@ -144,7 +144,6 @@ def validate_cs(cs):
             distances = sorted(distances)
             assert np.allclose(distances, prototype_distances)
 
-
     for orbit in cs.orbits:
         prototype = cs.cluster_list[orbit.prototype_index]
         assert sorted(prototype) == list(prototype)
@@ -157,7 +156,7 @@ def validate_cs(cs):
                 perm[p:p+c] = tmp
                 for et in orbit.eigentensors:
                     assert np.allclose(et, et.transpose(perm))
-                    
+
     for orbit in cs.orbits:
         for ri, pi in orbit.eigensymmetries:
             R_scaled = cs.rotation_matrices[ri]
@@ -165,11 +164,8 @@ def validate_cs(cs):
             R_inv = np.linalg.inv(R)
             perm = cs.permutations[pi]
             for et in orbit.eigentensors:
-                assert np.allclose(rotate_tensor(et, R_inv).transpose(perm), et)
-
-    
-
-
+                assert np.allclose(rotate_tensor(et, R_inv).transpose(perm),
+                                   et)
 
     nirred = cs._cvs.shape[1]
     irred = np.random.random(nirred)
@@ -183,7 +179,6 @@ def validate_cs(cs):
             of.force_constant = fc
         i += len(orb.eigentensors)
 
-
     lookup = dict()
     for orbit in cs.orbits:
         for of in orbit.orientation_families:
@@ -193,11 +188,11 @@ def validate_cs(cs):
                 perm = cs.permutations[pi]
                 lookup[tuple(cluster)] = fc.transpose(perm)
 
-    previous_cluster_prefix = None
+#    previous_cluster_prefix = None
     for order in cs.cutoffs.orders:
         for pre in range(len(cs.prim)):
-            for body in itertools.combinations_with_replacement(range(pre,
-                    len(cs.atom_list)), r=order-2):
+            for body in itertools.combinations_with_replacement(
+                    range(pre, len(cs.atom_list)), r=order-2):
                 cluster = [pre] + list(body) + [None]
                 FC = np.zeros([3]*order)
                 for i in range(len(cs.atom_list)):
