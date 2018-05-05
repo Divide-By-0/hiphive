@@ -5,7 +5,7 @@ from .utilities import BiMap
 from .atoms import Atom
 from .orbit import Orbit, get_geometrical_radius, get_maximum_distance
 from .orientation_family import OrientationFamily
-from ..io.logging import logger, ProgressManager
+from ..io.logging import logger
 
 import numpy as np
 

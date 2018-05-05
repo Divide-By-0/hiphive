@@ -2,37 +2,24 @@
 Contains the ClusterSpace object central to hiPhive
 """
 
-import itertools
 import numpy as np
-import spglib as spg
 import tarfile
-import sympy
 
-from ase.neighborlist import NeighborList
 from ase.data import chemical_symbols
-from collections import Counter, OrderedDict
+from collections import OrderedDict
 from copy import deepcopy
-from scipy.linalg import lu
 
 from .core.build_cluster_space import build_cluster_space
-from .core import core_config
-from .core.atoms import Atom, Atoms
+from .core.atoms import Atoms
 from .core.utilities import BiMap
-from .core.get_clusters import get_clusters
-from .core.get_orbits import get_orbits
-from .core.eigentensor_symmetrizer import symmetrize_tensor
 from .core.orbit import Orbit
-from .core.tensors import rotation_to_cart_coord, rotate_tensor
-from .io.logging import logger, Progress
-from .io.read_write_files import (add_items_to_tarfile_hdf5,
-                                  add_items_to_tarfile_pickle,
+from .io.logging import logger
+from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   add_items_to_tarfile_custom,
                                   add_list_to_tarfile_custom,
-                                  read_items_hdf5,
                                   read_items_pickle,
                                   read_list_custom)
 from .cluster_filter import Cutoffs, CutoffMaximumBody
-
 
 logger = logger.getChild('ClusterSpace')
 
@@ -288,8 +275,6 @@ class ClusterSpace:
             orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
             orders[k]['num_clusters'] = orders[k].get('num_clusters', 0) + \
                 orbit['number_of_clusters']
-        #for order, order_summary in orders.items():
-        #    order_summary['num_params'] = self._get_number_of_dofs(order)
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
@@ -308,8 +293,7 @@ class ClusterSpace:
                 ('Total number of clusters',
                  sum([order['num_clusters'] for order in orders.values()])),
                 ('Total number of parameters',
-                  self._get_number_of_dofs()
-#                 sum([order['num_params'] for order in orders.values()])
+                 self._get_number_of_dofs()
                  )]
         for field, value in data:
             if str(value).count('\n') > 1:
@@ -374,11 +358,8 @@ class ClusterSpace:
         add_items_to_tarfile_pickle(tar_file, items_pickle, 'attributes')
 
         # Constraint matrices and vectors in hdf5 format
-        if True:#self.sum_rules:
-            #items = {str(k): v for k, v in self._constraint_matrices.items()}
-            #add_items_to_tarfile_hdf5(tar_file, items, 'constraint_matrices')
-            items = dict(cvs=self._cvs)
-            add_items_to_tarfile_pickle(tar_file, items, 'constraint_vectors')
+        items = dict(cvs=self._cvs)
+        add_items_to_tarfile_pickle(tar_file, items, 'constraint_vectors')
 
         # Cutoffs and prim with their builtin write/read functions
         items_custom = {'_cutoffs': self._cutoffs, '_prim': self._prim}
@@ -416,11 +397,8 @@ class ClusterSpace:
             cs.__setattr__(name, value)
 
         # Load the constraint matrices into their dict
-        if True:#cs.sum_rules:
-            #items = read_items_hdf5(tar_file, 'constraint_matrices')
-            #cs._constraint_matrices = {int(k): v for k, v in items.items()}
-            items = read_items_pickle(tar_file, 'constraint_vectors')
-            cs._cvs = items['cvs']#{int(k): v for k, v in items.items()}
+        items = read_items_pickle(tar_file, 'constraint_vectors')
+        cs._cvs = items['cvs']
 
         # Cutoffs and prim via custom save funcs
         fileobj = tar_file.extractfile('_cutoffs')

@@ -7,6 +7,7 @@ from sympy.core import S
 import sympy
 __all__ = ['Progress']
 
+
 def fma(d1, m, d2):
     keys_to_delete = []
     for k, v in d2.items():
@@ -15,6 +16,7 @@ def fma(d1, m, d2):
             keys_to_delete.append(k)
     for k in keys_to_delete:
         del d1[k]
+
 
 class SparseMatrix(sympy.SparseMatrix):
 
@@ -49,7 +51,7 @@ class SparseMatrix(sympy.SparseMatrix):
             r2 = r + 1
             while r2 < nRows:
                 row2 = M[r2]
-                if not c in row2:
+                if c not in row2:
                     r2 += 1
                     continue
                 fma(row2, -row2[c], row)
@@ -60,7 +62,7 @@ class SparseMatrix(sympy.SparseMatrix):
                 r2 += 1
             r += 1
             c += 1
-            
+
         for (r, p) in pivots:
             row_p = M[r]
             for i in range(r):
@@ -71,22 +73,17 @@ class SparseMatrix(sympy.SparseMatrix):
         M2 = SparseMatrix(*self.shape, 0)
         for i, d in enumerate(M):
             for j, v in d.items():
-                M2[i,j] = v
+                M2[i, j] = v
 
         pivots = tuple(p[1] for p in pivots)
 
         return M2, pivots
-
 
     def nullspace(self, simplify=False):
         if (max(*self.shape) < 10):
             reduced, pivots = self.rref(simplify=simplify)
         else:
             reduced, pivots = self.rref2(simplify=simplify)
-        #reduced2, pivots2 = self.rref2(simplify=simplify)
-        #assert reduced == reduced2, (reduced, reduced2)
-        #assert pivots == pivots2, (pivots, pivots2)
-        #assert reduced == reduced2, (reduced, reduced2)
 
         free_vars = [i for i in range(self.cols) if i not in pivots]
 
