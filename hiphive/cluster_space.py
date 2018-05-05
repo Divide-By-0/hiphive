@@ -292,8 +292,8 @@ class ClusterSpace:
             orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
             orders[k]['num_clusters'] = orders[k].get('num_clusters', 0) + \
                 orbit['number_of_clusters']
-        for order, order_summary in orders.items():
-            order_summary['num_params'] = self._get_number_of_dofs(order)
+        #for order, order_summary in orders.items():
+        #    order_summary['num_params'] = self._get_number_of_dofs(order)
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
@@ -312,7 +312,9 @@ class ClusterSpace:
                 ('Total number of clusters',
                  sum([order['num_clusters'] for order in orders.values()])),
                 ('Total number of parameters',
-                 sum([order['num_params'] for order in orders.values()]))]
+                  self._get_number_of_dofs()
+#                 sum([order['num_params'] for order in orders.values()])
+                 )]
         for field, value in data:
             if str(value).count('\n') > 1:
                 s.append('{:26} :\n{}'.format(field, value))
@@ -376,11 +378,11 @@ class ClusterSpace:
         add_items_to_tarfile_pickle(tar_file, items_pickle, 'attributes')
 
         # Constraint matrices and vectors in hdf5 format
-        if self.sum_rules:
-            items = {str(k): v for k, v in self._constraint_matrices.items()}
-            add_items_to_tarfile_hdf5(tar_file, items, 'constraint_matrices')
-            items = {str(k): v for k, v in self._constraint_vectors.items()}
-            add_items_to_tarfile_hdf5(tar_file, items, 'constraint_vectors')
+        if True:#self.sum_rules:
+            #items = {str(k): v for k, v in self._constraint_matrices.items()}
+            #add_items_to_tarfile_hdf5(tar_file, items, 'constraint_matrices')
+            items = dict(cvs=self._cvs)
+            add_items_to_tarfile_pickle(tar_file, items, 'constraint_vectors')
 
         # Cutoffs and prim with their builtin write/read functions
         items_custom = {'_cutoffs': self._cutoffs, '_prim': self._prim}
@@ -418,11 +420,11 @@ class ClusterSpace:
             cs.__setattr__(name, value)
 
         # Load the constraint matrices into their dict
-        if cs.sum_rules:
-            items = read_items_hdf5(tar_file, 'constraint_matrices')
-            cs._constraint_matrices = {int(k): v for k, v in items.items()}
-            items = read_items_hdf5(tar_file, 'constraint_vectors')
-            cs._constraint_vectors = {int(k): v for k, v in items.items()}
+        if True:#cs.sum_rules:
+            #items = read_items_hdf5(tar_file, 'constraint_matrices')
+            #cs._constraint_matrices = {int(k): v for k, v in items.items()}
+            items = read_items_pickle(tar_file, 'constraint_vectors')
+            cs._cvs = items['cvs']#{int(k): v for k, v in items.items()}
 
         # Cutoffs and prim via custom save funcs
         fileobj = tar_file.extractfile('_cutoffs')
