@@ -14,6 +14,50 @@ from .eigentensor_symmetrizer import get_eigentensors
 from .sum_rules import get_constraint_map
 from .tensors import rotate_tensor
 
+
+def build_cluster_space(cs, prototype_structure):
+
+    logger.debug('Populating permutation list...')
+    get_permutations(cs)
+
+    logger.debug('Finding primitive cell...')
+    get_primitive_cell(cs, prototype_structure)
+
+    logger.debug('Finding symmetries...')
+    get_symmetry_data(cs)
+
+    logger.debug('Finding neighbors')
+    get_neighbors(cs)
+
+    logger.debug('Starting generating clusters')
+    _get_clusters(cs)
+    logger.debug('Finished generating clusters')
+
+    logger.info('Starting categorizing clusters')
+    _get_orbits(cs)
+    logger.info('Finished categorizing clusters')
+
+    logger.info('Starting finding eigentensors')
+    get_eigentensors(cs)
+    logger.info('Finished finding eigentensors')
+
+    logger.debug('Dropping orbits...')
+    drop_orbits(cs)
+
+    logger.debug('Rotating eigentensors...')
+    populate_ofs_with_ets(cs)
+
+    logger.debug('Constructing constraint map')
+    get_constraint_map(cs)
+
+    rescale_eigentensors(cs)
+
+    normalize_constraint_vectors(cs)
+
+    rotate_eigentensors(cs)
+    logger.debug('Finished building ClusterSpace')
+
+
 def get_permutations(cs):
     for order in cs.cutoffs.orders:
         for permutation in itertools.permutations(range(order)):
@@ -21,7 +65,10 @@ def get_permutations(cs):
 
 
 # TODO: tol
-# TODO: which primitive cell to use
+# TODO: Add kw prim instead of calling spglib
+# TODO: Does the basis check need to be done?
+# TODO: Add good debug
+# TODO: Assert spos dot cell == pos
 def get_primitive_cell(cs, prototype_structure):
     spgPrim = spg.standardize_cell(prototype_structure,
                                    no_idealize=True, to_primitive=True,
@@ -39,6 +86,7 @@ def get_primitive_cell(cs, prototype_structure):
 
 
 # TODO: tol
+# TODO: Look over properties to acccess symmetry_dataset
 def get_symmetry_data(cs):
     cs._symmetry_dataset = \
         spg.get_symmetry_dataset(cs.prim, symprec=cs.symprec)
@@ -51,49 +99,46 @@ def get_symmetry_data(cs):
     logger.debug('Numbers: {}'.format(cs._prim.numbers))
 
 
+# TODO: tol
 def get_neighbors(cs):
+
+    tol = cs.symprec
+
     # Populating the atom list with the center atoms
     for i in range(len(cs.prim)):
         cs._atom_list.append(Atom(i, [0, 0, 0]))
 
-    # TODO: Large scope, refactor!
-    logger.info('Cutoffs\n{}'.format(cs.cutoffs))
+    logger.info('Maximum cutoff: {}'.format(cs.cutoffs.max_cutoff))
     # Find all the atoms which is neighbors to the atoms in the center cell
     # The pair cutoff should be larger or equal than the others
-    # TODO: fix how cutoffs access larges cutoff
-    cutoffs = [cs.cutoffs.max_cutoff / 2] * len(cs.prim)
+    cutoffs = [(cs.cutoffs.max_cutoff - tol) / 2] * len(cs.prim)
     nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
                       bothways=True)
     nl.update(cs.prim)
     for i in range(len(cs.prim)):
         for index, offset in zip(*nl.get_neighbors(i)):
             atom = Atom(index, offset)
-            # Make sure a common neighbor is not added twice
-            # TODO: Can nl be initialized so this doesn't happen? Should
-            # atom_list take care of this i.g. atom_set
             if atom not in cs._atom_list:
                 cs._atom_list.append(atom)
-    # Do an extra run to see if near a new shell and throw warning if so
-    # TODO: Also why this should be refactored
-    # TODO: Fix random tol 0.01
+
     nl = NeighborList(
-        cutoffs=[(cs.cutoffs.max_cutoff + 0.01) / 2] *
+        cutoffs=[(cs.cutoffs.max_cutoff + tol) / 2] *
         len(cs.prim), skin=0, self_interaction=True,
-        bothways=True)  # TODO: Fix these ugly lines
+        bothways=True)
     nl.update(cs.prim)
-    # TODO: Get rid of breaks and continues
-    # Do the same thing again...
+    distance_from_cutoff = tol
     for i in range(len(cs.prim)):
         for index, offset in zip(*nl.get_neighbors(i)):
             atom = Atom(index, offset)
             # ... and check that no new atom is found
             if atom not in cs._atom_list:
-                logger.warning('Found atoms within 0.01 of cutoff')
-                break
-        else:
-            continue
-        break
-    logger.debug('Finished finding neighbors')
+                pos = atom.pos(cs.prim.basis, cs.prim.cell)
+                distance = min(np.linalg.norm(pos - atom.position)
+                               for atom in cs.prim) - cs.cutoffs.max_cutoff
+                distance_from_cutoff = min(distance, distance_from_cutoff)
+    assert_text = 'Maximum cutoff close to neighbor shell! Change cutoff!'
+    assert distance_from_cutoff == tol, assert_text
+
     logger.info('Found {0} center atom{3}'
                 ' with {1} images'
                 ' totaling {2} atoms'
@@ -101,6 +146,7 @@ def get_neighbors(cs):
                         len(cs._atom_list) - len(cs.prim),
                         len(cs._atom_list),
                         's' if len(cs.prim) > 1 else ''))
+
 
 def _get_clusters(cs):
     # Convert the atom list from site/offset to scaled positions
@@ -111,10 +157,12 @@ def _get_clusters(cs):
                   pbc=False)
 
     cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs.prim))
+
     counter = defaultdict(lambda: 0)
     for c in cs._cluster_list:
         counter[len(c)] += 1
     logger.info('Number of force constants: {}'.format(dict(counter)))
+
     counter = defaultdict(lambda: 0)
     for c in cs._cluster_list:
         counter[len(set(c))] += 1
@@ -162,60 +210,15 @@ def drop_orbits(cs):
     logger.info('Found {} eigentensors'.format(n_ets))
 
 
-def build_cluster_space(cs, prototype_structure):
-
-    logger.debug('Populating permutation list...')
-    get_permutations(cs)
-
-    logger.debug('Finding primitive cell...')
-    get_primitive_cell(cs, prototype_structure)
-
-    logger.debug('Finding symmetries...')
-    get_symmetry_data(cs)
-
-    logger.debug('Finding neighbors')
-    get_neighbors(cs)
-
-    logger.debug('Starting generating clusters')
-    _get_clusters(cs)
-    logger.debug('Finished generating clusters')
-
-    logger.info('Starting categorizing clusters')
-    _get_orbits(cs)
-    logger.info('Finished categorizing clusters')
-
-    logger.info('Starting finding eigentensors')
-    get_eigentensors(cs)
-    logger.info('Finished finding eigentensors')
-
-    logger.debug('Dropping orbits...')
-    drop_orbits(cs)
-
-    logger.debug('Rotating eigentensors...')
-    populate_ofs_with_ets(cs)
-
-    logger.debug('Constructing constraint map')
-    get_constraint_map(cs)
-
-    rescale_eigentensors(cs)
-
-    normalize_constraint_vectors(cs)
-
-    rotate_eigentensors(cs)
-    logger.debug('Finished building ClusterSpace')
-
-
 def populate_ofs_with_ets(cs):
 
     # Create a lookup dict to store the eigentensors for each cluster
     for orbit_index, orbit in enumerate(cs.orbits):
         for of in orbit.orientation_families:
             R = cs.rotation_matrices[of.symmetry_index]
-            R_inv = np.linalg.inv(R)
-            assert np.allclose(R_inv, R_inv.round(0)), (R_inv, R)
-            tmp = R_inv
-            R_inv = R_inv.astype(np.int64)
-            assert np.allclose(R_inv, tmp)
+            R_inv_tmp = np.linalg.inv(R)
+            R_inv = R_inv_tmp.astype(np.int64)
+            assert np.allclose(R_inv, R_inv_tmp), (R_inv, R_inv_tmp)
             of.eigentensors = []
             for et in orbit.eigentensors:
                 rotated_et = rotate_tensor(et, R_inv)
@@ -224,11 +227,14 @@ def populate_ofs_with_ets(cs):
 
 
 def rotate_eigentensors(cs):
-    V = np.linalg.inv(cs.prim.cell.T)
+    V_invT = np.linalg.inv(cs.prim.cell.T)
     for orb in cs.orbits:
-        orb.eigentensors = [rotate_tensor(et, V) for et in orb.eigentensors]
+        orb.eigentensors = \
+            [rotate_tensor(et, V_invT) for et in orb.eigentensors]
         for of in orb.orientation_families:
-            of.eigentensors = [rotate_tensor(et, V) for et in of.eigentensors]
+            of.eigentensors = \
+                [rotate_tensor(et, V_invT) for et in of.eigentensors]
+
 
 def normalize_constraint_vectors(cs):
     M = cs._cvs
@@ -240,6 +246,7 @@ def normalize_constraint_vectors(cs):
         norms[i] = np.sqrt(norms[i])
     for i, c in enumerate(M.col):
         M.data[i] /= norms[c]
+
 
 def rescale_eigentensors(cs):
     for orbit in cs.orbits:
