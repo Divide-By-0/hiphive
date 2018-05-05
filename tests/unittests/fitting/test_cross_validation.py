@@ -66,12 +66,12 @@ class TestCrossValidationEstimator(unittest.TestCase):
                                            validation_method=validation_method)
             self.assertIsNone(cve._rmse_train_splits)
             self.assertIsNone(cve._rmse_valid_splits)
-            self.assertIsNone(cve.training_scatter_data)
+            self.assertIsNone(cve.train_scatter_data)
             self.assertIsNone(cve.validation_scatter_data)
             cve.validate()
             self.assertIsNotNone(cve._rmse_train_splits)
             self.assertIsNotNone(cve._rmse_valid_splits)
-            self.assertIsNotNone(cve.training_scatter_data)
+            self.assertIsNotNone(cve.train_scatter_data)
             self.assertIsNotNone(cve.validation_scatter_data)
 
     def test_summary_property(self):
