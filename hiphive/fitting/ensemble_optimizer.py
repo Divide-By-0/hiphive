@@ -115,20 +115,6 @@ class EnsembleOptimizer(BaseOptimizer):
             self.parameter_vectors, axis=0)
         self._parameters_std = np.std(self.parameter_vectors, axis=0)
 
-    def get_errors(self):
-        """ Get the errors for each fit and each target value.
-
-        Returns
-        -------
-        NumPy (N,M) array
-            matrix of fit errors where `N` is the number of target values and
-            `M` is the number of fits (i.e., the size of the ensemble)
-        """
-        error_matrix = np.zeros((self._Nrows, self.ensemble_size))
-        for i, parameters in enumerate(self.parameter_vectors):
-            error_matrix[:, i] = np.dot(self._A, parameters) - self._y
-        return error_matrix
-
     def predict(self, A, return_std=False):
         """
         Predict data given an input matrix `A`, i.e., `Ax`, where `x` is
@@ -160,6 +146,18 @@ class EnsembleOptimizer(BaseOptimizer):
             return prediction, std
         else:
             return prediction
+
+    @property
+    def error_matrix(self):
+        """
+        NumPy (N,M) array : matrix of fit errors where `N` is the number of
+                            target values and `M` is the number of fits
+                            (i.e., the size of the ensemble)
+        """
+        error_matrix = np.zeros((self._Nrows, self.ensemble_size))
+        for i, parameters in enumerate(self.parameter_vectors):
+            error_matrix[:, i] = np.dot(self._A, parameters) - self._y
+        return error_matrix
 
     @property
     def summary(self):

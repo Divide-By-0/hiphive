@@ -15,7 +15,7 @@ class TestEnsemble(unittest.TestCase):
         self.n_rows = 200
         self.n_cols = 50
 
-        # setup dummy linear problem data
+        # set up dummy linear problem data
         self.A = np.random.normal(0, 1, (self.n_rows, self.n_cols))
         self.x = np.random.normal(0, 5, (self.n_cols, ))
         self.noise = np.random.normal(0, 0.1, (self.n_rows, ))
@@ -50,14 +50,14 @@ class TestEnsemble(unittest.TestCase):
         self.assertIsNotNone(eopt.parameters)
         self.assertIsNotNone(eopt._parameters_std)
 
-    def test_get_errors(self):
+    def test_error_matrix(self):
         """
-        Test get_errors.
+        Test error_matrix property.
         """
         ensemble_size = 50
         eopt = EnsembleOptimizer((self.A, self.y), ensemble_size=ensemble_size)
         eopt.train()
-        error_matrix = eopt.get_errors()
+        error_matrix = eopt.error_matrix
         self.assertEqual(error_matrix.shape, (self.n_rows, ensemble_size))
 
     def test_predict(self):

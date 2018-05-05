@@ -16,7 +16,7 @@ class TestOptimizer(unittest.TestCase):
         self.n_cols = 50
         self.tol = 1.0 / self.n_rows
 
-        # setup dummy linear problem data
+        # set up dummy linear problem data
         self.A = np.random.normal(0, 1, (self.n_rows, self.n_cols))
         self.x = np.random.normal(0, 5, (self.n_cols, ))
         self.noise = np.random.normal(0, 0.1, (self.n_rows, ))

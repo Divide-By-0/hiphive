@@ -14,7 +14,7 @@ class TestOptimizer(unittest.TestCase):
 
         np.random.seed(42)
 
-        # setup Ax=y problem
+        # set up dummy linear problem data
         N, M = 200, 50
         self.A = np.random.normal(0, 1.0, (N, M))
         self.x = np.random.normal(0.0, 10.0, M)

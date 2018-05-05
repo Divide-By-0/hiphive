@@ -18,7 +18,7 @@ class TestCrossValidationEstimator(unittest.TestCase):
         self.tol = 1.0 / self.n_rows
         self.float_tol = 1e-10
 
-        # setup dummy linear problem data
+        # set up dummy linear problem data
         self.A = np.random.normal(0, 1, (self.n_rows, self.n_cols))
         self.x = np.random.normal(0, 5, (self.n_cols, ))
         self.noise = np.random.normal(0, 0.1, (self.n_rows, ))
