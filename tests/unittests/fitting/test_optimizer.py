@@ -162,7 +162,7 @@ class TestOptimizer(unittest.TestCase):
         opt = Optimizer((self.A, self.y))
         self.assertIsInstance(repr(opt), str)
 
-    def test_size_propeties(self):
+    def test_size_properties(self):
         """
         Test the properties in regards to training/test sets and sizes.
         """
