@@ -1,7 +1,7 @@
 import numpy as np
 import unittest
 
-from hiphive.fitting.tools import compute_rmse, compute_correlation_matrix
+from hiphive.fitting.tools import compute_correlation_matrix
 
 
 class TestFittingTools(unittest.TestCase):
@@ -11,15 +11,6 @@ class TestFittingTools(unittest.TestCase):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
-    def test_compute_rmse(self):
-        """
-        Test compute_rmse
-        """
-        y_target = np.array([10, 20, 30])
-        y_predicted = np.array([11, 22, 33])
-        rmse_target = np.sqrt(14/3)
-        self.assertEqual(rmse_target, compute_rmse(y_predicted, y_target))
 
     def test_compute_correlation_matrix(self):
         """
