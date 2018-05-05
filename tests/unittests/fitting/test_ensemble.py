@@ -27,15 +27,15 @@ class TestEnsemble(unittest.TestCase):
         """
         eopt = EnsembleOptimizer((self.A, self.y))
         self.assertIsNone(eopt._parameter_vectors)
-        self.assertIsNone(eopt._training_set_list)
+        self.assertIsNone(eopt._train_set_list)
         self.assertIsNone(eopt._test_set_list)
-        self.assertIsNone(eopt._rmse_training_ensemble)
+        self.assertIsNone(eopt._rmse_train_ensemble)
         self.assertIsNone(eopt._rmse_test_ensemble)
         eopt._run_ensemble()
         self.assertIsNotNone(eopt._parameter_vectors)
-        self.assertIsNotNone(eopt._training_set_list)
+        self.assertIsNotNone(eopt._train_set_list)
         self.assertIsNotNone(eopt._test_set_list)
-        self.assertIsNotNone(eopt._rmse_training_ensemble)
+        self.assertIsNotNone(eopt._rmse_train_ensemble)
         self.assertIsNotNone(eopt._rmse_test_ensemble)
 
     def test_construct_final_model(self):

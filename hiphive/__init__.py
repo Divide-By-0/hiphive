@@ -19,7 +19,7 @@ __license__ = 'MIT'
 __credits__ = ['Fredrik Eriksson',
                'Erik Fransson',
                'Paul Erhart']
-__version__ = '0.1.3.post11'
+__version__ = '0.1.4'
 __all__ = ['ClusterSpace',
            'StructureContainer',
            'ForceConstantPotential',

@@ -132,14 +132,14 @@ class TestOptimizer(unittest.TestCase):
         Test train
         """
         opt = Optimizer((self.A, self.y))
-        self.assertIsNone(opt._rmse_training)
+        self.assertIsNone(opt._rmse_train)
         self.assertIsNone(opt._rmse_test)
-        self.assertIsNone(opt.training_scatter_data)
+        self.assertIsNone(opt.train_scatter_data)
         self.assertIsNone(opt.test_scatter_data)
         opt.train()
-        self.assertIsNotNone(opt._rmse_training)
+        self.assertIsNotNone(opt._rmse_train)
         self.assertIsNotNone(opt._rmse_test)
-        self.assertIsNotNone(opt.training_scatter_data)
+        self.assertIsNotNone(opt.train_scatter_data)
         self.assertIsNotNone(opt.test_scatter_data)
 
     def test_summary_property(self):
@@ -169,10 +169,10 @@ class TestOptimizer(unittest.TestCase):
 
         # test without test_set
         train_set = np.arange(0, self.n_rows)
-        opt = Optimizer((self.A, self.y), training_set=train_set)
-        self.assertSequenceEqual(opt.training_set.tolist(), train_set.tolist())
-        self.assertEqual(len(train_set), opt.training_size)
-        self.assertEqual(1.0, opt.training_fraction)
+        opt = Optimizer((self.A, self.y), train_set=train_set)
+        self.assertSequenceEqual(opt.train_set.tolist(), train_set.tolist())
+        self.assertEqual(len(train_set), opt.train_size)
+        self.assertEqual(1.0, opt.train_fraction)
         self.assertIsNone(opt.test_set)
         self.assertEqual(opt.test_size, 0)
         self.assertEqual(opt.test_fraction, 0)

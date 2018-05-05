@@ -141,7 +141,7 @@ class ClusterSpace:
         return self._length_scale
 
     @property
-    def prim(self):
+    def primitive_structure(self):
         """ ASE Atoms object : structure of the lattice """
         return self._prim.copy()
 
@@ -209,7 +209,7 @@ class ClusterSpace:
             types, wyckoff_sites = [], []
             for atom_index in self.cluster_list[orbit.prototype_index]:
                 atom = self.atom_list[atom_index]
-                types.append(self.prim.numbers[atom.site])
+                types.append(self.primitive_structure.numbers[atom.site])
                 wyckoff_sites.append(self.wyckoff_sites[atom.site])
             d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
             d['prototype_atom_types'] = tuple(types)
@@ -304,15 +304,15 @@ class ClusterSpace:
         n = max(len(str_order(prototype)), 54)
         s = []
         s.append(' Cluster Space '.center(n, '='))
-        data = [('Spacegroup',                 self.spacegroup),
-                ('symprec',                    self.symprec),
-                ('Sum Rules',                  self.sum_rules),
-                ('Length scale',               self.length_scale),
-                ('Cutoffs',                    self.cutoffs),
-                ('Cell',                       self.prim.cell),
-                ('Basis',                      self.prim.basis),
-                ('Numbers',                    self.prim.numbers),
-                ('Total number of orbits',     len(orbits)),
+        data = [('Spacegroup',               self.spacegroup),
+                ('symprec',                  self.symprec),
+                ('Sum Rules',                self.sum_rules),
+                ('Length scale',             self.length_scale),
+                ('Cutoffs',                  self.cutoffs),
+                ('Cell',                     self.primitive_structure.cell),
+                ('Basis',                    self.primitive_structure.basis),
+                ('Numbers',                  self.primitive_structure.numbers),
+                ('Total number of orbits',   len(orbits)),
                 ('Total number of clusters',
                  sum([order['num_clusters'] for order in orders.values()])),
                 ('Total number of parameters',
@@ -334,8 +334,8 @@ class ClusterSpace:
 
     def __repr__(self):
         s = 'ClusterSpace({!r}, {!r}, {!r}, {!r}, {!r})'
-        return s.format(self.prim, self.cutoffs, self.sum_rules, self.symprec,
-                        self.length_scale)
+        return s.format(self.primitive_structure, self.cutoffs, self.sum_rules,
+                        self.symprec, self.length_scale)
 
     # TODO: Fix this mess
     def _build(self, prototype_structure):
@@ -384,8 +384,8 @@ class ClusterSpace:
                            numbers=spgPrim[2], pbc=True)
 
         logger.debug('Finding symmetry dataset with spglib...')
-        self._symmetry_dataset = spg.get_symmetry_dataset(self.prim,
-                                                          symprec=self.symprec)
+        self._symmetry_dataset = spg.get_symmetry_dataset(
+            self.primitive_structure, symprec=self.symprec)
         logger.info('Found Spacegroup: {}'.format(self.spacegroup))
         logger.debug('Cell:\n{}'.format(self._prim.cell))
         logger.debug('Basis: {}'.format(self._prim.basis))
@@ -394,7 +394,7 @@ class ClusterSpace:
                     ''.format(len(self.rotation_matrices)))
 
         # Populating the atom list with the center atoms
-        for i in range(len(self.prim)):
+        for i in range(len(self.primitive_structure)):
             self._atom_list.append(Atom(i, [0, 0, 0]))
 
         # TODO: Large scope, refactor!
@@ -403,11 +403,11 @@ class ClusterSpace:
         # Find all the atoms which is neighbors to the atoms in the center cell
         # The pair cutoff should be larger or equal than the others
         # TODO: fix how cutoffs access larges cutoff
-        cutoffs = [self.cutoffs.max_cutoff / 2] * len(self.prim)
+        cutoffs = [self.cutoffs.max_cutoff / 2] * len(self.primitive_structure)
         nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
                           bothways=True)
-        nl.update(self.prim)
-        for i in range(len(self.prim)):
+        nl.update(self.primitive_structure)
+        for i in range(len(self.primitive_structure)):
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
                 # Make sure a common neighbor is not added twice
@@ -420,12 +420,12 @@ class ClusterSpace:
         # TODO: Fix random tol 0.01
         nl = NeighborList(
             cutoffs=[(self.cutoffs.max_cutoff + 0.01) / 2] *
-            len(self.prim), skin=0, self_interaction=True,
+            len(self.primitive_structure), skin=0, self_interaction=True,
             bothways=True)  # TODO: Fix these ugly lines
-        nl.update(self.prim)
+        nl.update(self.primitive_structure)
         # TODO: Get rid of breaks and continues
         # Do the same thing again...
-        for i in range(len(self.prim)):
+        for i in range(len(self.primitive_structure)):
             for index, offset in zip(*nl.get_neighbors(i)):
                 atom = Atom(index, offset)
                 # ... and check that no new atom is found
@@ -439,16 +439,17 @@ class ClusterSpace:
         logger.info('Found {0} center atom{3}'
                     ' with {1} images'
                     ' totaling {2} atoms'
-                    .format(len(self.prim),
-                            len(self._atom_list) - len(self.prim),
+                    .format(len(self.primitive_structure),
+                            len(self._atom_list)-len(self.primitive_structure),
                             len(self._atom_list),
-                            's' if len(self.prim) > 1 else ''))
+                            's' if len(self.primitive_structure) > 1 else ''))
 
         logger.debug('Creating cluster list...')
         # Convert the atom list from site/offset to scaled positions
-        spos = [a.spos(self.prim.basis) for a in self._atom_list]
+        spos = [a.spos(self.primitive_structure.basis)
+                for a in self._atom_list]
         # Make an atoms obect out of the scaled positions
-        atoms = Atoms(cell=self.prim.cell,
+        atoms = Atoms(cell=self.primitive_structure.cell,
                       scaled_positions=spos,
                       pbc=False)
 
@@ -499,7 +500,8 @@ class ClusterSpace:
 
         # Pass atoms and cutoffs to function which generates the clusters
         logger.info('Starting generating clusters')
-        self._cluster_list = get_clusters(atoms, self.cutoffs, len(self.prim))
+        self._cluster_list = get_clusters(
+            atoms, self.cutoffs, len(self.primitive_structure))
         logger.info('Finished generating clusters')
 
 #        new_cluster_list = []
@@ -524,7 +526,7 @@ class ClusterSpace:
                                   self.rotation_matrices,
                                   self.translation_vectors,
                                   self.permutations,
-                                  self.prim)
+                                  self.primitive_structure)
         # The count is used later too
         logger.info('Finished categorizing clusters')
         count = Counter([orbit.order for orbit in self.orbits])
@@ -552,7 +554,8 @@ class ClusterSpace:
                 p_list = []
                 for eigensymmetry in orbit.eigensymmetries:
                     scaled_R = self.rotation_matrices[eigensymmetry[0]]
-                    R = rotation_to_cart_coord(scaled_R, self.prim.cell)
+                    R = rotation_to_cart_coord(
+                        scaled_R, self.primitive_structure.cell)
                     R_list.append(R)
                     p_list.append(self._permutations[eigensymmetry[1]])
                 cluster = self._cluster_list[orbit.prototype_index]
@@ -695,7 +698,7 @@ class ClusterSpace:
         # First we need the rotations in cartesian coordinates
         R_cart = []
         for R in self.rotation_matrices:
-            R_rot = rotation_to_cart_coord(R, self.prim.cell)
+            R_rot = rotation_to_cart_coord(R, self.primitive_structure.cell)
             assert np.allclose(np.dot(R_rot, R_rot.T), np.eye(3)), R_rot
             R_cart.append(R_rot)
         integer_rotations = True

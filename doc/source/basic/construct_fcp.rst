@@ -172,9 +172,9 @@ A concise overview of state of the optimizer after training is obtained via
   fit_method                : least-squares
   number_of_target-values   : 3840
   number_of_parameters      : 119
-  rmse_training             : 0.01469551
+  rmse_train                : 0.01469551
   rmse_test                 : 0.0161488
-  training_size             : 2880
+  train_size                : 2880
   test_size                 : 960
   ======================================================
 
@@ -183,7 +183,7 @@ Various data can also be accessed directly as attributes of the
 access the root-mean-squared errors (RMSE) over the training and testing sets as
 follows::
 
-  print('RMSE train : {:.4f}'.format(opt.rmse_training))
+  print('RMSE train : {:.4f}'.format(opt.rmse_train))
   print('RMSE test  : {:.4f}'.format(opt.rmse_test))
 
 Set up force constant potential

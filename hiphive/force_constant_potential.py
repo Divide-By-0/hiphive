@@ -29,7 +29,7 @@ class ForceConstantPotential:
 
     def __init__(self, cs, parameters):
 
-        self.prim = cs.prim.copy()
+        self._prim = cs.primitive_structure.copy()
         self.cluster_list = cs.cluster_list.copy()
         self.atom_list = cs.atom_list.copy()
         self.orbits = []
@@ -53,7 +53,7 @@ class ForceConstantPotential:
                 new_of.cluster_indices = of.cluster_indices.copy()
                 sym_ind = of.symmetry_index
                 R = rotation_to_cart_coord(cs.rotation_matrices[sym_ind],
-                                           cs.prim.cell)
+                                           self.primitive_structure.cell)
                 fc = rotate_tensor(new_orbit.force_constant, R.T)
                 perm = cs.permutations[of.permutation_indices[0]]
                 new_of.force_constant = fc.transpose(perm)
@@ -100,6 +100,11 @@ class ForceConstantPotential:
                 raise Exception('Failed writing to file.')
 
     @property
+    def primitive_structure(self):
+        """ ASE Atoms object : structure of the lattice """
+        return self._prim.copy()
+
+    @property
     def orbit_data(self):
         """ list : list of dictionaries containing detailed information for
                    each orbit, e.g. cluster radius and force constant
@@ -115,7 +120,8 @@ class ForceConstantPotential:
 
             types = []
             for atom_ind in self.cluster_list[orbit.prototype_index]:
-                types.append(self.prim.numbers[self.atom_list[atom_ind].site])
+                types.append(self.primitive_structure.numbers[
+                    self.atom_list[atom_ind].site])
             d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
             d['prototype_atom_types'] = types
 
@@ -150,9 +156,9 @@ class ForceConstantPotential:
         s = []
         s.append(' ForceConstantPotential '.center(n, '='))
         s.append('Spacegroup {}'.format(self.spacegroup))
-        s.append('Cell:\n{}'.format(self.prim.cell))
-        s.append('Basis:\n{}'.format(self.prim.basis))
-        s.append('Numbers: {}'.format(self.prim.numbers))
+        s.append('Cell:\n{}'.format(self.primitive_structure.cell))
+        s.append('Basis:\n{}'.format(self.primitive_structure.basis))
+        s.append('Numbers: {}'.format(self.primitive_structure.numbers))
         for order in sorted(orbit_counts.keys()):
             s.append('Order {}, #orbits {}, #cluster {}'.format(
                      order, orbit_counts[order], cluster_counts[order]))
@@ -164,4 +170,4 @@ class ForceConstantPotential:
 
     def __repr__(self):
         return 'ForceConstantPotential(ClusterSpace({!r}, ...), [...])'.format(
-            self.prim)
+            self.primitive_structure)
