@@ -79,13 +79,14 @@ def get_constraint_map(cs):
                     for j in et_flat.nonzero()[0]:
                         m[j, col] += sympy.nsimplify(et_flat[j])
             M = SparseMatrix.vstack(M, m)
-            if M.nnz() > 1e6:
+            if M.nnz() > 1e6:  # TODO: tol
                 M = SparseMatrix.rref(M)[0]
 
-    logger.info('Finished constructing constraint matrices')
+    logger.debug('Finished constructing constraint matrices')
+
     logger.info('Starting constructing constraint vectors')
     nullspace = M.nullspace()
-    logger.info('Assembling solutions...')
+    logger.debug('Assembling solutions...')
     row = []
     col = []
     data = []
@@ -96,4 +97,4 @@ def get_constraint_map(cs):
             data.append(np.float64(v))
     cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
     logger.info('{} degrees of freedom'.format(cs._cvs.shape[1]))
-    logger.info('Finished constructing constraint vectors')
+    logger.debug('Finished constructing constraint vectors')

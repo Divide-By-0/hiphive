@@ -7,13 +7,13 @@ eigensymmetries. The main function is called symmetrize_tensor.
 import numpy as np
 import itertools
 import sympy
-from scipy.sparse import coo_matrix, vstack
 from .tensors import rotate_tensor, get_einsum_path
 from ..io.logging import logger
 from .utilities import SparseMatrix
 
 
-logger = logger.getChild('eigensymmetries')  # This is the module logger
+logger = logger.getChild('eigensymmetries')
+
 
 def get_eigentensors(cs):
 
@@ -82,21 +82,21 @@ def iterative_solver(ets, rotations, permutations):
     for i in range(order):
         indices_list.append([i, order+i])
     path = get_einsum_path(indices_list)
-    
+
     for R, p in zip(rotations, permutations):
 
         assert R.dtype == np.int32, (R, R.dtype)
-        
+
         # Skip if the symmetry is trivial
         if np.allclose(R, np.eye(3)) and p == tuple(range(order)):
             continue
-        
+
         p_inv = np.argsort(p)
-        
+
         # Assemble the intermediate constraint matrix
         M_sym = SparseMatrix.zeros(dim, len(ets))
         for i, et in enumerate(ets):
-            tmp = rotate_tensor(et.transpose(p), R, path=path)
+            tmp = rotate_tensor(et.transpose(p_inv), R, path=path)
             tmp = tmp - et
             assert tmp.dtype == np.int64  # TODO: This should not be neccessary
             for j, v in enumerate(tmp.flat):
@@ -110,7 +110,8 @@ def iterative_solver(ets, rotations, permutations):
             # Make sure the parameters are integer and not to large
             gcm = 1
             for i in col:
-                if int(i) == i: continue
+                if int(i) == i:
+                    continue
                 i = sympy.Rational(i)
                 den = i.q
                 gcd = sympy.gcd([gcm, den])

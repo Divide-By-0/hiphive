@@ -2,14 +2,12 @@ import itertools
 import numpy as np
 import spglib as spg
 from collections import defaultdict
-
 from ase.neighborlist import NeighborList
 
 from .atoms import Atom, Atoms
 from .get_clusters import get_clusters
 from .get_orbits import get_orbits
-from .eigentensor_symmetrizer import symmetrize_tensor
-from ..io.logging import logger, Progress
+from ..io.logging import logger
 from .eigentensor_symmetrizer import get_eigentensors
 from .sum_rules import get_constraint_map
 from .tensors import rotate_tensor
@@ -17,16 +15,16 @@ from .tensors import rotate_tensor
 
 def build_cluster_space(cs, prototype_structure):
 
-    logger.debug('Populating permutation list...')
+    logger.debug('Populate permutation list')
     get_permutations(cs)
 
-    logger.debug('Finding primitive cell...')
+    logger.debug('Get primitive cell')
     get_primitive_cell(cs, prototype_structure)
 
-    logger.debug('Finding symmetries...')
+    logger.debug('Get symmetries...')
     get_symmetry_data(cs)
 
-    logger.debug('Finding neighbors')
+    logger.debug('Find neighbors')
     get_neighbors(cs)
 
     logger.debug('Starting generating clusters')
@@ -35,11 +33,11 @@ def build_cluster_space(cs, prototype_structure):
 
     logger.info('Starting categorizing clusters')
     _get_orbits(cs)
-    logger.info('Finished categorizing clusters')
+    logger.debug('Finished categorizing clusters')
 
     logger.info('Starting finding eigentensors')
     get_eigentensors(cs)
-    logger.info('Finished finding eigentensors')
+    logger.debug('Finished finding eigentensors')
 
     logger.debug('Dropping orbits...')
     drop_orbits(cs)
@@ -50,12 +48,14 @@ def build_cluster_space(cs, prototype_structure):
     logger.debug('Constructing constraint map')
     get_constraint_map(cs)
 
+    logger.debug('Rescale eigentensors')
     rescale_eigentensors(cs)
 
+    logger.debug('Normalize constraints')
     normalize_constraint_vectors(cs)
 
+    logger.debug('Rotate tensors to Carteesian coordinates')
     rotate_eigentensors(cs)
-    logger.debug('Finished building ClusterSpace')
 
 
 def get_permutations(cs):
@@ -69,6 +69,7 @@ def get_permutations(cs):
 # TODO: Does the basis check need to be done?
 # TODO: Add good debug
 # TODO: Assert spos dot cell == pos
+# TODO: Check basis to see if "nice"
 def get_primitive_cell(cs, prototype_structure):
     spgPrim = spg.standardize_cell(prototype_structure,
                                    no_idealize=True, to_primitive=True,
@@ -83,6 +84,9 @@ def get_primitive_cell(cs, prototype_structure):
     cs._prim = Atoms(cell=spgPrim[0],
                      scaled_positions=basis,
                      numbers=spgPrim[2], pbc=True)
+    logger.debug('Cell:\n{}'.format(cs._prim.cell))
+    logger.debug('Basis:\n{}'.format(cs._prim.basis))
+    logger.debug('Numbers: {}'.format(cs._prim.numbers))
 
 
 # TODO: tol
@@ -91,12 +95,9 @@ def get_symmetry_data(cs):
     cs._symmetry_dataset = \
         spg.get_symmetry_dataset(cs.prim, symprec=cs.symprec)
     logger.info('Spacegroup: {}'.format(cs.spacegroup))
-    logger.info('Unique atoms: {}'.format(len(set(cs.wyckoff_sites))))
+    logger.debug('Unique atoms: {}'.format(len(set(cs.wyckoff_sites))))
     logger.info('Symmetry operations: {}'
                 ''.format(len(cs.rotation_matrices)))
-    logger.debug('Cell:\n{}'.format(cs._prim.cell))
-    logger.debug('Basis:\n{}'.format(cs._prim.basis))
-    logger.debug('Numbers: {}'.format(cs._prim.numbers))
 
 
 # TODO: tol
@@ -148,6 +149,7 @@ def get_neighbors(cs):
                         's' if len(cs.prim) > 1 else ''))
 
 
+# TODO: add atoms property to cs
 def _get_clusters(cs):
     # Convert the atom list from site/offset to scaled positions
     spos = [a.spos(cs.prim.basis) for a in cs._atom_list]
