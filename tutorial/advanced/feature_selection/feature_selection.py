@@ -13,7 +13,7 @@ from hiphive.fitting.tools import compute_rmse
 
 
 def test_pruned_model(features):
-    opt = Optimizer((A_train[:, features], y_train), training_size=1.0)
+    opt = Optimizer((A_train[:, features], y_train), train_size=1.0)
     opt.train()
     pruned_parameters = np.zeros(A.shape[1])
     pruned_parameters[features] = opt.parameters
@@ -28,7 +28,7 @@ def test_pruned_model(features):
 alphas = np.logspace(-6, -3.5, 20)
 lambdas = np.logspace(3.5, 6, 20)
 fvals = np.linspace(0, 4, 20)
-training_size = 1200
+train_size = 1200
 max_iter = 25000
 ensemble_size = 500
 
@@ -41,10 +41,10 @@ f_inds = [0, 8]
 sc = StructureContainer.read('structure_container')
 cs = sc.cluster_space
 A, y = sc.get_fit_data()
-test_size = A.shape[0] - training_size
+test_size = A.shape[0] - train_size
 
-opt = Optimizer((A, y), training_size=training_size)
-A_train, y_train = A[opt.training_set, :], y[opt.training_set]
+opt = Optimizer((A, y), train_size=train_size)
+A_train, y_train = A[opt.train_set, :], y[opt.train_set]
 A_test, y_test = A[opt.test_set, :], y[opt.test_set]
 
 
@@ -85,7 +85,7 @@ df_ardr = pd.DataFrame(summary_list)
 
 
 # Bootstrap feature selection
-eopt = EnsembleOptimizer((A_train, y_train), bootstrap=True, training_size=1.0,
+eopt = EnsembleOptimizer((A_train, y_train), bootstrap=True, train_size=1.0,
                          ensemble_size=ensemble_size)
 eopt.train()
 summary_list = []

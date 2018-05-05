@@ -19,11 +19,11 @@ cs2 = sc2.get_cluster_space()
 cs3 = sc3.get_cluster_space()
 
 # fit models
-opt = Optimizer(sc2.get_fit_data(), training_size=1.0)
+opt = Optimizer(sc2.get_fit_data(), train_size=1.0)
 opt.train()
 fcp2 = ForceConstantPotential(cs2, opt.parameters)
 
-opt = Optimizer(sc3.get_fit_data(), training_size=1.0)
+opt = Optimizer(sc3.get_fit_data(), train_size=1.0)
 opt.train()
 fcp3 = ForceConstantPotential(cs3, opt.parameters)
 
