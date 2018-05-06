@@ -123,8 +123,9 @@ class TestEnsemble(unittest.TestCase):
         # with having trained
         eopt.train()
         self.assertIsInstance(eopt.summary, dict)
-        self.assertIn('parameters', eopt.summary.keys())
-        self.assertIn('fit_method', eopt.summary.keys())
+        self.assertIn('rmse_train', eopt.summary.keys())
+        self.assertIn('rmse_test', eopt.summary.keys())
+        self.assertIn('parameters_std', eopt.summary.keys())
 
     def test_repr(self):
         """

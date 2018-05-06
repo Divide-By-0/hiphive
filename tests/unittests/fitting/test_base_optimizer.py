@@ -67,11 +67,8 @@ class TestBaseOptimizer(unittest.TestCase):
         Test summary property
         """
         bopt = BaseOptimizer((self.A, self.y), 'least-squares')
-        summary = bopt.summary
-
-        self.assertIn('rmse_train', summary.keys())
-        self.assertIn('rmse_test', summary.keys())
-        self.assertIn('parameters_std', summary.keys())
+        self.assertIn('parameters', bopt.summary.keys())
+        self.assertIn('fit_method', bopt.summary.keys())
 
 
 if __name__ == '__main__':

@@ -125,5 +125,6 @@ class TestCrossValidationEstimator(unittest.TestCase):
         cve.train()
         self.assertIsNotNone(cve.rmse_train_splits)
 
+
 if __name__ == '__main__':
     unittest.main()
