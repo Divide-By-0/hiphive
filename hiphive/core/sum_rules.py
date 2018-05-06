@@ -12,6 +12,9 @@ logger = logger.getChild('sum_rules')
 def get_constraint_map(cs):
 
     logger.info('Starting constructing constraint matrices')
+    """ First we need to know the global index of a eigentensor given which
+    orbit it belongs to.
+    """
     params = []
     n = 0
     for orbit_index, orbit in enumerate(cs.orbits):
@@ -19,6 +22,7 @@ def get_constraint_map(cs):
         params.append(list(range(n, n + nParams_in_orbit)))
         n += nParams_in_orbit
 
+    # If we dont want the sum rules an eye matrix is created instead.
     if not cs.sum_rules:
         row = list(range(n))
         col = list(range(n))
@@ -26,6 +30,8 @@ def get_constraint_map(cs):
         cs._cvs = coo_matrix((data, (row, col)), shape=(n, n))
         return None
 
+    # The lookup is a fast way to get the eigentensors given a cluster Also the
+    # orbit index is bundled to quickly find the correct parameter indices
     lookup = {}
     for orbit_index, orbit in enumerate(cs.orbits):
         for of in orbit.orientation_families:
@@ -36,11 +42,15 @@ def get_constraint_map(cs):
                 lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                           of.eigentensors], orbit_index
 
+    # Init just one row to be able to stack. n is the total number of
+    # eigentensors
     M = SparseMatrix(1, n, 0)
     for order in cs.cutoffs.orders:
         logger.debug('Order {}: '.format(order))
-        m = SparseMatrix(3**order, M.shape[1], 0)
 
+        # Find which minimal amount of prefixes that is needed
+        # Essentially they are all the prototypes of order one less still
+        # compatible with the cutoff
         prefix_list = []
         if order == 2:
             for i in np.unique(cs.wyckoff_sites):
@@ -63,15 +73,17 @@ def get_constraint_map(cs):
                 prefix = tuple(cs.cluster_list[orbit.prototype_index])
                 prefix_list.append(prefix)
 
+        m = SparseMatrix(3**order, M.shape[1], 0)  # intermediate matrix
+        # Now loop over the prefix and add the last atom index
         for prefix in prefix_list:
             m *= 0
             cluster = list(prefix) + [None]
             for i in range(len(cs._atom_list)):
                 cluster[-1] = i
-                try:
-                    ets, orbit_index = lookup[tuple(sorted(cluster))]
-                except KeyError:
+                tmp = lookup.get(tuple(sorted(cluster)))
+                if tmp is None:
                     continue
+                ets, orbit_index = tmp
                 inv_argsort = np.argsort(np.argsort(cluster))
                 ets = [et.transpose(inv_argsort) for et in ets]
                 for et, col in zip(ets, params[orbit_index]):
@@ -79,6 +91,7 @@ def get_constraint_map(cs):
                     for j in et_flat.nonzero()[0]:
                         m[j, col] += sympy.nsimplify(et_flat[j])
             M = SparseMatrix.vstack(M, m)
+            # only compress if there are very many elements
             if M.nnz() > 1e6:  # TODO: tol
                 M = SparseMatrix.rref(M)[0]
 
