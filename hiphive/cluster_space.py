@@ -246,7 +246,7 @@ class ClusterSpace:
         print(''.center(width, '='))
 
     def _get_number_of_dofs(self):
-        """ Returns the number of degrees of freedom per order. """
+        """ Returns the number of degrees of freedom. """
         return self._cvs.shape[1]
 
     def __str__(self):
