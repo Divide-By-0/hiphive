@@ -119,9 +119,8 @@ class Optimizer(BaseOptimizer):
         if test_set is not None:  # then check overlap between train and test
             if len(np.intersect1d(train_set, test_set)):
                 raise ValueError('Overlap between train set and test set')
-
-        if len(test_set) == 0:
-            test_set = None
+            if len(test_set) == 0:
+                test_set = None
 
         self._train_set = train_set
         self._test_set = test_set
@@ -145,8 +144,6 @@ class Optimizer(BaseOptimizer):
         train_set, test_set = train_test_split(
             np.arange(self._Nrows), train_size=train_size, test_size=test_size,
             random_state=self.seed)
-        if len(test_set) == 0:
-            test_set = None
 
         return train_set, test_set
 

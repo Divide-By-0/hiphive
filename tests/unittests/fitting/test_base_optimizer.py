@@ -62,6 +62,17 @@ class TestBaseOptimizer(unittest.TestCase):
         bopt._fit_results['parameters'] = parameters
         np.testing.assert_almost_equal(target, bopt.get_contributions(A))
 
+    def test_summary_property(self):
+        """
+        Test summary property
+        """
+        bopt = BaseOptimizer((self.A, self.y), 'least-squares')
+        summary = bopt.summary
+
+        self.assertIn('rmse_train', summary.keys())
+        self.assertIn('rmse_test', summary.keys())
+        self.assertIn('parameters_std', summary.keys())
+
 
 if __name__ == '__main__':
     unittest.main()

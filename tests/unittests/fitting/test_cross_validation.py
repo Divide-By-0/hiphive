@@ -61,16 +61,19 @@ class TestCrossValidationEstimator(unittest.TestCase):
         """
         Test validate
         """
+        n_splits = 7
         for validation_method in validation_methods:
-            cve = CrossValidationEstimator((self.A, self.y),
-                                           validation_method=validation_method)
+            cve = CrossValidationEstimator(
+                (self.A, self.y), number_of_splits=n_splits,
+                validation_method=validation_method)
+
             self.assertIsNone(cve._rmse_train_splits)
             self.assertIsNone(cve._rmse_valid_splits)
             self.assertIsNone(cve.train_scatter_data)
             self.assertIsNone(cve.validation_scatter_data)
             cve.validate()
-            self.assertIsNotNone(cve._rmse_train_splits)
-            self.assertIsNotNone(cve._rmse_valid_splits)
+            self.assertEqual(len(cve._rmse_train_splits), n_splits)
+            self.assertEqual(len(cve._rmse_valid_splits), n_splits)
             self.assertIsNotNone(cve.train_scatter_data)
             self.assertIsNotNone(cve.validation_scatter_data)
 
@@ -80,20 +83,47 @@ class TestCrossValidationEstimator(unittest.TestCase):
         """
 
         # without having trained
-        opt = CrossValidationEstimator((self.A, self.y))
-        self.assertIsInstance(opt.summary, dict)
+        cve = CrossValidationEstimator((self.A, self.y))
+        self.assertIsInstance(cve.summary, dict)
 
-        # with having trained
-        opt.train()
-        self.assertIsInstance(opt.summary, dict)
+        # with having validated and trained
+        cve.validate()
+        cve.train()
+        self.assertIsInstance(cve.summary, dict)
+        self.assertIn('rmse_train', cve.summary.keys())
+        self.assertIn('rmse_validation', cve.summary.keys())
 
     def test_repr(self):
         """
         Test repr dunder
         """
-        opt = CrossValidationEstimator((self.A, self.y))
-        self.assertIsInstance(repr(opt), str)
+        cve = CrossValidationEstimator((self.A, self.y))
+        self.assertIsInstance(repr(cve), str)
 
+    def test_rmse_properties(self):
+        """
+        Test the rmse properties
+        """
+
+        # without having run anything
+        cve = CrossValidationEstimator((self.A, self.y))
+        self.assertIsNone(cve.rmse_train)
+        self.assertIsNone(cve.rmse_train_splits)
+        self.assertIsNone(cve.rmse_train_final)
+        self.assertIsNone(cve.rmse_validation)
+        self.assertIsNone(cve.rmse_validation_splits)
+
+        # after validation
+        cve.validate()
+        self.assertIsNotNone(cve.rmse_train)
+        self.assertIsNotNone(cve.rmse_train_splits)
+        self.assertIsNone(cve.rmse_train_final)
+        self.assertIsNotNone(cve.rmse_validation)
+        self.assertIsNotNone(cve.rmse_validation_splits)
+
+        # after training
+        cve.train()
+        self.assertIsNotNone(cve.rmse_train_splits)
 
 if __name__ == '__main__':
     unittest.main()

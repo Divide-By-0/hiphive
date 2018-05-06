@@ -131,7 +131,10 @@ class TestOptimizer(unittest.TestCase):
         """
         Test train
         """
-        opt = Optimizer((self.A, self.y))
+
+        # with test set
+        train_size = 0.75
+        opt = Optimizer((self.A, self.y), train_size=train_size)
         self.assertIsNone(opt._rmse_train)
         self.assertIsNone(opt._rmse_test)
         self.assertIsNone(opt.train_scatter_data)
@@ -141,6 +144,19 @@ class TestOptimizer(unittest.TestCase):
         self.assertIsNotNone(opt._rmse_test)
         self.assertIsNotNone(opt.train_scatter_data)
         self.assertIsNotNone(opt.test_scatter_data)
+
+        # without testing
+        train_size = 1.0
+        opt = Optimizer((self.A, self.y), train_size=train_size)
+        self.assertIsNone(opt._rmse_train)
+        self.assertIsNone(opt._rmse_test)
+        self.assertIsNone(opt.train_scatter_data)
+        self.assertIsNone(opt.test_scatter_data)
+        opt.train()
+        self.assertIsNotNone(opt._rmse_train)
+        self.assertIsNone(opt._rmse_test)
+        self.assertIsNotNone(opt.train_scatter_data)
+        self.assertIsNone(opt.test_scatter_data)
 
     def test_summary_property(self):
         """
@@ -154,6 +170,8 @@ class TestOptimizer(unittest.TestCase):
         # with having trained
         opt.train()
         self.assertIsInstance(opt.summary, dict)
+        self.assertIn('rmse_train', opt.summary.keys())
+        self.assertIn('rmse_test', opt.summary.keys())
 
     def test_repr(self):
         """

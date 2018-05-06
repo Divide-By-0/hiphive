@@ -21,6 +21,24 @@ class TestEnsemble(unittest.TestCase):
         self.noise = np.random.normal(0, 0.1, (self.n_rows, ))
         self.y = np.dot(self.A, self.x) + self.noise
 
+    def test_init(self):
+        """
+        Test init
+        """
+
+        # specify train size via integer
+        train_size = int(0.7*self.n_rows)
+        EnsembleOptimizer((self.A, self.y), train_size=train_size)
+
+        # specify train size as fraction
+        train_size = 0.7
+        EnsembleOptimizer((self.A, self.y), train_size=train_size)
+
+        # raise otherwise
+        train_size = '50'
+        with self.assertRaises(TypeError):
+            EnsembleOptimizer((self.A, self.y), train_size=train_size)
+
     def test_run_ensemble(self):
         """
         Test _run_ensemble.
@@ -73,7 +91,7 @@ class TestEnsemble(unittest.TestCase):
 
     def test_predict(self):
         """
-        Test predict..
+        Test predict.
         """
         ensemble_size = 50
         eopt = EnsembleOptimizer((self.A, self.y), ensemble_size=ensemble_size)
@@ -83,10 +101,15 @@ class TestEnsemble(unittest.TestCase):
         predictions = eopt.predict(self.A)
         self.assertEqual(predictions.shape, (self.n_rows,))
 
-        # test correct output from predict with return_std
+        # test correct output from matrix predict with return_std
         predictions, stds = eopt.predict(self.A, return_std=True)
         self.assertSequenceEqual(predictions.shape, (self.n_rows,))
         self.assertSequenceEqual(stds.shape, (self.n_rows,))
+
+        # test correct output from row predict with return_std
+        predictions, stds = eopt.predict(self.A[0], return_std=True)
+        self.assertIsInstance(predictions, float)
+        self.assertIsInstance(stds, float)
 
     def test_summary_property(self):
         """
@@ -94,12 +117,14 @@ class TestEnsemble(unittest.TestCase):
         """
 
         # without having trained
-        opt = EnsembleOptimizer((self.A, self.y))
-        self.assertIsInstance(opt.summary, dict)
+        eopt = EnsembleOptimizer((self.A, self.y))
+        self.assertIsInstance(eopt.summary, dict)
 
         # with having trained
-        opt.train()
-        self.assertIsInstance(opt.summary, dict)
+        eopt.train()
+        self.assertIsInstance(eopt.summary, dict)
+        self.assertIn('parameters', eopt.summary.keys())
+        self.assertIn('fit_method', eopt.summary.keys())
 
     def test_repr(self):
         """
