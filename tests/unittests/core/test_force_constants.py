@@ -4,6 +4,8 @@ import numpy as np
 
 from ase.build import bulk
 from hiphive import ForceConstants
+from hiphive.force_constants import compute_gamma_frequencies,\
+                                    symbolize_force_constant, fc_array_to_dict
 
 
 class TestForceConstants(unittest.TestCase):
@@ -132,6 +134,61 @@ class TestForceConstants(unittest.TestCase):
         for c in self.fcs.clusters:
             np.testing.assert_almost_equal(self.fcs[c], fcs_read[c])
 
+    def test_assert_acoustic_sum_rules(self):
+        """
+        Test assert_acoustic_sum_rules.
+        """
+
+        # make fc2 for which all sum rules are enforced
+        fc2_array = np.zeros((10, 10, 3, 3))
+        for i in range(10):
+            for j in range(i, 10):
+                fc2_ij = np.random.random((3, 3))
+                fc2_array[i, j] = fc2_ij
+                fc2_array[j, i] = fc2_ij.T
+            fc2_array[i, i] = np.zeros((3, 3))
+            fc2_array[i, i] = - np.sum(fc2_array[i], axis=0)
+
+        # check that assert sum rules passes
+        fc2_dict = fc_array_to_dict(fc2_array)
+        fcs = ForceConstants(fc2_dict)
+        fcs.assert_acoustic_sum_rules()
+
+        # make fc2 for which all sum rules are enforced
+        fc2_dict[(0, 0)] += 0.2
+        fcs = ForceConstants(fc2_dict)
+        # check that assert rum rules raises AssertionError
+        with self.assertRaises(AssertionError):
+            fcs.assert_acoustic_sum_rules()
+
+    def test_compute_gamma_frequencies(self):
+        """
+        Test compute_gamma_frequencies function.
+        """
+        freqs = compute_gamma_frequencies(self.fcs, self.atoms.get_masses())
+        self.assertEqual(len(freqs), 3 * self.natoms)
+
+    def test_symbolize_force_constants(self):
+        """
+        Test symbolize_force_constant function.
+        """
+
+        # test with diagonal second order fc
+        fc2 = np.array([[2.2, 0, 0], [0, 2.2, 0], [0, 0, 2.2]])
+        fc2_sym = symbolize_force_constant(fc2)
+        for i in range(3):
+            # diagonal elements
+            self.assertEqual('a', fc2_sym[i][i])
+            for j in set(range(3))-set([i]):
+                # off diagonal elements
+                self.assertEqual(0, fc2_sym[i][j])
+
+        # test with negative value
+        fc2 = np.array([[1, 2, 3], [0, 0, 0], [-1, -2, -3]])
+        fc2_sym = symbolize_force_constant(fc2)
+        for i in range(3):
+                self.assertEqual('-' + fc2_sym[0][i], fc2_sym[2][i])
+                self.assertEqual(0, fc2_sym[1][i])
 
 if __name__ == '__main__':
     unittest.main()
