@@ -190,5 +190,6 @@ class TestForceConstants(unittest.TestCase):
                 self.assertEqual('-' + fc2_sym[0][i], fc2_sym[2][i])
                 self.assertEqual(0, fc2_sym[1][i])
 
+
 if __name__ == '__main__':
     unittest.main()

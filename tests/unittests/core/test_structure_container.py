@@ -7,7 +7,7 @@ from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
 
 from hiphive import ClusterSpace, StructureContainer
-from hiphive.structure_container import FitStructure
+from hiphive.structure_container import FitStructure, atoms_equals
 
 
 class TestStructureContainer(unittest.TestCase):
@@ -209,10 +209,82 @@ class TestStructureContainer(unittest.TestCase):
         self.assertEqual(f_full.shape[0], target_n_rows)
 
     def test_str(self):
+        """
+        Test dunder str.
+        """
         self.assertIsInstance(str(self.sc), str)
 
     def test_repr(self):
+        """
+        Test dunder repr.
+        """
         self.assertIsInstance(repr(self.sc), str)
+
+    def test_print_cluster_space(self):
+        """
+        Test print_cluster_space
+        """
+
+        # just check that function runs without errors
+        self.sc.print_cluster_space()
+
+    def test_atoms_equals(self):
+        """
+        Test the helper function atoms_equals
+        """
+
+        # set up atoms objects
+        atoms1 = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
+        atoms1.new_array('forces', np.random.random((len(atoms1), 3)))
+        atoms2 = atoms1.copy()
+
+        # check that they are equal
+        self.assertTrue(atoms_equals(atoms1, atoms2))
+
+        # False when pbc is changed
+        atoms2_copy = atoms2.copy()
+        atoms2_copy.pbc = [False, True, True]
+        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+
+        # False when cell is changed
+        atoms2_copy = atoms2.copy()
+        atoms2_copy.cell[1][2] += 0.1
+        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+
+        # False when different number of arrays
+        atoms2_copy = atoms2.copy()
+        atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
+        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+
+        # False when different named arrays
+        atoms2_copy = atoms2.copy()
+        atoms2_copy.set_array('forces', None)  # delete array
+        atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
+        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+
+
+class TestFitStructure(unittest.TestCase):
+    """
+    Unittest class for FitStructure.
+
+    FitStructure will implicitly be tested from the StructureContainer tests.
+    """
+
+    def setUp(self):
+        self.atoms = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
+        self.fs = FitStructure(self.atoms, user_tag='mytest')
+
+    def test_str(self):
+        """
+        Test dunder str.
+        """
+        self.assertIsInstance(str(self.fs), str)
+
+    def test_repr(self):
+        """
+        Test dunder repr.
+        """
+        self.assertIsInstance(repr(self.fs), str)
 
 
 if __name__ == '__main__':
