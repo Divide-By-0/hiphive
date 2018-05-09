@@ -9,7 +9,7 @@ from .utilities import SparseMatrix
 logger = logger.getChild('eigensymmetries')
 
 
-def get_eigentensors(cs):
+def create_eigentensors(cs):
 
     # The optimal contraction path for einsum is order specific
     einsum_paths = dict()
@@ -74,6 +74,9 @@ def populate_constraint_matrix(M, ets, R, p_inv, einsum_path):
 
 
 def create_einsum_path(order):
+    """ Ensum can be optimized if the shapes and contraction order of the
+    inputs are known beforehand.
+    """
     indices_list = [list(range(order))]
     for i in range(order):
         indices_list.append([i, order + i])

@@ -8,8 +8,8 @@ from .atoms import Atom, Atoms
 from .get_clusters import get_clusters
 from .get_orbits import get_orbits
 from ..io.logging import logger
-from .eigentensor_symmetrizer import get_eigentensors
-from .sum_rules import get_constraint_map
+from .eigentensors import create_eigentensors as _create_eigentensors
+from .constraints import create_constraint_map as _create_constraint_map
 from .tensors import rotate_tensor
 from .utilities import BiMap
 

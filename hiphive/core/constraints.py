@@ -9,7 +9,7 @@ from .utilities import SparseMatrix
 logger = logger.getChild('sum_rules')
 
 
-def get_constraint_map(cs):
+def create_constraint_map(cs):
 
     logger.info('Starting constructing constraint matrices')
     """ First we need to know the global index of a eigentensor given which
