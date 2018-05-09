@@ -5,7 +5,7 @@ from .utilities import BiMap
 from .atoms import Atom
 from .orbit import Orbit, get_geometrical_radius, get_maximum_distance
 from .orientation_family import OrientationFamily
-from ..io.logging import logger, ProgressManager
+from ..io.logging import logger
 
 import numpy as np
 
@@ -125,28 +125,28 @@ def _get_orbits(permutation_map, extended_atoms, clusters,
                 basis, cell,
                 rotations, permutations):
     cluster_is_found = [False] * len(clusters)
-    with ProgressManager(len(clusters)) as bar:
-        orbits = []
-        for cluster_index, cluster in enumerate(clusters):
-            if cluster_is_found[cluster_index]:
-                continue
+#    with ProgressManager(len(clusters)) as bar:
+    orbits = []
+    for cluster_index, cluster in enumerate(clusters):
+        if cluster_is_found[cluster_index]:
+            continue
 
-            orbit = Orbit()
+        orbit = Orbit()
 
-            cluster_atoms = [extended_atoms[i] for i in cluster]
+        cluster_atoms = [extended_atoms[i] for i in cluster]
 
-            positions = [atom.pos(basis, cell) for atom in cluster_atoms]
-            orbit.radius = get_geometrical_radius(positions)
-            orbit.maximum_distance = get_maximum_distance(positions)
-            orbit.order = len(cluster)
+        positions = [atom.pos(basis, cell) for atom in cluster_atoms]
+        orbit.radius = get_geometrical_radius(positions)
+        orbit.maximum_distance = get_maximum_distance(positions)
+        orbit.order = len(cluster)
 
-            populate_orbit(orbit, permutations, clusters,
-                           cluster,
-                           permutation_map, extended_atoms,
-                           cluster_is_found)
-            orbits.append(orbit)
+        populate_orbit(orbit, permutations, clusters,
+                       cluster,
+                       permutation_map, extended_atoms,
+                       cluster_is_found)
+        orbits.append(orbit)
 
-            bar.tick()
+#            bar.tick()
     return orbits
 
 

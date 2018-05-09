@@ -11,10 +11,13 @@ import itertools
 import numpy as np
 import spglib as spg
 
-from .atoms import atom_to_spos
+
+from .atoms import Atom
 from .get_clusters import get_clusters
-from .force_constant_model import ForceConstantModel
-from .cluster_space import ClusterSpace
+from ..force_constant_model import ForceConstantModel
+from ..cluster_space import ClusterSpace
+from .utilities import BiMap
+from .tensors import rotation_to_cart_coord, rotate_tensor
 
 
 def debug_fcm_clusters(fcm, atoms, cutoffs):
@@ -44,10 +47,11 @@ def simple_test():
     atoms.rattle(0.01)
     disps = atoms.positions - pos
     F = atoms.get_forces().flatten()
-    M = fcm.compute_fit_matrix(disps)
+    M = fcm.get_fit_matrix(disps)
     a = np.linalg.lstsq(M, F)[0]
     plt.plot(F, np.dot(M, a),  '.')
     plt.savefig('test.pdf')
+    return (prim, cs, atoms, fcm)
 
 
 def validate_cs(cs):
@@ -75,21 +79,21 @@ def validate_cs(cs):
             assert s >= 0 and s < 1-1e-4
 
     # Did the cs find the correct amount of atoms?
-    cutoff = cs.cutoffs[2]
-    nl = NeighborList([cutoff/2] * len(cs.primitive_structure), skin=0,
+    cutoff = cs.cutoffs.max_cutoff
+    nl = NeighborList([cutoff / 2] * len(cs.primitive_structure), skin=0,
                       self_interaction=True, bothways=True)
     nl.update(cs.primitive_structure)
-    atom_list = []
+    atom_list = BiMap()
     for i in range(len(cs.primitive_structure)):
         for site, offset in zip(*nl.get_neighbors(i)):
-            atom = (site, *offset)
+            atom = Atom(site, *offset)
             if atom not in atom_list:
                 atom_list.append(atom)
     assert len(cs.atom_list) == len(atom_list)
     for atom in atom_list:
         assert atom in cs.atom_list
     for atom in cs.atom_list:
-        assert tuple(atom) in atom_list
+        assert atom in atom_list
 
     # Is the first atoms in the atom list the center atoms?
     for i in range(len(cs.primitive_structure)):
@@ -102,17 +106,23 @@ def validate_cs(cs):
         assert not prim_set.isdisjoint(cluster)
 
     # Does the clusters obey the cutoff
-    spos = [atom_to_spos(atom, cs.primitive_structure.basis)
-            for atom in cs.atom_list]
+    spos = [atom.spos(cs.primitive_structure.basis) for atom in cs.atom_list]
     pos = [np.dot(spos, cs.primitive_structure.cell) for sp in spos]
     for cluster in cs.cluster_list:
         order = len(cluster)
-        cutoff = cs.cutoffs[order]
+        nbody = len(set(cluster))
+        if nbody == 1:
+            continue
+        cutoff = cs.cutoffs.get_cutoff(order=order, nbody=nbody)
         for i, j in itertools.combinations(set(cluster), r=2):
             assert np.linalg.norm(pos[i] - pos[j]) < cutoff
 
     for orbit in cs.orbits:
         prototype_index = orbit.prototype_index
+        assert (orbit.orientation_families[0].cluster_indices[0] ==
+                prototype_index)
+        perm = orbit.orientation_families[0].permutation_indices[0]
+        assert cs.permutations[perm] == tuple(range(orbit.order))
         prototype_cluster = cs.cluster_list[prototype_index]
         order = len(prototype_cluster)
         assert orbit.order == order
@@ -135,48 +145,71 @@ def validate_cs(cs):
             distances = sorted(distances)
             assert np.allclose(distances, prototype_distances)
 
-    nirred = cs.num_degrees_of_freedom
+    for orbit in cs.orbits:
+        prototype = cs.cluster_list[orbit.prototype_index]
+        assert sorted(prototype) == list(prototype)
+        values, positions, counts = np.unique(prototype, return_index=True,
+                                              return_counts=True)
+        for p, c in zip(positions, counts):
+            perm = list(range(len(prototype)))
+            for tmp in itertools.permutations(perm[p:p+c]):
+                perm = list(range(len(prototype)))
+                perm[p:p+c] = tmp
+                for et in orbit.eigentensors:
+                    assert np.allclose(et, et.transpose(perm))
+
+    for orbit in cs.orbits:
+        for ri, pi in orbit.eigensymmetries:
+            R_scaled = cs.rotation_matrices[ri]
+            R = rotation_to_cart_coord(R_scaled, cs.primitive_structure.cell)
+            R_inv = np.linalg.inv(R)
+            perm = cs.permutations[pi]
+            for et in orbit.eigentensors:
+                assert np.allclose(rotate_tensor(et, R_inv).transpose(perm),
+                                   et)
+
+    nirred = cs._cvs.shape[1]
     irred = np.random.random(nirred)
     params = cs._map_parameters(irred)
-#    params = []
-#    for order in sorted(cs.cutoffs.keys()):
-#       params.extend(list(cs._constraint_vectors[order][0]))
     i = 0
     for orb in cs.orbits:
         for of in orb.orientation_families:
             fc = np.zeros([3]*orb.order)
-
             for j, et in enumerate(of.eigentensors):
                 fc += et * params[i+j]
             of.force_constant = fc
         i += len(orb.eigentensors)
 
-    previous_cluster_prefix = None
-    for order in sorted(cs.cutoffs):
-        for cluster in cs.cluster_list:
-            if len(cluster) != order:
-                continue
-            if cluster[:-1] == previous_cluster_prefix:
-                continue
-            else:
-                previous_cluster_prefix = cluster[:-1]
-            FC = np.zeros([3] * order)
-            for i in range(len(cs.atom_list)):
-                cluster = (*cluster[:-1], i)
-                argsort = np.argsort(cluster)
-                try:
-                    cluster_index = cs.cluster_list.index(sorted(cluster))
-                except ValueError:
-                    continue
-                fc = np.zeros([3] * order)
-                for orbit in cs.orbits:
-                    for of in orbit.orientation_families:
-                        if cluster_index in of.cluster_indices:
-                            ind = of.cluster_indices.index(cluster_index)
-                            perm = cs.permutations[of.permutation_indices[ind]]
-                            fc = of.force_constant.transpose(perm)
-                fc = fc.transpose(np.argsort(argsort))
-                if not np.any(fc):
-                    continue
-                FC += fc
-            assert np.allclose(FC, 0), (cluster, FC)
+    lookup = dict()
+    for orbit in cs.orbits:
+        for of in orbit.orientation_families:
+            fc = of.force_constant
+            for ci, pi in zip(of.cluster_indices, of.permutation_indices):
+                cluster = cs.cluster_list[ci]
+                perm = cs.permutations[pi]
+                lookup[tuple(cluster)] = fc.transpose(perm)
+
+#    previous_cluster_prefix = None
+    for order in cs.cutoffs.orders:
+        for pre in range(len(cs.primitive_structure)):
+            for body in itertools.combinations_with_replacement(
+                    range(pre, len(cs.atom_list)), r=order-2):
+                cluster = [pre] + list(body) + [None]
+                FC = np.zeros([3]*order)
+                for i in range(len(cs.atom_list)):
+                    cluster[-1] = i
+                    inv_perm = np.argsort(np.argsort(cluster))
+                    fc = lookup.get(tuple(sorted(cluster)))
+                    if fc is None:
+                        continue
+                    FC += fc.transpose(inv_perm)
+                assert np.allclose(FC, 0), FC.round(8)
+
+    for orbit in cs.orbits:
+        prototype = cs.cluster_list[orbit.prototype_index]
+        FC = lookup[tuple(prototype)]
+        for of in orbit.orientation_families:
+            R_scaled = cs.rotation_matrices[of.symmetry_index]
+            R = rotation_to_cart_coord(R_scaled, cs.primitive_structure.cell)
+            R_inv = np.linalg.inv(R)
+            assert np.allclose(rotate_tensor(FC, R_inv), of.force_constant)

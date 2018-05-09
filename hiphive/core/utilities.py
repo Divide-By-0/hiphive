@@ -1,9 +1,114 @@
 """
 The ``utilities`` module contains various support functions and classes.
 """
-
+from collections import defaultdict
 from ..io.logging import Progress
+from sympy.core import S
+import sympy
 __all__ = ['Progress']
+
+
+class SparseMatrix(sympy.SparseMatrix):
+
+    def rref_sparse(self, simplify=False):
+        """ A sparse row reduce algorithm mimicing the dense version """
+
+        def multiply_and_add_row(row1, factor, row2):
+            """ does row1 += factor * row2 when rows are represented by dicts
+            """
+            keys_to_delete = []
+            for k, v in row2.items():
+                row1[k] += factor * v
+                if row1[k] == 0:
+                    keys_to_delete.append(k)
+            for k in keys_to_delete:
+                del row1[k]
+
+        # The matrix is represented as a list of dicts where each dict is a row
+        M = defaultdict(lambda: defaultdict(lambda: 0))
+
+        # Init our special representation. This is possible due to defaultdict
+        for r, c, v in self.row_list():
+            M[r][c] = v
+        M = list(M.values())
+
+        # The pivot elements is stored as tuples as (row, col)
+        pivots = []
+        r, c = 0, 0  # current row and col of possible pivot
+        nRows, nCols = len(M), self.shape[1]
+        while r < nRows and c < nCols:
+            row = M[r]
+            # check if proposed pivot i zero. if so swap this row with a row
+            # below which has non zero element at that col
+            if c not in row:
+                for r2 in range(r + 1, nRows):
+                    row2 = M[r2]
+                    if c in row2:  # This row has element in the current col
+                        M[r], M[r2] = row2, row  # swap the rows
+                        row = row2
+                        break
+                else:  # The pivot and all elements below are zero.
+                    c += 1  # goto next column but stay on row
+                    continue
+            pivots.append((r, c))
+            # Normalize row
+            row_c = row[c]
+            for k in row:
+                row[k] /= row_c
+            # Start elimination
+            r2 = r + 1
+            while r2 < nRows:
+                row2 = M[r2]
+                if c not in row2:
+                    r2 += 1
+                    continue
+                multiply_and_add_row(row2, -row2[c], row)
+                if len(row2) == 0:
+                    nRows -= 1
+                    del M[r2]
+                    continue
+                r2 += 1
+            r += 1
+            c += 1
+
+        # Eliminate elements above pivots
+        for (r, p) in pivots:
+            row_p = M[r]
+            for i in range(r):
+                row = M[i]
+                if p in row:
+                    multiply_and_add_row(row, -row[p], row_p)
+
+        # Create the new rrefd matrix
+        M2 = SparseMatrix(*self.shape, 0)
+        for i, d in enumerate(M):
+            for j, v in d.items():
+                M2[i, j] = v
+
+        pivots = tuple(p[1] for p in pivots)
+
+        return M2, pivots
+
+    def nullspace(self, simplify=False):
+        """ This is a slightly patched version which also uses the sparse rref
+        """
+        if (max(*self.shape) < 10):  # If matrix small use the dense version
+            reduced, pivots = self.rref(simplify=simplify)
+        else:
+            reduced, pivots = self.rref_sparse(simplify=simplify)
+
+        free_vars = [i for i in range(self.cols) if i not in pivots]
+
+        basis = []
+        for free_var in free_vars:
+            # for each free variable, we will set it to 1 and all others
+            # to 0.  Then, we will use back substitution to solve the system
+            vec = [S.Zero]*self.cols
+            vec[free_var] = S.One
+            for piv_row, piv_col in enumerate(pivots):
+                vec[piv_col] -= reduced[piv_row, free_var]
+            basis.append(vec)
+        return [self._new(self.cols, 1, b) for b in basis]
 
 
 class BiMap:
