@@ -9,9 +9,8 @@ from ase.data import chemical_symbols
 from collections import OrderedDict
 from copy import deepcopy
 
-from .core.build_cluster_space import build_cluster_space
+from .core.cluster_space_builder import build_cluster_space
 from .core.atoms import Atoms
-from .core.utilities import BiMap
 from .core.orbit import Orbit
 from .io.logging import logger
 from .io.read_write_files import (add_items_to_tarfile_pickle,
