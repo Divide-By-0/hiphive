@@ -171,7 +171,7 @@ def _create_atom_list(cs):
     for i in range(len(cs._prim)):
         for index, offset in zip(*nl.get_neighbors(i)):
             atom = Atom(index, offset)
-            if atom not in cs._atom_list:
+            if atom not in atom_list:
                 atom_list.append(atom)
 
     nl = NeighborList(
@@ -184,7 +184,7 @@ def _create_atom_list(cs):
         for index, offset in zip(*nl.get_neighbors(i)):
             atom = Atom(index, offset)
             # ... and check that no new atom is found
-            if atom not in cs._atom_list:
+            if atom not in atom_list:
                 pos = atom.pos(cs._prim.basis, cs._prim.cell)
                 distance = min(np.linalg.norm(pos - atom.position)
                                for atom in cs._prim) - cs.cutoffs.max_cutoff
@@ -198,8 +198,8 @@ def _create_atom_list(cs):
                 ' with {1} images'
                 ' totaling {2} atoms'
                 .format(len(cs._prim),
-                        len(cs._atom_list) - len(cs._prim),
-                        len(cs._atom_list),
+                        len(atom_list) - len(cs._prim),
+                        len(atom_list),
                         's' if len(cs._prim) > 1 else ''))
 
     cs._atom_list = atom_list

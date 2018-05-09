@@ -30,7 +30,7 @@ def create_eigentensors(cs):
         for rotation_index, permutation_index in orbit.eigensymmetries:
 
             # Rotation amtrix in scaled coordinates
-            R = cs._rotations[rotation_index]
+            R = cs.rotation_matrices[rotation_index]
             p = cs._permutations[permutation_index]  # permutation vector
 
             # Skip if the symmetry is the trivial identity operation
