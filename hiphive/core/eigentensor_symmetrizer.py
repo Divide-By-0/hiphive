@@ -1,9 +1,3 @@
-"""
-The ``eigentensor_symmetrizer`` module contains the main function and helper
-functions for calculating the eigentensors of a force constant given the
-eigensymmetries. The main function is called get_eigentensors.
-"""
-
 import numpy as np
 import itertools
 import sympy
@@ -16,45 +10,54 @@ logger = logger.getChild('eigensymmetries')
 
 
 def get_eigentensors(cs):
-    """
-    The iterative solver is based on the idea that it is faster to calculate
-    the partial ets from one symmetry and then apply the next symmetry instead
-    of creating one large constraint matrix and solving it all at once.
 
-    The input is some set of partial eigentensors, e.g. from the permutation
-    index symmetry function, together with the rotations and permutations for
-    the force constant in question. The rotations must be in scaled coordinated
-    and should be integer.
-    """
+    # The optimal contraction path for einsum is order specific
+    einsum_paths = dict()
+
     for orbit in cs.orbits:
         prototype_cluster = cs._cluster_list[orbit.prototype_index]
+
+        # The first round of eigentensors are created from the atom label
+        # permutation condition
         ets = init_ets_from_label_symmetry(prototype_cluster)
 
-        einsum_path = create_einsum_path(orbit.order)
+        # If the optimal einsum path is not created for this order, create it
+        if orbit.order not in einsum_paths:
+            einsum_paths[orbit.order] = create_einsum_path(orbit.order)
 
+        # Loop over the symmetries and apply them iteratively to reduce the
+        # number of eigentensors
         for rotation_index, permutation_index in orbit.eigensymmetries:
 
+            # Rotation amtrix in scaled coordinates
             R = cs._rotations[rotation_index]
-            p = cs._permutations[permutation_index]
+            p = cs._permutations[permutation_index]  # permutation vector
 
-            # Skip if the symmetry is the trivial identity 
+            # Skip if the symmetry is the trivial identity operation
             if np.allclose(R, np.eye(3)) and p == tuple(range(orbit.order)):
                 continue
 
             p_inv = np.argsort(p)
 
-            # Create the intermediate constraint matrix
+            # Create the intermediate constraint matrix and populate it
             M = SparseMatrix.zeros(3**orbit.order, len(ets))
-            populate_constraint_matrix(M, ets, R, p_inv, einsum_path)
+            populate_constraint_matrix(M, ets, R, p_inv,
+                                       einsum_paths[orbit.order])
 
             nullspace = M.nullspace()
 
             new_ets = []
             for solution in nullspace:
+                # Normalize the solution vector so it is inly integers
+                # Done by multiplying with the greatest common multiple of the
+                # denominators present
                 solution = renormalize_to_integer(solution)
+                # From the solution vector and the old eigentensors a new et is
+                # created
                 new_ets.append(assemble_new_eigentensor(ets, solution))
             ets = new_ets
 
+            # If the force constant is forbidden by symmetry, break early
             if len(ets) == 0:
                 break
 
@@ -62,12 +65,12 @@ def get_eigentensors(cs):
 
 
 def populate_constraint_matrix(M, ets, R, p_inv, einsum_path):
-    for i, et in enumerate(ets):
+    for et_index, et in enumerate(ets):
         tmp = rotate_tensor(et.transpose(p_inv), R, path=einsum_path)
         tmp = tmp - et
-        for j, v in enumerate(tmp.flat):
+        for element_index, v in enumerate(tmp.flat):
             if v != 0:
-                M[j, i] = v
+                M[element_index, et_index] = v
 
 
 def create_einsum_path(order):
