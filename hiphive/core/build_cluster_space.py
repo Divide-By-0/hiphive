@@ -45,27 +45,52 @@ def build_cluster_space(cluster_space, prototype_structure):
     logger.debug('Find neighbors')
     _create_atom_list(cluster_space)
 
+    """ Clusters are generated as combinations of the indices of the atoms in
+    the atom_list. If the cluster is to be included or not depends on the
+    specification of valid clusters in the cutoffs object. Often all atoms must
+    be within some distance from each other which may depend on both expansion
+    order and number of atoms in the cluster
+    """
     logger.debug('Starting generating clusters')
     _create_cluster_list(cluster_space)
     logger.debug('Finished generating clusters')
 
+    """ The clusters are categorized into orbits and the eigensymmetries are
+    stored in each orbit.
+    """
     logger.info('Starting categorizing clusters')
     _create_orbits(cluster_space)
     logger.debug('Finished categorizing clusters')
 
+    """ The eigensymmetries from the previous step is used to generate valid
+    eigentensors
+    """
     logger.info('Starting finding eigentensors')
     _create_eigentensors(cluster_space)
     logger.debug('Finished finding eigentensors')
 
+    """ If some orbits can't have a force constant due to symmetry they are
+    dropped from the _orbits attribute but kept in a separate list named
+    _dropped_orbits
+    """
     logger.debug('Dropping orbits...')
     _drop_orbits(cluster_space)
 
+    """ Each orientation family gets populated with its rotated version of the
+    orbits eigentensors.
+    """
     logger.debug('Rotating eigentensors into ofs...')
     _populate_ofs_with_ets(cluster_space)
 
+    """ The matrix describing the mapping which preserves the global symmetries
+    is created (translational and rotational symmetry).
+    """
     logger.debug('Constructing constraint map')
     _create_constraint_map(cluster_space)
 
+    """  The eigentensors are rescaled depending on order to create a more well
+    behaved system for fitting. NOTE! In here the constratints are rescaled too
+    """
     logger.debug('Rescale eigentensors')
     _rescale_eigentensors(cluster_space)
 
