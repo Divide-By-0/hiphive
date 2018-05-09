@@ -75,12 +75,12 @@ class ClusterSpace:
         self._length_scale = length_scale
         self._sum_rules = sum_rules
 
-        self._atom_list = BiMap()
+        self._atom_list = None
         self._cluster_list = None
         self._symmetry_dataset = None
-        self._permutations = []
+        self._permutations = None
         self._prim = None
-        self._orbits = []
+        self._orbits = None
 
         self._constraint_vectors = None
         # TODO: How to handle the constraint matrices? Should they even be
