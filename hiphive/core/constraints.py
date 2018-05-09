@@ -12,9 +12,9 @@ logger = logger.getChild('sum_rules')
 def create_constraint_map(cs):
 
     logger.info('Starting constructing constraint matrices')
-    """ First we need to know the global index of a eigentensor given which
-    orbit it belongs to.
-    """
+
+    # First we need to know the global index of a eigentensor given which
+    # orbit it belongs to.
     params = []
     n = 0
     for orbit_index, orbit in enumerate(cs.orbits):
@@ -44,13 +44,13 @@ def create_constraint_map(cs):
 
     # Init just one row to be able to stack. n is the total number of
     # eigentensors
-    M = SparseMatrix(1, n, 0)
+    M = SparseMatrix(1, n, 0)  # This is the constraint matrix
     for order in cs.cutoffs.orders:
         logger.debug('Order {}: '.format(order))
 
         # Find which minimal amount of prefixes that is needed
         # Essentially they are all the prototypes of order one less still
-        # compatible with the cutoff
+        # compatible with the cutoff.
         prefix_list = []
         if order == 2:
             for i in np.unique(cs.wyckoff_sites):
@@ -108,6 +108,8 @@ def create_constraint_map(cs):
             row.append(r)
             col.append(c)
             data.append(np.float64(v))
+    # This is the final product, the constraint map (or constraint vectors)
     cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
+
     logger.info('{} degrees of freedom'.format(cs._cvs.shape[1]))
     logger.debug('Finished constructing constraint vectors')
