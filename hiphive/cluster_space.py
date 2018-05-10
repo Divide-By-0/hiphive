@@ -282,7 +282,7 @@ class ClusterSpace:
         s.append(' Cluster Space '.center(n, '='))
         data = [('Spacegroup',               self.spacegroup),
                 ('symprec',                  self.symprec),
-                ('Sum Rules',                self.sum_rules),
+                ('Sum rules',                self.sum_rules),
                 ('Length scale',             self.length_scale),
                 ('Cutoffs',                  self.cutoffs),
                 ('Cell',                     self.primitive_structure.cell),

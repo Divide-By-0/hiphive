@@ -15,7 +15,7 @@ allows it to be readily integrated with many first-principles codes and
 analysis tools accessible in Python.
 
 The following snippet illustrates the construction of a force constant
-potential object `fcp`, which  can be subsequently used to run molecular
+potential object (``fcp``), which  can be subsequently used to run molecular
 dynamics (MD) simulations or analyzed using e.g., `phonopy
 <https://atztogo.github.io/phonopy/>`_, `phono3py
 <https://atztogo.github.io/phono3py/>`_, or `shengBTE
