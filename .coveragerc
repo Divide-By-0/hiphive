@@ -9,6 +9,7 @@ omit =
     *spglib/*
     tests/*
     **/site.py
+    hiphive/opt/lib/python/site.py
 
 include =
     hiphive/*
