@@ -74,9 +74,9 @@ def print_logfile_summary(summary):
     width = 62
     for name, (main_task, sub_tasks) in summary.items():
         print(name.center(width, '-'))
-        print('{:38} : {:10.5f} sec'.format(main_task.name, main_task.time))
+        print('{:38} : {:10.3f} sec'.format(main_task.name, main_task.time))
         for task in sub_tasks:
-            print('    {:34} : {:10.5f} sec'.format(task.name, task.time))
+            print('    {:34} : {:10.3f} sec'.format(task.name, task.time))
         print('')
 
 

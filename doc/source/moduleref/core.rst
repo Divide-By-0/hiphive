@@ -15,39 +15,48 @@ Clusters and orbits
 The following functions and classes provide functionality for handling clusters
 and the symmetry relations among them.
 
-.. automodule:: get_clusters
+.. automodule:: hiphive.core.cluster_space_builder
    :members:
    :undoc-members:
 
-.. automodule:: get_orbits
+.. automodule:: hiphive.core.constraints
    :members:
    :undoc-members:
 
-.. automodule:: cluster_list
+.. automodule:: hiphive.core.get_clusters
    :members:
    :undoc-members:
 
-.. automodule:: orbit
+.. automodule:: hiphive.core.get_orbits
    :members:
    :undoc-members:
 
-.. automodule:: orientation_family
+.. automodule:: hiphive.core.orbit
    :members:
    :undoc-members:
 
-.. automodule:: eigentensor_symmetrizer
+.. automodule:: hiphive.core.orientation_family
+   :members:
+   :undoc-members:
+
+.. automodule:: hiphive.core.eigentensors
+   :members:
+   :undoc-members:
+
+.. automodule:: hiphive.core.tensors
    :members:
    :undoc-members:
 
 
+      
 Structures
 ----------
 
-.. automodule:: atoms
+.. automodule:: hiphive.core.atoms
    :members:
    :undoc-members:
 
-.. automodule:: atom_list
+.. automodule:: hiphive.core.relate_structures
    :members:
    :undoc-members:
 
@@ -55,6 +64,14 @@ Structures
 Utilities
 ---------
 
-.. automodule:: utilities
+.. automodule:: hiphive.core.utilities
+   :members:
+   :undoc-members:
+
+.. automodule:: hiphive.core.debug
+   :members:
+   :undoc-members:
+
+.. automodule:: hiphive.core.core_config
    :members:
    :undoc-members:

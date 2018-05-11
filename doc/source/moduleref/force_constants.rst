@@ -3,7 +3,6 @@ Force constant models
 
 
 .. index::
-   single: Function reference; ForceConstantPotential
    single: Class reference; ForceConstantPotential
 
 ForceConstantPotential
@@ -16,7 +15,6 @@ ForceConstantPotential
 
 
 .. index::
-   single: Function reference; ForceConstantCalculator
    single: Class reference; ForceConstantCalculator
 
 ForceConstantCalculator
@@ -29,7 +27,6 @@ ForceConstantCalculator
 
 
 .. index::
-   single: Function reference; ForceConstants
    single: Class reference; ForceConstants
 
 ForceConstants
