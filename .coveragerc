@@ -8,8 +8,7 @@ omit =
     *numpy/*
     *spglib/*
     tests/*
-    */site.py
-    /builds/materials-modeling/hiphive/opt/lib/python/site.py
+    **/site.py
 
 include =
     hiphive/*
