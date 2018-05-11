@@ -15,12 +15,12 @@ Logging
 
 phonopy data files
 ------------------
-.. automodule:: phonopy
+.. automodule:: hiphive.io.phonopy
    :members:
    :undoc-members:
 
 shengBTE data files
 -------------------
-.. automodule:: shengBTE
+.. automodule:: hiphive.io.shengBTE
    :members:
    :undoc-members:

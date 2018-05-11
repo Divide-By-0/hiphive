@@ -1,6 +1,5 @@
 .. index::
-   single: Function reference; Structures
-   single: Class reference; Structures
+   single: Function reference; structures
 
 .. module:: hiphive
 
@@ -8,7 +7,6 @@ Structures
 ==========
 
 .. index::
-   single: Function reference; StructureContainer
    single: Class reference; StructureContainer
 
 StructureContainer
@@ -20,19 +18,33 @@ StructureContainer
 
 
 .. index::
-   single: Function reference; FitStructure
    single: Class reference; FitStructure
 
 FitStructure
 ------------
 
-.. autoclass:: hiphive.core.structure_container.FitStructure
+.. autoclass:: hiphive.structure_container.FitStructure
    :members:
    :undoc-members:
+
+
+.. index::
+   single: Structure generation
 
 Structure generation
 --------------------
 
 .. automodule:: hiphive.structure_generation
+   :members:
+   :undoc-members:
+
+
+.. index::
+   single: Function reference; utilities
+
+Utilities
+---------
+
+.. automodule:: hiphive.utilities
    :members:
    :undoc-members:
