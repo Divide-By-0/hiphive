@@ -4,16 +4,17 @@ from ase.neighborlist import NeighborList
 
 
 # TODO: Use another base class to hide internals from user
+# TODO: Add proper documentation/docstrings
 class Cutoffs:
     ''' Contains information about cutoff config
 
     Contains conventient functionality to be used in the algorithms
 
-    paramters
-    ---------
+    Parameters
+    ----------
     cutoff_matrix
-        cutoff_matrix[i][j] corresponds to the cutoff for order i+2 and
-        nbody j+2. Elements where j>i will be ignored.
+        cutoff_matrix[i][j] corresponds to the cutoff for order `i+2` and
+        nbody `j+2`. Elements where j>i will be ignored.
     '''
 
     def __init__(self, cutoff_matrix):
@@ -121,7 +122,7 @@ def is_cutoff_allowed(atoms, cutoff):
     return True
 
 
-def estimate_maxmium_cutoff(atoms, max_iter=11):
+def estimate_maximum_cutoff(atoms, max_iter=11):
     """ Estimates the maximum possible cutoff given the atoms object
 
     Parameters
