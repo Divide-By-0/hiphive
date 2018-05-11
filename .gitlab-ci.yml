@@ -25,16 +25,15 @@ run_tests:
     # Python path used throughout
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
-    - cd tests
     # run tests via coverage
-    - coverage run --source $INSTDIR main.py
+    - coverage run tests/main.py
     - coverage report -m
     # generate html version of detailed coverage report
     - coverage html
   coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
   artifacts:
     paths:
-      - tests/htmlcov
+      - htmlcov
     expire_in: 14 days
 
 run_flake8:
@@ -60,7 +59,7 @@ pages:
     - mkdir -p public/.well-known/acme-challenge/
     - mv doc/letsencrypt-setup.html public/.well-known/acme-challenge/$fname
     # code coverage report
-    - cp -dr tests/htmlcov/ public/coverage/
+    - cp -dr htmlcov/ public/coverage/
     # build user guide
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
