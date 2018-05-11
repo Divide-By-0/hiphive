@@ -21,7 +21,7 @@ df = pd.DataFrame(cs.orbit_data)
 
 # collect number of orbits, clusters and parameters
 parameter_data = {}
-for order in cs.cutoffs.keys():
+for order in cs.cutoffs.orders:
     parameter_data[order] = []
     cutoffs = sorted(set(df.loc[df.order == order, 'maximum_distance']))
     for cutoff in cutoffs:
