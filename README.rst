@@ -1,5 +1,3 @@
-[![pipeline status](https://gitlab.com/materials-modeling/hiphive/badges/master/pipeline.svg)](https://gitlab.com/materials-modeling/hiphive/commits/master)
-
 hiPhive
 =======
 
