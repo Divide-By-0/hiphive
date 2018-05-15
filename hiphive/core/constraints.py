@@ -264,7 +264,7 @@ def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M, cs):
     for R in infinitesimal_rotations:
         m *= 0
         ets, orbit_index = lookup.get(tuple(prefix), (None, None))
-        if ets is not None and not cs._paul_style:
+        if ets is not None and not (cs._paul_style and order == cs.cutoffs.orders[-1]):
             et_indices = params[orbit_index]
             for i in range(order):
                 for et, et_index in zip(ets, et_indices):
