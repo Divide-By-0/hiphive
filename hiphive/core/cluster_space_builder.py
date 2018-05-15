@@ -104,7 +104,7 @@ def build_cluster_space(cluster_space, prototype_structure):
     logger.debug('Rotate tensors to Carteesian coordinates')
     _rotate_eigentensors(cluster_space)
 
-    if cluster_space._rotational:
+    if cluster_space._rotational_sum_rules:
         logger.info('Applying rotational sum rules')
         _enforce_rotational_invariance(cluster_space)
 
