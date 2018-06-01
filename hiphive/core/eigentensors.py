@@ -12,7 +12,6 @@ logger = logger.getChild('eigensymmetries')
 def create_eigentensors(cs):
 
     for orbit in cs.orbits:
-        print(orbit.order)
         prototype_cluster = cs._cluster_list[orbit.prototype_index]
 
         # The first round of eigentensors are created from the atom label
