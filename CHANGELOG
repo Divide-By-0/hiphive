@@ -1,4 +1,5 @@
-## 0.2
+0.2
+---
 * largely improved performance
 * improved numerical stability
 * improved memory management
