@@ -5,7 +5,7 @@ from hiphive import ClusterSpace
 
 class TestClusterSpace(unittest.TestCase):
     """
-    Unittest class for StructureContainer.
+    Unittest class for ClusterSpace.
     """
 
     def __init__(self, *args, **kwargs):
