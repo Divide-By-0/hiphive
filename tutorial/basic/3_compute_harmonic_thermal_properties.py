@@ -1,9 +1,9 @@
-'''
+"""
 Calculate thermal properties within the harmonic approximation using a
 hiPhive force constant potential in combination with phonopy.
 
 Runs in approximately 30 seconds on an Intel Core i5-4670K CPU.
-'''
+"""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -51,7 +51,7 @@ for temperature, msd in zip(temperatures, msds):
 
 # FCC q-point paths
 def get_band(q_start, q_stop, N):
-    ''' Return path between q_start and q_stop '''
+    """ Return path between q_start and q_stop """
     return np.array([q_start + (q_stop-q_start)*i/(N-1) for i in range(N)])
 
 

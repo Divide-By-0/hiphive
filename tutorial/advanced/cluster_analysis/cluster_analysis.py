@@ -1,8 +1,8 @@
-'''
+"""
 Basic example showing how to carry out an analysis of the ClusterSpace
 
 Runs in approximately 4 minutes on an Intel Core i5-4670K CPU.
-'''
+"""
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt

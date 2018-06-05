@@ -1,6 +1,6 @@
-'''
+"""
 Test the save/load functionality for the cluster space object.
-'''
+"""
 
 import tempfile
 

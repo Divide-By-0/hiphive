@@ -1,6 +1,6 @@
-'''
+"""
 Run molecular dynamics simulations and dump snapshots
-'''
+"""
 from ase.calculators.emt import EMT
 from ase.build import bulk
 

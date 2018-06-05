@@ -1,6 +1,6 @@
-'''
+"""
 Tests phonopy write and read second and third order force constants
-'''
+"""
 
 import numpy as np
 import os

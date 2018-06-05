@@ -1,4 +1,4 @@
-'''
+"""
 Generate rattled structures using both the standard rattle approach and the
 Monte Carlo rattle approach.
 
@@ -6,7 +6,7 @@ The parameters in this example are chosen to generate a similar
 magnitude of the displacements using both methods.
 
 This script may take a few minutes to run.
-'''
+"""
 
 from ase.build import bulk
 from ase.io import write

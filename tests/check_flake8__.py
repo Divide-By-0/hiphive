@@ -3,7 +3,7 @@ import sys
 import os
 
 
-'''
+"""
 This script tests code for pyflakes and pep8 compliance using
 flake8. It is usually run as part of the test suite.
 
@@ -15,7 +15,7 @@ Parameters
 test_directories : list of str
     names of directories to be tested; paths have to be provided relative to
     the hiPhive root directory
-'''
+"""
 
 # General settings
 path = os.path.abspath(__file__)

@@ -1,7 +1,7 @@
-'''
+"""
 Generate and plot distributions of displacements, distances, and forces.
 Forces are calculated using the EMT calculator.
-'''
+"""
 import numpy as np
 import matplotlib.pyplot as plt
 from collections import OrderedDict
@@ -20,7 +20,7 @@ def get_histogram_data(data, bins=100):
 
 
 def get_distributions(structure_list, ref_pos, calc):
-    ''' Get distributions of interatomic distances, and displacements.
+    """ Get distributions of interatomic distances, and displacements.
 
     Parameters
     ----------
@@ -30,7 +30,7 @@ def get_distributions(structure_list, ref_pos, calc):
         reference positions used for computing the displacements
     calc : ASE Calculator object
         calculator used for computing forces
-    '''
+    """
     distances, displacements, forces = [], [], []
     for atoms in structure_list:
         distances.extend(atoms.get_all_distances(mic=True).flatten())

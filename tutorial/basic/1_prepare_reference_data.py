@@ -1,9 +1,9 @@
-'''
+"""
 Prepare training structures for FCC-Ni using an EMT calculator and a
 Monte Carlo rattle approach for generating displacements.
 
 Runs in approximately 10 seconds on an Intel Core i5-4670K CPU.
-'''
+"""
 
 import os
 from ase.io import write

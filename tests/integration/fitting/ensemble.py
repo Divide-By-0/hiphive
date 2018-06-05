@@ -1,6 +1,6 @@
-'''
+"""
 Simple test for using ensemble optimizer and if correctly can identify outliers
-'''
+"""
 
 import numpy as np
 
@@ -8,7 +8,7 @@ from hiphive.fitting import EnsembleOptimizer
 
 
 def find_outliers(data, threshold=7.0):
-    ''' Outlier detection for 1D data '''
+    """ Outlier detection for 1D data """
     median = np.median(data)
     diff = np.sqrt((data - median)**2)
     med_abs_deviation = np.median(diff)

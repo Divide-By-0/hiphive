@@ -1,6 +1,6 @@
-'''
+"""
 Test get_wrapped_displacements
-'''
+"""
 
 import numpy as np
 

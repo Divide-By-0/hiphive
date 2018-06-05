@@ -1,8 +1,8 @@
-'''
+"""
 Feature selection
 
 Runs in 10 minutes on an Intel Core i5-4670K CPU.
-'''
+"""
 
 import numpy as np
 import pandas as pd

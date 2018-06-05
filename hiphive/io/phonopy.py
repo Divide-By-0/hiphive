@@ -1,6 +1,6 @@
-'''This module provides functions for reading and writing data files
+"""This module provides functions for reading and writing data files
 in phonopy and phono3py formats.
-'''
+"""
 
 import os
 import h5py
@@ -14,7 +14,7 @@ logger = logger.getChild('io_phonopy')
 
 
 def _filename_to_format(filename):
-    ''' Try to guess the format from the filename '''
+    """ Try to guess the format from the filename """
     basename = os.path.basename(filename)
 
     if basename == 'FORCE_CONSTANTS':
@@ -28,7 +28,7 @@ def _filename_to_format(filename):
 
 
 def read_phonopy_fc2(filename, format=None):
-    '''Parse a second order force constant file in phonopy format.
+    """Parse a second order force constant file in phonopy format.
 
     Parameters
     ----------
@@ -41,7 +41,7 @@ def read_phonopy_fc2(filename, format=None):
     -------
     NumPy (N,N,3,3) array
         second order force constant matrix where `N` is the number of atoms
-    '''
+    """
     fc2_readers = {
         'text': _read_phonopy_fc2_text,
         'hdf5': _read_phonopy_fc2_hdf5
@@ -55,7 +55,7 @@ def read_phonopy_fc2(filename, format=None):
 
 
 def write_phonopy_fc2(filename, fc2, format=None):
-    '''Write second order force constant matrix in phonopy format.
+    """Write second order force constant matrix in phonopy format.
 
     Parameters
     ----------
@@ -66,7 +66,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
         force constants (others will be ignored) and be sparse in permutations
     format : str
        specify the file-format, if None tries to guess the format from filename
-     '''
+     """
     fc2_writers = {
         'text': _write_phonopy_fc2_text,
         'hdf5': _write_phonopy_fc2_hdf5
@@ -94,7 +94,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
 
 
 def read_phonopy_fc3(filename):
-    '''Parse a third order force constant file in phonopy hdf5 format.
+    """Parse a third order force constant file in phonopy hdf5 format.
 
     Parameters
     ----------
@@ -105,14 +105,14 @@ def read_phonopy_fc3(filename):
     -------
     NumPy array
         third order force constant matrix
-    '''
+    """
     with h5py.File(filename, 'r') as hf:
         fc3 = hf['fc3'][:]
     return fc3
 
 
 def write_phonopy_fc3(filename, fc3):
-    '''Write third order force constant matrix in phonopy hdf5 format.
+    """Write third order force constant matrix in phonopy hdf5 format.
 
     Parameters
     ----------
@@ -122,7 +122,7 @@ def write_phonopy_fc3(filename, fc3):
         third order force constant matrix; if dict it may contain other order
         force constants aswell since these are filterd, however should be
         sparse in permutations
-    '''
+    """
 
     if isinstance(fc3, ForceConstants):
         fc3_array = fc3.get_fc_array(order=3)
@@ -138,7 +138,7 @@ def write_phonopy_fc3(filename, fc3):
 
 
 def _read_phonopy_fc2_text(filename):
-    ''' Reads phonopy-fc2 file in text format '''
+    """ Reads phonopy-fc2 file in text format """
     with open(filename, 'r') as f:
         lines = f.readlines()
         for n, line in enumerate(lines):
@@ -157,7 +157,7 @@ def _read_phonopy_fc2_text(filename):
 
 
 def _read_phonopy_fc2_hdf5(filename):
-    '''Reads phonopy-fc2 file in hdf5 format  '''
+    """Reads phonopy-fc2 file in hdf5 format  """
     with h5py.File(filename, 'r') as hf:
         if 'force_constants' in hf.keys():
             fc2 = hf['force_constants'][:]
@@ -171,7 +171,7 @@ def _read_phonopy_fc2_hdf5(filename):
 
 
 def _write_phonopy_fc2_text(filename, fc2):
-    ''' Writes fc2 NumPy array to filename in text format '''
+    """ Writes fc2 NumPy array to filename in text format """
     Natoms = fc2.shape[0]
     with open(filename, 'w') as f:
         f.write('{:}\n'.format(Natoms))
@@ -184,7 +184,7 @@ def _write_phonopy_fc2_text(filename, fc2):
 
 
 def _write_phonopy_fc2_hdf5(filename, fc2):
-    ''' Writes fc2 NumPy array to filename in hdf5 format '''
+    """ Writes fc2 NumPy array to filename in hdf5 format """
     with h5py.File(filename, 'w') as hf:
         hf.create_dataset('fc2', data=fc2)
         hf.flush()

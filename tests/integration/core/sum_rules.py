@@ -1,6 +1,6 @@
-'''
+"""
 Test for sum rules being correctly enforced
-'''
+"""
 
 import numpy as np
 
