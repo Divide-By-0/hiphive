@@ -65,6 +65,9 @@ class ClusterSpace:
     def __init__(self, prototype_structure, cutoffs,
                  sum_rules=True, symprec=1e-5, length_scale=0.1):
 
+        if not all(prototype_structure.pbc):
+            raise ValueError('prototype_structure must have pbc.')
+
         if isinstance(cutoffs, Cutoffs):
             self._cutoffs = cutoffs
         if isinstance(cutoffs, list):
