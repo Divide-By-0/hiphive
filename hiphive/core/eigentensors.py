@@ -1,7 +1,7 @@
 import numpy as np
 import itertools
 import sympy
-from .tensors import rotate_tensor, get_einsum_path
+from .tensors import rotate_tensor
 from ..io.logging import logger
 from .utilities import SparseMatrix
 
