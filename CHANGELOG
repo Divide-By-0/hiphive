@@ -1,0 +1,8 @@
+## 0.2
+* largely improved performance
+* improved numerical stability
+* improved memory management
+* structure container storage uses data compression
+* additional unit tests; increased code coverage
+* improved code quality thanks to extensive refactoring
+* bug fixes
