@@ -27,7 +27,7 @@ class TestClusterSpace(unittest.TestCase):
             prim_tmp.pbc = False
             ClusterSpace(prim_tmp, cutoffs)
 
-        # all pbc false
+        # partial pbc false
         with self.assertRaises(ValueError):
             prim_tmp = prim.copy()
             prim_tmp.pbc = [1, 0, 1]
