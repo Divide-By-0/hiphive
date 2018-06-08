@@ -119,7 +119,6 @@ def fit_lassoCV(X, y, alphas=None, fit_intercept=False, cv=10, n_jobs=-1,
         alpha_optimal (alpha value that yields the lowest validation rmse),
         alpha_path (all tested alpha values),
         mse_path (mse for validation set for each alpha)
-
     """
 
     if alphas is None:
@@ -201,7 +200,6 @@ def fit_elasticnetCV(X, y, alphas=None, l1_ratio=None, fit_intercept=False,
         l1_ratio_optmal (alpha value that yields the lowest validation rmse),
         l1_ratio_pathh (all tested l1_ratio values)
         mse_path (mse for validation set for each alpha and l1_ratio)
-
     """
 
     if alphas is None:
@@ -241,13 +239,12 @@ def fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
     Returns
     ----------
     results : dict
-        dict containing parameters, covariance matrix
+        dict containing parameters
     """
     brr = BayesianRidge(fit_intercept=fit_intercept, **kwargs)
     brr.fit(X, y)
     results = dict()
     results['parameters'] = brr.coef_
-    results['covariance-matrix'] = brr.sigma_
     return results
 
 
@@ -271,12 +268,11 @@ def fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
     Returns
     ----------
     results : dict
-        dictionary containing parameters, covariance matrix
+        dictionary containing parameters
     """
     ardr = ARDRegression(threshold_lambda=threshold_lambda,
                          fit_intercept=fit_intercept, **kwargs)
     ardr.fit(X, y)
     results = dict()
     results['parameters'] = ardr.coef_
-    results['covariance-matrix'] = ardr.sigma_
     return results

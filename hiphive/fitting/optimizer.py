@@ -3,8 +3,9 @@ Optimizer
 """
 import numpy as np
 from sklearn.model_selection import train_test_split
-from .tools import ScatterData
 from .base_optimizer import BaseOptimizer
+from .fit import fit
+from .tools import ScatterData
 
 
 class Optimizer(BaseOptimizer):
@@ -33,6 +34,8 @@ class Optimizer(BaseOptimizer):
     fit_method : string
         method to be used for training; possible choice are
         "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr"
+    standardize : bool
+        whether or not to standardize the fit matrix or not before fitting
     train_size : float or int
         If float represents the fraction of `fit_data` (rows) to be used for
         training. If int, represents the absolute number of rows to be used for
@@ -56,11 +59,11 @@ class Optimizer(BaseOptimizer):
         target and predicted value for each row in the test set
     """
 
-    def __init__(self, fit_data, fit_method='least-squares', train_size=0.75,
-                 test_size=None, train_set=None, test_set=None, seed=42,
-                 **kwargs):
+    def __init__(self, fit_data, fit_method='least-squares', standardize=True,
+                 train_size=0.75, test_size=None, train_set=None,
+                 test_set=None, seed=42, **kwargs):
 
-        super().__init__(fit_data, fit_method, seed)
+        super().__init__(fit_data, fit_method, standardize, seed)
 
         self._kwargs = kwargs
 
@@ -82,8 +85,8 @@ class Optimizer(BaseOptimizer):
         y_train = self._y[self.train_set]
 
         # perform training
-        self._fit_results = self._optimizer_function(A_train, y_train,
-                                                     **self._kwargs)
+        self._fit_results = fit(A_train, y_train, self.fit_method,
+                                self.standardize, **self._kwargs)
         self._rmse_train = self.compute_rmse(A_train, y_train)
         self.train_scatter_data = ScatterData(y_train, self.predict(A_train))
 
@@ -135,14 +138,14 @@ class Optimizer(BaseOptimizer):
             raise ValueError('train rows is empty for these fractions')
 
         elif test_size is None:
-            if train_size == self._Nrows or abs(train_size-1.0) < 1e-10:
-                train_set = np.arange(self._Nrows)
+            if train_size == self._n_rows or abs(train_size-1.0) < 1e-10:
+                train_set = np.arange(self._n_rows)
                 test_set = None
                 return train_set, test_set
 
         # split
         train_set, test_set = train_test_split(
-            np.arange(self._Nrows), train_size=train_size, test_size=test_size,
+            np.arange(self._n_rows), train_size=train_size, test_size=test_size,
             random_state=self.seed)
 
         return train_set, test_set
@@ -152,10 +155,10 @@ class Optimizer(BaseOptimizer):
         if train_set is None and test_set is None:
             raise ValueError('Both train and test set are None')
         elif test_set is None:
-            test_set = [i for i in range(self._Nrows)
+            test_set = [i for i in range(self._n_rows)
                         if i not in train_set]
         elif train_set is None:
-            train_set = [i for i in range(self._Nrows)
+            train_set = [i for i in range(self._n_rows)
                          if i not in test_set]
         return np.array(train_set), np.array(test_set)
 
@@ -218,7 +221,7 @@ class Optimizer(BaseOptimizer):
     @property
     def train_fraction(self):
         """ float : fraction of rows included in training set. """
-        return self.train_size / self._Nrows
+        return self.train_size / self._n_rows
 
     @property
     def test_size(self):
@@ -232,4 +235,4 @@ class Optimizer(BaseOptimizer):
         """ float : fraction of rows included in test set. """
         if self.test_set is None:
             return 0.0
-        return self.test_size / self._Nrows
+        return self.test_size / self._n_rows
