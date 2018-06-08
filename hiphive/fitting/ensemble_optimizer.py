@@ -8,7 +8,6 @@ http://scikit-learn.org/stable/modules/generated/sklearn.ensemble.BaggingRegress
 import numpy as np
 from .base_optimizer import BaseOptimizer
 from .optimizer import Optimizer
-from .fit import fit
 
 
 class EnsembleOptimizer(BaseOptimizer):

@@ -144,9 +144,10 @@ class Optimizer(BaseOptimizer):
                 return train_set, test_set
 
         # split
-        train_set, test_set = train_test_split(
-            np.arange(self._n_rows), train_size=train_size, test_size=test_size,
-            random_state=self.seed)
+        train_set, test_set = train_test_split(np.arange(self._n_rows),
+                                               train_size=train_size,
+                                               test_size=test_size,
+                                               random_state=self.seed)
 
         return train_set, test_set
 
