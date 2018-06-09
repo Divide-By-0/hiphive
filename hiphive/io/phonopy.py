@@ -2,9 +2,13 @@
 in phonopy and phono3py formats.
 """
 
+import warnings
 import os
-import h5py
 import numpy as np
+with warnings.catch_warnings():
+    warnings.filterwarnings('ignore', category=FutureWarning)
+    import h5py
+
 from itertools import product
 
 from .. import ForceConstants
