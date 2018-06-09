@@ -35,7 +35,7 @@ class Optimizer(BaseOptimizer):
         method to be used for training; possible choice are
         "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr"
     standardize : bool
-        whether or not to standardize the fit matrix or not before fitting
+        whether or not to standardize the fit matrix before fitting
     train_size : float or int
         If float represents the fraction of `fit_data` (rows) to be used for
         training. If int, represents the absolute number of rows to be used for

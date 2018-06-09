@@ -34,7 +34,7 @@ def fit(X, y, fit_method, standardize=True, **kwargs):
         method to be used for training; possible choice are
         "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr"
     standardize : bool
-        whether or not to standardize the fit matrix or not before fitting
+        whether or not to standardize the fit matrix before fitting
 
     Returns
     ----------
