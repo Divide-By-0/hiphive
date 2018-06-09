@@ -271,7 +271,10 @@ class StructureContainer:
                 ('avg-disp',  '{:7.4f}'.format(
                     np.mean(np.abs(structure.displacements)))),
                 ('avg-force', '{:7.4f}'.format(
-                    np.mean(np.abs(structure.forces))))])
+                    np.mean(np.abs(structure.forces)))),
+                ('max-force', '{:7.4f}'.format(
+                    np.max([np.linalg.norm(f) for f in
+                            structure.forces])))])
             s = []
             for name, value in fields.items():
                 n = max(len(name), len(value))
