@@ -2,9 +2,12 @@
 Helper functions for reading and writing objects to files
 """
 
-import h5py
 import pickle
 import tempfile
+import warnings
+with warnings.catch_warnings():
+    warnings.filterwarnings('ignore', category=FutureWarning)
+    import h5py
 
 
 def add_items_to_tarfile_hdf5(tar_file, items, arcname):
