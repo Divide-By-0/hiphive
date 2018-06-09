@@ -4,7 +4,7 @@ BaseOptimizer serves as base for all optimizers.
 """
 
 import numpy as np
-from .fit import available_fit_methods
+from .fit_methods import available_fit_methods
 
 
 class BaseOptimizer:

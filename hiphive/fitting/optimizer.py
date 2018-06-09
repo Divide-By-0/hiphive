@@ -4,7 +4,7 @@ Optimizer
 import numpy as np
 from sklearn.model_selection import train_test_split
 from .base_optimizer import BaseOptimizer
-from .fit import fit
+from .fit_methods import fit
 from .tools import ScatterData
 
 

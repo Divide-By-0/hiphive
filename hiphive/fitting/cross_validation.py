@@ -6,7 +6,7 @@ import numpy as np
 from sklearn.model_selection import KFold, ShuffleSplit
 from .base_optimizer import BaseOptimizer
 from .optimizer import Optimizer
-from .fit import fit
+from .fit_methods import fit
 from .tools import ScatterData
 
 
