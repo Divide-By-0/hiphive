@@ -5,14 +5,14 @@ in phonopy and phono3py formats.
 import warnings
 import os
 import numpy as np
+from itertools import product
+from .. import ForceConstants
+from ..io.logging import logger
+
 with warnings.catch_warnings():
     warnings.filterwarnings('ignore', category=FutureWarning)
     import h5py
 
-from itertools import product
-
-from .. import ForceConstants
-from ..io.logging import logger
 
 logger = logger.getChild('io_phonopy')
 
