@@ -268,13 +268,15 @@ class StructureContainer:
                 ('user-tag',  '{:^16}'.format(structure.user_tag)),
                 ('num-atoms', '{:^5}'.format(len(structure))),
                 ('fit-ready', '{:^5}'.format(str(structure.fit_ready))),
-                ('avg-disp',  '{:7.4f}'.format(
-                    np.mean(np.abs(structure.displacements)))),
-                ('avg-force', '{:7.4f}'.format(
-                    np.mean(np.abs(structure.forces)))),
-                ('max-force', '{:7.4f}'.format(
-                    np.max([np.linalg.norm(f) for f in
-                            structure.forces])))])
+                ('avg-disp',  '{:7.4f}'
+                 .format(np.mean([np.linalg.norm(d) for d in
+                                  structure.displacements]))),
+                ('avg-force', '{:7.4f}'
+                 .format(np.mean([np.linalg.norm(f) for f in
+                                  structure.forces]))),
+                ('max-force', '{:7.4f}'
+                 .format(np.max([np.linalg.norm(f) for f in
+                                 structure.forces])))])
             s = []
             for name, value in fields.items():
                 n = max(len(name), len(value))
