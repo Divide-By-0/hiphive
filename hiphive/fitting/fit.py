@@ -43,6 +43,13 @@ def fit(X, y, fit_method, standardize=True, **kwargs):
         the fit_method
     """
 
+    if fit_method not in available_fit_methods:
+        msg = ['Fit method not available']
+        msg += ['Please choose one of the following:']
+        for key in available_fit_methods:
+            msg += [' * ' + key]
+        raise ValueError('\n'.join(msg))
+
     if standardize:
         ss = StandardScaler(copy=True, with_mean=False, with_std=True)
         ss.fit_transform(X)  # change in place

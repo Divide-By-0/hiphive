@@ -41,11 +41,7 @@ class BaseOptimizer:
         """
 
         if fit_method not in available_fit_methods:
-            msg = ['Fit method not available']
-            msg += ['Please choose one of the following:']
-            for key in available_fit_methods:
-                msg += [' * ' + key]
-            raise ValueError('\n'.join(msg))
+            raise ValueError('Unknown fit_method: {}'.format(fit_method))
 
         if fit_data[0].shape[0] != fit_data[1].shape[0]:
             raise ValueError('Invalid fit data; shapes of fit matrix'
@@ -167,7 +163,7 @@ class BaseOptimizer:
 
     @property
     def number_of_nonzero_parameters(self):
-        """ int : number of nonzero parameters """
+        """ int : number of non-zero parameters """
         if self.parameters is None:
             return None
         else:
