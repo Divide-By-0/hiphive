@@ -117,11 +117,11 @@ class Optimizer(BaseOptimizer):
                 train_set, test_set)
 
         if len(train_set) == 0:
-            raise ValueError('No training rows was selected from fit_data')
+            raise ValueError('No training rows selected from fit_data')
 
         if test_set is not None:  # then check overlap between train and test
             if len(np.intersect1d(train_set, test_set)):
-                raise ValueError('Overlap between train set and test set')
+                raise ValueError('Overlap between training and test set')
             if len(test_set) == 0:
                 test_set = None
 
@@ -133,9 +133,9 @@ class Optimizer(BaseOptimizer):
 
         # Handle special cases
         if test_size is None and train_size is None:
-            raise ValueError('Both train fraction and test fraction are None')
+            raise ValueError('Training and test set sizes are None (empty).')
         elif train_size is None and abs(test_size - 1.0) < 1e-10:
-            raise ValueError('train rows is empty for these fractions')
+            raise ValueError('Traininig set is empty.')
 
         elif test_size is None:
             if train_size == self._n_rows or abs(train_size-1.0) < 1e-10:
@@ -154,7 +154,7 @@ class Optimizer(BaseOptimizer):
     def _get_rows_from_indices(self, train_set, test_set):
         """ Gets row via indices. """
         if train_set is None and test_set is None:
-            raise ValueError('Both train and test set are None')
+            raise ValueError('Training and test sets are None (empty)')
         elif test_set is None:
             test_set = [i for i in range(self._n_rows)
                         if i not in train_set]

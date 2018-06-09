@@ -41,13 +41,18 @@ class BaseOptimizer:
         """
 
         if fit_method not in available_fit_methods:
-            raise ValueError('Fit method not available')
+            msg = ['Fit method not available']
+            msg += ['Please choose one of the following:']
+            for key in available_fit_methods:
+                msg += [' * ' + key]
+            raise ValueError('\n'.join(msg))
 
         if fit_data[0].shape[0] != fit_data[1].shape[0]:
-            raise ValueError('Invalid fit data, shapes did not match')
+            raise ValueError('Invalid fit data; shapes of fit matrix'
+                             ' and target vector do not match')
 
         if len(fit_data[0].shape) != 2:
-            raise ValueError('Invalid fit_matrix, should have two dimensions')
+            raise ValueError('Invalid fit matrix; must have two dimensions')
 
         self._A, self._y = fit_data
         self._n_rows = self._A.shape[0]
