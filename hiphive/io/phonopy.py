@@ -1,4 +1,5 @@
-"""This module provides functions for reading and writing data files
+"""
+This module provides functions for reading and writing data files
 in phonopy and phono3py formats.
 """
 
@@ -28,7 +29,7 @@ def _filename_to_format(filename):
         extension = basename.split('.')[-1]
         if extension == 'hdf5':
             return 'hdf5'
-    raise TypeError('Could not guess file format')
+    raise ValueError('Could not guess file format')
 
 
 def read_phonopy_fc2(filename, format=None):
@@ -54,7 +55,7 @@ def read_phonopy_fc2(filename, format=None):
     if format is None:
         format = _filename_to_format(filename)
     if format not in fc2_readers.keys():
-        raise TypeError('Did not recognize format {}'.format(format))
+        raise ValueError('Did not recognize format {}'.format(format))
     return fc2_readers[format](filename)
 
 
@@ -65,9 +66,8 @@ def write_phonopy_fc2(filename, fc2, format=None):
     ----------
     filename : str
         output file name
-    fc2 : ForceConstants/dictionary/NumPy array
-        second order force constant matrix; dict should contain second order
-        force constants (others will be ignored) and be sparse in permutations
+    fc2 : ForceConstants or NumPy array
+        second order force constant matrix
     format : str
        specify the file-format, if None tries to guess the format from filename
      """
@@ -79,13 +79,10 @@ def write_phonopy_fc2(filename, fc2, format=None):
     # get fc2_array
     if isinstance(fc2, ForceConstants):
         fc2_array = fc2.get_fc_array(order=2)
-    elif isinstance(fc2, dict):
-        fcs = ForceConstants(fc2)
-        fc2_array = fcs.get_fc_array(order=2)
     elif isinstance(fc2, np.ndarray):
         fc2_array = fc2
     else:
-        raise ValueError('fc2 should be ForceConstants, dict or NumPy array')
+        raise TypeError('fc2 should be ForceConstants or NumPy array')
     Natoms = fc2_array.shape[0]
     assert fc2_array.shape == (Natoms, Natoms, 3, 3)
 
@@ -93,7 +90,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
     if format is None:
         format = _filename_to_format(filename)
     if format not in fc2_writers.keys():
-        raise TypeError('Did not recognize format {}'.format(format))
+        raise ValueError('Did not recognize format {}'.format(format))
     fc2_writers[format](filename, fc2_array)
 
 
@@ -122,17 +119,12 @@ def write_phonopy_fc3(filename, fc3):
     ----------
     filename : str
         output file name
-    fc3 : dictionary/NumPy array
-        third order force constant matrix; if dict it may contain other order
-        force constants aswell since these are filterd, however should be
-        sparse in permutations
+    fc3 : ForceConstants or NumPy array
+        third order force constant matrix
     """
 
     if isinstance(fc3, ForceConstants):
         fc3_array = fc3.get_fc_array(order=3)
-    if isinstance(fc3, dict):
-        fcs = ForceConstants(fc3)
-        fc3_array = fcs.get_fc_array(order=3)
     elif isinstance(fc3, np.ndarray):
         fc3_array = fc3
 
