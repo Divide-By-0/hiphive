@@ -10,9 +10,9 @@ from hiphive.io.phonopy import read_phonopy_fc2, write_phonopy_fc2, \
                                _filename_to_format
 
 
-class TestStructureContainer(unittest.TestCase):
+class TestPhonopyIO(unittest.TestCase):
     """
-    Unittest class for StructureContainer.
+    Unittest class for phonopy IO functionality..
     """
 
     def __init__(self, *args, **kwargs):
