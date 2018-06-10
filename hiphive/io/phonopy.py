@@ -83,8 +83,11 @@ def write_phonopy_fc2(filename, fc2, format=None):
         fc2_array = fc2
     else:
         raise TypeError('fc2 should be ForceConstants or NumPy array')
+
+    # check that fc2 has correct shape
     Natoms = fc2_array.shape[0]
-    assert fc2_array.shape == (Natoms, Natoms, 3, 3)
+    if fc2_array.shape != (Natoms, Natoms, 3, 3):
+        raise ValueError('fc2 has wrong shape')
 
     # write
     if format is None:
@@ -127,6 +130,13 @@ def write_phonopy_fc3(filename, fc3):
         fc3_array = fc3.get_fc_array(order=3)
     elif isinstance(fc3, np.ndarray):
         fc3_array = fc3
+    else:
+        raise TypeError('fc3 should be ForceConstants or NumPy array')
+
+    # check that fc3 has correct shape
+    Natoms = fc3_array.shape[0]
+    if fc3_array.shape != (Natoms, Natoms, Natoms, 3, 3, 3):
+        raise ValueError('fc3 has wrong shape')
 
     with h5py.File(filename, 'w') as hf:
         hf.create_dataset('fc3', data=fc3_array)
