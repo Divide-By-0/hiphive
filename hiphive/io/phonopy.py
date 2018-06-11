@@ -111,7 +111,10 @@ def read_phonopy_fc3(filename):
         third order force constant matrix
     """
     with h5py.File(filename, 'r') as hf:
-        fc3 = hf['fc3'][:]
+        if 'fc3' in hf.keys():
+            fc3 = hf['fc3'][:]
+        else:
+            raise IOError('Could not find fc3 in file {}'.format(filename))
     return fc3
 
 
@@ -170,9 +173,7 @@ def _read_phonopy_fc2_hdf5(filename):
         elif 'fc2' in hf.keys():
             fc2 = hf['fc2'][:]
         else:
-            logger.warning('Could not find fc2 data in file {}'.format(
-                filename))
-            return
+            raise IOError('Could not find fc2 in file {}'.format(filename))
     return fc2
 
 

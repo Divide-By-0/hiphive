@@ -47,6 +47,12 @@ class TestPhonopyIO(unittest.TestCase):
             fc2_read = read_phonopy_fc2(temp_file.name, format='hdf5')
             np.testing.assert_almost_equal(fc2_read, self.fc2)
 
+        # test that format=None correctly guesses the format
+        temp_file = tempfile.NamedTemporaryFile(suffix='.hdf5')
+        write_phonopy_fc2(temp_file.name, self.fc2)
+        fc2_read = read_phonopy_fc2(temp_file.name)
+        np.testing.assert_almost_equal(fc2_read, self.fc2)
+
         # test that erronoues format raises
         with self.assertRaises(ValueError):
             write_phonopy_fc2(temp_file.name, self.fc2, format='vasp')
