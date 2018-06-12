@@ -168,6 +168,8 @@ def get_primitive_cell(atoms, to_primitive=True, no_idealize=True):
     no_idealize: bool
         passed to spglib
     """
+    if not all(atoms.pbc):
+        raise ValueError('atoms must have pbc.')
     spg_primitive_cell = spg.standardize_cell(atoms, to_primitive=True,
                                               no_idealize=True)
     primitive_cell = atoms_module.Atoms(cell=spg_primitive_cell[0],
