@@ -86,6 +86,7 @@ class CrossValidationEstimator(BaseOptimizer):
         self.train_scatter_data = None
         self.validation_scatter_data = None
 
+        self._parameters_splits = None
         self._rmse_train_splits = None
         self._rmse_valid_splits = None
         self._rmse_train_final = None
