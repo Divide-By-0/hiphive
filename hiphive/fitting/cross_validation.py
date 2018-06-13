@@ -101,6 +101,7 @@ class CrossValidationEstimator(BaseOptimizer):
         train_target, train_predicted = [], []
         valid_target, valid_predicted = [], []
         rmse_train_splits, rmse_valid_splits = [], []
+        parameters_splits = []
         for train_set, test_set in self._splitter.split(self._A):
             opt = Optimizer((self._A, self._y), self.fit_method,
                             train_set=train_set,
@@ -108,6 +109,7 @@ class CrossValidationEstimator(BaseOptimizer):
                             **self._fit_kwargs)
             opt.train()
 
+            parameters_splits.append(opt.parameters)
             rmse_train_splits.append(opt.rmse_train)
             rmse_valid_splits.append(opt.rmse_test)
             train_target.extend(opt.train_scatter_data.target)
@@ -115,6 +117,7 @@ class CrossValidationEstimator(BaseOptimizer):
             valid_target.extend(opt.test_scatter_data.target)
             valid_predicted.extend(opt.test_scatter_data.predicted)
 
+        self._parameters_splits = np.array(parameters_splits)
         self._rmse_train_splits = np.array(rmse_train_splits)
         self._rmse_valid_splits = np.array(rmse_valid_splits)
         self.train_scatter_data = ScatterData(
@@ -178,6 +181,11 @@ class CrossValidationEstimator(BaseOptimizer):
     def number_of_splits(self):
         """ string : number of splits (folds) used for cross-validation. """
         return self._number_of_splits
+
+    @property
+    def parameters_splits(self):
+        """ NumPy array : all parameters obtained during cross-validation. """
+        return self._parameters_splits
 
     @property
     def rmse_train_final(self):
