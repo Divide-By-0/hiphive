@@ -74,8 +74,8 @@ class Optimizer(BaseOptimizer):
         # will be populate once running train
         self._rmse_train = None
         self._rmse_test = None
-        self._contribution_train = None
-        self._contribution_test = None
+        self._contributions_train = None
+        self._contributions_test = None
         self.train_scatter_data = None
         self.test_scatter_data = None
 
@@ -90,7 +90,7 @@ class Optimizer(BaseOptimizer):
         self._fit_results = fit(A_train, y_train, self.fit_method,
                                 self.standardize, **self._kwargs)
         self._rmse_train = self.compute_rmse(A_train, y_train)
-        self._contribution_train = self.get_contributions(A_train)
+        self._contributions_train = self.get_contributions(A_train)
         self.train_scatter_data = ScatterData(y_train, self.predict(A_train))
 
         # perform testing
@@ -98,7 +98,7 @@ class Optimizer(BaseOptimizer):
             A_test = self._A[self.test_set, :]
             y_test = self._y[self.test_set]
             self._rmse_test = self.compute_rmse(A_test, y_test)
-            self._contribution_test = self.get_contributions(A_test)
+            self._contributions_test = self.get_contributions(A_test)
             self.test_scatter_data = ScatterData(y_test, self.predict(A_test))
         else:
             self._rmse_test = None
