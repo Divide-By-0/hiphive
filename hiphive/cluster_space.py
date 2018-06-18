@@ -174,6 +174,32 @@ class ClusterSpace:
                                     structure. """
         return self._orbits
 
+    def get_parameter_indices(self, order):
+        """ list if parameters with coupling to specified order """
+        order = int(order)
+        if order not in self.cutoffs.orders:
+            raise ValueError(f'Order must be in {self.cutoffs.orders}')
+        min_param = 0
+        max_param = 0
+        for orbit in self.orbits:
+            if orbit.order < order:
+                min_param += len(orbit.eigentensors)
+                max_param = min_param
+            elif orbit.order == order:
+                max_param += len(orbit.eigentensors)
+            else:
+                break
+        rows, cols = self._cvs.nonzero()
+        parameters = set()
+        for r, c in zip(rows, cols):
+            if min_param <= r < max_param:
+                parameters.add(c)
+        for r, c in zip(rows, cols):
+            if c in parameters:
+                assert min_param <= r < max_param, 'The internals is broken!'
+
+        return list(parameters)           
+
     @property
     def orbit_data(self):
         """ list : list of dictionaries containing detailed information for
