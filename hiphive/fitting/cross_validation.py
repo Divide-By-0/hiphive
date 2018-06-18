@@ -135,7 +135,7 @@ class CrossValidationEstimator(BaseOptimizer):
                 if key in ['shuffle']:
                     self._split_kwargs[key] = val
                 else:
-                    self.fit_kwargs[key] = val
+                    self._fit_kwargs[key] = val
         elif self.validation_method == 'shuffle-split':
             for key, val in kwargs.items():
                 if key in ['test_size', 'train_size']:
