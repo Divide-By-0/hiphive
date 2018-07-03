@@ -137,7 +137,7 @@ class Atoms(aseAtoms):
     def basis(self):
         """NumPy array : scaled coordinates of the sites in the primitive basis
         """
-        return self.get_scaled_positions()
+        return self.get_scaled_positions().round(12) % 1
 
     def write(self, f):
         """ Write the object to file.

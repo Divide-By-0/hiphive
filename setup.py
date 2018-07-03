@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import re
 import subprocess
@@ -25,8 +25,8 @@ url = re.search("__url__ = '(.*)'", lines).group(1)
 license = re.search("__license__ = '(.*)'", lines).group(1)
 description = re.search("__description__ = '(.*)'", lines).group(1)
 
-name = 'hiphive'  # PyPI name
-
+# PyPI name
+name = 'hiphive'
 # Linux-distributions may want to change the name:
 if 0:
     name = 'python-hiphive'

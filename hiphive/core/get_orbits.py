@@ -53,7 +53,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
     translations = prepare_translations(translation_vectors)
     permutations = prepare_permutations(permutations)
     cell = prim.cell
-    basis = prim.get_scaled_positions()
+    basis = prim.basis
 
     logger.debug('Creating permutation map...')
     permutation_map, extended_atoms = \

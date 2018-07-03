@@ -54,6 +54,7 @@ pages:
   script:
     # prepare homepage
     - mkdir public
+    - mv doc/google*.html public/
     # letsencrypt setup
     - fname=`awk '{split($0, s, "."); print s[1]}' doc/letsencrypt-setup.html`
     - mkdir -p public/.well-known/acme-challenge/

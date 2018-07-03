@@ -55,7 +55,8 @@ class ForceConstantModel:
         sc.pbc = False
         sc.cell = cs.primitive_structure.cell
         atom_list = BiMap()
-        for spos in sc.basis:
+        # TODO: fix this. see also 334d8572
+        for spos in sc.get_scaled_positions():
             atom_list.append(spos_to_atom(spos, cs.primitive_structure.basis))
         sorted_cluster_list = BiMap()
         if hasattr(cs, 'rotation_matrices'):
