@@ -345,7 +345,8 @@ class ClusterSpace:
         txt = ('Please provide {} parameters'
                .format(self.number_of_dofs))
         assert len(parameters) == self.number_of_dofs, txt
-        return self._cvs.dot(parameters)
+        trans_params = self._cvs.dot(parameters)
+        return trans_params
 
     def copy(self):
         return deepcopy(self)
