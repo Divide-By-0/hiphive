@@ -1,10 +1,12 @@
 import unittest
 import tempfile
 import numpy as np
+import sys
 
 from ase.build import bulk
 from hiphive import ClusterSpace
 from hiphive.cluster_filter import Cutoffs
+from io import StringIO
 
 
 class TestClusterSpace(unittest.TestCase):
@@ -39,7 +41,7 @@ class TestClusterSpace(unittest.TestCase):
 
     def test_init_with_cutoffs(self):
         """
-        Test that initialzing ClusterSpace with Cutoffs object works
+        Test that initializing ClusterSpace with Cutoffs object works
         """
         cutoffs_obj = Cutoffs(np.array([[5.0, 5.0, 5.0], [4.0, 4.0, 4.0]]))
         ClusterSpace(self.prim, cutoffs_obj)
@@ -49,7 +51,13 @@ class TestClusterSpace(unittest.TestCase):
         Test that print orbits works
         """
         cs = ClusterSpace(self.prim, self.cutoffs)
-        cs.print_orbits()
+        with StringIO() as capturedOutput:
+            sys.stdout = capturedOutput
+            cs.print_orbits()
+            sys.stdout = sys.__stdout__
+            self.assertIn('List of Orbits', capturedOutput.getvalue())
+            self.assertIn('Al Al        |  2.4801  |       (0, 2)',
+                          capturedOutput.getvalue())
 
     def test_write_and_read(self):
         """

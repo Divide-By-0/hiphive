@@ -1,13 +1,14 @@
 import numpy as np
+import sys
 import tempfile
 import unittest
 
 from ase.build import bulk
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
-
 from hiphive import ClusterSpace, StructureContainer
 from hiphive.structure_container import FitStructure, atoms_equals
+from io import StringIO
 
 
 class TestStructureContainer(unittest.TestCase):
@@ -224,9 +225,15 @@ class TestStructureContainer(unittest.TestCase):
         """
         Test print_cluster_space
         """
-
-        # just check that function runs without errors
-        self.sc.print_cluster_space()
+        with StringIO() as capturedOutput:
+            sys.stdout = capturedOutput
+            self.sc.print_cluster_space()
+            sys.stdout = sys.__stdout__
+            self.assertIn('Cluster Space', capturedOutput.getvalue())
+            self.assertIn('Total number of orbits     : 4',
+                          capturedOutput.getvalue())
+            self.assertIn('Total number of clusters   : 22',
+                          capturedOutput.getvalue())
 
     def test_atoms_equals(self):
         """
