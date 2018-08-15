@@ -7,7 +7,7 @@ import pickle
 
 
 class OrientationFamily:
-    '''A container for storing information for a "family of orientations".
+    """A container for storing information for a "family of orientations".
 
     An orbit contains many clusters. Some of the clusters can be tranlsated
     onto each other and other must first be rotated. A set of clusters in the
@@ -32,7 +32,7 @@ class OrientationFamily:
         The indices of the clusters belonging to this family
     permutation_indices : list of ints
         The indices of the permutation vector
-    '''
+    """
 
     def __init__(self, symmetry_index=None):
         self.symmetry_index = symmetry_index
@@ -47,13 +47,10 @@ class OrientationFamily:
         f : str or file object
             name of input file (str) or stream to write to (file object)
         """
-        if isinstance(f, str):
-            pickle.dump(self, open(f, 'wb'))
-        else:
-            try:
-                pickle.dump(self, f)
-            except Exception:
-                raise Exception('Failed writing to file.')
+        try:
+            pickle.dump(self, f)
+        except Exception:
+            raise Exception('Failed writing to file.')
 
     @staticmethod
     def read(f):
@@ -68,10 +65,7 @@ class OrientationFamily:
         -------
         OrientationFamily object
         """
-        if isinstance(f, str):
-            return pickle.load(open(f, 'rb'))
-        else:
-            try:
-                return pickle.load(f)
-            except Exception:
-                raise Exception('Failed loading from file.')
+        try:
+            return pickle.load(f)
+        except Exception:
+            raise Exception('Failed loading from file.')

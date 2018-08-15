@@ -1,7 +1,7 @@
-'''
+"""
 Module for generating rattled structures. Rattle refers to displacing atoms
 with a normal distribution with zero mean and some standard deviation.
-'''
+"""
 
 import numpy as np
 from scipy.special import erf
@@ -9,7 +9,7 @@ from ase.neighborlist import NeighborList
 
 
 def generate_rattled_structures(atoms, n_structures, rattle_std, seed=42):
-    ''' Return list of rattled configurations.
+    """ Return list of rattled configurations.
 
     Displacements are drawn from normal distributions in x,y,z directions for
     each atom independently.
@@ -31,7 +31,7 @@ def generate_rattled_structures(atoms, n_structures, rattle_std, seed=42):
     seed : int
         seed for setting up NumPy random state from which random numbers are
         generated
-    '''
+    """
     rs = np.random.RandomState(seed)
     N = len(atoms)
     atoms_list = []
@@ -45,7 +45,7 @@ def generate_rattled_structures(atoms, n_structures, rattle_std, seed=42):
 
 def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
                                    seed=42, **kwargs):
-    ''' Return list of Monte Carlo rattled configurations.
+    """ Return list of Monte Carlo rattled configurations.
 
     Rattling atom `i` is a Monte Carlo move and is accepted with a probability
     that is determined from the minimum interatomic distance `d_ij`.
@@ -84,7 +84,7 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
     seed : int
         seed for setting up NumPy random state from which random numbers are
         generated
-    '''
+    """
     rs = np.random.RandomState(seed)
     atoms_list = []
     for _ in range(n_configs):
@@ -98,7 +98,7 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
 
 
 def _probability_mc_rattle(d, d_min, width):
-    ''' Monte Carlo probability function as an error function.
+    """ Monte Carlo probability function as an error function.
 
     Parameters
     ----------
@@ -106,14 +106,14 @@ def _probability_mc_rattle(d, d_min, width):
         center value for the error function
     width : float
         width of error function
-    '''
+    """
 
     return (erf((d-d_min)/width) + 1.0) / 2
 
 
 def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
               max_attempts=5000, max_disp=2.0, active_atoms=None, seed=42):
-    ''' Generate displacements using the Monte Carlo rattle method
+    """ Generate displacements using the Monte Carlo rattle method
 
     Parameters
     ----------
@@ -140,7 +140,7 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, N_iter=10,
     seed : int
         seed for setting up NumPy random state from which random numbers are
         generated
-    '''
+    """
     rs = np.random.RandomState(seed)
 
     if active_atoms is None:

@@ -15,7 +15,7 @@ logger = logger.getChild('get_orbits')
 # This is the interface accessible for cluster_space
 def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
                permutations, prim):
-    '''Generate a list of the orbits for the clusters in a supercell
+    """Generate a list of the orbits for the clusters in a supercell
     configuration.
 
     This method requires as input a list of the clusters in a supercell
@@ -44,7 +44,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
     list of Orbits objs
         orbits associated with the list of input clusters
 
-    '''
+    """
 
     logger.debug('Preparing input...')
     atoms = prepare_atoms(atom_list)
@@ -53,7 +53,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
     translations = prepare_translations(translation_vectors)
     permutations = prepare_permutations(permutations)
     cell = prim.cell
-    basis = prim.get_scaled_positions()
+    basis = prim.basis
 
     logger.debug('Creating permutation map...')
     permutation_map, extended_atoms = \

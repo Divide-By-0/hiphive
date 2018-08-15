@@ -5,7 +5,7 @@ from hiphive.core.utilities import compute_gamma_frequencies
 
 
 def compute_relative_error(fcs1, fcs2):
-    ''' Return relative fc difference in percentage '''
+    """ Return relative fc difference in percentage """
     return 100.0 * np.linalg.norm(fcs1 - fcs2) / np.linalg.norm(fcs2)
 
 

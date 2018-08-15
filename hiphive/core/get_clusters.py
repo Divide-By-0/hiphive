@@ -14,7 +14,7 @@ logger = logger.getChild('get_clusters')
 # TODO: This function could be made a bit more general
 def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
                  use_geometrical_order=False):
-    '''Generate a list of all clusters in the atoms object which includes the
+    """Generate a list of all clusters in the atoms object which includes the
     center atoms with positions within the cell metric. The cutoff determines
     up to which order and range clusters should be generated.
 
@@ -46,7 +46,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
     list of tuples
         a list of clusters where each entry is a tuple of indices,
         which refer to the atoms in the input supercell
-    '''
+    """
 
     logger.debug('Generating clusters...')
     cluster_dict = defaultdict(list)

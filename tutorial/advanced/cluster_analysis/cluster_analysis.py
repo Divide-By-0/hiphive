@@ -1,8 +1,8 @@
-'''
+"""
 Basic example showing how to carry out an analysis of the ClusterSpace
 
 Runs in approximately 4 minutes on an Intel Core i5-4670K CPU.
-'''
+"""
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -21,7 +21,7 @@ df = pd.DataFrame(cs.orbit_data)
 
 # collect number of orbits, clusters and parameters
 parameter_data = {}
-for order in cs.cutoffs.keys():
+for order in cs.cutoffs.orders:
     parameter_data[order] = []
     cutoffs = sorted(set(df.loc[df.order == order, 'maximum_distance']))
     for cutoff in cutoffs:

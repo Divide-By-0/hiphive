@@ -15,17 +15,27 @@ def get_einsum_path(indices_list, optimize='optimal'):
     return path[0]
 
 
+_paths = dict()
+
+
 def rotate_tensor(T, R, path=None):
     """Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ... """
-    kw = dict()
+
     if path is not None:
-        kw['optimize'] = path
+        print('kw path is DEPRECATED!!!')
+
     order = len(T.shape)
+    if order not in _paths:
+        path = ['einsum_path', (0, 1)]
+        for i in range(order - 1, 0, -1):
+            path.append((0, i))
+        _paths[order] = path
+
     einsum_input = [T, list(range(order))]
     for i in range(order):
         einsum_input.append(R)
         einsum_input.append([i, order + i])
-    return np.einsum(*einsum_input, **kw)
+    return np.einsum(*einsum_input, optimize=_paths[order])
 
 
 def rotation_to_cart_coord(R, cell):

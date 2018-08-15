@@ -1,7 +1,7 @@
 import numpy as np
 import itertools
 import sympy
-from .tensors import rotate_tensor, get_einsum_path
+from .tensors import rotate_tensor
 from ..io.logging import logger
 from .utilities import SparseMatrix
 
@@ -11,19 +11,12 @@ logger = logger.getChild('eigensymmetries')
 
 def create_eigentensors(cs):
 
-    # The optimal contraction path for einsum is order specific
-    einsum_paths = dict()
-
     for orbit in cs.orbits:
         prototype_cluster = cs._cluster_list[orbit.prototype_index]
 
         # The first round of eigentensors are created from the atom label
         # permutation condition
         ets = init_ets_from_label_symmetry(prototype_cluster)
-
-        # If the optimal einsum path is not created for this order, create it
-        if orbit.order not in einsum_paths:
-            einsum_paths[orbit.order] = create_einsum_path(orbit.order)
 
         # Loop over the symmetries and apply them iteratively to reduce the
         # number of eigentensors
@@ -41,8 +34,7 @@ def create_eigentensors(cs):
 
             # Create the intermediate constraint matrix and populate it
             M = SparseMatrix.zeros(3**orbit.order, len(ets))
-            populate_constraint_matrix(M, ets, R, p_inv,
-                                       einsum_paths[orbit.order])
+            populate_constraint_matrix(M, ets, R, p_inv)
 
             nullspace = M.nullspace()
 
@@ -64,23 +56,13 @@ def create_eigentensors(cs):
         orbit.eigentensors = ets
 
 
-def populate_constraint_matrix(M, ets, R, p_inv, einsum_path):
+def populate_constraint_matrix(M, ets, R, p_inv):
     for et_index, et in enumerate(ets):
-        tmp = rotate_tensor(et.transpose(p_inv), R, path=einsum_path)
+        tmp = rotate_tensor(et.transpose(p_inv), R)
         tmp = tmp - et
         for element_index, v in enumerate(tmp.flat):
             if v != 0:
                 M[element_index, et_index] = v
-
-
-def create_einsum_path(order):
-    """ Ensum can be optimized if the shapes and contraction order of the
-    inputs are known beforehand.
-    """
-    indices_list = [list(range(order))]
-    for i in range(order):
-        indices_list.append([i, order + i])
-    return get_einsum_path(indices_list)
 
 
 def init_ets_from_label_symmetry(cluster):

@@ -1,7 +1,7 @@
-'''
+"""
 Tests that normal einsum force calculation and numba implementation yields the
 same forces
-'''
+"""
 
 import itertools
 import numpy as np

@@ -1,9 +1,9 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import re
+import subprocess
 import sys
 from setuptools import setup, find_packages
-
 
 if sys.version_info < (3, 5, 0, 'final', 0):
     raise SystemExit('Python 3.5 or later is required!')
@@ -13,15 +13,20 @@ with open('README.rst', encoding='utf-8') as fd:
 
 with open('hiphive/__init__.py') as fd:
     lines = '\n'.join(fd.readlines())
-version = re.search("__version__ = '(.*)'", lines).group(1)
+try:
+    git_label = subprocess.check_output(['git', 'describe',
+                                         '--tags', '--bbrev=0'])
+    version = git_label.strip().decode('utf-8')
+except Exception:
+    version = re.search("__version__ = '(.*)'", lines).group(1)
 maintainer = re.search("__maintainer__ = '(.*)'", lines).group(1)
 maintainer_email = re.search("__maintainer_email__ = '(.*)'", lines).group(1)
 url = re.search("__url__ = '(.*)'", lines).group(1)
 license = re.search("__license__ = '(.*)'", lines).group(1)
 description = re.search("__description__ = '(.*)'", lines).group(1)
 
-name = 'hiphive'  # PyPI name
-
+# PyPI name
+name = 'hiphive'
 # Linux-distributions may want to change the name:
 if 0:
     name = 'python-hiphive'
@@ -35,11 +40,12 @@ setup(name=name,
       maintainer_email=maintainer_email,
       platforms=['unix'],
       install_requires=['ase',
-                        'spglib',
-                        'sklearn',
+                        'h5py',
+                        'numba',
                         'numpy',
-                        'sympy',
-                        'numba'],
+                        'sklearn',
+                        'spglib',
+                        'sympy'],
       packages=find_packages(),
       classifiers=[
           'Development Status :: 4 - Beta',

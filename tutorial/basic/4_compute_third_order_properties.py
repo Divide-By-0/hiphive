@@ -1,9 +1,9 @@
-'''
+"""
 Calculate third order properties using a ForceConstantPotential and feeding
 the resulting force constants to phono3py.
 
 Runs in approximately 180 seconds on an Intel Core i5-4670K CPU.
-'''
+"""
 import h5py
 import subprocess
 import numpy as np

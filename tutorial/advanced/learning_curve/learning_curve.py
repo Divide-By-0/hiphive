@@ -1,8 +1,8 @@
-'''
+"""
 Creates a convergence plot comparing L2 and ardr
 
 Runs in approximately 600 seconds on an Intel i7-950
-'''
+"""
 
 import os
 from ase.io import write

@@ -5,9 +5,9 @@ from .force_constants import ForceConstants
 from .core.core_config import core_config
 
 
-'''
+"""
 hiPhive module.
-'''
+"""
 
 __project__ = 'hiPhive'
 __description__ = 'High-order force constants for the masses'
@@ -19,7 +19,7 @@ __license__ = 'MIT'
 __credits__ = ['Fredrik Eriksson',
                'Erik Fransson',
                'Paul Erhart']
-__version__ = '0.1.4'
+__version__ = '0.2'
 __all__ = ['ClusterSpace',
            'StructureContainer',
            'ForceConstantPotential',

@@ -1,9 +1,9 @@
-'''
+"""
 This script carries a series of molecular dynamics simulations at different
 temperatures and stores snapshots to file.
 
 This scripts runs in approximately 4 minutes on an Intel Core i7-6700K CPU.
-'''
+"""
 
 import os
 from ase.io import write, read

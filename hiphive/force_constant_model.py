@@ -19,7 +19,7 @@ logger = logger.getChild('fcm')
 
 
 class ForceConstantModel:
-    '''Transfers a cluster space onto a super structure
+    """Transfers a cluster space onto a super structure
 
     Contains the full description of all clusters and the force constants
     within a super cell with periodic boundary conditions.
@@ -30,7 +30,7 @@ class ForceConstantModel:
         configuration to which the cluster space is to be applied
     cs : :class:`ClusterSpace` object
         a cluster space compatible with the structure of the atoms
-    '''
+    """
     def __init__(self, atoms, cs):
 
         self.atoms = atoms.copy()
@@ -41,10 +41,10 @@ class ForceConstantModel:
 
     # TODO: refactor
     def _populate_orbits(self, atoms):
-        '''Map the orbits from the underlying force constant potential onto the
+        """Map the orbits from the underlying force constant potential onto the
         supercell structure associated with this force constant model.
 
-        '''
+        """
         # TODO: Comment function
         atom_lookup = {}
         cs = self.cs
@@ -55,7 +55,8 @@ class ForceConstantModel:
         sc.pbc = False
         sc.cell = cs.primitive_structure.cell
         atom_list = BiMap()
-        for spos in sc.basis:
+        # TODO: fix this. see also 334d8572
+        for spos in sc.get_scaled_positions():
             atom_list.append(spos_to_atom(spos, cs.primitive_structure.basis))
         sorted_cluster_list = BiMap()
         if hasattr(cs, 'rotation_matrices'):
@@ -146,7 +147,7 @@ class ForceConstantModel:
             self.parameters = np.zeros(self.cs.number_of_dofs)
 
     def get_force_constants(self):
-        '''Obtain the force constants of the super cell
+        """Obtain the force constants of the super cell
 
         The force constants are given in a dict-like format and can be used to
         set up for example a :class:`calculator` object.
@@ -155,7 +156,7 @@ class ForceConstantModel:
         -------
         force constants : ForceConstants obj
             the complete set of force constants
-        '''
+        """
 
         fcs = []
         clusters = []

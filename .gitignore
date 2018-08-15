@@ -9,6 +9,8 @@ log.*
 *.traj
 reference-data/
 *.npy
+benchmark/logs*
+*.fcp
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

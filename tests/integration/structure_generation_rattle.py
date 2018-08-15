@@ -1,6 +1,6 @@
-'''
+"""
 Test the rattle structure generation algorithms
-'''
+"""
 
 import numpy as np
 

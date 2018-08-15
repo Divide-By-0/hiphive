@@ -2,7 +2,7 @@ import numpy as np
 
 
 def compute_energy_landscape(atoms, calc, dz_vals, tol=1e-3):
-    ''' Compute energy landscape for shifting the top surface layer '''
+    """ Compute energy landscape for shifting the top surface layer """
 
     # compute reference energy
     atoms.set_calculator(calc)

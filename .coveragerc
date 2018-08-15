@@ -2,14 +2,12 @@
 [run]
 branch = True
 
-
 omit =
     *ase/*
     *numpy/*
     *spglib/*
     tests/*
     */site.py
-    /builds/materials-modeling/hiphive/opt/lib/python/site.py
 
 include =
     hiphive/*

@@ -51,11 +51,7 @@ class Orbit:
         f : str or file object
             name of input file (str) or stream to write to (file object)
         """
-
-        if isinstance(f, str):
-            tar_file = tarfile.open(mode='w', name=f)
-        else:
-            tar_file = tarfile.open(mode='w', fileobj=f)
+        tar_file = tarfile.open(mode='w', fileobj=f)
 
         # add eigentensors as NumPy array
         items_hdf5 = dict(eigentensors=np.array(self.eigentensors),
@@ -84,10 +80,7 @@ class Orbit:
         """
 
         orb = Orbit()
-        if type(f) is str:
-            tar_file = tarfile.open(mode='r', name=f)
-        else:
-            tar_file = tarfile.open(mode='r', fileobj=f)
+        tar_file = tarfile.open(mode='r', fileobj=f)
 
         # read eigentensors hdf5
         items_hdf5 = read_items_hdf5(tar_file, 'eigentensors')

@@ -1,6 +1,6 @@
-'''
+"""
 Tests building CS, FCP, SC for a few different crystal structures.
-'''
+"""
 
 import numpy as np
 
@@ -9,7 +9,7 @@ from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 
 
 def generate_supercell(prim, repeat=(4, 4, 5)):
-    ''' Generates supercell given a primitive object '''
+    """ Generates supercell given a primitive object """
     supercell = prim.repeat(repeat)
 
     displacements = np.random.random((supercell.positions.shape))

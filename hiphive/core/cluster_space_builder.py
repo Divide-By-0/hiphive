@@ -297,6 +297,7 @@ def _drop_orbits(cs):
 
 
 def _populate_ofs_with_ets(cs):
+
     for orbit_index, orbit in enumerate(cs.orbits):
         for of in orbit.orientation_families:
             R = cs.rotation_matrices[of.symmetry_index]

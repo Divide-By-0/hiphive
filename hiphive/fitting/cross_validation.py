@@ -4,8 +4,9 @@ Optimizer with cross validation score
 
 import numpy as np
 from sklearn.model_selection import KFold, ShuffleSplit
-from .optimizer import Optimizer
 from .base_optimizer import BaseOptimizer
+from .optimizer import Optimizer
+from .fit_methods import fit
 from .tools import ScatterData
 
 
@@ -40,6 +41,8 @@ class CrossValidationEstimator(BaseOptimizer):
     fit_method : string
         method to be used for training; possible choice are
         "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr"
+    standardize : bool
+        whether or not to standardize the fit matrix before fitting
     validation_method : string
         method to use for cross-validation; possible choices are
         "shuffle-split", "k-fold"
@@ -58,11 +61,11 @@ class CrossValidationEstimator(BaseOptimizer):
         validation set in the cross-validation split
     """
 
-    def __init__(self, fit_data, fit_method='least-squares',
+    def __init__(self, fit_data, fit_method='least-squares', standardize=True,
                  validation_method='k-fold', number_of_splits=10,
                  seed=42, **kwargs):
 
-        BaseOptimizer.__init__(self, fit_data, fit_method, seed)
+        super().__init__(fit_data, fit_method, standardize, seed)
 
         if validation_method not in validation_methods.keys():
             msg = ['Validation method not available']
@@ -83,14 +86,15 @@ class CrossValidationEstimator(BaseOptimizer):
         self.train_scatter_data = None
         self.validation_scatter_data = None
 
+        self._parameters_splits = None
         self._rmse_train_splits = None
         self._rmse_valid_splits = None
         self._rmse_train_final = None
 
     def train(self):
         """ Construct the final model using all input data available. """
-        self._fit_results = self._optimizer_function(self._A, self._y,
-                                                     **self._fit_kwargs)
+        self._fit_results = fit(self._A, self._y, self.fit_method,
+                                self.standardize, **self._fit_kwargs)
         self._rmse_train_final = self.compute_rmse(self._A, self._y)
 
     def validate(self):
@@ -98,6 +102,7 @@ class CrossValidationEstimator(BaseOptimizer):
         train_target, train_predicted = [], []
         valid_target, valid_predicted = [], []
         rmse_train_splits, rmse_valid_splits = [], []
+        parameters_splits = []
         for train_set, test_set in self._splitter.split(self._A):
             opt = Optimizer((self._A, self._y), self.fit_method,
                             train_set=train_set,
@@ -105,6 +110,7 @@ class CrossValidationEstimator(BaseOptimizer):
                             **self._fit_kwargs)
             opt.train()
 
+            parameters_splits.append(opt.parameters)
             rmse_train_splits.append(opt.rmse_train)
             rmse_valid_splits.append(opt.rmse_test)
             train_target.extend(opt.train_scatter_data.target)
@@ -112,6 +118,7 @@ class CrossValidationEstimator(BaseOptimizer):
             valid_target.extend(opt.test_scatter_data.target)
             valid_predicted.extend(opt.test_scatter_data.predicted)
 
+        self._parameters_splits = np.array(parameters_splits)
         self._rmse_train_splits = np.array(rmse_train_splits)
         self._rmse_valid_splits = np.array(rmse_valid_splits)
         self.train_scatter_data = ScatterData(
@@ -128,7 +135,11 @@ class CrossValidationEstimator(BaseOptimizer):
         self._split_kwargs = {}
 
         if self.validation_method == 'k-fold':
-            self._fit_kwargs = kwargs
+            for key, val in kwargs.items():
+                if key in ['shuffle']:
+                    self._split_kwargs[key] = val
+                else:
+                    self._fit_kwargs[key] = val
         elif self.validation_method == 'shuffle-split':
             for key, val in kwargs.items():
                 if key in ['test_size', 'train_size']:
@@ -175,6 +186,11 @@ class CrossValidationEstimator(BaseOptimizer):
     def number_of_splits(self):
         """ string : number of splits (folds) used for cross-validation. """
         return self._number_of_splits
+
+    @property
+    def parameters_splits(self):
+        """ NumPy array : all parameters obtained during cross-validation. """
+        return self._parameters_splits
 
     @property
     def rmse_train_final(self):

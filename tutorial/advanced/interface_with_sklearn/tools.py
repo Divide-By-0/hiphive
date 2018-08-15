@@ -52,7 +52,7 @@ def get_omega_structures(n_structures, a=1, rattle=0.05, size=(4, 3, 6)):
 
 
 def _get_atoms_along_omega_path(dx, a, size):
-    ''' Returns atoms object displaced along bcc-omega mode '''
+    """ Returns atoms object displaced along bcc-omega mode """
 
     x = 1 / np.sqrt(2.0)
     y = x / np.sqrt(3.0)
@@ -84,7 +84,7 @@ def _get_atoms_along_omega_path(dx, a, size):
 
 
 def _get_atoms_along_hcp_path(dx, a, size):
-    ''' Returns atoms object displaced along bcc-hcp mode '''
+    """ Returns atoms object displaced along bcc-hcp mode """
 
     positions = a * np.array([
                 [1,   0,   0],

@@ -2,9 +2,12 @@
 Helper functions for reading and writing objects to files
 """
 
-import h5py
 import pickle
 import tempfile
+import warnings
+with warnings.catch_warnings():
+    warnings.filterwarnings('ignore', category=FutureWarning)
+    import h5py
 
 
 def add_items_to_tarfile_hdf5(tar_file, items, arcname):
@@ -12,7 +15,7 @@ def add_items_to_tarfile_hdf5(tar_file, items, arcname):
     temp_file = tempfile.NamedTemporaryFile()
     hf = h5py.File(temp_file.name)
     for key, value in items.items():
-        hf.create_dataset(key, data=value)
+        hf.create_dataset(key, data=value, compression='gzip')
     hf.close()
     temp_file.seek(0)
     tar_info = tar_file.gettarinfo(arcname=arcname, fileobj=temp_file)

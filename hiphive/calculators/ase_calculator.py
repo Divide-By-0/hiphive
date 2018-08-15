@@ -12,7 +12,7 @@ from .numba_calc import cluster_force_contribution
 
 
 class ForceConstantCalculator(Calculator):
-    '''This class provides an ASE calculator that can be used in conjunction
+    """This class provides an ASE calculator that can be used in conjunction
     with integrators and optimizers with the `atomic simulation environment
     (ASE) <https://wiki.fysik.dtu.dk/ase/index.html>`_. To initialize an object
     of this class one must provide the ideal atomic configuration along with a
@@ -25,7 +25,7 @@ class ForceConstantCalculator(Calculator):
     fcs: ForceConstants object
         the ForceConstants object must be compatible with the ideal
         (reference) configuration
-    '''
+    """
 
     implemented_properties = ['energy', 'forces']
 
@@ -68,15 +68,15 @@ class ForceConstantCalculator(Calculator):
             self.results['energy'] = E
 
     def _check_atoms(self):
-        '''Check that the atomic configuration, with which the calculator is
+        """Check that the atomic configuration, with which the calculator is
         associated, is compatible with the ideal configuration provided during
-        initialization.'''
+        initialization."""
         assert len(self.atoms) == len(self.atoms_ideal)
         assert all(self.atoms.numbers == self.atoms_ideal.numbers)
 
     def _compute_displacements(self):
-        '''Evaluate the atomic displacements between the current and the ideal
-        (reference) configuration.'''
+        """Evaluate the atomic displacements between the current and the ideal
+        (reference) configuration."""
         displacements = []
         for pos, ideal_pos in zip(self.atoms.positions,
                                   self.atoms_ideal.positions):
@@ -93,13 +93,13 @@ class ForceConstantCalculator(Calculator):
                 ' {:.5f}'.format(max_disp, self.max_allowed_disp))
 
     def compute_energy_and_forces(self):
-        '''Compute energy and forces.
+        """Compute energy and forces.
 
         Returns
         -------
         float, list of 3-dimensional vectors
             energy and forces
-        '''
+        """
 
         E = 0.0
         forces = np.zeros((len(self.atoms), 3))

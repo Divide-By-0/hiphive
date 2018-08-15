@@ -1,4 +1,4 @@
-'''
+"""
 The ``io.shengBTE`` module provides functions for reading and writing data
 files in shengBTE format.
 
@@ -7,7 +7,7 @@ Todo
 These functions have not really been tested, i.e. write a fc3 with
 write_shengBTE_fc3 and pass the file to shengBTE
 
-'''
+"""
 
 import numpy as np
 from itertools import product
@@ -18,7 +18,7 @@ from ..force_constants import get_permuted_fcs
 
 
 def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
-    '''Parse third order force constants file in shengBTE format.
+    """Parse third order force constants file in shengBTE format.
 
     Parameters
     -----------
@@ -37,7 +37,7 @@ def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
         dictionary with keys corresponding to triplets in `atoms_super` and
         values corresponding to their force constants as a NumPy (3,3,3) array.
         Dictionary is sparse in permutations.
-    '''
+    """
 
     basis = atoms_prim.positions.copy()
 
@@ -94,7 +94,7 @@ def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
 
 
 def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
-    '''Write third order force constants file in shengBTE format.
+    """Write third order force constants file in shengBTE format.
 
     Parameters
     -----------
@@ -110,7 +110,7 @@ def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
         third order force constant matrix; the dictionary be sparse in
         permutations
 
-    '''
+    """
 
     prim_cell = atoms_prim.cell
     scaled_basis = atoms_prim.get_scaled_positions()

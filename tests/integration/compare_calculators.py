@@ -1,7 +1,7 @@
-'''
+"""
 Tests that the ForceConstantCalculator and ForceConstantModel yield the same
 forces.
-'''
+"""
 
 import numpy as np
 

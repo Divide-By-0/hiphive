@@ -9,52 +9,75 @@ The low-level functions and classes described here are part of the
 :program:`hiPhive` core components and not intended to be used *directly*
 during normal operation.
 
-Clusters and orbits
--------------------
-
-The following functions and classes provide functionality for handling clusters
-and the symmetry relations among them.
-
-.. automodule:: get_clusters
+`cluster_space_builder`
+-----------------------
+.. automodule:: hiphive.core.cluster_space_builder
    :members:
    :undoc-members:
 
-.. automodule:: get_orbits
+`constraints`
+-------------
+.. automodule:: hiphive.core.constraints
    :members:
    :undoc-members:
 
-.. automodule:: cluster_list
+`get_clusters`
+--------------
+.. automodule:: hiphive.core.get_clusters
    :members:
    :undoc-members:
 
-.. automodule:: orbit
+`get_orbits`
+------------
+.. automodule:: hiphive.core.get_orbits
    :members:
    :undoc-members:
 
-.. automodule:: orientation_family
+`orbit`
+-------
+.. automodule:: hiphive.core.orbit
    :members:
    :undoc-members:
 
-.. automodule:: eigentensor_symmetrizer
+`orientation_family`
+--------------------
+.. automodule:: hiphive.core.orientation_family
    :members:
    :undoc-members:
 
-
-Structures
-----------
-
-.. automodule:: atoms
+`eigentensors`
+--------------
+.. automodule:: hiphive.core.eigentensors
    :members:
    :undoc-members:
 
-.. automodule:: atom_list
-   :members:
-   :undoc-members:
-
-
-Utilities
+`tensors`
 ---------
+.. automodule:: hiphive.core.tensors
+   :members:
+   :undoc-members:
 
-.. automodule:: utilities
+`atoms`
+-------
+.. automodule:: hiphive.core.atoms
+   :members:
+   :undoc-members:
+
+`relate_structures`
+-------------------
+.. automodule:: hiphive.core.relate_structures
+   :members:
+   :undoc-members:
+
+
+`utilities`
+-----------
+.. automodule:: hiphive.core.utilities
+   :members:
+   :undoc-members:
+
+`core_config`
+-------------
+.. automodule:: hiphive.core.core_config
    :members:
    :undoc-members:
