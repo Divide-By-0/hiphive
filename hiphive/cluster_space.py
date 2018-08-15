@@ -63,10 +63,7 @@ class ClusterSpace:
     # TODO: Fix doc for n-body cutoff
 
     def __init__(self, prototype_structure, cutoffs,
-                 sum_rules=True, symprec=1e-5, length_scale=0.1,
-                 rotational=True):
-
-        self._rotational = rotational
+                 sum_rules=True, symprec=1e-5, length_scale=0.1):
 
         if isinstance(cutoffs, Cutoffs):
             self._cutoffs = cutoffs

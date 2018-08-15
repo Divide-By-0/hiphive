@@ -95,6 +95,17 @@ def create_constraint_map(cs):
             # only compress if there are very many elements
             if M.nnz() > 1e6:  # TODO: tol
                 M = SparseMatrix.rref(M)[0]
+    rotational = True
+    if rotational:
+        nfree = len(M.nullspace())
+        for i in range(len(cs._prim)):
+            prefix = (i,)
+            M = rotation_sum_rule(lookup, prefix, params, cs.atom_list,
+                                  cs._prim, M)
+        for orbit in itertools.chain(cs.orbits, cs._dropped_orbits):
+            prototype = cs.cluster_list[orbit.prototype_index]
+            M = rotation_sum_rule(lookup, prototype, params, cs.atom_list,
+                                  cs._prim, M)
 
     logger.debug('Finished constructing constraint matrices')
     logger.info('Constraint matrix with shape {}x{}={} elements'
@@ -102,17 +113,60 @@ def create_constraint_map(cs):
     logger.info('Number of non zero elements: {} ({:.3f}%)'
                 .format(M.nnz(), M.nnz()/(M.shape[0]*M.shape[1])))
 
+    from collections import defaultdict
+    tmp = defaultdict(lambda: 0)
+    for _, _, v in M.row_list():
+        v = np.abs(np.float64(v))
+        exp = np.log10(v)
+        exp = exp.round(2)
+        tmp[exp] += 1
+    print(tmp)
+
+    tmp = []
+    for _, _, v in M.row_list():
+        if v not in tmp:
+            tmp.append(v)
+    print(tmp)
+
     logger.info('Starting constructing constraint vectors')
-    nullspace = M.nullspace()
-    logger.debug('Assembling solutions...')
-    row = []
-    col = []
-    data = []
-    for c, vec in enumerate(nullspace):
-        for r, _, v in vec.row_list():
+    if rotational:
+        row = []
+        col = []
+        data = []
+        for r, c, v in M.row_list():
             row.append(r)
             col.append(c)
             data.append(np.float64(v))
+        M = coo_matrix((data, (row, col)), shape=M.shape)
+        from scipy.sparse.linalg import svds
+        (_, s, vh) = svds(M, k=nfree, which='SM', return_singular_vectors='vh')
+        nullspace = []
+        for eigval, eigvec in zip(s, vh):
+            if abs(eigval) < 1e-6:
+                nullspace.append(eigvec)
+                print('--> ', eigval)
+            else:
+                print(eigval)
+        row = []
+        col = []
+        data = []
+        for c, vec in enumerate(nullspace):
+            for r, value in enumerate(vec):
+                row.append(r)
+                col.append(c)
+                data.append(value)
+    else:
+        nullspace = M.nullspace()
+        logger.debug('Assembling solutions...')
+        row = []
+        col = []
+        data = []
+        assert len(nullspace) > 0, 'Ops... too constrained'
+        for c, vec in enumerate(nullspace):
+            for r, _, v in vec.row_list():
+                row.append(r)
+                col.append(c)
+                data.append(np.float64(v))
     # This is the final product, the constraint map (or constraint vectors)
     cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
 
@@ -133,132 +187,15 @@ R3[0, 1] = 1
 infinitesimal_rotations_cart = [R1, R2, R3]
 
 
-def enforce_rotational_invariance(cs):
-
-    nfree = cs._cvs.shape[1]
-
-    params = []
-    n = 0
-    for orbit_index, orbit in enumerate(cs.orbits):
-        nParams_in_orbit = len(orbit.eigentensors)
-        params.append(list(range(n, n + nParams_in_orbit)))
-        n += nParams_in_orbit
-
-    M = SparseMatrix(1, n, 0)
-
-    lookup = {}
-    for orbit_index, orbit in enumerate(cs.orbits):
-        for of in orbit.orientation_families:
-            for cluster_index, perm_index in zip(of.cluster_indices,
-                                                 of.permutation_indices):
-                cluster = cs._cluster_list[cluster_index]
-                perm = cs._permutations[perm_index]
-                lookup[tuple(cluster)] = [et.transpose(perm) for et in
-                                          of.eigentensors], orbit_index
-
-    for i in range(len(cs._prim)):
-        prefix = (i,)
-        M = rotation_sum_rule(lookup, prefix, params, cs.atom_list,
-                              cs._prim, M)
-    for orbit in itertools.chain(cs.orbits, cs._dropped_orbits):
-        prototype = cs.cluster_list[orbit.prototype_index]
-        M = rotation_sum_rule(lookup, prototype, params, cs.atom_list,
-                              cs._prim, M)
-    logger.debug('Finished constructing constraint matrices')
-    logger.info('Constraint matrix with shape {}x{}={} elements'
-                .format(M.shape[0], M.shape[1], M.shape[0]*M.shape[1]))
-    logger.info('Number of non zero elements: {} ({:.3f}%)'
-                .format(M.nnz(), M.nnz()/(M.shape[0]*M.shape[1])))
-
-
-#    from collections import defaultdict
-#    tmp = defaultdict(lambda: 0)
-#    for _, _, v in M.row_list():
-#        v = np.abs(np.float64(v))
-#        exp = np.log10(v)
-#        exp = exp.round(2)
-#        tmp[exp] += 1
-#    #print(tmp)
-#
-#    tmp = []
-#    for _, _, v in M.row_list():
-#        if v not in tmp:
-#            tmp.append(v)
-#    #print(tmp)
-    row = []
-    col = []
-    data = []
-    for r, c, v in M.row_list():
-        row.append(r)
-        col.append(c)
-        data.append(np.float64(v))
-    M = coo_matrix((data, (row, col)), shape=M.shape)
-
-    cvs_trans = cs._cvs
-
-    M = M.dot(cvs_trans)
-
-    nullspace = []
-    mode = 'dense'
-    tol = 1e-3
-    if mode == 'svds':
-        from scipy.sparse.linalg import svds
-        (_, s, vh) = svds(M, k=nfree-1, which='SM',# maxiter=None, tol=None,
-                          return_singular_vectors='vh')
-        for eigval, eigvec in zip(s, vh):
-            if np.isnan(eigval) and np.linalg.norm(M.dot(eigvec)) < tol:
-                nullspace.append(eigvec)
-                print('--> ', eigval)
-            elif abs(eigval) < tol:
-                nullspace.append(eigvec)
-                print('--> ', eigval)
-            else:
-                print(eigval, type(eigval))
-    elif mode == 'dense':
-        _, s, vh = np.linalg.svd(M.toarray())
-        for eigval, eigvec in zip(s, vh):
-            if abs(eigval) < tol:
-                nullspace.append(eigvec)
-                print('--> ', eigval)
-            else:
-                print(eigval)
-    for i, sol1 in enumerate(nullspace):
-        for sol2 in nullspace[i+1:]:
-            assert np.dot(sol1, sol2) < tol
-
-    row = []
-    col = []
-    data = []
-    for c, vec in enumerate(nullspace):
-        for r, value in enumerate(vec):
-            row.append(r)
-            col.append(c)
-            data.append(value)
-    M = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
-
-    cs._cvs = cs._cvs.dot(M)
-    logger.info('{} degrees of freedom after rotational constraint'.format(cs._cvs.shape[1]))
-
-
 def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M):
-
     order = len(prefix)
 
-#    V = prim.cell
-    V = np.eye(3)
+    V = prim.cell
     V_inv = np.linalg.inv(V)
 
     infinitesimal_rotations = []
     for R in infinitesimal_rotations_cart:
         infinitesimal_rotations.append(np.linalg.multi_dot([V_inv.T, R, V.T]))
-
-    for i, R in enumerate(infinitesimal_rotations):
-        if np.allclose(R, R.round(0)):
-            new_R = R.round(0)
-            new_R = new_R.astype(np.int64)
-            assert np.allclose(new_R, R)
-            infinitesimal_rotations[i] = new_R
-
     m = SparseMatrix(3**order, M.shape[1], 0)
 
     for R in infinitesimal_rotations:
@@ -274,15 +211,14 @@ def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M):
                     et_flat = rotated_et.flatten()
                     for j in et_flat.nonzero()[0]:
                         m[j, et_index] += et_flat[j]
-#                        m[j, et_index] += sympy.nsimplify(et_flat[j])
+                        # m[j, et_index] += sympy.nsimplify(et_flat[j])
         cluster = list(prefix) + [None]
         for a in range(len(atom_list)):
             cluster[-1] = a
-            pos = atom_list[a].pos(prim.basis, prim.cell)
-            #spos = atom_list[a].spos(prim.basis)
-#            old_spos = spos
-#            spos = spos.round(0).astype(np.int64)
-#            assert np.allclose(old_spos, spos)
+            spos = atom_list[a].spos(prim.basis)
+            #old_spos = spos
+            #spos = spos.round(0).astype(np.int64)
+            #assert np.allclose(old_spos, spos)
             ets, orbit_index = lookup.get(tuple(sorted(cluster)), (None, None))
             if ets is None:
                 continue
@@ -290,13 +226,13 @@ def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M):
             et_indices = params[orbit_index]
             for et, et_index in zip(ets, et_indices):
                 et = et.transpose(inv_perm)
-                rotated_et = np.einsum(et, list(range(order + 1)),
+                rotated_et = np.einsum(et, list(range(order))+[order],
                                        R, [order, order + 1],
-                                       pos, [order + 1])
+                                       spos, [order + 1])
                 et_flat = rotated_et.flatten()
                 for j in et_flat.nonzero()[0]:
-                    m[j, et_index] += et_flat[j]
-#                    m[j, et_index] -= sympy.nsimplify(et_flat[j])
+                    m[j, et_index] -= sympy.nsimplify(et_flat[j])
+                    # m[j, et_index] -= et_flat[j]
         M = SparseMatrix.vstack(M, m)
 #        if M.nnz() > 1e6:  # TODO: tol
 #            M = SparseMatrix.rref(M)[0]
