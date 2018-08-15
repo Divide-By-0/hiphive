@@ -39,13 +39,12 @@ class ForceConstantPotential:
         # to construct the finalized force constants
         if cs._sum_rules == 'rotational':
             from sklearn.linear_model import Ridge
-            for i in range(10):
-                for M in cs._rotational_constraint:
-                    clf = Ridge(alpha=1e-06)
-                    d = M.dot(parameters)
-                    clf.fit(M, d)
-                    correction = clf.coef_
-                    parameters -= correction
+            clf = Ridge()
+            M = cs._rotational_constraint
+            d = M.dot(parameters)
+            clf.fit(M, d)
+            correction = clf.coef_
+            parameters -= correction
         parameters = cs._map_parameters(parameters)
         p = 0
         for orb in cs.orbits:

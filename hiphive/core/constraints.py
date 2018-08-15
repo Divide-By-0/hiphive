@@ -156,24 +156,10 @@ def enforce_rotational_invariance(cs):
                 lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                           of.eigentensors], orbit_index
 
-    Ms = []
-    if True:
-        for i in range(len(cs._prim)):
-            prefix = (i,)
-            M = rotation_sum_rule(lookup, prefix, params, cs.atom_list,
-                                  cs._prim, M, cs)
-        Ms.append(M)
-#    if False:
-#        M = SparseMatrix(1, n, 0)
-#        M = gazis_wallis(lookup, params, cs.atom_list,
-#                         cs._prim, M, cs)
-#        Ms.append(M)
-    if True:
-        M = SparseMatrix(1, n, 0)
-        M = huang(lookup, params, cs.atom_list,
-                  cs._prim, M, cs)
-        Ms.append(M)
-
+    for i in range(len(cs._prim)):
+        prefix = (i,)
+        M = rotation_sum_rule(lookup, prefix, params, cs.atom_list,
+                              cs._prim, M, cs)
 #    for orbit in itertools.chain(cs.orbits, cs._dropped_orbits):
 #        prototype = cs.cluster_list[orbit.prototype_index]
 #        M = rotation_sum_rule(lookup, prototype, params, cs.atom_list,
@@ -199,21 +185,21 @@ def enforce_rotational_invariance(cs):
 #        if v not in tmp:
 #            tmp.append(v)
 #    #print(tmp)
+    row = []
+    col = []
+    data = []
+    for r, c, v in M.row_list():
+        row.append(r)
+        col.append(c)
+        data.append(np.float64(v))
+    M = coo_matrix((data, (row, col)), shape=M.shape)
+
 
     cvs_trans = cs._cvs
 
-    for i, M in enumerate(Ms):
-        row = []
-        col = []
-        data = []
-        for r, c, v in M.row_list():
-            row.append(r)
-            col.append(c)
-            data.append(np.float64(v))
-        M = coo_matrix((data, (row, col)), shape=M.shape)
-        Ms[i] = M.dot(cvs_trans)
+    M = M.dot(cvs_trans)
 
-    cs._rotational_constraint = Ms
+    cs._rotational_constraint = M
     return None
 
     nullspace = []
@@ -258,60 +244,6 @@ def enforce_rotational_invariance(cs):
     logger.info('{} degrees of freedom after rotational constraint'.format(cs._cvs.shape[1]))
 
 
-def gazis_wallis(lookup, params, atom_list, prim, M, cs):
-    m = SparseMatrix(3**4, M.shape[1], 0)
-
-    def map(a, b, c, d):
-        return d + 3 * c + 9 * b + 27 * a
-
-    def X(i, j):
-        pi = atom_list[i].pos(prim.basis, prim.cell)
-        pj = atom_list[j].pos(prim.basis, prim.cell)
-        return pi - pj
-
-    for i in range(len(prim)):
-        for j in range(len(atom_list)):
-            ets, orbit_index = lookup.get(tuple(sorted((i, j))), (None, None))
-            if ets is None:
-                continue
-            inv_perm = np.argsort(np.argsort((i, j)))
-            et_indices = params[orbit_index]
-            for et, et_index in zip(ets, et_indices):
-                et = et.transpose(inv_perm)
-                for a, b, c, d in itertools.product(range(3), repeat=4):
-                    row = map(a, b, c, d)
-                    m[row, et_index] = ((et[a, c] * X(i, 0)[b] - et[b, c] * X(i, 0)[a]) * X(j, 0)[d] +
-                                        (et[b, d] * X(i, 0)[a] - et[a, d] * X(i, 0)[b]) * X(j, 0)[c])
-    M = SparseMatrix.vstack(M, m)
-    return M
-
-
-def huang(lookup, params, atom_list, prim, M, cs):
-
-    m = SparseMatrix(3**4, M.shape[1], 0)
-
-    def X(i, j):
-        pi = atom_list[i].pos(prim.basis, prim.cell)
-        pj = atom_list[j].pos(prim.basis, prim.cell)
-        return pi - pj
-
-    for i in range(len(prim)):
-        for j in range(len(atom_list)):
-            ets, orbit_index = lookup.get(tuple(sorted((i, j))), (None, None))
-            if ets is None:
-                continue
-            inv_perm = np.argsort(np.argsort((i, j)))
-            et_indices = params[orbit_index]
-            for et, et_index in zip(ets, et_indices):
-                et = et.transpose(inv_perm)
-                Rij = X(i, j)
-                Cij = np.einsum(et, [0, 1], Rij, [2], Rij, [3])
-                Cij -= Cij.transpose([2, 3, 0, 1])
-                for k in range(3**4):
-                    m[k, et_index] += Cij.flat[k]
-    M = SparseMatrix.vstack(M, m)
-    return M
-
 def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M, cs):
 
     order = len(prefix)
@@ -331,8 +263,7 @@ def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M, cs):
             assert np.allclose(new_R, R)
             infinitesimal_rotations[i] = new_R
 
-    m = SparseMatrix(27, M.shape[1], 0)
-    #m = SparseMatrix(3**order, M.shape[1], 0)
+    m = SparseMatrix(3**order, M.shape[1], 0)
 
     for R in infinitesimal_rotations:
         m *= 0
@@ -351,7 +282,7 @@ def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M, cs):
         cluster = list(prefix) + [None]
         for a in range(len(atom_list)):
             cluster[-1] = a
-            pos = atom_list[a].pos(prim.basis, prim.cell) - atom_list[cluster[0]].pos(prim.basis, prim.cell)
+            pos = atom_list[a].pos(prim.basis, prim.cell)
             #spos = atom_list[a].spos(prim.basis)
 #            old_spos = spos
 #            spos = spos.round(0).astype(np.int64)
@@ -363,10 +294,9 @@ def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M, cs):
             et_indices = params[orbit_index]
             for et, et_index in zip(ets, et_indices):
                 et = et.transpose(inv_perm)
-                rotated_et = np.einsum(et, [0,1], pos, [2]) - np.einsum(et, [0,2], pos, [1])
-#                rotated_et = np.einsum(et, list(range(order + 1)),
-#                                       R, [order, order + 1],
-#                                       pos, [order + 1])
+                rotated_et = np.einsum(et, list(range(order + 1)),
+                                       R, [order, order + 1],
+                                       pos, [order + 1])
                 et_flat = rotated_et.flatten()
                 for j in et_flat.nonzero()[0]:
                     m[j, et_index] += et_flat[j]
