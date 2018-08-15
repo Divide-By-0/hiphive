@@ -24,7 +24,7 @@ def create_constraint_map(cs):
         n += nParams_in_orbit
 
     # If we dont want the sum rules an eye matrix is created instead.
-    if cs.sum_rules is False:
+    if not cs.sum_rules:
         row = list(range(n))
         col = list(range(n))
         data = [1.0]*n
@@ -159,11 +159,11 @@ def enforce_rotational_invariance(cs):
     for i in range(len(cs._prim)):
         prefix = (i,)
         M = rotation_sum_rule(lookup, prefix, params, cs.atom_list,
-                              cs._prim, M, cs)
+                              cs._prim, M)
     for orbit in itertools.chain(cs.orbits, cs._dropped_orbits):
         prototype = cs.cluster_list[orbit.prototype_index]
         M = rotation_sum_rule(lookup, prototype, params, cs.atom_list,
-                              cs._prim, M, cs)
+                              cs._prim, M)
     logger.debug('Finished constructing constraint matrices')
     logger.info('Constraint matrix with shape {}x{}={} elements'
                 .format(M.shape[0], M.shape[1], M.shape[0]*M.shape[1]))
@@ -240,7 +240,7 @@ def enforce_rotational_invariance(cs):
     logger.info('{} degrees of freedom after rotational constraint'.format(cs._cvs.shape[1]))
 
 
-def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M, cs):
+def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M):
 
     order = len(prefix)
 
@@ -264,7 +264,7 @@ def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M, cs):
     for R in infinitesimal_rotations:
         m *= 0
         ets, orbit_index = lookup.get(tuple(prefix), (None, None))
-        if ets is not None and not cs._paul_style:
+        if ets is not None:
             et_indices = params[orbit_index]
             for i in range(order):
                 for et, et_index in zip(ets, et_indices):

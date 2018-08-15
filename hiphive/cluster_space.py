@@ -63,31 +63,10 @@ class ClusterSpace:
     # TODO: Fix doc for n-body cutoff
 
     def __init__(self, prototype_structure, cutoffs,
-                 sum_rules=True, symprec=1e-5, length_scale=0.1):
+                 sum_rules=True, symprec=1e-5, length_scale=0.1,
+                 rotational=True):
 
-        self._sum_rules = sum_rules
-        if sum_rules is True:
-            self._translational_sum_rules = True
-            self._rotational_sum_rules = False
-            self._paul_style = False
-        elif sum_rules == 'translational':
-            self._translational_sum_rules = True
-            self._rotational_sum_rules = False
-            self._paul_style = False
-        elif sum_rules == 'rotational':
-            self._translational_sum_rules = True
-            self._rotational_sum_rules = True
-            self._paul_style = False
-        elif sum_rules is False:
-            self._translational_sum_rules = False
-            self._rotational_sum_rules = False
-            self._paul_style = False
-        elif 'paul_style':
-            self._translational_sum_rules = True
-            self._rotational_sum_rules = True
-            self._paul_style = True
-        else:
-            raise Exception('Invalid sum rule setting')
+        self._rotational = rotational
 
         if isinstance(cutoffs, Cutoffs):
             self._cutoffs = cutoffs
