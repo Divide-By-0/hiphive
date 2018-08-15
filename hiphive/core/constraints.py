@@ -1,11 +1,10 @@
 import sympy
 from scipy.sparse import coo_matrix
 import numpy as np
-import itertools
 
 from ..io.logging import logger
 from .utilities import SparseMatrix
-from .tensors import rotate_tensor
+
 
 logger = logger.getChild('sum_rules')
 
@@ -95,145 +94,22 @@ def create_constraint_map(cs):
             # only compress if there are very many elements
             if M.nnz() > 1e6:  # TODO: tol
                 M = SparseMatrix.rref(M)[0]
-    rotational = True
-    if rotational:
-        nfree = len(M.nullspace())
-        for i in range(len(cs._prim)):
-            prefix = (i,)
-            M = rotation_sum_rule(lookup, prefix, params, cs.atom_list,
-                                  cs._prim, M)
-        for orbit in itertools.chain(cs.orbits, cs._dropped_orbits):
-            prototype = cs.cluster_list[orbit.prototype_index]
-            M = rotation_sum_rule(lookup, prototype, params, cs.atom_list,
-                                  cs._prim, M)
 
     logger.debug('Finished constructing constraint matrices')
-    logger.info('Constraint matrix with shape {}x{}={} elements'
-                .format(M.shape[0], M.shape[1], M.shape[0]*M.shape[1]))
-    logger.info('Number of non zero elements: {} ({:.3f}%)'
-                .format(M.nnz(), M.nnz()/(M.shape[0]*M.shape[1])))
-
-    from collections import defaultdict
-    tmp = defaultdict(lambda: 0)
-    for _, _, v in M.row_list():
-        v = np.abs(np.float64(v))
-        exp = np.log10(v)
-        exp = exp.round(2)
-        tmp[exp] += 1
-    print(tmp)
-
-    tmp = []
-    for _, _, v in M.row_list():
-        if v not in tmp:
-            tmp.append(v)
-    print(tmp)
 
     logger.info('Starting constructing constraint vectors')
-    if rotational:
-        row = []
-        col = []
-        data = []
-        for r, c, v in M.row_list():
+    nullspace = M.nullspace()
+    logger.debug('Assembling solutions...')
+    row = []
+    col = []
+    data = []
+    for c, vec in enumerate(nullspace):
+        for r, _, v in vec.row_list():
             row.append(r)
             col.append(c)
             data.append(np.float64(v))
-        M = coo_matrix((data, (row, col)), shape=M.shape)
-        from scipy.sparse.linalg import svds
-        (_, s, vh) = svds(M, k=nfree, which='SM', return_singular_vectors='vh')
-        nullspace = []
-        for eigval, eigvec in zip(s, vh):
-            if abs(eigval) < 1e-6:
-                nullspace.append(eigvec)
-                print('--> ', eigval)
-            else:
-                print(eigval)
-        row = []
-        col = []
-        data = []
-        for c, vec in enumerate(nullspace):
-            for r, value in enumerate(vec):
-                row.append(r)
-                col.append(c)
-                data.append(value)
-    else:
-        nullspace = M.nullspace()
-        logger.debug('Assembling solutions...')
-        row = []
-        col = []
-        data = []
-        assert len(nullspace) > 0, 'Ops... too constrained'
-        for c, vec in enumerate(nullspace):
-            for r, _, v in vec.row_list():
-                row.append(r)
-                col.append(c)
-                data.append(np.float64(v))
     # This is the final product, the constraint map (or constraint vectors)
     cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
 
     logger.info('{} degrees of freedom'.format(cs._cvs.shape[1]))
     logger.debug('Finished constructing constraint vectors')
-
-
-R1 = np.zeros((3, 3), dtype=np.int64)
-R1[2, 1] = -1
-R1[1, 2] = 1
-R2 = np.zeros((3, 3), dtype=np.int64)
-R2[0, 2] = -1
-R2[2, 0] = 1
-R3 = np.zeros((3, 3), dtype=np.int64)
-R3[1, 0] = -1
-R3[0, 1] = 1
-
-infinitesimal_rotations_cart = [R1, R2, R3]
-
-
-def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M):
-    order = len(prefix)
-
-    V = prim.cell
-    V_inv = np.linalg.inv(V)
-
-    infinitesimal_rotations = []
-    for R in infinitesimal_rotations_cart:
-        infinitesimal_rotations.append(np.linalg.multi_dot([V_inv.T, R, V.T]))
-    m = SparseMatrix(3**order, M.shape[1], 0)
-
-    for R in infinitesimal_rotations:
-        m *= 0
-        ets, orbit_index = lookup.get(tuple(prefix), (None, None))
-        if ets is not None:
-            et_indices = params[orbit_index]
-            for i in range(order):
-                for et, et_index in zip(ets, et_indices):
-                    indices = list(range(order))
-                    indices[i] = order
-                    rotated_et = np.einsum(et, indices, R, [order, i])
-                    et_flat = rotated_et.flatten()
-                    for j in et_flat.nonzero()[0]:
-                        m[j, et_index] += et_flat[j]
-                        # m[j, et_index] += sympy.nsimplify(et_flat[j])
-        cluster = list(prefix) + [None]
-        for a in range(len(atom_list)):
-            cluster[-1] = a
-            spos = atom_list[a].spos(prim.basis)
-            #old_spos = spos
-            #spos = spos.round(0).astype(np.int64)
-            #assert np.allclose(old_spos, spos)
-            ets, orbit_index = lookup.get(tuple(sorted(cluster)), (None, None))
-            if ets is None:
-                continue
-            inv_perm = np.argsort(np.argsort(cluster))
-            et_indices = params[orbit_index]
-            for et, et_index in zip(ets, et_indices):
-                et = et.transpose(inv_perm)
-                rotated_et = np.einsum(et, list(range(order))+[order],
-                                       R, [order, order + 1],
-                                       spos, [order + 1])
-                et_flat = rotated_et.flatten()
-                for j in et_flat.nonzero()[0]:
-                    m[j, et_index] -= sympy.nsimplify(et_flat[j])
-                    # m[j, et_index] -= et_flat[j]
-        M = SparseMatrix.vstack(M, m)
-#        if M.nnz() > 1e6:  # TODO: tol
-#            M = SparseMatrix.rref(M)[0]
-    return M
