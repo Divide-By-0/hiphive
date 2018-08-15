@@ -37,14 +37,6 @@ class ForceConstantPotential:
 
         # Extract the eigentensors from the cluster space and use the paramters
         # to construct the finalized force constants
-        if cs._sum_rules == 'rotational':
-            from sklearn.linear_model import Ridge
-            clf = Ridge()
-            M = cs._rotational_constraint
-            d = M.dot(parameters)
-            clf.fit(M, d)
-            correction = clf.coef_
-            parameters -= correction
         parameters = cs._map_parameters(parameters)
         p = 0
         for orb in cs.orbits:

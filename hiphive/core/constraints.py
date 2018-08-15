@@ -160,10 +160,10 @@ def enforce_rotational_invariance(cs):
         prefix = (i,)
         M = rotation_sum_rule(lookup, prefix, params, cs.atom_list,
                               cs._prim, M, cs)
-#    for orbit in itertools.chain(cs.orbits, cs._dropped_orbits):
-#        prototype = cs.cluster_list[orbit.prototype_index]
-#        M = rotation_sum_rule(lookup, prototype, params, cs.atom_list,
-#                              cs._prim, M, cs)
+    for orbit in itertools.chain(cs.orbits, cs._dropped_orbits):
+        prototype = cs.cluster_list[orbit.prototype_index]
+        M = rotation_sum_rule(lookup, prototype, params, cs.atom_list,
+                              cs._prim, M, cs)
     logger.debug('Finished constructing constraint matrices')
     logger.info('Constraint matrix with shape {}x{}={} elements'
                 .format(M.shape[0], M.shape[1], M.shape[0]*M.shape[1]))
@@ -194,13 +194,9 @@ def enforce_rotational_invariance(cs):
         data.append(np.float64(v))
     M = coo_matrix((data, (row, col)), shape=M.shape)
 
-
     cvs_trans = cs._cvs
 
     M = M.dot(cvs_trans)
-
-    cs._rotational_constraint = M
-    return None
 
     nullspace = []
     mode = 'dense'
@@ -267,17 +263,17 @@ def rotation_sum_rule(lookup, prefix, params, atom_list, prim, M, cs):
 
     for R in infinitesimal_rotations:
         m *= 0
-#        ets, orbit_index = lookup.get(tuple(prefix), (None, None))
-#        if ets is not None and not (cs._paul_style and order == cs.cutoffs.orders[-1]):
-#            et_indices = params[orbit_index]
-#            for i in range(order):
-#                for et, et_index in zip(ets, et_indices):
-#                    indices = list(range(order))
-#                    indices[i] = order
-#                    rotated_et = np.einsum(et, indices, R, [order, i])
-#                    et_flat = rotated_et.flatten()
-#                    for j in et_flat.nonzero()[0]:
-#                        m[j, et_index] += et_flat[j]
+        ets, orbit_index = lookup.get(tuple(prefix), (None, None))
+        if ets is not None and not (cs._paul_style and order == cs.cutoffs.orders[-1]):
+            et_indices = params[orbit_index]
+            for i in range(order):
+                for et, et_index in zip(ets, et_indices):
+                    indices = list(range(order))
+                    indices[i] = order
+                    rotated_et = np.einsum(et, indices, R, [order, i])
+                    et_flat = rotated_et.flatten()
+                    for j in et_flat.nonzero()[0]:
+                        m[j, et_index] += et_flat[j]
 #                        m[j, et_index] += sympy.nsimplify(et_flat[j])
         cluster = list(prefix) + [None]
         for a in range(len(atom_list)):
