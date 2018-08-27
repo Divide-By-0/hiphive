@@ -32,11 +32,8 @@ emt_calc = EMT()
 calc_fc2 = ForceConstantCalculator(fcp2.get_force_constants(atoms_ideal))
 calc_fc3 = ForceConstantCalculator(fcp3.get_force_constants(atoms_ideal))
 
-print('A')
 pes_emt = compute_energy_landscape(atoms_ideal, emt_calc, dz_vals)
-print('A')
 pes_fc2 = compute_energy_landscape(atoms_ideal, calc_fc2, dz_vals)
-print('A')
 pes_fc3 = compute_energy_landscape(atoms_ideal, calc_fc3, dz_vals)
 
 
@@ -59,4 +56,3 @@ plt.gca().tick_params(labelsize=fs)
 plt.legend(loc=9, fontsize=fs)
 plt.tight_layout()
 plt.savefig('energy_surface.svg')
-plt.show(block=False)

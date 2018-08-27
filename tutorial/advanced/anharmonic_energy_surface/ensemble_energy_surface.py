@@ -32,7 +32,6 @@ pes_ave = compute_energy_landscape(atoms_ideal, calc_ave, dz_vals)
 # ensemble models
 ensemble_pes = []
 for parameters in eopt.parameter_vectors:
-    print('A')
     fcm.set_parameters(parameters)
     calc = ForceConstantCalculator(fcm.get_force_constants())
     pes = compute_energy_landscape(atoms_ideal, calc, dz_vals)
@@ -56,4 +55,3 @@ plt.gca().tick_params(labelsize=fs)
 plt.legend(loc=9, fontsize=fs)
 plt.tight_layout()
 plt.savefig('ensemble_energy_surface.svg')
-plt.show()
