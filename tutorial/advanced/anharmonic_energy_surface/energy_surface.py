@@ -15,8 +15,8 @@ atoms_ideal = read('rattled_structures.extxyz')
 # read data
 sc2 = StructureContainer.read('structure_container2')
 sc3 = StructureContainer.read('structure_container3')
-cs2 = sc2.get_cluster_space()
-cs3 = sc3.get_cluster_space()
+cs2 = sc2.cluster_space
+cs3 = sc3.cluster_space
 
 # fit models
 opt = Optimizer(sc2.get_fit_data(), train_size=1.0)
