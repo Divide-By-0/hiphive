@@ -48,4 +48,3 @@ for lh in legend.legendHandles:
 
 plt.tight_layout()
 plt.savefig('Ti_tsne_analysis.svg')
-plt.show()
