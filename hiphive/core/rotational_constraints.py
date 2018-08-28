@@ -4,33 +4,44 @@ from scipy.sparse import coo_matrix
 from .utilities import SparseMatrix
 
 
-def enforce_rotational_sum_rules(cs, parameters, sum_rules, ridge_alpha=1e-6,
-                                 iterations=10):
+def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
     """ Enforces rotational sum rules by projecting parameters.
 
-    parameters
+    Parameters
     ----------
     cs : ClusterSpace
     parameters : array
-        The parameters given by a fit
+        parameters given by a fit
     sum_rules : list of str
-        Currently only 'Huang' and 'Born-Huang'
-    ridge_alpha : float
-        the hyperparameter to the ridge regression algorithm. Larger values
+        type of sum rules to enforce; possible values: 'Huang', 'Born-Huang'
+    **kwargs
+        arguments to pass to the optimizer
+
+        ridge_alpha : float, default: 1e-6
+        hyperparameter to the ridge regression algorithm. Larger values
         specify stronger regularization, i.e. less correction but higher
         stability
-    iterations : int
-        The number of iterations to run the projection since each step projects
+        
+        iterations : int, default: 10
+        number of iterations to run the projection since each step projects
         the solution down to each nullspace in serial
     """
+    
+    # handle optional kwargs input
+    iterations = kwargs.pop('iterations', 10)
+    ridge_alpha = kwargs.pop('ridge_alpha', 1e-6)
+    if len(kwargs) != 0:
+        raise ValueError('Unrecognised kwargs: {}'.format(kwargs)
 
+    # make orbit-parameter index map
     params = []
     n = 0
     for orbit_index, orbit in enumerate(cs.orbits):
-        nParams_in_orbit = len(orbit.eigentensors)
-        params.append(list(range(n, n + nParams_in_orbit)))
-        n += nParams_in_orbit
+        number_params_in_orbit = len(orbit.eigentensors)
+        params.append(list(range(n, n + number_params_in_orbit)))
+        n += number_params_in_orbit
 
+    # create lookuptable for force constants
     lookup = {}
     for orbit_index, orbit in enumerate(cs.orbits):
         for of in orbit.orientation_families:
@@ -41,6 +52,7 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, ridge_alpha=1e-6,
                 lookup[tuple(cluster)] = [et.transpose(perm) for et in
                                           of.eigentensors], orbit_index
 
+    # append the sum rule matrices
     Ms = []
     args = (lookup, params, cs.atom_list, cs._prim)
     for sum_rule in sum_rules:
@@ -49,14 +61,13 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, ridge_alpha=1e-6,
         elif sum_rule == 'Born-Huang':
             Ms.append(_create_Born_Huang_constraint(*args))
         else:
-            raise ValueError(f'Unknown sum rule: {sum_rule}')
+            raise ValueError('At least one unknown sum rule: {}'
+                             .format(sum_rule))
 
     cvs_trans = cs._cvs
 
     for i, M in enumerate(Ms):
-        row = []
-        col = []
-        data = []
+        row, col, data = [], [], []
         for r, c, v in M.row_list():
             row.append(r)
             col.append(c)
@@ -64,13 +75,13 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, ridge_alpha=1e-6,
         M = coo_matrix((data, (row, col)), shape=M.shape)
         Ms[i] = M.dot(cvs_trans)
 
-    for i in range(iterations):
+    for _ in range(iterations):
         for M in Ms:
             clf = Ridge(alpha=ridge_alpha)
             d = M.dot(parameters)
             clf.fit(M, d)
-            correction = clf.coef_
-            parameters -= correction
+            parameters -= clf.coef_  # subtract the correction
+
     return parameters
 
 
