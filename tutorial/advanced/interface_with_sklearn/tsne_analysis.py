@@ -21,7 +21,7 @@ learning_rate = 50
 n_iter = 2000
 
 # read data
-sc = StructureContainer.load_from_file('structure_container')
+sc = StructureContainer.read('structure_container')
 unique_tags = set(fs.user_tag for fs in sc)
 M, tags = get_partial_fit_matrix(sc, unique_tags, n_rows)
 
