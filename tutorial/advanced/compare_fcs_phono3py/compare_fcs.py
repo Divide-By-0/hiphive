@@ -1,7 +1,7 @@
 import numpy as np
 from ase.io import read
 from hiphive.io.phonopy import read_phonopy_fc2, read_phonopy_fc3
-from hiphive.core.utilities import compute_gamma_frequencies
+from hiphive.force_constants import compute_gamma_frequencies
 
 
 def compute_relative_error(fcs1, fcs2):
