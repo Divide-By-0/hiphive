@@ -21,17 +21,17 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
         hyperparameter to the ridge regression algorithm. Larger values
         specify stronger regularization, i.e. less correction but higher
         stability
-        
+
         iterations : int, default: 10
         number of iterations to run the projection since each step projects
         the solution down to each nullspace in serial
     """
-    
+
     # handle optional kwargs input
     iterations = kwargs.pop('iterations', 10)
     ridge_alpha = kwargs.pop('ridge_alpha', 1e-6)
     if len(kwargs) != 0:
-        raise ValueError('Unrecognised kwargs: {}'.format(kwargs)
+        raise ValueError('Unrecognised kwargs: {}'.format(kwargs))
 
     # make orbit-parameter index map
     params = []
