@@ -8,9 +8,9 @@ supercell = read('phono3py_calculation/SPOSCAR')
 sc2 = StructureContainer.read('structure_container2')
 sc3 = StructureContainer.read('structure_container3')
 sc4 = StructureContainer.read('structure_container4')
-cs2 = sc2.get_cluster_space()
-cs3 = sc3.get_cluster_space()
-cs4 = sc4.get_cluster_space()
+cs2 = sc2.cluster_space
+cs3 = sc3.cluster_space
+cs4 = sc4.cluster_space
 
 # Fit models
 opt = Optimizer(sc2.get_fit_data())
