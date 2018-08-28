@@ -3,9 +3,7 @@ from .structure_container import StructureContainer
 from .force_constant_potential import ForceConstantPotential
 from .force_constants import ForceConstants
 from .core.core_config import core_config
-from .core.rotational_constraints import enforce_rotational_sum_rules \
-    as _enforce_rotational_sum_rules
-
+from .core.rotational_constraints import enforce_rotational_sum_rules
 
 """
 hiPhive module.
@@ -27,7 +25,7 @@ __all__ = ['ClusterSpace',
            'ForceConstantPotential',
            'ForceConstants',
            'core_config',
-           '_enforce_rotationa_sum_rules']
+           'enforce_rotational_sum_rules']
 __maintainer__ = 'The hiPhive developers team'
 __maintainer_email__ = 'hiphive@materialsmodeling.org'
 __status__ = 'beta-version'
