@@ -97,7 +97,7 @@ eopt.train()
 summary_list = []
 for f in fvals:
     # select features
-    params, std = eopt.parameters, eopt.parameters_stddev
+    params, std = eopt.parameters, eopt.parameters_std
     features = np.abs(params) > f * std
 
     # test pruned model
