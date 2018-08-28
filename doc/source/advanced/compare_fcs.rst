@@ -18,7 +18,17 @@ employs the `lammps <http://lammps.sandia.gov/>`_ calculator from `ASE
 Preparation of reference data
 -----------------------------
 
-First we generate reference force constant matrices using :program:`phono3py`
+First we generate the structures (primitive cell and training structures)
+
+.. container:: toggle
+
+    .. container:: header
+
+       ``tutorial/advanced/compare_fcs_phono3py/prepare_structures.py``
+
+    .. literalinclude:: ../../../tutorial/advanced/compare_fcs_phono3py/prepare_structures.py
+
+Secondly we compute the reference force constants using :program:`phono3py`
 
 .. container:: toggle
 
@@ -32,19 +42,8 @@ First we generate reference force constant matrices using :program:`phono3py`
 Training of force constant potentials
 -------------------------------------
 
-In order to obtain force constant matrices from :program:`hiPhive` we then
-generate input structures with random displacements and compute the computing
-forces.
-
-.. container:: toggle
-
-    .. container:: header
-
-       ``tutorial/advanced/compare_fcs_phono3py/prepare_training_structures.py``
-
-    .. literalinclude:: ../../../tutorial/advanced/compare_fcs_phono3py/prepare_training_structures.py
-
-Next these input structures are compiled into a structure container.
+In order to obtain force constant matrices from :program:`hiPhive` we use the
+generated training structures and compiled into a structure container.
 
 .. container:: toggle
 
