@@ -42,6 +42,6 @@ write_vaspruns('vaspruns/', poscars, calc, translate=True)
 subprocess.call('phono3py --cf3 vaspruns/vasprun.xml*', shell=True)
 
 # Write fc2 and fc3
-subprocess.call('phono3py --dim=\"%d %d %d\" --sym_fc3r --sym_fc2 --tsym'
+subprocess.call('phono3py --dim=\"%d %d %d\" --sym_fc3r --sym_fc2'
                 % (dim, dim, dim), shell=True)
 os.chdir('..')
