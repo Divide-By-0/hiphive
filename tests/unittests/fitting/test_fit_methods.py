@@ -58,5 +58,6 @@ class TestFitMethods(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fit(self.A, self.y, fit_method=fit_method)
 
+
 if __name__ == '__main__':
     unittest.main()
