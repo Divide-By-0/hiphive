@@ -4,7 +4,7 @@ import unittest
 from hiphive.fitting import fit, available_fit_methods
 
 
-class TestOptimizer(unittest.TestCase):
+class TestFitMethods(unittest.TestCase):
     """
     Unittest class for fit_methods module.
     """
@@ -25,8 +25,15 @@ class TestOptimizer(unittest.TestCase):
         """
         Test all available fit_methods
         """
+
+        # with standardize
         for fit_method in available_fit_methods:
-            res = fit(self.A, self.y, fit_method=fit_method)
+            res = fit(self.A, self.y, fit_method=fit_method, standardize=True)
+            self.assertLess(np.linalg.norm(self.x - res['parameters']), 0.2)
+
+        # without standardize
+        for fit_method in available_fit_methods:
+            res = fit(self.A, self.y, fit_method=fit_method, standardize=False)
             self.assertLess(np.linalg.norm(self.x - res['parameters']), 0.2)
 
     def test_other_fit_methods(self):
@@ -42,6 +49,14 @@ class TestOptimizer(unittest.TestCase):
         res = fit(self.A, self.y, fit_method='elasticnet', alpha=1e-5)
         self.assertIsNotNone(res['parameters'])
 
+    def test_fit_with_invalid_fit_method(self):
+        """
+        Test correct raise with unavaible fit_method
+        """
+        bad_fit_methods = ['asd', '123', 42, ['lasso']]
+        for fit_method in bad_fit_methods:
+            with self.assertRaises(ValueError):
+                fit(self.A, self.y, fit_method=fit_method)
 
 if __name__ == '__main__':
     unittest.main()
