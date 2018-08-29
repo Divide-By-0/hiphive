@@ -218,5 +218,3 @@ ax1.set_ylabel('Force constant norm (eV/A$^2$)', fontsize=fs)
 
 plt.tight_layout()
 plt.savefig('feature_selection_models.svg')
-
-plt.show()
