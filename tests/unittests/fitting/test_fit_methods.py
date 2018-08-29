@@ -51,7 +51,7 @@ class TestFitMethods(unittest.TestCase):
 
     def test_fit_with_invalid_fit_method(self):
         """
-        Test correct raise with unavaible fit_method
+        Test correct raise with unavailable fit_method
         """
         bad_fit_methods = ['asd', '123', 42, ['lasso']]
         for fit_method in bad_fit_methods:
