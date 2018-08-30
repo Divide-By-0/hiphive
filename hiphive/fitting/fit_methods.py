@@ -18,20 +18,17 @@ import numpy as np
 from ..io.logging import logger
 from collections import OrderedDict
 from .split_bregman import fit_split_bregman
-try:
-    from sklearn.linear_model import (Lasso,
-                                      LassoCV,
-                                      ElasticNet,
-                                      ElasticNetCV,
-                                      BayesianRidge,
-                                      ARDRegression)
-    from sklearn.preprocessing import StandardScaler
-    # arrangement of logger assignments is owed to pep8 requirements
-    logger = logger.getChild('fit_methods')
-except Exception:
-    logger = logger.getChild('fit_methods')
-    logger.warning('Failed to import scitkit-learn;'
-                   ' several optimizers will fail')
+
+from sklearn.linear_model import (Lasso,
+                                  LassoCV,
+                                  ElasticNet,
+                                  ElasticNetCV,
+                                  BayesianRidge,
+                                  ARDRegression)
+from sklearn.preprocessing import StandardScaler
+
+
+logger = logger.getChild('fit_methods')
 
 
 def fit(X, y, fit_method, standardize=True, **kwargs):
