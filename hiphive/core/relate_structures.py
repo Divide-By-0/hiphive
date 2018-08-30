@@ -103,16 +103,16 @@ def is_rotation(R, cell_metric=None):
     return np.allclose(lhs, np.eye(3), atol=1e-4)  # TODO: tol
 
 
-def _find_rotations(reference_cell_matric, target_cell_matric):
+def _find_rotations(reference_cell_metric, target_cell_metric):
     """Generate all proper and improper rotations aligning two cell metrics"""
 
     rotations = []
+    V1 = reference_cell_metric
     for perm in itertools.permutations([0, 1, 2]):
-        R = np.dot(target_cell_matric.T,
-                   np.linalg.inv(reference_cell_matric[perm, :].T))
         # Make sure the improper rotations are included
         for inv in itertools.product([1, -1], repeat=3):
-            R = np.dot(R, np.diag(inv))
+            V2 = np.diag(inv) @ target_cell_metric[perm, :]
+            R = np.linalg.solve(V1, V2).T
             # Make sure the rotation is orthonormal
             if is_rotation(R):
                 for R_tmp in rotations:
@@ -124,7 +124,7 @@ def _find_rotations(reference_cell_matric, target_cell_matric):
     assert rotations, ('Found no rotations! Reference cell metric:\n'
                        '{}\n'
                        'Target cell metric:\n'
-                       '{}').format(reference_cell_matric, target_cell_matric)
+                       '{}').format(reference_cell_metric, target_cell_metric)
 
     logger.debug('Found {} rotations'.format(len(rotations)))
 
