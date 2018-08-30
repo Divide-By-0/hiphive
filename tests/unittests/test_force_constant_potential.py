@@ -17,7 +17,7 @@ class TestForceConstantPotential(unittest.TestCase):
         cutoffs = [5.0]
         prim = bulk('Al', 'fcc', a=4.05)
         cs = ClusterSpace(prim, cutoffs)
-        parameters = np.random.random((cs.number_of_dofs, ))
+        parameters = np.arange(cs.number_of_dofs)
 
         self.prim = prim
         self.cs = cs
