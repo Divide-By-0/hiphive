@@ -218,7 +218,6 @@ def _create_atom_list(cs):
     assert distance_from_cutoff == tol, \
         'Maximum cutoff close to neighbor shell! Change cutoff!'
 
-    # TODO: Fix this mess
     msg = 'Found {} center atom{} with {} images totaling {} atoms'.format(
         len(cs._prim), 's' if len(cs._prim) > 1 else '',
         len(atom_list) - len(cs._prim), len(atom_list))
