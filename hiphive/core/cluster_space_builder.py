@@ -215,8 +215,9 @@ def _create_atom_list(cs):
                                for atom in cs._prim) - cs.cutoffs.max_cutoff
                 distance_from_cutoff = min(distance, distance_from_cutoff)
 
-    assert distance_from_cutoff == tol, \
-        'Maximum cutoff close to neighbor shell! Change cutoff!'
+    if distance_from_cutoff != tol:
+        msg = 'Maximum cutoff close to neighbor shell, change cutoff'
+        raise Exception(msg)
 
     # TODO: Fix this mess
     logger.info('Found {0} center atom{3}'
