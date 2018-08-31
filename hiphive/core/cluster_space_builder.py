@@ -219,13 +219,10 @@ def _create_atom_list(cs):
         'Maximum cutoff close to neighbor shell! Change cutoff!'
 
     # TODO: Fix this mess
-    logger.info('Found {0} center atom{3}'
-                ' with {1} images'
-                ' totaling {2} atoms'
-                .format(len(cs._prim),
-                        len(atom_list) - len(cs._prim),
-                        len(atom_list),
-                        's' if len(cs._prim) > 1 else ''))
+    msg = 'Found {} center atom{} with {} images totaling {} atoms'.format(
+        len(cs._prim), 's' if len(cs._prim) > 1 else '',
+        len(atom_list) - len(cs._prim), len(atom_list))
+    logger.info(msg)
 
     cs._atom_list = atom_list
 
