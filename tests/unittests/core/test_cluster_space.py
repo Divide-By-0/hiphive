@@ -45,7 +45,7 @@ class TestClusterSpace(unittest.TestCase):
         identical to an interatomic distance raises.
         """
 
-        # setup
+        # set up
         a = 4.0
         tol = 1e-10
         prim = bulk('Al', 'fcc', a=a)
@@ -55,7 +55,7 @@ class TestClusterSpace(unittest.TestCase):
             with self.assertRaises(Exception):
                 ClusterSpace(prim, [cutoff])
 
-        # Should not raise if there exists a large cutoff
+        # Should not raise if there exists a larger cutoff
         for cutoff in [a-tol, a, a+tol]:
             ClusterSpace(prim, [5.0, cutoff])
 
