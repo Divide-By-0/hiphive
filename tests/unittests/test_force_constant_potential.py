@@ -2,8 +2,9 @@ import numpy as np
 import tempfile
 import unittest
 
+from itertools import product
 from ase.build import bulk
-from hiphive import ClusterSpace, ForceConstantPotential
+from hiphive import ClusterSpace, ForceConstantPotential, ForceConstants
 
 
 class TestForceConstantPotential(unittest.TestCase):
@@ -15,7 +16,7 @@ class TestForceConstantPotential(unittest.TestCase):
         super().__init__(*args, **kwargs)
         # setup ClusterSpace
         cutoffs = [5.0]
-        prim = bulk('Al', 'fcc', a=4.05)
+        prim = bulk('Ti')
         cs = ClusterSpace(prim, cutoffs)
         parameters = np.arange(cs.number_of_dofs)
 
@@ -53,6 +54,22 @@ class TestForceConstantPotential(unittest.TestCase):
         self.assertEqual(len(orbit_data), len(self.fcp.orbits))
         for orb in orbit_data:
             self.assertIsInstance(orb, dict)
+
+    def test_get_force_constants(self):
+        """
+        Test get_force_constants
+        """
+
+        # test that return type is ForceConstants
+        supercell = self.prim.repeat(3)
+        fcs = self.fcp.get_force_constants(supercell)
+        self.assertIsInstance(fcs, ForceConstants)
+
+        # test basic properties of cs
+        for i, j in product(range(len(supercell)), repeat=2):
+            fc_ij = fcs[(i, j)]
+            fc_ji = fcs[(j, i)]
+            np.testing.assert_almost_equal(fc_ij, fc_ji.T)
 
     def test_str(self):
         """
