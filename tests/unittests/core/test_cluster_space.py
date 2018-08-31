@@ -39,6 +39,26 @@ class TestClusterSpace(unittest.TestCase):
             prim_tmp.pbc = [1, 0, 1]
             ClusterSpace(prim_tmp, self.cutoffs)
 
+    def test_init_with_distance_close_to_cutoff(self):
+        """
+        Test that initializing ClusterSpace with a cutoff that is close or
+        identical to an interatomic distance raises.
+        """
+
+        # setup
+        a = 4.0
+        tol = 1e-10
+        prim = bulk('Al', 'fcc', a=a)
+
+        # Should raise Exeception for these cutoffs
+        for cutoff in [a-tol, a, a+tol]:
+            with self.assertRaises(Exception):
+                ClusterSpace(prim, [cutoff])
+
+        # Should not raise if there exists a large cutoff
+        for cutoff in [a-tol, a, a+tol]:
+            ClusterSpace(prim, [5.0, cutoff])
+
     def test_init_with_cutoffs(self):
         """
         Test that initializing ClusterSpace with Cutoffs object works
