@@ -27,15 +27,18 @@ class Cutoffs:
 
     @property
     def orders(self):
+        """ list : list of all orders in Cutoffs """
         return list(range(2, self.max_order + 1))
 
     def get_cutoff(self, order=None, nbody=None):
+        """ Returns cutoff for a given body and order. """
         assert order is not None and nbody is not None
         assert order >= nbody and nbody > 1
         return self._cutoff_matrix[nbody - 2, order - 2]
 
     @property
     def max_cutoff(self):
+        """ float : maximum cutoff """
         max_cutoff = 0
         for i, row in enumerate(self._cutoff_matrix):
             max_cutoff = max(max_cutoff, np.max(row[i:]))
@@ -43,25 +46,43 @@ class Cutoffs:
 
     @property
     def max_nbody(self):
+        """ int : maximum body """
         return self._cutoff_matrix.shape[0] + 1
 
     @property
     def max_order(self):
+        """ int : maximum order """
         return self._cutoff_matrix.shape[1] + 1
 
     def max_nbody_cutoff(self, nbody):
+        """ Return maximum cutoff for a given body. """
         assert nbody > 1
         return np.max(self._cutoff_matrix[nbody - 2, max(0, nbody - 2):])
 
     def max_nbody_order(self, nbody):
+        """ Returns maximum order for a given body """
         assert nbody > 1
         arr = self._cutoff_matrix[nbody - 2, max(0, nbody - 2):]
         return np.count_nonzero(arr) + (nbody - 1)
 
     def write(self, fileobj):
+        """ Write Cutoffs to file in pickle format.
+
+        Parameters
+        ----------
+        fileobj : file-like object
+            file-like object to which the cutoffs will be written to
+        """
         pickle.dump(self._cutoff_matrix, fileobj)
 
     def read(fileobj):
+        """ Reads a Cutoffs instance from file.
+
+        Parameters
+        ----------
+        fileobj : file-like object
+            input file to read from
+        """
         data = pickle.load(fileobj)
         if type(data) is np.ndarray:
             return Cutoffs(data)
