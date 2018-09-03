@@ -295,7 +295,7 @@ class ForceConstants:
         if len(self) > 10:
             for c in self.clusters[:3]:
                 s.append(self._repr_fc(c)+'\n')
-            s.append('...')
+            s.append('...\n')
             for c in self.clusters[-3:]:
                 s.append(self._repr_fc(c)+'\n')
         else:
