@@ -43,10 +43,11 @@ class BaseOptimizer:
         if fit_method not in available_fit_methods:
             raise ValueError('Unknown fit_method: {}'.format(fit_method))
 
+        if fit_data is None:
+            raise TypeError('Invalid fit data; Fit data can not be None')
         if fit_data[0].shape[0] != fit_data[1].shape[0]:
             raise ValueError('Invalid fit data; shapes of fit matrix'
                              ' and target vector do not match')
-
         if len(fit_data[0].shape) != 2:
             raise ValueError('Invalid fit matrix; must have two dimensions')
 
