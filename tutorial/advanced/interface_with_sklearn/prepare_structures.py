@@ -41,4 +41,4 @@ for structure in md_structures:
     sc.add_structure(structure, user_tag=user_tag)
 
 # save sc
-sc.save_to_file('structure_container')
+sc.write('structure_container')

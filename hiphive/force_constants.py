@@ -180,11 +180,11 @@ class ForceConstants:
         order : int, Optional
             specifies which order to check, if None all are checked
         tol : float
-            numeric tolerance for checking sum rules.
+            numeric tolerance for checking sum rules
 
-        Asserts
-        -------
-        This will yield assert error if sum rules are not enforced.
+        Raises
+        ------
+        This method raise an assertion error if sum rules are not enforced.
         """
 
         # setup orders
@@ -295,7 +295,7 @@ class ForceConstants:
         if len(self) > 10:
             for c in self.clusters[:3]:
                 s.append(self._repr_fc(c)+'\n')
-            s.append('...')
+            s.append('...\n')
             for c in self.clusters[-3:]:
                 s.append(self._repr_fc(c)+'\n')
         else:

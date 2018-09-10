@@ -69,4 +69,3 @@ plt.gca().tick_params(labelsize=fs)
 plt.tight_layout()
 
 plt.savefig('frequency_gamma.pdf')
-plt.show()

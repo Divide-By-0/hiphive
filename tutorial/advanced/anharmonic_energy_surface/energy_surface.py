@@ -15,8 +15,8 @@ atoms_ideal = read('rattled_structures.extxyz')
 # read data
 sc2 = StructureContainer.read('structure_container2')
 sc3 = StructureContainer.read('structure_container3')
-cs2 = sc2.get_cluster_space()
-cs3 = sc3.get_cluster_space()
+cs2 = sc2.cluster_space
+cs3 = sc3.cluster_space
 
 # fit models
 opt = Optimizer(sc2.get_fit_data(), train_size=1.0)
@@ -32,11 +32,8 @@ emt_calc = EMT()
 calc_fc2 = ForceConstantCalculator(fcp2.get_force_constants(atoms_ideal))
 calc_fc3 = ForceConstantCalculator(fcp3.get_force_constants(atoms_ideal))
 
-print('A')
 pes_emt = compute_energy_landscape(atoms_ideal, emt_calc, dz_vals)
-print('A')
 pes_fc2 = compute_energy_landscape(atoms_ideal, calc_fc2, dz_vals)
-print('A')
 pes_fc3 = compute_energy_landscape(atoms_ideal, calc_fc3, dz_vals)
 
 
@@ -59,4 +56,3 @@ plt.gca().tick_params(labelsize=fs)
 plt.legend(loc=9, fontsize=fs)
 plt.tight_layout()
 plt.savefig('energy_surface.svg')
-plt.show()

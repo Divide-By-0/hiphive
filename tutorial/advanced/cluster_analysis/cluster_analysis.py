@@ -59,4 +59,3 @@ ax3.set_ylabel('Number of parameters', fontsize=fs)
 
 plt.tight_layout()
 plt.savefig('clusters.svg')
-plt.show()
