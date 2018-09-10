@@ -13,7 +13,8 @@ from .core.tensors import rotation_to_cart_coord, rotate_tensor
 from .core.utilities import Progress, BiMap
 from .force_constants import ForceConstants
 from .io.logging import logger
-from .calculators.numba_calc import clusters_force_contribution
+from .calculators.numba_calc import (clusters_force_contribution,
+                                     cluster_force_contribution)
 
 logger = logger.getChild('fcm')
 
