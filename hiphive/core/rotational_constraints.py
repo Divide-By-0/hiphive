@@ -7,24 +7,46 @@ from .utilities import SparseMatrix
 def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
     """ Enforces rotational sum rules by projecting parameters.
 
+    Note
+    ----
+    The interface to this function might change in future releases.
+
     Parameters
     ----------
     cs : ClusterSpace
+        the underlying cluster space
     parameters : array
-        parameters given by a fit
+        parameters to be constrained
     sum_rules : list of str
         type of sum rules to enforce; possible values: 'Huang', 'Born-Huang'
-    **kwargs
-        arguments to pass to the optimizer
-
-        ridge_alpha : float, default: 1e-6
-        hyperparameter to the ridge regression algorithm. Larger values
-        specify stronger regularization, i.e. less correction but higher
-        stability
-
-        iterations : int, default: 10
+    ridge_alpha : float
+        hyperparameter to the ridge regression algorithm; keyword argument
+        passed to the optimizer; larger values specify stronger regularization,
+        i.e. less correction but higher stability [default: 1e-6]
+    iterations : int
         number of iterations to run the projection since each step projects
-        the solution down to each nullspace in serial
+        the solution down to each nullspace in serial; keyword argument
+        passed to the optimizer [default: 10]
+
+    Returns
+    -------
+    array
+        constrained parameters
+
+    Examples
+    --------
+    The rotational sum rules can be enforced to the parameters before
+    constructing a force constant potential as illustrated by the following
+    snippet::
+
+        cs = ClusterSpace(reference_structure, cutoffs)
+        sc = StructureContainer(cs)
+        # add structures to structure container
+        opt = Optimizer(sc.get_fit_data())
+        opt.train()
+        new_params = enforce_rotational_sum_rules(cs, opt.parameters,
+            sum_rules=['Huang', 'Born-Huang'])
+        fcp = ForceConstantPotential(cs, new_params)
     """
 
     # handle optional kwargs input
