@@ -19,10 +19,11 @@ class Cutoffs:
 
     def __init__(self, cutoff_matrix):
 
-        self._cutoff_matrix = cutoff_matrix
+        self._cutoff_matrix = np.array(cutoff_matrix)
 
-        for i in range(len(cutoff_matrix) - 1):
-            assert max(cutoff_matrix[i, :]) >= max(cutoff_matrix[i+1, :]),\
+        for i in range(len(self._cutoff_matrix) - 1):
+            assert max(self._cutoff_matrix[i, :]) >= \
+                   max(self._cutoff_matrix[i+1, :]),\
                    'Make sure cutoffs are in decreasing order'
 
     @property
