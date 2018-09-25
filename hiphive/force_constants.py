@@ -112,9 +112,9 @@ class ForceConstants:
         if format == 'ase':
             if order != 2:
                 raise ValueError('ASE format works only for order 2')
-                fc_array = self.get_fc_array(order, format='phonopy')
-                return fc_array.transpose([0, 2, 1, 3]).reshape(
-                    self.natoms * 3, self.natoms * 3)
+            fc_array = self.get_fc_array(order, format='phonopy')
+            return fc_array.transpose([0, 2, 1, 3]).reshape(
+                self.natoms * 3, self.natoms * 3)
 
         fc_array = np.zeros((self.natoms,)*order + (3,)*order)
         for c, fc in self.get_fc_dict(order=order, permutations=True).items():
