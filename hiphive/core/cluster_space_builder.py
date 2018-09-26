@@ -1,7 +1,7 @@
 import itertools
 import numpy as np
 import spglib as spg
-from collections import defaultdict
+from collections import defaultdict, Counter
 from ase.neighborlist import NeighborList
 
 from .atoms import Atom, Atoms
@@ -58,14 +58,14 @@ def build_cluster_space(cluster_space, prototype_structure):
     """ The clusters are categorized into orbits and the eigensymmetries are
     stored in each orbit.
     """
-    logger.info('Starting categorizing clusters')
+    logger.debug('Starting categorizing clusters')
     _create_orbits(cluster_space)
     logger.debug('Finished categorizing clusters')
 
     """ The eigensymmetries from the previous step is used to generate valid
     eigentensors
     """
-    logger.info('Starting finding eigentensors')
+    logger.debug('Starting finding eigentensors')
     _create_eigentensors(cluster_space)
     logger.debug('Finished finding eigentensors')
 
@@ -87,6 +87,11 @@ def build_cluster_space(cluster_space, prototype_structure):
     """
     logger.debug('Constructing constraint map')
     _create_constraint_map(cluster_space)
+    logger.info('Constraints:')
+    logger.info('   Acoustic: {}'.format(cluster_space.sum_rules))
+    logger.info('   Total {} degrees of freedom'.format(cluster_space.number_of_dofs))
+
+
 
     """  The eigentensors are rescaled depending on order to create a more well
     behaved system for fitting. NOTE! In here the constratints are rescaled too
@@ -147,10 +152,22 @@ def _create_primitive_cell(cs, prototype_structure):
                  scaled_positions=basis,
                  numbers=spgPrim[2], pbc=True)
 
-    logger.debug('Cell:\n{}'.format(prim.cell))
-    logger.debug('Basis:\n{}'.format(prim.basis))
-    logger.debug('Numbers: {}'.format(prim.numbers))
-
+    # log primitive cell information
+    logger.info('Primitive cell:')
+    logger.info('    Formula: {}'.format(prim.get_chemical_formula()))
+    logger.info(('    Cell:' + '\n        [{:9.5f} {:9.5f} {:9.5f}]'*3).format(
+        *prim.cell[0], *prim.cell[1], *prim.cell[2]))
+    logger.info('    Basis:')
+    if len(prim) < 5:
+        for symbol, spos in zip(prim.get_chemical_symbols(), prim.basis):
+            logger.info('        {:2}  [{:9.5f} {:9.5f} {:9.5f}]'.format(
+                symbol, *spos))
+    else:
+        for sym, spos in zip(prim[:3].get_chemical_symbols(), prim[:3].basis):
+            logger.info('        {:2}  [{:9.5f} {:9.5f} {:9.5f}]'.format(
+                sym, *spos))
+        logger.info('        ...')
+    logger.info('')
     cs._prim = prim
 
 
@@ -166,9 +183,12 @@ def _create_symmetry_dataset(cs):
 
     cs._symmetry_dataset = symmetry_dataset
 
-    logger.info('Spacegroup: {}'.format(cs.spacegroup))
-    logger.info('Unique atoms: {}'.format(len(set(cs.wyckoff_sites))))
-    logger.info('Symmetry operations: {}'.format(len(cs.rotation_matrices)))
+    logger.info('Crystal symmetry:')
+    logger.info('    Spacegroup:          {}'.format(cs.spacegroup))
+    logger.info('    Unique atoms:        {}'.format(len(set(cs.wyckoff_sites))))
+    logger.info('    Symmetry operations: {}'.format(len(cs.rotation_matrices)))
+    logger.info('    symprec:             {:.2e}'.format(cs.symprec))
+    logger.info('')
 
 
 # TODO: Fix how the tolerance is handled
@@ -186,7 +206,8 @@ def _create_atom_list(cs):
     for i in range(len(cs._prim)):
         atom_list.append(Atom(i, [0, 0, 0]))
 
-    logger.info('Maximum cutoff: {}'.format(cs.cutoffs.max_cutoff))
+    logger.info('Cutoffs:')
+    logger.info('    Maximum cutoff: {}'.format(cs.cutoffs.max_cutoff))
     # Find all the atoms which is neighbors to the atoms in the center cell
     # The pair cutoff should be larger or equal than the others
     cutoffs = [(cs.cutoffs.max_cutoff - tol) / 2] * len(cs._prim)
@@ -219,10 +240,11 @@ def _create_atom_list(cs):
         msg = 'Maximum cutoff close to neighbor shell, change cutoff'
         raise Exception(msg)
 
-    msg = 'Found {} center atom{} with {} images totaling {} atoms'.format(
+    msg = '    Found {} center atom{} with {} images totaling {} atoms'.format(
         len(cs._prim), 's' if len(cs._prim) > 1 else '',
         len(atom_list) - len(cs._prim), len(atom_list))
     logger.info(msg)
+    logger.info('')
 
     cs._atom_list = atom_list
 
@@ -240,15 +262,10 @@ def _create_cluster_list(cs):
 
     cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs._prim))
 
-    counter = defaultdict(lambda: 0)
-    for c in cs._cluster_list:
-        counter[len(c)] += 1
-    logger.info('Number of force constants: {}'.format(dict(counter)))
-
-    counter = defaultdict(lambda: 0)
-    for c in cs._cluster_list:
-        counter[len(set(c))] += 1
-    logger.info('Number of clusters: {}'.format(dict(counter)))
+    logger.info('Clusters:')
+    counter = Counter(len(c) for c in cs._cluster_list)
+    logger.info('    Clusters: {}'.format(dict(counter)))
+    logger.info('    Total number of clusters: {}\n'.format(sum(counter.values())))
 
 
 def _create_orbits(cs):
@@ -260,10 +277,10 @@ def _create_orbits(cs):
                             cs.permutations,
                             cs._prim)
 
-    counter = defaultdict(lambda: 0)
-    for orb in cs._orbits:
-        counter[orb.order] += 1
-    logger.info('Number of orbits: {}'.format(dict(counter)))
+    counter = Counter(orb.order for orb in cs._orbits)
+    logger.info('Orbits:')
+    logger.info('    Orbits: {}'.format(dict(counter)))
+    logger.info('    Total number of orbits: {}\n'.format(sum(counter.values())))
 
 
 def _drop_orbits(cs):
@@ -277,20 +294,23 @@ def _drop_orbits(cs):
 
     for i in range(len(cs.orbits)):
         if i in orbits_to_drop:
-            cluster = cs._cluster_list[cs.orbits[i].prototype_index]
-            logger.info('  Dropping orbit {}: {}'.format(i, cluster))
             cs._dropped_orbits.append(cs.orbits[i])
         else:
             reduced_orbits.append(cs.orbits[i])
     cs._orbits = reduced_orbits
 
-    logger.info('Found {} orbits after drop'.format(len(cs.orbits)))
-
+    logger.info('Eigentensors:')
     n_ets = dict()
     for order in cs.cutoffs.orders:
         n_ets[order] = sum(len(orb.eigentensors) for orb in cs.orbits
                            if orb.order == order)
-    logger.info('Found {} eigentensors'.format(n_ets))
+    logger.info('    Eigentensors: {}'.format(n_ets))
+    logger.info('    Total number of parameters: {}'.format(sum(n_ets.values())))
+    if len(cs._dropped_orbits) > 0:
+        logger.info('    Discared orbits due to symmetry:')
+        for orb in cs._dropped_orbits:
+            logger.info('        {}'.format(cs.cluster_list[orb.prototype_index]))
+    logger.info('')
 
 
 def _populate_ofs_with_ets(cs):
