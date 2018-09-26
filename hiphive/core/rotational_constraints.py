@@ -48,7 +48,7 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
             sum_rules=['Huang', 'Born-Huang'])
         fcp = ForceConstantPotential(cs, new_params)
     """
-
+    parameters = parameters.copy()
     # handle optional kwargs input
     iterations = kwargs.pop('iterations', 10)
     ridge_alpha = kwargs.pop('ridge_alpha', 1e-6)
