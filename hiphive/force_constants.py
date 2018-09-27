@@ -88,14 +88,16 @@ class ForceConstants:
         assert len(self._allowed_atoms - set(cluster_indices)) == 0, \
             'Not all atoms are part of a force constant'
 
-    def get_fc_array(self, order):
+    def get_fc_array(self, order, format='phonopy'):
         """ Return force constants in array format for specified order.
 
         Parameters
         ----------
         order : int
             force constants for this order will be returned
-
+        format : string
+            specify which format (shape) the numpy array should have,
+            available are phonopy and ase
         Returns
         -------
         NumPy array
@@ -104,6 +106,15 @@ class ForceConstants:
         """
         if order not in self.orders:
             raise ValueError('Order not in orders')
+        if format not in ['ase', 'phonopy']:
+            raise ValueError('Format must be either ase or phonopy')
+
+        if format == 'ase':
+            if order != 2:
+                raise ValueError('ASE format works only for order 2')
+            fc_array = self.get_fc_array(order, format='phonopy')
+            return fc_array.transpose([0, 2, 1, 3]).reshape(
+                self.natoms * 3, self.natoms * 3)
 
         fc_array = np.zeros((self.natoms,)*order + (3,)*order)
         for c, fc in self.get_fc_dict(order=order, permutations=True).items():
