@@ -70,6 +70,28 @@ class TestClusterSpace(unittest.TestCase):
             cs_read = ClusterSpace.read(file.name)
             self.assertEqual(str(cs), str(cs_read))
 
+    def test_get_parameter_indices(self):
+        """
+        Test the get_parameter_indices function.
+        """
+        cs2 = ClusterSpace(self.prim, [5.0])
+        cs3 = ClusterSpace(self.prim, [5.0, 4.0])
+        cs4 = ClusterSpace(self.prim, [5.0, 4.0, 4.0])
+
+        inds2 = cs4.get_parameter_indices(order=2)
+        inds3 = cs4.get_parameter_indices(order=3)
+        inds4 = cs4.get_parameter_indices(order=4)
+
+        # test that indices are increasing with order and correct number
+        self.assertLess(max(inds2), min(inds3))
+        self.assertLess(max(inds3), min(inds4))
+        self.assertEqual(len(inds2+inds3+inds4), cs4.number_of_dofs)
+
+        # test that correct indices are obtained
+        self.assertSequenceEqual(inds2, range(cs2.number_of_dofs))
+        self.assertSequenceEqual(inds2+inds3, range(cs3.number_of_dofs))
+        self.assertSequenceEqual(inds2+inds3+inds4, range(cs4.number_of_dofs))
+
 
 if __name__ == '__main__':
     unittest.main()
