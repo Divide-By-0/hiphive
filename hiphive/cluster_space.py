@@ -175,10 +175,28 @@ class ClusterSpace:
         return self._orbits
 
     def get_parameter_indices(self, order):
-        """ list if parameters with coupling to specified order """
+        """
+        Returns a list of the parameter indices associated with the requested
+        order.
+
+        Parameters
+        ----------
+        order : int
+            order for which to return the parameter indices
+
+        Returns
+        -------
+        list
+            list of the parameter indices associated with the requested order
+
+        Raises
+        ------
+        ValueError
+            if the order is not included in the cluster space
+         """
         order = int(order)
         if order not in self.cutoffs.orders:
-            raise ValueError(f'Order must be in {self.cutoffs.orders}')
+            raise ValueError('Order must be in {}'.format(self.cutoffs.orders))
         min_param = 0
         max_param = 0
         for orbit in self.orbits:
@@ -196,9 +214,9 @@ class ClusterSpace:
                 parameters.add(c)
         for r, c in zip(rows, cols):
             if c in parameters:
-                assert min_param <= r < max_param, 'The internals is broken!'
+                assert min_param <= r < max_param, 'The internals are broken!'
 
-        return list(parameters)           
+        return sorted(parameters)
 
     @property
     def orbit_data(self):
