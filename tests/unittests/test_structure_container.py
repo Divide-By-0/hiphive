@@ -293,6 +293,28 @@ class TestFitStructure(unittest.TestCase):
         """
         self.assertIsInstance(repr(self.fs), str)
 
+    def test_getattr(self):
+        """
+        Test custom getattr function.
+        """
+        meta_data = dict(E_pot=2.123, dft_code='vasp', c=[0.5, 0.5])
+        fs = FitStructure(self.atoms, user_tag='mytest', **meta_data)
+
+        # test the function call
+        for key, val in meta_data.items():
+            self.assertEqual(fs.__getattr__(key), val)
+
+        # test accessing meta_data as an attribute
+        self.assertEqual(fs.E_pot, meta_data['E_pot'])
+        self.assertEqual(fs.dft_code, meta_data['dft_code'])
+        self.assertEqual(fs.c, meta_data['c'])
+
+        # test regular attribute call
+        fs._user_tag
+        fs._atoms
+        with self.assertRaises(AttributeError):
+            fs.hello_world
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -151,7 +151,7 @@ class StructureContainer:
 
         tar_file.close()
 
-    def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):
+    def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True, **meta_data):
         """Add a structure to the container.
 
         Note that custom information about the atoms object may not be stored
@@ -189,7 +189,7 @@ class StructureContainer:
                 return
 
         logger.info('Adding structure')
-        structure = FitStructure(atoms_copy, user_tag)
+        structure = FitStructure(atoms_copy, user_tag, **meta_data)
         if compute_fit_matrix:
             M = self._compute_fit_matrix(structure.atoms)
             structure.set_fit_matrix(M)
@@ -331,11 +331,12 @@ class FitStructure:
         fit matrix; NumPy (N, M) array with `N = 3 * len(atoms)`
     """
 
-    def __init__(self, atoms, user_tag=None, fit_matrix=None):
+    def __init__(self, atoms, user_tag=None, fit_matrix=None, **meta_data):
         self._fit_ready = False
         self._atoms = atoms
         self._user_tag = user_tag
         self.set_fit_matrix(fit_matrix)
+        self.meta_data = meta_data
 
     @property
     def fit_matrix(self):
@@ -385,6 +386,12 @@ class FitStructure:
         else:
             self._fit_matrix = None
             self._fit_ready = False
+
+    def __getattr__(self, key):
+        """Accesses meta_data if possible and returns value"""
+        if key not in self.meta_data.keys():
+            return super().__getattribute__(key)
+        return self.meta_data[key]
 
     def __len__(self):
         return len(self._atoms)
