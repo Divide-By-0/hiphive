@@ -67,13 +67,13 @@ class Cutoffs:
     def max_nbody_cutoff(self, nbody):
         """ Return maximum cutoff for a given body. """
         if nbody not in self.nbodies:
-            raise ValueError('nbody not in nbodies')     
+            raise ValueError('nbody not in nbodies')
         return np.max(self._cutoff_matrix[nbody - 2, max(0, nbody - 2):])
 
     def max_nbody_order(self, nbody):
         """ Returns maximum order for a given body """
         if nbody not in self.nbodies:
-            raise ValueError('nbody not in nbodies')     
+            raise ValueError('nbody not in nbodies')
         arr = self._cutoff_matrix[nbody - 2, max(0, nbody - 2):]
         return np.count_nonzero(arr) + (nbody - 1)
 
