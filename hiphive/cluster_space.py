@@ -365,9 +365,9 @@ class ClusterSpace:
         """ Maps irreducible parameters to the real parameters associated with
         the eigentensors.
         """
-        txt = ('Please provide {} parameters'
-               .format(self.number_of_dofs))
-        assert len(parameters) == self.number_of_dofs, txt
+        if len(parameters) != self.number_of_dofs:
+            raise ValueError('Invalid number of parameters, please provide {} '
+                             'parameters'.format(self.number_of_dofs))
         return self._cvs.dot(parameters)
 
     def copy(self):
