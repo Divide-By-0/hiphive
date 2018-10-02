@@ -1,11 +1,22 @@
+"""
+Module copied from ASE
+"""
+
 import numpy as np
+from ase.units import kB
 
-from hiphive.force_constant_model import ForceConstantModel
-from hiphive import StructureContainer
-from hiphive.fitting import Optimizer
 
-#from ase.md.velocitydistribution import PhononHarmonics
-import ase.units as u
+def generate_phonon_rattle_structures(atoms, fc2, n_structures, T):
+    """ Generate phonon rattled structures. """
+    if fc2.shape != (3 * len(atoms), 3 * len(atoms)):
+        raise ValueError
+    structures = []
+    for _ in range(n_structures):
+        atoms_tmp = atoms.copy()
+        PhononHarmonics(atoms_tmp, T*kB, fc2)
+        structures.append(atoms_tmp)
+    return structures
+
 
 def PhononHarmonics(atoms, temp, force_constants, rng=np.random,
                     failfast=True):
@@ -58,6 +69,9 @@ def PhononHarmonics(atoms, temp, force_constants, rng=np.random,
 
     w2_s, X_is = np.linalg.eigh(dynamical_matrix)
 
+    # set imaginary frequencies to positive
+    w2_s = np.sort(np.abs(w2_s))
+
     if failfast:
         zeros = w2_s[:3]
         worst_zero = np.abs(zeros).max()
@@ -66,14 +80,14 @@ def PhononHarmonics(atoms, temp, force_constants, rng=np.random,
                              'energies; should be close to zero: {}'
                              .format(w2_s[:3]))
 
-#        w2min = w2_s[3:].min()
-#        if w2min < 0:
-#            raise ValueError('Dynamical matrix has negative eigenvalues '
-#                             'such as {}'.format(w2min))
+        w2min = w2_s[3:].min()
+        if w2min < 0:
+            raise ValueError('Dynamical matrix has negative eigenvalues '
+                             'such as {}'.format(w2min))
 
     # First three modes are translational so ignore:
     nw = len(w2_s) - 3
-    w_s = np.sqrt(np.abs(w2_s[3:]))
+    w_s = np.sqrt(w2_s[3:])
     X_acs = X_is[:, 3:].reshape(len(atoms), 3, nw)
 
     # We need 0 < P <= 1.0 and not 0 0 <= P < 1.0 for the logarithm
@@ -90,51 +104,3 @@ def PhononHarmonics(atoms, temp, force_constants, rng=np.random,
 
     atoms.positions += d_ac
     atoms.set_velocities(v_ac)
-
-
-def em(atoms, cs, temperatures, iterations, alpha, train_size):
-    parameter_trajectory = dict()
-    print('creating sc')
-    sc = StructureContainer(cs)
-    original_positions = atoms.positions.copy()
-    print('creating 0K model')
-    for seed in range(train_size):
-        print(f'{seed}/{train_size}', end='\r', flush=True)
-        structure = atoms.copy()
-        atoms.rattle(seed=seed)
-        structure.arrays['displacements'] = \
-            atoms.positions - original_positions
-        structure.arrays['forces'] = atoms.get_forces()
-        atoms.positions = original_positions.copy()
-        sc.add_structure(structure)
-    print('')
-    opt = Optimizer(sc.get_fit_data(), train_size=1.0)
-    opt.train()
-    parameters_0K = opt.parameters
-    for temp in temperatures:
-        print('temp = {}'.format(temp))
-        params = parameters_0K
-        parameter_trajectory[temp] = [params]
-        print('running iteration loop')
-        for iteration in range(iterations):
-            print('{}/{}'.format(iteration, iterations), end='\r', flush=True)
-            sc._previous_fcm.set_parameters(params)
-            fcs = sc._previous_fcm.get_force_constants()
-            fc2 = fcs.get_fc_array(order=2, format='ase')
-            sc._structure_list = []
-            for _ in range(train_size):
-                structure = atoms.copy()
-                PhononHarmonics(atoms, temp * u.kB, fc2)
-                structure.arrays['displacements'] = \
-                    atoms.positions - original_positions
-                structure.arrays['forces'] = atoms.get_forces()
-                atoms.positions = original_positions.copy()
-                sc.add_structure(structure)
-            opt = Optimizer(sc.get_fit_data(), train_size=1.0)
-            opt.train()
-            old_params = params
-            params = alpha * opt.parameters + (1 - alpha) * old_params
-            parameter_trajectory[temp].append(params)
-        parameter_trajectory[temp] = np.array(parameter_trajectory[temp])
-        print('')
-    return parameter_trajectory

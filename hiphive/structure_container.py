@@ -195,6 +195,10 @@ class StructureContainer:
             structure.set_fit_matrix(M)
         self._structure_list.append(structure)
 
+    def delete_all_structures(self, index):
+        """ Remove all current structures in StructureContainer. """
+        self._structure_list = []
+
     def update_fit_data(self):
         """Compute the fit matrices for structures for which they are not yet
         available."""
