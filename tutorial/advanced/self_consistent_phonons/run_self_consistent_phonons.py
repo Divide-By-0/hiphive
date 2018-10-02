@@ -90,6 +90,7 @@ ax1.set_xlabel('Iteration', fontsize=fs)
 ax1.set_ylabel('$\Delta$ Parameters', fontsize=fs)
 ax1.set_title('T={}K'.format(T), fontsize=fs)
 ax1.set_xlim([0, n_iterations])
+ax1.set_ylim(bottom=0.0)
 ax1.tick_params(labelsize=fs)
 
 # plot dispersion
@@ -104,11 +105,11 @@ ax2.axvline(x=qpts[1], color='k', linewidth=0.9)
 ax2.axvline(x=qpts[2], color='k', linewidth=0.9)
 
 ax2.set_xlabel('Wave vector $\\vec{q}$', fontsize=fs)
-ax2.set_ylabel('$\omega$ (meV)', fontsize=fs)
+ax2.set_ylabel('Frequency (meV)', fontsize=fs)
 ax2.set_xticks(qpts, qpts_labels)
 ax2.set_xlim([0.0, qnorms[-1][-1]])
 ax2.set_ylim([0.0, 50.0])
-ax2.legend(fontsize=fs)
+ax2.legend(loc=1, bbox_to_anchor=(0.45, 0.45), fontsize=fs)
 ax2.tick_params(labelsize=fs)
 
 plt.tight_layout()
