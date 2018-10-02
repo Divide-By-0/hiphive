@@ -72,30 +72,44 @@ for T in temperatures:
     dispersions[T] = get_dispersion(prim, fcp)
     parameters[T] = parameters_traj
 
-# plot
-fig = plt.figure()
+# plotting
 lw = 2.0
 fs = 14.0
-
 cmap = plt.get_cmap('viridis')
 colors = {T: cmap(i/(len(dispersions)-1)) for i, T in enumerate(temperatures)}
 
+fig = plt.figure(figsize=(14, 4.8))
+ax1 = fig.add_subplot(1, 2, 1)
+ax2 = fig.add_subplot(1, 2, 2)
+
+# plot parameter trajectory
+T = 1400
+delta_p = [np.linalg.norm(p1-p2) for p1, p2 in zip(parameters[T], parameters[T][1:])]
+ax1.plot(delta_p, lw=lw)
+ax1.set_xlabel('Iteration', fontsize=fs)
+ax1.set_ylabel('$\Delta$ Parameters', fontsize=fs)
+ax1.set_title('T={}K'.format(T), fontsize=fs)
+ax1.set_xlim([0, n_iterations])
+ax1.tick_params(labelsize=fs)
+
+# plot dispersion
 for T, (qnorms, freqs) in dispersions.items():
     for q, freq, in zip(qnorms, freqs):
-        plt.plot(q, freq, color=colors[T], lw=lw)
-    plt.plot(np.nan, np.nan, color=colors[T], lw=lw, label='T = {}'.format(T))
+        ax2.plot(q, freq, color=colors[T], lw=lw)
+    ax2.plot(np.nan, np.nan, color=colors[T], lw=lw, label='T = {}'.format(T))
 
 qpts = [0.0, qnorms[0][-1], qnorms[1][-1], qnorms[2][-1]]
 qpts_labels = ['$\\Gamma$', 'X', '$\\Gamma$', 'L']
-plt.axvline(x=qpts[1], color='k', linewidth=0.9)
-plt.axvline(x=qpts[2], color='k', linewidth=0.9)
+ax2.axvline(x=qpts[1], color='k', linewidth=0.9)
+ax2.axvline(x=qpts[2], color='k', linewidth=0.9)
 
-plt.xlabel('Wave vector $\\vec{q}$', fontsize=fs)
-plt.ylabel('$\omega$ (meV)', fontsize=fs)
-plt.xticks(qpts, qpts_labels, fontsize=fs)
-plt.xlim([0.0, qnorms[-1][-1]])
-plt.ylim([0.0, 50.0])
+ax2.set_xlabel('Wave vector $\\vec{q}$', fontsize=fs)
+ax2.set_ylabel('$\omega$ (meV)', fontsize=fs)
+ax2.set_xticks(qpts, qpts_labels)
+ax2.set_xlim([0.0, qnorms[-1][-1]])
+ax2.set_ylim([0.0, 50.0])
+ax2.legend(fontsize=fs)
+ax2.tick_params(labelsize=fs)
 
-plt.legend(fontsize=fs-2)
 plt.tight_layout()
-plt.savefig('poor_mans_phonons.pdf')
+plt.savefig('self_consistent_phonons.svg')
