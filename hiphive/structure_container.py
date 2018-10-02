@@ -195,7 +195,7 @@ class StructureContainer:
             structure.set_fit_matrix(M)
         self._structure_list.append(structure)
 
-    def delete_all_structures(self, index):
+    def delete_all_structures(self):
         """ Remove all current structures in StructureContainer. """
         self._structure_list = []
 

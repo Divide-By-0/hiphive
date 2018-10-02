@@ -5,10 +5,15 @@ from hiphive.fitting import Optimizer
 from hiphive.utilities import prepare_structures
 from hiphive.structure_generation import generate_rattled_structures, \
                                          generate_phonon_rattle_structures
+from hiphive.io.logging import set_config
 
 
-def poor_mans_scp(atoms_ideal, calc, cs, temperature, alpha, n_iterations,
-                  n_structures, parameters_start=None):
+# Make poor man shut up
+set_config(level=40)
+
+
+def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
+                  parameters_start=None):
     """
 
     Parameters
@@ -19,7 +24,7 @@ def poor_mans_scp(atoms_ideal, calc, cs, temperature, alpha, n_iterations,
         calculator to be used as reference potential
     cs : ClusterSpace
         clusterspace to project the reference potential on to
-    temperature : float
+    T : float
         temperature in K
     alpha : float
         stepsize in optimization algorithm
@@ -53,8 +58,8 @@ def poor_mans_scp(atoms_ideal, calc, cs, temperature, alpha, n_iterations,
     # run poor mans self consistent
     parameters_old = parameters_start.copy()
     parameters_traj = [parameters_old]
-    for i in range(len(n_iterations)):
 
+    for i in range(n_iterations):
         # generate structures with old model
         print('Iteration {}'.format(i))
         fcm.set_parameters(parameters_old)
