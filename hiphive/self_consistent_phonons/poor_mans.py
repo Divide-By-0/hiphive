@@ -39,9 +39,8 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
     if not 0 < alpha <= 1:
         raise ValueError('alpha must be between 0.0 and 1.0')
 
-    if max(cs.orders) != 2:
+    if max(cs.cutoffs.orders) != 2:
         raise ValueError('ClusterSpace must be second order')
-
 
     # initialize things
     sc = StructureContainer(cs)
@@ -76,6 +75,7 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
             sc.add_structure(structure)
         opt = Optimizer(sc.get_fit_data(), train_size=1.0)
         opt.train()
+        sc.delete_all_structures()
 
         # update parameters
         parameters_new = alpha * opt.parameters + (1-alpha) * parameters_old
