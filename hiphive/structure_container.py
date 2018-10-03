@@ -74,7 +74,7 @@ class StructureContainer:
         """ tuple : tuple of integers representing the shape of the fit data
         matrix """
         n_cols = self._cs.number_of_dofs
-        n_rows = sum(len(fs) * 3 for fs in self if fs.fit_ready)
+        n_rows = sum(len(fs) * 3 for fs in self)
         if n_rows == 0:
             return None
         return n_rows, n_cols
@@ -121,6 +121,7 @@ class StructureContainer:
         cs = ClusterSpace.read(f)
 
         # Read fitstructures
+        fit_structure_list = None
         if read_structures:
             fit_structure_list = read_list_custom(
                 tar_file, 'fit_structure', FitStructure.read)
@@ -166,6 +167,8 @@ class StructureContainer:
             custom user tag to identify structure
         compute_fit_matrix : boolean
             if True the fit matrix of the structure is computed
+        meta_data : dict
+            dict with meta_data about the atoms
         """
 
         atoms_copy = atoms.copy()
@@ -189,9 +192,9 @@ class StructureContainer:
                 return
 
         logger.info('Adding structure')
-        structure = FitStructure(atoms_copy, user_tag, **meta_data)
-        M = self._compute_fit_matrix(structure.atoms)
-        structure.set_fit_matrix(M)
+        M = self._compute_fit_matrix(atoms)
+        print(meta_data)
+        structure = FitStructure(atoms_copy, M, user_tag, **meta_data)
         self._structure_list.append(structure)
 
     def get_fit_data(self, structures=None):
@@ -324,6 +327,7 @@ class FitStructure:
         self._fit_matrix = fit_matrix
         self._user_tag = user_tag
         self.meta_data = meta_data
+        print(self.meta_data)
 
     @property
     def fit_matrix(self):
