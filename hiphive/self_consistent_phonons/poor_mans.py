@@ -39,6 +39,10 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
     if not 0 < alpha <= 1:
         raise ValueError('alpha must be between 0.0 and 1.0')
 
+    if max(cs.orders) != 2:
+        raise ValueError('ClusterSpace must be second order')
+
+
     # initialize things
     sc = StructureContainer(cs)
     fcm = ForceConstantModel(atoms_ideal, cs)
