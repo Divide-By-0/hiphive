@@ -25,7 +25,8 @@ class TestStructureContainer(unittest.TestCase):
 
         # setup supercells
         supercell = prim.repeat(4)
-        self.rand_fit_matrix = np.random.random((len(supercell)*3, self.cs.number_of_dofs))
+        self.rand_fit_matrix = np.random.random(
+            (len(supercell)*3, self.cs.number_of_dofs))
         calc = EMT()
         rattled_structures = []
         for i in range(5):
