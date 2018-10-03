@@ -193,9 +193,12 @@ class StructureContainer:
 
         logger.info('Adding structure')
         M = self._compute_fit_matrix(atoms)
-        print(meta_data)
         structure = FitStructure(atoms_copy, M, user_tag, **meta_data)
         self._structure_list.append(structure)
+
+    def delete_all_structures(self):
+        """ Remove all current structures in StructureContainer. """
+        self._structure_list = []
 
     def get_fit_data(self, structures=None):
         """Return fit data for structures. The fit matrices and target forces
@@ -327,7 +330,6 @@ class FitStructure:
         self._fit_matrix = fit_matrix
         self._user_tag = user_tag
         self.meta_data = meta_data
-        print(self.meta_data)
 
     @property
     def fit_matrix(self):

@@ -172,9 +172,20 @@ class TestStructureContainer(unittest.TestCase):
         self.sc.delete_all_structures()
         for i, structure in enumerate(self.rattled_structures):
             self.sc.add_structure(structure, E_pot=i)
-        print('asd')
-        print(self.sc[-1].meta_data)
         self.assertEqual([fs.E_pot for fs in self.sc].count(0), 1)
+
+    def test_delete_all_structures(self):
+        """
+        Test delete_all_structures functionality.
+        """
+        # add structures
+        for structure in self.rattled_structures:
+            self.sc.add_structure(structure)
+        self.assertEqual(len(self.sc), len(self.rattled_structures))
+
+        # remove structures
+        self.sc.delete_all_structures()
+        self.assertEqual(len(self.sc), 0)
 
     def test_get_fit_data(self):
         """
