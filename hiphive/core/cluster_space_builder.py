@@ -307,7 +307,7 @@ def _drop_orbits(cs):
     logger.info('    Eigentensors: {}'.format(n_ets))
     logger.info('    Total number of parameters: {}'.format(sum(n_ets.values())))
     if len(cs._dropped_orbits) > 0:
-        logger.info('    Discared orbits due to symmetry:')
+        logger.info('    Discarded orbits due to symmetry:')
         for orb in cs._dropped_orbits:
             logger.info('        {}'.format(cs.cluster_list[orb.prototype_index]))
     logger.info('')
