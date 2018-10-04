@@ -13,7 +13,6 @@ from .core.orientation_family import OrientationFamily
 from .core.tensors import rotation_to_cart_coord, rotate_tensor
 
 
-# TODO: Docstring
 # TODO: Fix the relation with cluster space
 class ForceConstantPotential:
     """ A finalized force constant model. Can produce force constants for any
@@ -76,7 +75,8 @@ class ForceConstantPotential:
             the original object as stored in the file
         """
         if isinstance(f, str):
-            return pickle.load(open(f, 'rb'))
+            with open(f, 'rb') as fobj:
+                return pickle.load(fobj)
         else:
             try:
                 return pickle.load(f)
@@ -92,7 +92,8 @@ class ForceConstantPotential:
             name of input file (str) or stream to write to (file object)
         """
         if isinstance(f, str):
-            pickle.dump(self, open(f, 'wb'))
+            with open(f, 'wb') as fobj:
+                pickle.dump(self, fobj)
         else:
             try:
                 pickle.dump(self, f)
