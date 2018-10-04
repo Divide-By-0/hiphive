@@ -184,7 +184,8 @@ def _write_phonopy_fc2_text(filename, fc2):
         f.write('{:}\n'.format(Natoms))
         for i, j in product(range(Natoms), range(Natoms)):
             fc2_ij = fc2[(i, j)]
-            assert fc2_ij.shape == (3, 3), fc2_ij.shape
+            if fc2_ij.shape != (3, 3):
+                raise ValueError('Invalid shape for fc2[({},{})]'.format(i, j))
             f.write('{:-5d}{:5d}\n'.format(i + 1, j + 1))
             for row in fc2_ij:
                 f.write((3*' {:22.15f}'+'\n').format(*tuple(row)))
