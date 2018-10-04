@@ -25,3 +25,4 @@ instructions.
    feature_selection
    anharmonic_energy_surface
    interface_with_sklearn
+   self_consistent_phonons

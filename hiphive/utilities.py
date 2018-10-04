@@ -34,3 +34,15 @@ def get_wrapped_displacements(positions, ideal_positions, cell):
         v_ij = np.array([pos - ideal_pos])
         displacements.append(find_mic(v_ij, cell, pbc=True)[0][0])
     return np.array(displacements)
+
+
+def prepare_structures(structures, atoms_ideal, calc):
+    """ Prepare a set of structures in the format a StructureContainer likes
+    them. Changes structures in place """
+    for atoms in structures:
+        atoms.set_calculator(calc)
+        forces = atoms.get_forces()
+        displacements = get_wrapped_displacements(atoms.positions, atoms_ideal.positions, atoms_ideal.cell)
+        atoms.positions = atoms_ideal.get_positions()
+        atoms.new_array('forces', forces)
+        atoms.new_array('displacements', displacements)

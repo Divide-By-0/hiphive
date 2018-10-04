@@ -8,9 +8,9 @@ Interface with :program:`scikit-learn`
 ======================================
 
 This tutorial demonstrates how :program:`hiPhive` can be easily interfaced with
-other Python libraries. Here, we specifically consider `scitkit-learn <http
-://scikit-learn.org/>`_ but it is equally straightforward to interface with
-e.g., `SciPy <https://www.scipy.org/>`_ or `TensorFlow
+other Python libraries. Here, we specifically consider `scitkit-learn
+<http://scikit-learn.org/>`_ but it is equally straightforward to interface
+with e.g., `SciPy <https://www.scipy.org/>`_ or `TensorFlow
 <https://www.tensorflow.org/>`_.
 
 Regression
@@ -40,9 +40,9 @@ While regression is probably the most common task, other machine learning
 techniques can also be of interest. This section illustrates the utility of the
 `t-distributed Stochastic Neighbor Embedding (t-SNE) algorithm
 <https://en.wikipedia.org/wiki/T-distributed_stochastic_neighbor_embedding>`_
-for visualizing datasets (also see `here <http://scikit-
-learn.org/stable/modules/manifold.html#t-distributed-stochastic-neighbor-
-embedding-t-sne>`_). Specifically, the example considers the three most common
+for visualizing datasets (also see
+`here <http://scikit-learn.org/stable/modules/manifold.html#t-distributed-stochastic-neighbor-embedding-t-sne>`_).
+Specifically, the example considers the three most common
 crystalline phases of titanium (HCP, BCC, omega).
 
 .. figure:: _static/Ti_tsne_analysis.svg

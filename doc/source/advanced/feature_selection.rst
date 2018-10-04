@@ -36,7 +36,8 @@ little additional effort.
 Lasso
 -----
 
-The `least absolute shrinkage and selection operator (LASSO) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_
+The `least absolute shrinkage and selection operator (LASSO)
+<http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_
 minimizes the objective function
 
 .. math::
@@ -73,8 +74,9 @@ removing (pruning) weights with high precision from the computation.
 Boostrap
 --------
 
-`Bootstrapping (Bootstrap Aggregating) <https://en.wikipedia.org/wiki/Bootstrap_aggregating>`_ can be used for pruning models via removing parameters according
-to the criterion
+`Bootstrapping (Bootstrap Aggregating)
+<https://en.wikipedia.org/wiki/Bootstrap_aggregating>`_ can be used for pruning
+models via removing parameters according to the criterion
 
 .. math::
 
