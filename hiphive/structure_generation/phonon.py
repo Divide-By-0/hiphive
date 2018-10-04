@@ -7,7 +7,19 @@ from ase.units import kB
 
 
 def generate_phonon_rattle_structures(atoms, fc2, n_structures, T):
-    """ Generate phonon rattled structures. """
+    """ Return list of phonon configurations.
+
+    Parameters
+    ----------
+    atoms : ASE Atoms object
+        prototype ase atoms object
+    fc2 : NumPy array
+        second order force constant matrix, with shape (3N, 3N)
+    n_structures : int
+        number of structures to generate
+    T : float
+        temperature (K)
+    """
     if fc2.shape != (3 * len(atoms), 3 * len(atoms)):
         raise ValueError
     structures = []
