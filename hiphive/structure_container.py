@@ -109,7 +109,8 @@ class StructureContainer:
         f : string or file object
             name of input file (string) or stream to load from (file object)
         read_structures : bool
-            Whether or not to load the FitStructures
+            if True the structures will be read; if False only the cluster space
+            will be read
         """
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
