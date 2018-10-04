@@ -31,10 +31,19 @@ class Cutoffs:
         """ list : list of all orders in Cutoffs """
         return list(range(2, self.max_order + 1))
 
-    def get_cutoff(self, order=None, nbody=None):
+    @property
+    def nbodies(self):
+        """ list : list of all orders in Cutoffs """
+        return list(range(2, self.max_nbody + 1))
+
+    def get_cutoff(self, order, nbody):
         """ Returns cutoff for a given body and order. """
-        assert order is not None and nbody is not None
-        assert order >= nbody and nbody > 1
+        if order not in self.orders:
+            raise ValueError('order not in orders')
+        if nbody not in self.nbodies:
+            raise ValueError('nbody not in nbodies')
+        if nbody > order:
+            raise ValueError('nbody can not be larger than order')
         return self._cutoff_matrix[nbody - 2, order - 2]
 
     @property
@@ -57,12 +66,14 @@ class Cutoffs:
 
     def max_nbody_cutoff(self, nbody):
         """ Return maximum cutoff for a given body. """
-        assert nbody > 1
+        if nbody not in self.nbodies:
+            raise ValueError('nbody not in nbodies')
         return np.max(self._cutoff_matrix[nbody - 2, max(0, nbody - 2):])
 
     def max_nbody_order(self, nbody):
         """ Returns maximum order for a given body """
-        assert nbody > 1
+        if nbody not in self.nbodies:
+            raise ValueError('nbody not in nbodies')
         arr = self._cutoff_matrix[nbody - 2, max(0, nbody - 2):]
         return np.count_nonzero(arr) + (nbody - 1)
 

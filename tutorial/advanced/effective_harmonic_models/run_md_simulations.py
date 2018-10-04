@@ -2,7 +2,7 @@
 This script carries a series of molecular dynamics simulations at different
 temperatures and stores snapshots to file.
 
-This scripts runs in approximately 4 minutes on an Intel Core i7-6700K CPU.
+This scripts runs in approximately 6 minutes on an Intel Core i7-6700K CPU.
 """
 
 import os
@@ -25,7 +25,7 @@ temperatures = [200, 800, 1400]
 number_of_equilibration_steps = 500
 number_of_production_steps = 500
 time_step = 5
-dump_interval = 50
+dump_interval = 20
 
 # setup system
 atoms_ideal = bulk('Ni').repeat(5)

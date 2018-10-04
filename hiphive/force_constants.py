@@ -61,14 +61,16 @@ class ForceConstants:
         """ Setup fc_dict from cluster_groups and fc_list """
         if cluster_groups is None or fc_list is None:
             raise ValueError('Invalid input')
-        assert len(cluster_groups) == len(fc_list)
+        if len(cluster_groups) != len(fc_list):
+            raise ValueError('cluster_groups and fc_list not of same length')
 
         fc_dict = {}
         for clusters, fc in zip(cluster_groups, fc_list):
             for cluster in clusters:
                 permutation = np.argsort(cluster)
                 cluster = tuple(sorted(cluster))
-                assert cluster not in fc_dict.keys(), 'Duplicate cluster'
+                if cluster in fc_dict.keys():
+                    raise ValueError('cluster_groups contains duplicates')
                 fc_dict[cluster] = fc.transpose(permutation)
 
         self._fc_dict = fc_dict
@@ -81,12 +83,13 @@ class ForceConstants:
             self._atoms = None
         else:
             self._atoms = atoms.copy()
-            assert natoms == len(self.atoms), \
-                'Atoms and ForceConstants have different number of atoms'
+            if natoms != len(self.atoms):
+                raise ValueError('Atoms and ForceConstants have different '
+                                 'number of atoms')
 
         self._allowed_atoms = set(range(natoms))
-        assert len(self._allowed_atoms - set(cluster_indices)) == 0, \
-            'Not all atoms are part of a force constant'
+        if len(self._allowed_atoms - set(cluster_indices)) != 0:
+            raise ValueError('Not all atoms are part of a force constant')
 
     def get_fc_array(self, order, format='phonopy'):
         """ Return force constants in array format for specified order.
@@ -386,7 +389,8 @@ def fc_array_to_dict(fc_array, cut_tol=1e-8):
     fc_dict = {}
     Natoms = fc_array.shape[0]
     order = len(fc_array.shape) // 2
-    assert fc_array.shape == (Natoms,)*order + (3,)*order
+    if fc_array.shape != (Natoms,)*order + (3,)*order:
+        raise ValueError('fc_array shape does not have expected shape')
 
     for cluster in product(*[range(Natoms)]*order):
         if np.linalg.norm(fc_array[cluster]) > cut_tol:
@@ -418,7 +422,8 @@ def compute_gamma_frequencies(fc2, masses):
         fc2 = fc2.get_fc_array(order=2)
 
     N = fc2.shape[0]
-    assert len(masses) == N, 'masses not compatible with fc2'
+    if len(masses) != N:
+        raise ValueError('Length of masses not compatible with fc2')
     mass_matrix = np.sqrt(np.outer(masses, masses))
 
     # divide with mass matrix
