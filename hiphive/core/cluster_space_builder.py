@@ -89,7 +89,8 @@ def build_cluster_space(cluster_space, prototype_structure):
     _create_constraint_map(cluster_space)
     logger.info('Constraints:')
     logger.info('   Acoustic: {}'.format(cluster_space.sum_rules))
-    logger.info('   Total {} degrees of freedom'.format(cluster_space.number_of_dofs))
+    logger.info('   Total number of degrees of freedom: {}'
+                .format(cluster_space.number_of_dofs))
 
 
 
@@ -185,7 +186,8 @@ def _create_symmetry_dataset(cs):
 
     logger.info('Crystal symmetry:')
     logger.info('    Spacegroup:          {}'.format(cs.spacegroup))
-    logger.info('    Unique atoms:        {}'.format(len(set(cs.wyckoff_sites))))
+    logger.info('    Unique atoms:        {}'
+                .format(len(set(cs.wyckoff_sites))))
     logger.info('    Symmetry operations: {}'.format(len(cs.rotation_matrices)))
     logger.info('    symprec:             {:.2e}'.format(cs.symprec))
     logger.info('')
@@ -265,7 +267,8 @@ def _create_cluster_list(cs):
     logger.info('Clusters:')
     counter = Counter(len(c) for c in cs._cluster_list)
     logger.info('    Clusters: {}'.format(dict(counter)))
-    logger.info('    Total number of clusters: {}\n'.format(sum(counter.values())))
+    logger.info('    Total number of clusters: {}\n'
+                .format(sum(counter.values())))
 
 
 def _create_orbits(cs):
@@ -280,7 +283,8 @@ def _create_orbits(cs):
     counter = Counter(orb.order for orb in cs._orbits)
     logger.info('Orbits:')
     logger.info('    Orbits: {}'.format(dict(counter)))
-    logger.info('    Total number of orbits: {}\n'.format(sum(counter.values())))
+    logger.info('    Total number of orbits: {}\n'
+                .format(sum(counter.values())))
 
 
 def _drop_orbits(cs):
@@ -305,11 +309,13 @@ def _drop_orbits(cs):
         n_ets[order] = sum(len(orb.eigentensors) for orb in cs.orbits
                            if orb.order == order)
     logger.info('    Eigentensors: {}'.format(n_ets))
-    logger.info('    Total number of parameters: {}'.format(sum(n_ets.values())))
+    logger.info('    Total number of parameters: {}'
+                .format(sum(n_ets.values())))
     if len(cs._dropped_orbits) > 0:
         logger.info('    Discarded orbits due to symmetry:')
         for orb in cs._dropped_orbits:
-            logger.info('        {}'.format(cs.cluster_list[orb.prototype_index]))
+            logger.info('        {}'
+                        .format(cs.cluster_list[orb.prototype_index]))
     logger.info('')
 
 
