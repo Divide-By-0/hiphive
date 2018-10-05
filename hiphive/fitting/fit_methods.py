@@ -20,11 +20,14 @@ from collections import OrderedDict
 from .split_bregman import fit_split_bregman
 
 from sklearn.linear_model import (Lasso,
+                                  LinearRegression,
                                   LassoCV,
                                   ElasticNet,
                                   ElasticNetCV,
                                   BayesianRidge,
                                   ARDRegression)
+from sklearn.model_selection import ShuffleSplit
+from sklearn.feature_selection import RFECV
 from sklearn.preprocessing import StandardScaler
 
 
@@ -314,6 +317,45 @@ def _fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
     ardr.fit(X, y)
     results = dict()
     results['parameters'] = ardr.coef_
+    return results
+
+
+def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
+    """ RFE L2 fitting
+
+    Parameters
+    -----------
+    X : matrix / array
+        fit matrix
+    y : array
+        target array
+    step : int
+        number of parameters to eliminate each iteration
+    rank : int
+        which rank to use when selecting features
+    """
+
+    n_params = X.shape[1]
+    if step is None:
+        step = np.ceil(n_params / 20)
+
+    # setup
+    cv = ShuffleSplit(train_size=0.9, test_size=0.1, n_splits=5)
+    lr = LinearRegression(fit_intercept=False)
+    rfecv = RFECV(lr, step=step, verbose=verbose, cv=cv, n_jobs=n_jobs,
+                  scoring='neg_mean_squared_error')
+
+    # get features
+    rfecv.fit(X, y)
+    ranking = rfecv.ranking_
+    features = ranking <= rank
+
+    # carry out final fit
+    results = _fit_least_squares(X[:, features], y)
+
+    # done
+    results['feautures'] = features
+    results['ranking'] = ranking
     return results
 
 
