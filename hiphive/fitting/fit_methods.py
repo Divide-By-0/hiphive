@@ -337,7 +337,7 @@ def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
 
     n_params = X.shape[1]
     if step is None:
-        step = np.ceil(n_params / 20)
+        step = np.ceil(n_params / 25)
 
     # setup
     cv = ShuffleSplit(train_size=0.9, test_size=0.1, n_splits=5)
@@ -351,11 +351,11 @@ def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
     features = ranking <= rank
 
     # carry out final fit
-    results = _fit_least_squares(X[:, features], y)
+    params = np.zeros(n_params)
+    params[features] = _fit_least_squares(X[:, features], y)['parameters']
 
     # done
-    results['feautures'] = features
-    results['ranking'] = ranking
+    results = dict(parameters=params, features=features, ranking=ranking)
     return results
 
 
@@ -365,6 +365,7 @@ fit_methods = OrderedDict([
     ('elasticnet', _fit_elasticnet),
     ('bayesian-ridge', _fit_bayesian_ridge),
     ('ardr', _fit_ardr),
+    ('rfe-l2', _fit_rfe_l2),
     ('split-bregman', fit_split_bregman)
     ])
 available_fit_methods = list(fit_methods.keys())
