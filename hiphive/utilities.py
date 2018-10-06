@@ -42,7 +42,8 @@ def prepare_structures(structures, atoms_ideal, calc):
     for atoms in structures:
         atoms.set_calculator(calc)
         forces = atoms.get_forces()
-        displacements = get_wrapped_displacements(atoms.positions, atoms_ideal.positions, atoms_ideal.cell)
+        displacements = get_wrapped_displacements(
+            atoms.positions, atoms_ideal.positions, atoms_ideal.cell)
         atoms.positions = atoms_ideal.get_positions()
         atoms.new_array('forces', forces)
         atoms.new_array('displacements', displacements)
