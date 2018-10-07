@@ -5,6 +5,7 @@ system
 import numpy as np
 import math
 import numba
+from collections import defaultdict as dd
 
 from ase.calculators.calculator import Calculator, all_changes
 from ase.geometry import find_mic
@@ -20,6 +21,7 @@ def _get_E(cluster, displacements, forces_tmp, order, forces):
     forces += forces_tmp
     return E
 
+
 @numba.jit(nopython=True)
 def _get_forces(clusters, force_constants,
                 atom_indices_list, atom_positions_list, atom_counts_list,
@@ -34,9 +36,7 @@ def _get_forces(clusters, force_constants,
     for i in range(len(clusters)):
         cluster = clusters[i]
         fc[:] = force_constants[i].flat
-        atom_indices = atom_indices_list[i]
         atom_positions = atom_positions_list[i]
-        atom_counts = atom_counts_list[i]
         prefactors = prefactors_list[i]
         cluster_force_contribution(atom_positions, prefactors, nbody,
                                    fc_tmp, fc, order,
@@ -47,6 +47,7 @@ def _get_forces(clusters, force_constants,
     for atom_index in range(len(forces_tmp)):
         E_tmp += np.dot(forces_tmp[atom_index], displacements[atom_index])
     E -= E_tmp / order
+
 
 class ForceConstantCalculator(Calculator):
     """This class provides an ASE calculator that can be used in conjunction
@@ -78,7 +79,6 @@ class ForceConstantCalculator(Calculator):
         self.max_allowed_disp = 2 * np.min(sorted(np.unique(
             self.atoms_ideal.get_all_distances(mic=True).round(4)))[1])
 
-        from collections import defaultdict as dd
         self.clusters = dd(list)
         self.force_constants = dd(list)
         self.atom_indices = dd(list)
@@ -159,10 +159,6 @@ class ForceConstantCalculator(Calculator):
         float, list of 3-dimensional vectors
             energy and forces
         """
-        timings = [0]*10
-        from collections import defaultdict
-        from timeit import default_timer as timer
-        start = timer()
         E = np.zeros(1)
         forces = np.zeros((len(self.atoms), 3))
 
@@ -175,12 +171,10 @@ class ForceConstantCalculator(Calculator):
             atom_positions = self.atom_positions[key]
             atom_counts = self.atom_counts[key]
             prefactors = self.prefactors[key]
-            _get_forces(clusters, force_constants, atom_indices, atom_positions,
-                        atom_counts, prefactors, nbody, order, forces, E,
-                        self.displacements)
+            _get_forces(clusters, force_constants, atom_indices,
+                        atom_positions, atom_counts, prefactors, nbody, order,
+                        forces, E, self.displacements)
         return float(E), forces
-
-
 
     def __repr__(self):
         fc_dict_str = '{{{}: {}, ...}}'.format(
