@@ -19,23 +19,36 @@ class Cutoffs:
 
     def __init__(self, cutoff_matrix):
 
-        self._cutoff_matrix = cutoff_matrix
+        self._cutoff_matrix = np.array(cutoff_matrix)
 
-        for i in range(len(cutoff_matrix) - 1):
-            assert max(cutoff_matrix[i, :]) >= max(cutoff_matrix[i+1, :]),\
+        for i in range(len(self._cutoff_matrix) - 1):
+            assert max(self._cutoff_matrix[i, :]) >= \
+                   max(self._cutoff_matrix[i+1, :]),\
                    'Make sure cutoffs are in decreasing order'
 
     @property
     def orders(self):
+        """ list : list of all orders in Cutoffs """
         return list(range(2, self.max_order + 1))
 
-    def get_cutoff(self, order=None, nbody=None):
-        assert order is not None and nbody is not None
-        assert order >= nbody and nbody > 1
+    @property
+    def nbodies(self):
+        """ list : list of all orders in Cutoffs """
+        return list(range(2, self.max_nbody + 1))
+
+    def get_cutoff(self, order, nbody):
+        """ Returns cutoff for a given body and order. """
+        if order not in self.orders:
+            raise ValueError('order not in orders')
+        if nbody not in self.nbodies:
+            raise ValueError('nbody not in nbodies')
+        if nbody > order:
+            raise ValueError('nbody can not be larger than order')
         return self._cutoff_matrix[nbody - 2, order - 2]
 
     @property
     def max_cutoff(self):
+        """ float : maximum cutoff """
         max_cutoff = 0
         for i, row in enumerate(self._cutoff_matrix):
             max_cutoff = max(max_cutoff, np.max(row[i:]))
@@ -43,25 +56,45 @@ class Cutoffs:
 
     @property
     def max_nbody(self):
+        """ int : maximum body """
         return self._cutoff_matrix.shape[0] + 1
 
     @property
     def max_order(self):
+        """ int : maximum order """
         return self._cutoff_matrix.shape[1] + 1
 
     def max_nbody_cutoff(self, nbody):
-        assert nbody > 1
+        """ Return maximum cutoff for a given body. """
+        if nbody not in self.nbodies:
+            raise ValueError('nbody not in nbodies')
         return np.max(self._cutoff_matrix[nbody - 2, max(0, nbody - 2):])
 
     def max_nbody_order(self, nbody):
-        assert nbody > 1
+        """ Returns maximum order for a given body """
+        if nbody not in self.nbodies:
+            raise ValueError('nbody not in nbodies')
         arr = self._cutoff_matrix[nbody - 2, max(0, nbody - 2):]
         return np.count_nonzero(arr) + (nbody - 1)
 
     def write(self, fileobj):
+        """ Write Cutoffs to file in pickle format.
+
+        Parameters
+        ----------
+        fileobj : file-like object
+            file-like object to which the cutoffs will be written to
+        """
         pickle.dump(self._cutoff_matrix, fileobj)
 
     def read(fileobj):
+        """ Reads a Cutoffs instance from file.
+
+        Parameters
+        ----------
+        fileobj : file-like object
+            input file to read from
+        """
         data = pickle.load(fileobj)
         if type(data) is np.ndarray:
             return Cutoffs(data)

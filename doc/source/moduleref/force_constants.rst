@@ -35,3 +35,13 @@ ForceConstants
 .. autoclass:: hiphive.ForceConstants
    :members:
    :undoc-members:
+
+
+
+.. index::
+   single: Rotational sum rules
+
+Constraints
+-----------
+
+.. autofunction:: hiphive.enforce_rotational_sum_rules

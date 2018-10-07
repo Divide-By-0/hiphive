@@ -3,7 +3,9 @@
   <p>
   <a href="https://gitlab.com/materials-modeling/hiphive/commits/master"><img alt="pipeline status" src="https://gitlab.com/materials-modeling/hiphive/badges/master/pipeline.svg" /></a>
   <a href="https://hiphive.materialsmodeling.org/coverage"><img alt="coverage report" src="https://gitlab.com/materials-modeling/hiphive/badges/master/coverage.svg" /></a>
+  <a href="https://badge.fury.io/py/hiphive"><img src="https://badge.fury.io/py/hiphive.svg" alt="PyPI version" height="18"></a>
   </p>
+
 
 :program:`hiPhive` — High-order force constants for the masses
 **************************************************************
@@ -49,6 +51,15 @@ example as follows::
         atoms.new_array('forces', atoms.get_forces())
         atoms.positions = ideal_supercell.get_positions()
         list_of_training_structures.append(atoms)
+
+:program:`hiphive` has been developed by
+`Fredrik Eriksson <https://materialsmodeling.org/people/fredrik-eriksson/>`_,
+`Erik Fransson <https://www.chalmers.se/en/staff/Pages/erikfr.aspx>`_, and
+`Paul Erhart <https://materialsmodeling.org/people/paul-erhart/>`_
+at the `Department of Physics
+<https://www.chalmers.se/en/departments/physics/Pages/default.aspx>`_ of
+`Chalmers University of Technology <https://www.chalmers.se/>`_ in
+Gothenburg, Sweden.
 
 :program:`hiPhive` and its development are hosted on `gitlab
 <https://gitlab.com/materials-modeling/hiphive>`_. Bugs and feature

@@ -128,8 +128,10 @@ class ForceConstantCalculator(Calculator):
         """Check that the atomic configuration, with which the calculator is
         associated, is compatible with the ideal configuration provided during
         initialization."""
-        assert len(self.atoms) == len(self.atoms_ideal)
-        assert all(self.atoms.numbers == self.atoms_ideal.numbers)
+        if len(self.atoms) != len(self.atoms_ideal):
+            raise ValueError('Length of atoms does not match reference atoms')
+        if not all(self.atoms.numbers == self.atoms_ideal.numbers):
+            raise ValueError('Atomic numbers does not match reference atoms')
 
     def _compute_displacements(self):
         """Evaluate the atomic displacements between the current and the ideal

@@ -74,7 +74,7 @@ class StructureContainer:
         """ tuple : tuple of integers representing the shape of the fit data
         matrix """
         n_cols = self._cs.number_of_dofs
-        n_rows = sum(len(fs) * 3 for fs in self if fs.fit_ready)
+        n_rows = sum(len(fs) * 3 for fs in self)
         if n_rows == 0:
             return None
         return n_rows, n_cols
@@ -101,15 +101,16 @@ class StructureContainer:
         return [i for i, s in enumerate(self) if s.user_tag == user_tag]
 
     @staticmethod
-    def read(fileobj, read_fit_matrices=True):
+    def read(fileobj, read_structures=True):
         """Restore a StructureContainer object from file.
 
         Parameters
         ----------
         f : string or file object
             name of input file (string) or stream to load from (file object)
-        read_fit_matrices : bool
-            Whether or not to load the fit matrices.
+        read_structures : bool
+            if True the structures will be read; if False only the cluster space
+            will be read
         """
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
@@ -121,9 +122,10 @@ class StructureContainer:
         cs = ClusterSpace.read(f)
 
         # Read fitstructures
-        fit_structure_list = read_list_custom(
-            tar_file, 'fit_structure', FitStructure.read,
-            read_fit_matrix=read_fit_matrices)
+        fit_structure_list = None
+        if read_structures:
+            fit_structure_list = read_list_custom(
+                tar_file, 'fit_structure', FitStructure.read)
 
         return StructureContainer(cs, fit_structure_list)
 
@@ -151,7 +153,7 @@ class StructureContainer:
 
         tar_file.close()
 
-    def add_structure(self, atoms, user_tag=None, compute_fit_matrix=True):
+    def add_structure(self, atoms, user_tag=None, **meta_data):
         """Add a structure to the container.
 
         Note that custom information about the atoms object may not be stored
@@ -166,6 +168,8 @@ class StructureContainer:
             custom user tag to identify structure
         compute_fit_matrix : boolean
             if True the fit matrix of the structure is computed
+        meta_data : dict
+            dict with meta_data about the atoms
         """
 
         atoms_copy = atoms.copy()
@@ -189,19 +193,13 @@ class StructureContainer:
                 return
 
         logger.info('Adding structure')
-        structure = FitStructure(atoms_copy, user_tag)
-        if compute_fit_matrix:
-            M = self._compute_fit_matrix(structure.atoms)
-            structure.set_fit_matrix(M)
+        M = self._compute_fit_matrix(atoms)
+        structure = FitStructure(atoms_copy, M, user_tag, **meta_data)
         self._structure_list.append(structure)
 
-    def update_fit_data(self):
-        """Compute the fit matrices for structures for which they are not yet
-        available."""
-        for structure in self._structure_list:
-            if not structure.fit_ready:
-                M = self._compute_fit_matrix(structure.atoms)
-                structure.set_fit_matrix(M)
+    def delete_all_structures(self):
+        """ Remove all current structures in StructureContainer. """
+        self._structure_list = []
 
     def get_fit_data(self, structures=None):
         """Return fit data for structures. The fit matrices and target forces
@@ -219,15 +217,11 @@ class StructureContainer:
             stacked fit matrices, stacked target forces for the structures
         """
         if structures is None:
-            M_list = [s.fit_matrix
-                      for s in self._structure_list if s.fit_ready]
-            f_list = [s.forces.flatten()
-                      for s in self._structure_list if s.fit_ready]
+            M_list = [s.fit_matrix for s in self._structure_list]
+            f_list = [s.forces.flatten() for s in self._structure_list]
         else:
             M_list, f_list = [], []
             for i in structures:
-                if not self._structure_list[i].fit_ready:
-                    raise ValueError('Structure {} is not fit ready'.format(i))
                 M_list.append(self._structure_list[i].fit_matrix)
                 f_list.append(self._structure_list[i].forces.flatten())
 
@@ -267,7 +261,6 @@ class StructureContainer:
                 ('index',     '{:^4}'.format(index)),
                 ('user-tag',  '{:^16}'.format(structure.user_tag)),
                 ('num-atoms', '{:^5}'.format(len(structure))),
-                ('fit-ready', '{:^5}'.format(str(structure.fit_ready))),
                 ('avg-disp',  '{:7.4f}'
                  .format(np.mean([np.linalg.norm(d) for d in
                                   structure.displacements]))),
@@ -331,11 +324,13 @@ class FitStructure:
         fit matrix; NumPy (N, M) array with `N = 3 * len(atoms)`
     """
 
-    def __init__(self, atoms, user_tag=None, fit_matrix=None):
-        self._fit_ready = False
+    def __init__(self, atoms, fit_matrix, user_tag=None, **meta_data):
+        if 3 * len(atoms) != fit_matrix.shape[0]:
+            raise ValueError('fit matrix not compatible with atoms')
         self._atoms = atoms
+        self._fit_matrix = fit_matrix
         self._user_tag = user_tag
-        self.set_fit_matrix(fit_matrix)
+        self.meta_data = meta_data
 
     @property
     def fit_matrix(self):
@@ -358,33 +353,14 @@ class FitStructure:
         return self._atoms.get_array('displacements')
 
     @property
-    def fit_ready(self):
-        """boolean : True if the structure is prepared for fitting, i.e. the
-        fit matrix is available"""
-        return self._fit_ready
-
-    @property
     def user_tag(self):
         return str(self._user_tag)
 
-    def set_fit_matrix(self, fit_matrix):
-        """Set the fit matrix.
-
-        Parameters
-        ----------
-        fit_matrix : NumPy array
-            fit matrix for this structure; NumPy (N, M) array with
-            `N = 3 * len(atoms)`
-        """
-        if fit_matrix is not None:
-            if fit_matrix.shape[0] == len(self._atoms) * 3:
-                self._fit_matrix = fit_matrix
-                self._fit_ready = True
-            else:
-                logger.warning('fit matrix not compatible with atoms')
-        else:
-            self._fit_matrix = None
-            self._fit_ready = False
+    def __getattr__(self, key):
+        """Accesses meta_data if possible and returns value"""
+        if key not in self.meta_data.keys():
+            return super().__getattribute__(key)
+        return self.meta_data[key]
 
     def __len__(self):
         return len(self._atoms)
@@ -393,7 +369,6 @@ class FitStructure:
         s = []
         s.append('atoms: {}'.format(self.atoms))
         s.append('user_tag: {}'.format(self.user_tag))
-        s.append('fit_ready: {}'.format(self.fit_ready))
         return '\n'.join(s)
 
     def __repr__(self):
@@ -405,13 +380,11 @@ class FitStructure:
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-        items_pickle = dict(atoms=self._atoms, user_tag=self.user_tag,
-                            fit_ready=self.fit_ready)
+        items_pickle = dict(atoms=self._atoms, user_tag=self.user_tag)
         items_hdf5 = dict(fit_matrix=self.fit_matrix)
 
         add_items_to_tarfile_pickle(tar_file, items_pickle, 'items.pickle')
-        if self.fit_ready:
-            add_items_to_tarfile_hdf5(tar_file, items_hdf5, 'fit_matrix.hdf5')
+        add_items_to_tarfile_hdf5(tar_file, items_hdf5, 'fit_matrix.hdf5')
 
         tar_file.close()
 
@@ -423,14 +396,10 @@ class FitStructure:
             tar_file = tarfile.open(mode='r', fileobj=fileobj)
 
         items = read_items_pickle(tar_file, 'items.pickle')
-        if items['fit_ready'] and read_fit_matrix:
-            fit_matrix = read_items_hdf5(
-                tar_file, 'fit_matrix.hdf5')['fit_matrix']
-        else:
-            fit_matrix = None
+        fit_matrix = read_items_hdf5(tar_file, 'fit_matrix.hdf5')['fit_matrix']
 
-        return FitStructure(items['atoms'], user_tag=items['user_tag'],
-                            fit_matrix=fit_matrix)
+        return FitStructure(items['atoms'], fit_matrix,
+                            user_tag=items['user_tag'])
 
 
 def atoms_equals(atoms1, atoms2, tol=1e-10):

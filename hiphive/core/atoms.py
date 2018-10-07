@@ -69,10 +69,14 @@ class Atom:
         else:
             raise TypeError
 
-        assert isinstance(site, numbers.Integral)
-        assert all(isinstance(i, numbers.Integral) for i in offset)
-        assert len(offset) == 3
-        assert site >= 0
+        if not isinstance(site, numbers.Integral):
+            raise TypeError('site must be integer')
+        if site < 0:
+            raise ValueError('site must be equal or larger than zero')
+        if not all(isinstance(i, numbers.Integral) for i in offset):
+            raise TypeError('offset must be integers')
+        if len(offset) != 3:
+            raise ValueError('offset must have length 3')
 
         self._site = site
         self._offset = offset
@@ -137,7 +141,7 @@ class Atoms(aseAtoms):
     def basis(self):
         """NumPy array : scaled coordinates of the sites in the primitive basis
         """
-        return self.get_scaled_positions()
+        return self.get_scaled_positions().round(12) % 1
 
     def write(self, f):
         """ Write the object to file.
