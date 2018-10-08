@@ -124,7 +124,7 @@ class ForceConstantModel:
 
                 cluster = cs.cluster_list[of.cluster_indices[0]]
                 if isinstance(cs, ClusterSpace):
-                    perm = cs.permutations[of.permutation_indices[0]]
+                    perm = cs._permutations[of.permutation_indices[0]]
                     cluster = [cluster[i] for i in np.argsort(perm)]
                 for atom in atom_list:
                     if not atom.site == cs.atom_list[cluster[0]].site:
