@@ -4,11 +4,15 @@ from ase.neighborlist import NeighborList
 
 
 # TODO: Use another base class to hide internals from user
-# TODO: Add proper documentation/docstrings
 class Cutoffs:
-    """ Contains information about cutoff config
+    """ Contains information about cutoff config, meaning which clusters
+    shall be allowed (inside cutoff) and which are not.
 
     Contains conventient functionality to be used in the algorithms
+
+    Note that n-body refers to number of atoms in a cluster,
+    e.g. the cluster (0011) is a two-body cluster of fourth order and
+    the cluster (123) is a three-body cluster of third order
 
     Parameters
     ----------
