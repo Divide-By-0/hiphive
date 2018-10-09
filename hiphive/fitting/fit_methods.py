@@ -323,6 +323,10 @@ def _fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
 def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
     """ RFE L2 fitting
 
+    RFE - L2 fitting is a mix between first obtaining the importance features
+    using Recursive Feature Elimination as implemented in scikit-learn and then
+    carrying out a normal least-square fit using the selected features.
+
     Parameters
     -----------
     X : matrix / array
