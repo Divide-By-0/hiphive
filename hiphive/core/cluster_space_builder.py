@@ -1,7 +1,7 @@
 import itertools
 import numpy as np
 import spglib as spg
-from collections import defaultdict, Counter
+from collections import Counter
 from ase.neighborlist import NeighborList
 
 from .atoms import Atom, Atoms
@@ -91,8 +91,6 @@ def build_cluster_space(cluster_space, prototype_structure):
     logger.info('   Acoustic: {}'.format(cluster_space.sum_rules))
     logger.info('   Total number of degrees of freedom: {}'
                 .format(cluster_space.number_of_dofs))
-
-
 
     """  The eigentensors are rescaled depending on order to create a more well
     behaved system for fitting. NOTE! In here the constratints are rescaled too
@@ -186,9 +184,10 @@ def _create_symmetry_dataset(cs):
 
     logger.info('Crystal symmetry:')
     logger.info('    Spacegroup:          {}'.format(cs.spacegroup))
-    logger.info('    Unique atoms:        {}'
-                .format(len(set(cs.wyckoff_sites))))
-    logger.info('    Symmetry operations: {}'.format(len(cs.rotation_matrices)))
+    logger.info('    Unique atoms:        {}'.format(
+        len(set(cs.wyckoff_sites))))
+    logger.info('    Symmetry operations: {}'.format(
+        len(cs.rotation_matrices)))
     logger.info('    symprec:             {:.2e}'.format(cs.symprec))
     logger.info('')
 

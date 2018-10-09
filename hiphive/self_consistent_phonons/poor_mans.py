@@ -49,7 +49,8 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
     # generate initial model
     if parameters_start is None:
         print('Creating initial model')
-        rattled_structures = generate_rattled_structures(atoms_ideal, n_structures, 0.03)
+        rattled_structures = generate_rattled_structures(
+            atoms_ideal, n_structures, 0.03)
         prepare_structures(rattled_structures, atoms_ideal, calc)
         for structure in rattled_structures:
             sc.add_structure(structure)
@@ -67,7 +68,8 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
         print('Iteration {}'.format(i))
         fcm.set_parameters(parameters_old)
         fc2 = fcm.get_force_constants().get_fc_array(order=2, format='ase')
-        phonon_rattled_structures = generate_phonon_rattle_structures(atoms_ideal, fc2, n_structures, T)
+        phonon_rattled_structures = generate_phonon_rattle_structures(
+            atoms_ideal, fc2, n_structures, T)
         prepare_structures(phonon_rattled_structures, atoms_ideal, calc)
 
         # fit new model
@@ -80,7 +82,8 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
         # update parameters
         parameters_new = alpha * opt.parameters + (1-alpha) * parameters_old
         print('    |x_new| = {:.5f}, |delta x| = {:.8f}'.format(
-            np.linalg.norm(parameters_new), np.linalg.norm(parameters_old-parameters_new)))
+            np.linalg.norm(parameters_new),
+            np.linalg.norm(parameters_old-parameters_new)))
         parameters_traj.append(parameters_new)
         parameters_old = parameters_new
 

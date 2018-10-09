@@ -67,7 +67,8 @@ cs = ClusterSpace(atoms, cutoffs)
 dispersions = dict()
 parameters = dict()
 for T in temperatures:
-    parameters_traj = poor_mans_scp(atoms, calc, cs, T, alpha, n_iterations, n_structures)
+    parameters_traj = poor_mans_scp(
+        atoms, calc, cs, T, alpha, n_iterations, n_structures)
     fcp = ForceConstantPotential(cs, parameters_traj[-1])
     dispersions[T] = get_dispersion(prim, fcp)
     parameters[T] = parameters_traj
@@ -84,8 +85,8 @@ ax2 = fig.add_subplot(1, 2, 2)
 
 # plot parameter trajectory
 T = 1400
-delta_p = [np.linalg.norm(p1-p2) for p1, p2 in zip(parameters[T], parameters[T][1:])]
-ax1.plot(delta_p, lw=lw)
+dp = [np.linalg.norm(p-p2) for p, p2 in zip(parameters[T], parameters[T][1:])]
+ax1.plot(dp, lw=lw)
 ax1.set_xlabel('Iteration', fontsize=fs)
 ax1.set_ylabel('$\Delta$ Parameters', fontsize=fs)
 ax1.set_title('T={}K'.format(T), fontsize=fs)
