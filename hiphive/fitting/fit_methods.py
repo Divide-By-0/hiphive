@@ -341,7 +341,7 @@ def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
 
     n_params = X.shape[1]
     if step is None:
-        step = np.ceil(n_params / 25)
+        step = int(np.ceil(n_params / 25))
 
     # setup
     cv = ShuffleSplit(train_size=0.9, test_size=0.1, n_splits=5)
