@@ -5,11 +5,12 @@ from hiphive.fitting import Optimizer
 from hiphive.utilities import prepare_structures
 from hiphive.structure_generation import generate_rattled_structures, \
                                          generate_phonon_rattle_structures
-from hiphive.io.logging import set_config
+from hiphive.io.logging import logger
 
 
 # Make poor man shut up
-set_config(level=40)
+logger = logger.getChild('self_consistent_phonons')
+logger.level = 30
 
 
 def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
