@@ -4,10 +4,11 @@ BaseOptimizer serves as base for all optimizers.
 """
 
 import numpy as np
+from abc import ABC, abstractmethod
 from .fit_methods import available_fit_methods
 
 
-class BaseOptimizer:
+class BaseOptimizer(ABC):
     """
     BaseOptimizer class.
 
@@ -120,6 +121,10 @@ class BaseOptimizer:
             average contribution for each row of `A` from each parameter
         """
         return np.mean(np.abs(np.multiply(A, self.parameters)), axis=0)
+
+    @abstractmethod
+    def train(self):
+        pass
 
     @property
     def summary(self):
