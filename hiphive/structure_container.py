@@ -322,6 +322,8 @@ class FitStructure:
         custom user tag
     fit_matrix : NumPy array
         fit matrix; NumPy (N, M) array with `N = 3 * len(atoms)`
+    meta_data : dict
+        any meta data that needs to be stored in the FitStructure
     """
 
     def __init__(self, atoms, fit_matrix, user_tag=None, **meta_data):
@@ -380,7 +382,8 @@ class FitStructure:
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-        items_pickle = dict(atoms=self._atoms, user_tag=self.user_tag)
+        items_pickle = dict(atoms=self._atoms, user_tag=self.user_tag,
+                            meta_data=self.meta_data)
         items_hdf5 = dict(fit_matrix=self.fit_matrix)
 
         add_items_to_tarfile_pickle(tar_file, items_pickle, 'items.pickle')
@@ -399,7 +402,7 @@ class FitStructure:
         fit_matrix = read_items_hdf5(tar_file, 'fit_matrix.hdf5')['fit_matrix']
 
         return FitStructure(items['atoms'], fit_matrix,
-                            user_tag=items['user_tag'])
+                            user_tag=items['user_tag'], **items['meta_data'])
 
 
 def atoms_equals(atoms1, atoms2, tol=1e-10):
