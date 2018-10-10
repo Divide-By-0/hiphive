@@ -321,11 +321,12 @@ def _fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
 
 
 def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
-    """ RFE L2 fitting
+    """RFE L2 fitting
 
-    RFE - L2 fitting is a mix between first obtaining the importance features
-    using Recursive Feature Elimination as implemented in scikit-learn and then
-    carrying out a normal least-square fit using the selected features.
+    RFE - L2 fitting is a mix between first obtaining the important
+    features using recursive feature elimination (RFE) as implemented
+    in scikit-learn and then carrying out an ordinary least-square fit
+    using the selected features.
 
     Parameters
     -----------
@@ -334,9 +335,10 @@ def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
     y : array
         target array
     step : int
-        number of parameters to eliminate each iteration
+        number of parameters to eliminate in each iteration
     rank : int
-        which rank to use when selecting features
+        rank to use when selecting features
+
     """
 
     n_params = X.shape[1]
@@ -349,7 +351,7 @@ def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
     rfecv = RFECV(lr, step=step, verbose=verbose, cv=cv, n_jobs=n_jobs,
                   scoring='neg_mean_squared_error')
 
-    # get features
+    # extract features
     rfecv.fit(X, y)
     ranking = rfecv.ranking_
     features = ranking <= rank
@@ -358,7 +360,7 @@ def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
     params = np.zeros(n_params)
     params[features] = _fit_least_squares(X[:, features], y)['parameters']
 
-    # done
+    # finish up
     results = dict(parameters=params, features=features, ranking=ranking)
     return results
 
