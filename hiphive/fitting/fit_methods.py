@@ -20,11 +20,14 @@ from collections import OrderedDict
 from .split_bregman import fit_split_bregman
 
 from sklearn.linear_model import (Lasso,
+                                  LinearRegression,
                                   LassoCV,
                                   ElasticNet,
                                   ElasticNetCV,
                                   BayesianRidge,
                                   ARDRegression)
+from sklearn.model_selection import ShuffleSplit
+from sklearn.feature_selection import RFECV
 from sklearn.preprocessing import StandardScaler
 
 
@@ -317,12 +320,58 @@ def _fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
     return results
 
 
+def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
+    """RFE L2 fitting
+
+    RFE - L2 fitting is a mix between first obtaining the important
+    features using recursive feature elimination (RFE) as implemented
+    in scikit-learn and then carrying out an ordinary least-square fit
+    using the selected features.
+
+    Parameters
+    -----------
+    X : matrix / array
+        fit matrix
+    y : array
+        target array
+    step : int
+        number of parameters to eliminate in each iteration
+    rank : int
+        rank to use when selecting features
+
+    """
+
+    n_params = X.shape[1]
+    if step is None:
+        step = int(np.ceil(n_params / 25))
+
+    # setup
+    cv = ShuffleSplit(train_size=0.9, test_size=0.1, n_splits=5)
+    lr = LinearRegression(fit_intercept=False)
+    rfecv = RFECV(lr, step=step, verbose=verbose, cv=cv, n_jobs=n_jobs,
+                  scoring='neg_mean_squared_error')
+
+    # extract features
+    rfecv.fit(X, y)
+    ranking = rfecv.ranking_
+    features = ranking <= rank
+
+    # carry out final fit
+    params = np.zeros(n_params)
+    params[features] = _fit_least_squares(X[:, features], y)['parameters']
+
+    # finish up
+    results = dict(parameters=params, features=features, ranking=ranking)
+    return results
+
+
 fit_methods = OrderedDict([
     ('least-squares', _fit_least_squares),
     ('lasso', _fit_lasso),
     ('elasticnet', _fit_elasticnet),
     ('bayesian-ridge', _fit_bayesian_ridge),
     ('ardr', _fit_ardr),
+    ('rfe-l2', _fit_rfe_l2),
     ('split-bregman', fit_split_bregman)
     ])
 available_fit_methods = list(fit_methods.keys())
