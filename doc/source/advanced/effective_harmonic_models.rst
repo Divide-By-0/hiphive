@@ -49,7 +49,7 @@ training set:
 The phonon dispersions obtained in this fashion are shown in the following
 figure.
 
-.. figure:: _static/phonon_dispersions_from_effective_harmonic_models.svg
+.. figure:: _static/phonon_dispersions_ehm.svg
 
   Phonon dispersions for FCC Ni from a series of effective harmonic models
   generated from MD trajectories recorded at different temperatures.
