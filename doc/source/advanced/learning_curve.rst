@@ -6,19 +6,22 @@
 Learning curve
 ==============
 
-This tutorial demonstrates the convergence behavior of two common optimization
+This tutorial demonstrates the convergence behavior of three common optimization
 algorithms with respect to training set size. Specifically, it considers
-standard `least-squares regression
-<https://en.wikipedia.org/wiki/Least_squares>`_ and `automated relevance
-detection regression (ARDR) <http://scikit-
-learn.org/stable/auto_examples/linear_model/plot_ard.html>`_.
+standard `least-squares regression <https://en.wikipedia.org/wiki/Least_squares>`_, 
+`LASSO <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_ and `automated relevance detection regression (ARDR) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_.
 
-Following the definition of basic parameters and the generation of a set of
-reference structures (10), a fourth-order model for EMT Ni is prepared. Based
-on these data fit matrix and target vector are constructed. Subsequently, the
-`CrossValidationEstimator <fitting.CrossValidationEstimator>`_ is used to
+Following the definition of basic parameters and the generation of a three 
+reference structures, a fourth-order model for EMT Ni is prepared. Subsequently,
+the `CrossValidationEstimator <fitting.CrossValidationEstimator>`_ is used to
 obtain the evoluation of the cross validation (CV) score as a function of
 training set size and the results are plotted.
+
+Note that the CV score is an estimate of the predictive power of a model and
+there is in inherent variance to this score due to the variance when
+constructing the rattled structures, i.e. had three other structures been
+chosen as training structures the learning curves would've looked slightly
+different.
 
 .. warning::
 
@@ -29,7 +32,8 @@ training set size and the results are plotted.
   of random numbers and then use these numbers in turn as seeds.
 
 .. figure::
-    _static/learning_curve.svg
+    _static/learning_curves.svg
+
 
 Source code
 -----------
@@ -42,7 +46,16 @@ Source code
 
     .. container:: header
 
-        The complete source code is available in |br|
-        ``tutorial/advanced/learning_curve/learning_curve.py``
+       Structure container built in |br|
+       ``tutorial/advanced/learning_curve/setup_structure_container.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/learning_curve/learning_curve.py
+    .. literalinclude:: ../../../tutorial/advanced/learning_curve/setup_structure_container.py
+
+.. container:: toggle
+
+    .. container:: header
+
+       The learning curves are constructed and plotted in |br|
+       ``tutorial/advanced/learning_curve/construct_learning_curves.py``
+
+    .. literalinclude:: ../../../tutorial/advanced/learning_curve/construct_learning_curves.py
