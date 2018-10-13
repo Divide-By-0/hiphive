@@ -4,7 +4,7 @@ from hiphive import StructureContainer
 from hiphive.fitting import Optimizer
 from hiphive.utilities import prepare_structures
 from hiphive.structure_generation import generate_rattled_structures, \
-                                         generate_phonon_rattle_structures
+                                         generate_phonon_rattled_structures
 from hiphive.io.logging import set_config
 
 
@@ -68,7 +68,7 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
         print('Iteration {}'.format(i))
         fcm.set_parameters(parameters_old)
         fc2 = fcm.get_force_constants().get_fc_array(order=2, format='ase')
-        phonon_rattled_structures = generate_phonon_rattle_structures(
+        phonon_rattled_structures = generate_phonon_rattled_structures(
             atoms_ideal, fc2, n_structures, T)
         prepare_structures(phonon_rattled_structures, atoms_ideal, calc)
 

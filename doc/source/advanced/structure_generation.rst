@@ -33,13 +33,41 @@ trial step that penalizes displacements that lead to very small interatomic
 distances. The resulting displacement and force distributions mimic the results
 from MD simulations and thus provide sensible input configurations for
 reference calculations without the need to carry out MD simulations using the
-reference method.
+reference method. This method does requiere some rough knowledge about the
+interatomic distances how strong the repulsion is between atoms.
+
+Another way to generate displacements is to first construct the harmonic force
+constants and uses these to compute the phonon modes which can be populate with
+thermal energies corresponding to some temperature. This allows for easily
+generating displacements representing different temperatures and it works
+without any hyper-parameters. This method will sucessfully include the
+differences in displacement between differen wyckoff sites in the structures
+which rattle based methods fails to do. The drawback using this is that you that
+you have to first construct sensible second order force constants before using
+this method. We refer to this  method as phonon-rattle. [cite ASE here since we copied them]
+
+
 
 .. figure:: _static/structure_generation_distributions.svg
 
   Distribution of displacements, distances, and forces for structures
-  obtained by the standard rattle and Monte Carlo rattle procedures as
-  well as MD simulations.
+  obtained by the standard rattle and Monte Carlo rattle and phonon rattle
+  procedures as well as MD simulations using the reference potential.
+
+
+Notes
+-----
+The methods listed above can also be mixed, meaning you can generate
+phonon-rattle structures and then add small gaussian displacements to these.
+This could be useful if the phonon-rattle method were to generate very strongly
+correlated structures.
+
+When constructing structures for higher order models with then intention of
+running molecular dynamics an iterative approach can be used. This could mean
+for example that you first generate 10 rattled structures and use these to
+construct an initial higher order model. Then run MD with this model at
+appropriate temperatures and select snapshots to be included into the training
+set for the construction of the finalized model.
 
 Source code
 -----------
