@@ -10,7 +10,7 @@ from ase.calculators.emt import EMT
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 from hiphive.fitting import Optimizer
 from hiphive.utilities import get_wrapped_displacements
-from hiphive.structure_generation import generate_phonon_rattle_structures
+from hiphive.structure_generation import generate_phonon_rattled_structures
 
 
 tol = 1e-8
@@ -53,6 +53,6 @@ fc2 = fcp.get_force_constants(atoms_ideal).get_fc_array(order=2, format='ase')
 
 
 # check rattle structures
-structures = generate_phonon_rattle_structures(atoms_ideal, fc2, n_structs, T)
+structures = generate_phonon_rattled_structures(atoms_ideal, fc2, n_structs, T)
 for atoms in structures:
     check_structure_displacements(atoms_ideal, atoms, max_disp)
