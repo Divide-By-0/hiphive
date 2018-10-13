@@ -17,6 +17,9 @@ the `CrossValidationEstimator <fitting.CrossValidationEstimator>`_ is used to
 obtain the evoluation of the cross validation (CV) score as a function of
 training set size and the results are plotted.
 
+We note that the performance of the Lasso and ARDR can differ a bit depending
+on the hyperparameters, specially in the underdetermined regime.
+
 Note that the CV score is an estimate of the predictive power of a model and
 there is in inherent variance to this score due to the variance when
 constructing the rattled structures, i.e. had three other structures been
