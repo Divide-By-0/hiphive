@@ -65,16 +65,16 @@ Source code
 
     .. container:: header
 
-       Rattled structures are generated in |br|
-       ``tutorial/advanced/effective_harmonic_models/prepare_data.py``
+       MD structures are generated in |br|
+       ``tutorial/advanced/effective_harmonic_models/run_md_simulations.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/prepare_data.py
+    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/run_md_simulations.py
 
 .. container:: toggle
 
     .. container:: header
 
-       The force distributions are analyzed in |br|
-       ``tutorial/advanced/effective_harmonic_models/generate_harmonic_models.py``
+       Effective harmonic models are constructed and their phonon dispersions plotted in |br|
+       ``tutorial/advanced/effective_harmonic_models/generate_ehm_dispersions.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/generate_harmonic_models.py
+    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/generate_ehm_dispersions.py
