@@ -7,7 +7,7 @@ from ase.units import kB
 
 
 def generate_phonon_rattled_structures(atoms, fc2, n_structures, T):
-    """ Return list of phonon configurations.
+    """ Return list of phonon-rattled configurations.
 
     Parameters
     ----------
