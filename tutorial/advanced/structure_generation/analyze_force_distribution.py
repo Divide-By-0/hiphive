@@ -75,7 +75,8 @@ units = OrderedDict(displacement='A', distance='A', force='eV/A')
 for ax, key in zip([ax1, ax2, ax3], units.keys()):
     ax.plot(*distributions_rattle[key], lw=lw, label='Rattle')
     ax.plot(*distributions_mc[key], lw=lw, label='Monte Carlo rattle')
-    ax.plot(*distributions_phonon[key], lw=lw, label='Phonon rattle {}K'.format(T))
+    ax.plot(*distributions_phonon[key], lw=lw, label='Phonon rattle {}K'
+            .format(T))
     ax.plot(*distributions_md[key], lw=lw, label='MD {}K'.format(T))
 
     ax.set_xlabel('{} ({})'.format(key.title(), units[key]), fontsize=fs)
