@@ -11,10 +11,10 @@ algorithms with respect to training set size. Specifically, it considers
 standard `least-squares regression <https://en.wikipedia.org/wiki/Least_squares>`_, 
 `LASSO <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_ and `automated relevance detection regression (ARDR) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_.
 
-Following the definition of basic parameters and the generation of a three 
+After  the generation of a three 
 reference structures, a fourth-order model for EMT Ni is prepared. Subsequently,
 the `CrossValidationEstimator <fitting.CrossValidationEstimator>`_ is used to
-obtain the evoluation of the cross validation (CV) score as a function of
+obtain the evolution of the cross validation (CV) score as a function of
 training set size and the results are plotted.
 
 We note that the performance of the Lasso and ARDR can differ a bit depending
