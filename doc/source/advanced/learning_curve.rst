@@ -6,25 +6,27 @@
 Learning curve
 ==============
 
-This tutorial demonstrates the convergence behavior of three common optimization
-algorithms with respect to training set size. Specifically, it considers
-standard `least-squares regression <https://en.wikipedia.org/wiki/Least_squares>`_, 
-`LASSO <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_ and `automated relevance detection regression (ARDR) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_.
+This tutorial demonstrates the convergence behavior of three common
+optimization algorithms with respect to training set size. Specifically, it
+considers
+standard `least-squares regression <https://en.wikipedia.org/wiki/Least_squares>`_,
+`LASSO <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_
+and
+`automated relevance detection regression (ARDR) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_.
 
-After  the generation of a three 
-reference structures, a fourth-order model for EMT Ni is prepared. Subsequently,
-the `CrossValidationEstimator <fitting.CrossValidationEstimator>`_ is used to
-obtain the evolution of the cross validation (CV) score as a function of
-training set size and the results are plotted.
+After  the generation of several reference structures, a fourth-order model for
+EMT Ni is constructed. Subsequently, the `CrossValidationEstimator
+<fitting.CrossValidationEstimator>`_ is used to obtain the variation of the
+cross validation (CV) score with training set size and the results are plotted.
 
-We note that the performance of the Lasso and ARDR can differ a bit depending
-on the hyperparameters, specially in the underdetermined regime.
+Notes
+-----
 
-Note that the CV score is an estimate of the predictive power of a model and
-there is in inherent variance to this score due to the variance when
-constructing the rattled structures, i.e. had three other structures been
-chosen as training structures the learning curves would've looked slightly
-different.
+* The performance of the Lasso and ARDR can vary depending on the
+  hyperparameters, especially in the underdetermined regime.
+
+* The CV score is an *estimate* of the predictive power of a model. Different
+  training set choices will lead to slightly different results.
 
 .. warning::
 
@@ -49,7 +51,7 @@ Source code
 
     .. container:: header
 
-       Structure container built in |br|
+       The structure container is built in |br|
        ``tutorial/advanced/learning_curve/setup_structure_container.py``
 
     .. literalinclude:: ../../../tutorial/advanced/learning_curve/setup_structure_container.py
