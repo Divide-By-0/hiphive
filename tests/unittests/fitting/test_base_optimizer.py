@@ -14,9 +14,7 @@ class RandomOptimizer(BaseOptimizer):
 
 
 class TestBaseOptimizer(unittest.TestCase):
-    """
-    Unittest class for BaseOptimizer..
-    """
+    """Unittest class for BaseOptimizer."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -30,13 +28,15 @@ class TestBaseOptimizer(unittest.TestCase):
         self.noise = np.random.normal(0, 0.1, (self.n_rows, ))
         self.y = np.dot(self.A, self.x) + self.noise
 
+    def shortDescription(self):
+        """Prevents unittest from printing docstring in test cases."""
+        return None
+
     def setUp(self):
         pass
 
     def test_init(self):
-        """
-        Test initializing BaseOptimizer.
-        """
+        """Tests initializing BaseOptimizer."""
 
         # test init with all fit_methods
         for fit_method in available_fit_methods:
@@ -52,16 +52,12 @@ class TestBaseOptimizer(unittest.TestCase):
             RandomOptimizer((A_faulty, self.y), 'least-squares')
 
     def test_str(self):
-        """
-        Test str dunder
-        """
+        """Tests str dunder."""
         bopt = RandomOptimizer((self.A, self.y), 'least-squares')
         self.assertIsInstance(str(bopt), str)
 
     def test_get_contributions(self):
-        """
-        Test get_contributions.
-        """
+        """Tests get_contributions."""
 
         A = np.array([[1, 2], [-3, -4]])
         parameters = np.array([1, 10])
@@ -72,9 +68,7 @@ class TestBaseOptimizer(unittest.TestCase):
         np.testing.assert_almost_equal(target, bopt.get_contributions(A))
 
     def test_summary_property(self):
-        """
-        Test summary property
-        """
+        """Tests summary property."""
         bopt = RandomOptimizer((self.A, self.y), 'least-squares')
         self.assertIn('parameters', bopt.summary.keys())
         self.assertIn('fit_method', bopt.summary.keys())
