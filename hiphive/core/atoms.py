@@ -34,12 +34,6 @@ class Atom:
     """
     def __init__(self, site, offset):
         offset = tuple(offset)
-        if len(offset) != 3:
-            raise ValueError('offset must have length 3')
-        for x in (site, ) + offset:
-            if not isinstance(x, numbers.Integral):
-                raise TypeError('site and offsets must be integers')
-
         self._site = site
         self._offset = offset
 
