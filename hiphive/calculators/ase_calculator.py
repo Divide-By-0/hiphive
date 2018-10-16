@@ -14,15 +14,6 @@ from .numba_calc import cluster_force_contribution
 
 
 @numba.jit(nopython=True)
-def _get_E(cluster, displacements, forces_tmp, order, forces):
-    E = 0
-    for i in set(cluster):
-        E += - np.dot(displacements[i], forces_tmp[i]) / order
-    forces += forces_tmp
-    return E
-
-
-@numba.jit(nopython=True)
 def _get_forces(clusters, force_constants,
                 atom_indices_list, atom_positions_list, atom_counts_list,
                 prefactors_list,
@@ -165,14 +156,13 @@ class ForceConstantCalculator(Calculator):
         for key in self.clusters.keys():
             nbody = key[0]
             order = key[1]
-            clusters = self.clusters[key]
-            force_constants = self.force_constants[key]
-            atom_indices = self.atom_indices[key]
-            atom_positions = self.atom_positions[key]
-            atom_counts = self.atom_counts[key]
-            prefactors = self.prefactors[key]
-            _get_forces(clusters, force_constants, atom_indices,
-                        atom_positions, atom_counts, prefactors, nbody, order,
+            _get_forces(self.clusters[key],
+                        self.force_constants[key],
+                        self.atom_indices[key],
+                        self.atom_positions[key],
+                        self.atom_counts[key],
+                        self.prefactors[key],
+                        nbody, order,
                         forces, E, self.displacements)
         return float(E), forces
 
