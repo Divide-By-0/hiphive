@@ -5,9 +5,7 @@ from hiphive.fitting import fit, available_fit_methods
 
 
 class TestFitMethods(unittest.TestCase):
-    """
-    Unittest class for fit_methods module.
-    """
+    """Unittest class for fit_methods module."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -21,10 +19,12 @@ class TestFitMethods(unittest.TestCase):
         noise = np.random.normal(0.0, 0.2, N)
         self.y = np.dot(self.A, self.x) + noise
 
+    def shortDescription(self):
+        """Prevents unittest from printing docstring in test cases."""
+        return None
+
     def test_all_available_fit_methods(self):
-        """
-        Test all available fit_methods
-        """
+        """Tests all available fit_methods."""
 
         # with standardize
         for fit_method in available_fit_methods:
@@ -37,9 +37,7 @@ class TestFitMethods(unittest.TestCase):
             self.assertLess(np.linalg.norm(self.x - res['parameters']), 0.2)
 
     def test_other_fit_methods(self):
-        """
-        Test fit methods which are not run via available_fit_methods
-        """
+        """Tests fit methods which are not run via available_fit_methods."""
 
         # lasso with alpha
         res = fit(self.A, self.y, fit_method='lasso', alpha=1e-5)
@@ -50,9 +48,7 @@ class TestFitMethods(unittest.TestCase):
         self.assertIsNotNone(res['parameters'])
 
     def test_fit_with_invalid_fit_method(self):
-        """
-        Test correct raise with unavailable fit_method
-        """
+        """Tests correct raise with unavailable fit_method."""
         bad_fit_methods = ['asd', '123', 42, ['lasso']]
         for fit_method in bad_fit_methods:
             with self.assertRaises(ValueError):
