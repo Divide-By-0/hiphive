@@ -32,7 +32,8 @@ class EnsembleOptimizer(BaseOptimizer):
         parameters
     fit_method : string
         method to be used for training; possible choice are
-        "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr"
+        "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr",
+        "rfe-l2", "split-bregman"
     standardize : bool
         whether or not to standardize the fit matrix before fitting
     ensemble_size : int
