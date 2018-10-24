@@ -27,7 +27,7 @@ from sklearn.linear_model import (Lasso,
                                   BayesianRidge,
                                   ARDRegression)
 from sklearn.model_selection import ShuffleSplit
-from sklearn.feature_selection import RFECV
+from sklearn.feature_selection import RFE, RFECV
 from sklearn.preprocessing import StandardScaler
 
 
@@ -320,7 +320,7 @@ def _fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
     return results
 
 
-def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
+def _fit_rfe_l2(X, y, n_features=None, step=None, **kwargs):
     """RFE L2 fitting
 
     RFE - L2 fitting is a mix between first obtaining the important
@@ -334,11 +334,60 @@ def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
         fit matrix
     y : array
         target array
+    n_features : int
+        number of features to select, if None will use RFECV to determine
+        optimal number of features
+    step : int
+        number of parameters to eliminate in each iteration
+
+    Returns
+    ----------
+    results : dict
+        dictionary containing parameters and selected features
+    """
+
+    n_params = X.shape[1]
+    if step is None:
+        step = int(np.ceil(n_params / 25))
+
+    if n_features is None:
+        return _fit_rfe_l2_CV(X, y, step, **kwargs)
+    else:
+        # extract features
+        lr = LinearRegression(fit_intercept=False)
+        rfe = RFE(lr, n_features_to_select=n_features, step=step, **kwargs)
+        rfe.fit(X, y)
+        features = rfe.support_
+
+        # carry out final fit
+        params = np.zeros(n_params)
+        params[features] = _fit_least_squares(X[:, features], y)['parameters']
+
+        # finish up
+        results = dict(parameters=params, features=features)
+        return results
+
+
+def _fit_rfe_l2_CV(X, y, step=None, rank=1, n_jobs=-1, **kwargs):
+    """RFE L2 fitting with CV
+
+    RFE - L2 fitting using CV to optimize the number of features
+
+    Parameters
+    -----------
+    X : matrix / array
+        fit matrix
+    y : array
+        target array
     step : int
         number of parameters to eliminate in each iteration
     rank : int
         rank to use when selecting features
 
+    Returns
+    ----------
+    results : dict
+        dictionary containing parameters and selected features
     """
 
     n_params = X.shape[1]
@@ -348,8 +397,8 @@ def _fit_rfe_l2(X, y, step=None, rank=2, n_jobs=-1, verbose=1):
     # setup
     cv = ShuffleSplit(train_size=0.9, test_size=0.1, n_splits=5)
     lr = LinearRegression(fit_intercept=False)
-    rfecv = RFECV(lr, step=step, verbose=verbose, cv=cv, n_jobs=n_jobs,
-                  scoring='neg_mean_squared_error')
+    rfecv = RFECV(lr, step=step, cv=cv, n_jobs=n_jobs,
+                  scoring='neg_mean_squared_error', **kwargs)
 
     # extract features
     rfecv.fit(X, y)
