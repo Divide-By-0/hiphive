@@ -20,7 +20,7 @@ class CrossValidationEstimator(BaseOptimizer):
     """
     Optimizer with cross validation.
 
-    This optimizer can compute cross-validation scores in different ways. 
+    This optimizer can compute cross-validation scores in different ways.
     It can also produce the finalized model (using the full input data) for
     which the CV score is an estimation of its performance.
 

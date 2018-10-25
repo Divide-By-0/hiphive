@@ -4,7 +4,6 @@ and structures, including the relationship between primitive cell and
 supercells that are derived thereof.
 """
 
-import numbers
 import pickle
 from ase import Atoms as aseAtoms
 import numpy as np
