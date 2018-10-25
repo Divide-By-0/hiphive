@@ -335,8 +335,8 @@ def _fit_rfe_l2(X, y, n_features=None, step=None, **kwargs):
     y : array
         target array
     n_features : int
-        number of features to select, if None will use RFECV to determine
-        optimal number of features
+        number of features to select, if None RFECV will be used to determine
+        the optimal number of features
     step : int
         number of parameters to eliminate in each iteration
 
@@ -371,7 +371,8 @@ def _fit_rfe_l2(X, y, n_features=None, step=None, **kwargs):
 def _fit_rfe_l2_CV(X, y, step=None, rank=1, n_jobs=-1, **kwargs):
     """RFE L2 fitting with CV
 
-    RFE - L2 fitting using CV to optimize the number of features
+    Recursive feature elimination - L2 fitting using cross-validation
+    for optimizing the number of features.
 
     Parameters
     -----------
@@ -388,6 +389,7 @@ def _fit_rfe_l2_CV(X, y, step=None, rank=1, n_jobs=-1, **kwargs):
     ----------
     results : dict
         dictionary containing parameters and selected features
+
     """
 
     n_params = X.shape[1]
