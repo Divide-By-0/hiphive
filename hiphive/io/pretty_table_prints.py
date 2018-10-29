@@ -12,6 +12,7 @@ def _obj2str(a, none_char='-'):
         return none_char
     return str(a)
 
+
 _array2str = np.vectorize(_obj2str)
 
 
@@ -26,10 +27,10 @@ def print_table(matrix, sum_=False):
     matrix = np.array([[None, None], [4.0, 3.0]])
     print_table(matrix)
 
-     body/order |  2  |  3  
+     body/order |  2  |  3
     ------------------------
-         1      |  -  |  -  
-         2      | 4.0 | 3.0 
+         1      |  -  |  -
+         2      | 4.0 | 3.0
 
     Parameters
     ----------
