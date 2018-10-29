@@ -13,6 +13,7 @@ from .core.cluster_space_builder import build_cluster_space
 from .core.atoms import Atoms
 from .core.orbit import Orbit
 from .io.logging import logger
+from .io.pretty_table_prints import print_table
 from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   add_items_to_tarfile_custom,
                                   add_list_to_tarfile_custom,
@@ -251,6 +252,42 @@ class ClusterSpace:
             data.append(d)
 
         return data
+
+    def print_tables(self):
+        """ Prints table data, i.e. information as a function of order and
+        n-body for the clusterspace """
+
+        n_rows = self.cutoffs.max_nbody
+        n_cols = self.cutoffs.max_order - 1
+
+        # collect cutoff matrix
+        cutoff_matrix = self.cutoffs.cutoff_matrix
+        cutoff_matrix = np.vstack(([[None] * n_cols], cutoff_matrix))
+
+        # collect cluster, orbit, eigentensor counts
+        cluster_counts = np.zeros((n_rows, n_cols)).astype(int)
+        orbit_counts = np.zeros((n_rows, n_cols)).astype(int)
+        eigentensor_counts = np.zeros((n_rows, n_cols)).astype(int)
+        for orbit in self.orbits:
+            proto_cluster = self.cluster_list[orbit.prototype_index]
+            order = len(proto_cluster)
+            nbody = len(set(proto_cluster))
+            n_clusters = 0
+            for of in orbit.orientation_families:
+                n_clusters += len(of.cluster_indices)
+            cluster_counts[nbody-1, order-2] += n_clusters
+            orbit_counts[nbody-1, order-2] += 1
+            eigentensor_counts[nbody-1, order-2] += len(orbit.eigentensors)
+
+        # print
+        print('Cutoff Matrix')
+        print_table(cutoff_matrix)
+        print('\nCluster counts')
+        print_table(cluster_counts, sum_=True)
+        print('\nOrbit counts')
+        print_table(orbit_counts, sum_=True)
+        print('\nEigentensor counts')
+        print_table(eigentensor_counts, sum_=True)
 
     def print_orbits(self):
         """ Prints a list of all orbits. """

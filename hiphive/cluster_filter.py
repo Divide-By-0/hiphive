@@ -31,6 +31,11 @@ class Cutoffs:
                    'Make sure cutoffs are in decreasing order'
 
     @property
+    def cutoff_matrix(self):
+        """ NumPy Array : copy of cutoff matrix """
+        return self._cutoff_matrix.copy()
+
+    @property
     def orders(self):
         """ list : list of all orders in Cutoffs """
         return list(range(2, self.max_order + 1))
