@@ -79,15 +79,6 @@ class TestClusterSpace(unittest.TestCase):
             self.assertIn('Al Al        |  2.4801  |       (0, 2)',
                           capturedOutput.getvalue())
 
-    def test_print_tables(self):
-        """
-        Test that print tables works
-        """
-        cs = ClusterSpace(self.prim, self.cutoffs)
-        with StringIO() as captured_output:
-            sys.stdout = captured_output
-            cs.print_tables()
-
     def test_write_and_read(self):
         """
         Test the write and read functionality.
