@@ -51,7 +51,7 @@ n_features_inds = [2, 10]
 summary_list = []
 for alpha in alphas:
     print('lasso', alpha, flush=True)
-    kwargs = dict(fit_method='lasso', alpha=alpha, tol=1e-4, max_iter=100000)
+    kwargs = dict(fit_method='lasso', alpha=alpha, max_iter=100000)
     summary_list.append(run_cve(kwargs))
 df_lasso = pd.DataFrame(summary_list)
 
@@ -201,7 +201,7 @@ for ind, df in rfe_orbits.items():
 
 ax1.set_title('Lasso', fontsize=fs)
 ax2.set_title('Automatic Relevance Detection', fontsize=fs)
-ax3.set_title('Bootstrap', fontsize=fs)
+ax3.set_title('Recursive Feature Eliminiation', fontsize=fs)
 
 for ax in [ax1, ax2, ax3]:
     ax.set_xlabel('Pair radius (A)', fontsize=fs)

@@ -11,9 +11,9 @@ three different methods
 
 * `Lasso (least absolute shrinkage and selection operator) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_
 * `ARDR (automatic rRelevance detection regression) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
-* `Bootstrapping (Bootstrap Aggregating) <https://en.wikipedia.org/wiki/Bootstrap_aggregating>`_
+* `RFE (Recursive Feature Elimination) <http://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_
 
-These methods solve the over or under-determined linear problem
+These methods solve the linear problem
 
 .. math::
     \boldsymbol{A}\boldsymbol{x} = \boldsymbol{b}.
@@ -29,7 +29,7 @@ machine learning. Here, the links include in the list above provide useful
 starting points. It should also be noted that for instance `scikit-learn <http
 ://scikit-learn.org/>`_, which underpins the algorithms employed here,
 provides further interesting feature selection techniques, such as the
-recursive feature elimination, which can be used with :program:`hiPhive` with
+orthogonal matching pursuits, which can be used with :program:`hiPhive` with
 little additional effort.
 
 
@@ -58,6 +58,18 @@ Lasso thus aims to achieve sparse solutions by directly minimizing the
 where :math:`n` is the number of parameters (or elements of
 :math:`\boldsymbol{x}`).
 
+When fitting with lasso one sometimes obtain the following warning from sklearn:
+
+"ConvergenceWarning: Objective did not converge. You might want to increase the
+number of iterations. Fitting data with very small alpha may cause
+precision problems.""
+
+This can be solved by, as suggested by the warning, increasing `max_iter`. Hence
+in this tutorial `max_iter=100000` is used which makes this tutorial and specifially
+the lasso part a bit slow to run. It should be noted that the result will not differ
+too much by reducing `max_iter` however the convergence warnings from sklearn should
+be taken seriously.
+
 ARDR
 ----
 
@@ -71,25 +83,16 @@ In ARDR the :math:`\lambda`-threshold parameter can be used for
 removing (pruning) weights with high precision from the computation.
 
 
-Boostrap
---------
+RFE
+---
+`Recursive Feature Elimination (RFE) <http://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_ is as the name suggestcan a feature selection
+algorithm. While RFE can be used in combination with any linear regression solver we here simply
+use ordinary least squares. 
+The recursive feature algorithm has a hyper parameter `n_features` which is the number of features
+to be selected. First a fit is constructed with all features, the least important
+or weakest features are removed and a new fit is constructed. This is repeated until `n_features` are left. 
 
-`Bootstrapping (Bootstrap Aggregating)
-<https://en.wikipedia.org/wiki/Bootstrap_aggregating>`_ can be used for pruning
-models via removing parameters according to the criterion
-
-.. math::
-
-    \forall x_i \in \boldsymbol{x}
-    \quad
-    x_i =
-    \begin{cases}
-        \left<x_i\right> & \text{if}\qquad \left|\left<x_i\right>\right| > f \sigma(x_i) \\
-        0                & \text{else}
-    \end{cases}
-
-where mean :math:`\left<x_i\right>` and standard deviation
-:math:`\sigma(x_i)` are defined over an ensemble of models.
+In our Optimizers if `n_features` is not specified the optimal value of this hyper parameter will be found by cv-analysis.
 
 
 Figures
@@ -98,6 +101,17 @@ Figures
 The feature selection process looks like
 
 .. figure:: _static/feature_selection_methods.svg
+
+Plotting the validation rmse against the number of features reveals that lasso
+has its minimum at roughly twice as many parameters compared to the other two
+algorithm. This may lead to a less transferable model. 
+
+Also noteworthy is that for a fully dense solution ARDR performs better than the
+other two algorithms.
+
+
+.. figure:: _static/rmse_nzp_curves.svg
+
 
 The obtained force constant models for a few selection parameters are shown below.
 
