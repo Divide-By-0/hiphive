@@ -458,4 +458,5 @@ class ClusterSpace:
         cs._dropped_orbits = read_list_custom(
             tar_file, 'dropped_orbits', Orbit.read)
 
+        tar_file.close()
         return cs
