@@ -90,15 +90,17 @@ class StructureContainer:
 
         Parameters
         ----------
-        user_tag : string
-            user tag used for selecting structures
+        user_tag : string, list
+            user tag or list of user tags used for selecting structures
 
         Returns
         -------
         list
             list of structures with specified user tag
         """
-        return [i for i, s in enumerate(self) if s.user_tag == user_tag]
+        if isinstance(user_tag, str):
+            user_tag = [user_tag]
+        return [i for i, s in enumerate(self) if s.user_tag in user_tag]
 
     @staticmethod
     def read(fileobj, read_structures=True):
