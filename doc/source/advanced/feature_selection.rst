@@ -10,10 +10,10 @@ In this tutorial we explore the concept of feature selection while considering
 three different methods
 
 * `Lasso (least absolute shrinkage and selection operator) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_
-* `ARDR (automatic rRelevance detection regression) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
-* `Bootstrapping (Bootstrap Aggregating) <https://en.wikipedia.org/wiki/Bootstrap_aggregating>`_
+* `ARDR (automatic relevance determination regression) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
+* `RFE (recursive feature elimination) <http://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_
 
-These methods solve the over or under-determined linear problem
+These methods solve the linear problem
 
 .. math::
     \boldsymbol{A}\boldsymbol{x} = \boldsymbol{b}.
@@ -28,9 +28,8 @@ strongly encouraged to turn to the existing literature on feature selection in
 machine learning. Here, the links include in the list above provide useful
 starting points. It should also be noted that for instance `scikit-learn <http
 ://scikit-learn.org/>`_, which underpins the algorithms employed here,
-provides further interesting feature selection techniques, such as the
-recursive feature elimination, which can be used with :program:`hiPhive` with
-little additional effort.
+provides further interesting feature selection techniques, such as orthogonal matching pursuit,
+which can be used with :program:`hiPhive` with little additional effort.
 
 
 Lasso
@@ -58,38 +57,42 @@ Lasso thus aims to achieve sparse solutions by directly minimizing the
 where :math:`n` is the number of parameters (or elements of
 :math:`\boldsymbol{x}`).
 
+When fitting with LASSO one sometimes obtains the following warning from scikit-learn:
+
+"ConvergenceWarning: Objective did not converge. You might want to increase the
+number of iterations. Fitting data with very small alpha may cause
+precision problems.""
+
+This can be solved, as suggested by the warning, by increasing `max_iter`. Hence
+in this tutorial `max_iter=100000` is used, which makes this tutorial and specifially
+the LASSO part a bit slow to run. It should be noted that the result will not differ
+too much when reducing `max_iter`, however, the convergence warnings from scikit-learn should
+be taken seriously.
+
 ARDR
 ----
 
-`Automatic relevance detection regression (ARDR)
+`Automatic relevance determination regression (ARDR)
 <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
 is a Bayesian regression techniques and thus seeks to find a solution, which
 assigns priors to both the model parameters and the hyperparameters. It is also
 known as sparse Bayesian learning (SBL) or relevance vector machine (RVM).
 
-In ARDR the :math:`\lambda`-threshold parameter can be used for
-removing (pruning) weights with high precision from the computation.
+In ARDR the :math:`\lambda`-threshold parameter can be used for removing
+(pruning) weights with high precision from the computation.
 
 
-Boostrap
---------
+RFE
+---
+`recursive feature elimination (RFE) <http://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_ is as the name suggests a feature selection
+algorithm. While RFE can be used in combination with any linear regression
+solver, here we use ordinary least squares. 
+RFE has a hyper parameter `n_features`, which is the number of features
+to be selected. First, a fit is constructed with all features; the least important
+or weakest features are removed and a new fit is constructed. This is repeated until `n_features` are left. 
 
-`Bootstrapping (Bootstrap Aggregating)
-<https://en.wikipedia.org/wiki/Bootstrap_aggregating>`_ can be used for pruning
-models via removing parameters according to the criterion
-
-.. math::
-
-    \forall x_i \in \boldsymbol{x}
-    \quad
-    x_i =
-    \begin{cases}
-        \left<x_i\right> & \text{if}\qquad \left|\left<x_i\right>\right| > f \sigma(x_i) \\
-        0                & \text{else}
-    \end{cases}
-
-where mean :math:`\left<x_i\right>` and standard deviation
-:math:`\sigma(x_i)` are defined over an ensemble of models.
+In our optimizer if `n_features` is not specified the optimal value of this
+hyper-parameter will be found by cross-validation analysis.
 
 
 Figures
@@ -98,6 +101,17 @@ Figures
 The feature selection process looks like
 
 .. figure:: _static/feature_selection_methods.svg
+
+Plotting the validation root mean squared error against the number of features
+reveals that LASSO has its minimum at roughly twice as many parameters compared
+to the other two algorithms. This may lead to a less transferable model. 
+
+It is also noteworthy that for a fully dense solutions ARDR performs better than the
+other two algorithms.
+
+
+.. figure:: _static/rmse_nzp_curves.svg
+
 
 The obtained force constant models for a few selection parameters are shown below.
 
