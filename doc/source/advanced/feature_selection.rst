@@ -106,7 +106,7 @@ Plotting the validation root mean squared error against the number of features
 reveals that LASSO has its minimum at roughly twice as many parameters compared
 to the other two algorithms. This may lead to a less transferable model. 
 
-It is also noteworthy that for a fully dense solutions ARDR performs better than the
+It is also noteworthy that for fully dense solutions, ARDR performs better than the
 other two algorithms.
 
 
