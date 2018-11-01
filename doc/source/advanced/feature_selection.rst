@@ -10,8 +10,8 @@ In this tutorial we explore the concept of feature selection while considering
 three different methods
 
 * `Lasso (least absolute shrinkage and selection operator) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_
-* `ARDR (automatic rRelevance detection regression) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
-* `RFE (Recursive Feature Elimination) <http://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_
+* `ARDR (automatic relevance determination regression) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
+* `RFE (recursive feature elimination) <http://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_
 
 These methods solve the linear problem
 
@@ -28,9 +28,8 @@ strongly encouraged to turn to the existing literature on feature selection in
 machine learning. Here, the links include in the list above provide useful
 starting points. It should also be noted that for instance `scikit-learn <http
 ://scikit-learn.org/>`_, which underpins the algorithms employed here,
-provides further interesting feature selection techniques, such as the
-orthogonal matching pursuits, which can be used with :program:`hiPhive` with
-little additional effort.
+provides further interesting feature selection techniques, such as orthogonal matching pursuit,
+which can be used with :program:`hiPhive` with little additional effort.
 
 
 Lasso
@@ -58,41 +57,42 @@ Lasso thus aims to achieve sparse solutions by directly minimizing the
 where :math:`n` is the number of parameters (or elements of
 :math:`\boldsymbol{x}`).
 
-When fitting with lasso one sometimes obtain the following warning from sklearn:
+When fitting with LASSO one sometimes obtains the following warning from scikit-learn:
 
 "ConvergenceWarning: Objective did not converge. You might want to increase the
 number of iterations. Fitting data with very small alpha may cause
 precision problems.""
 
-This can be solved by, as suggested by the warning, increasing `max_iter`. Hence
-in this tutorial `max_iter=100000` is used which makes this tutorial and specifially
-the lasso part a bit slow to run. It should be noted that the result will not differ
-too much by reducing `max_iter` however the convergence warnings from sklearn should
+This can be solved, as suggested by the warning, by increasing `max_iter`. Hence
+in this tutorial `max_iter=100000` is used, which makes this tutorial and specifially
+the LASSO part a bit slow to run. It should be noted that the result will not differ
+too much when reducing `max_iter`, however, the convergence warnings from scikit-learn should
 be taken seriously.
 
 ARDR
 ----
 
-`Automatic relevance detection regression (ARDR)
+`Automatic relevance determination regression (ARDR)
 <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
 is a Bayesian regression techniques and thus seeks to find a solution, which
 assigns priors to both the model parameters and the hyperparameters. It is also
 known as sparse Bayesian learning (SBL) or relevance vector machine (RVM).
 
-In ARDR the :math:`\lambda`-threshold parameter can be used for
-removing (pruning) weights with high precision from the computation.
+In ARDR the :math:`\lambda`-threshold parameter can be used for removing
+(pruning) weights with high precision from the computation.
 
 
 RFE
 ---
-`Recursive Feature Elimination (RFE) <http://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_ is as the name suggestcan a feature selection
-algorithm. While RFE can be used in combination with any linear regression solver we here simply
-use ordinary least squares. 
-The recursive feature algorithm has a hyper parameter `n_features` which is the number of features
-to be selected. First a fit is constructed with all features, the least important
+`recursive feature elimination (RFE) <http://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_ is as the name suggests a feature selection
+algorithm. While RFE can be used in combination with any linear regression
+solver, here we use ordinary least squares. 
+RFE has a hyper parameter `n_features`, which is the number of features
+to be selected. First, a fit is constructed with all features; the least important
 or weakest features are removed and a new fit is constructed. This is repeated until `n_features` are left. 
 
-In our Optimizers if `n_features` is not specified the optimal value of this hyper parameter will be found by cv-analysis.
+In our optimizer if `n_features` is not specified the optimal value of this
+hyper-parameter will be found by cross-validation analysis.
 
 
 Figures
@@ -102,11 +102,11 @@ The feature selection process looks like
 
 .. figure:: _static/feature_selection_methods.svg
 
-Plotting the validation rmse against the number of features reveals that lasso
-has its minimum at roughly twice as many parameters compared to the other two
-algorithm. This may lead to a less transferable model. 
+Plotting the validation root mean squared error against the number of features
+reveals that LASSO has its minimum at roughly twice as many parameters compared
+to the other two algorithms. This may lead to a less transferable model. 
 
-Also noteworthy is that for a fully dense solution ARDR performs better than the
+It is also noteworthy that for a fully dense solutions ARDR performs better than the
 other two algorithms.
 
 

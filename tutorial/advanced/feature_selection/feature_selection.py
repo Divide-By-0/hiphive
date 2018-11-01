@@ -17,7 +17,7 @@ def run_cve(fit_kwargs):
         train_size=train_size, test_size=test_size,
         validation_method='shuffle-split', **fit_kwargs)
     cve.validate()
-    nzp = [sum(parameters != 0) for parameters in cve.parameters_splits]
+    nzp = [np.count_nonzero(params) for params in cve.parameters_splits]
     row = fit_kwargs
     row['rmse'] = cve.rmse_validation
     row['rmse_std'] = np.std(cve.rmse_validation_splits)
@@ -25,6 +25,7 @@ def run_cve(fit_kwargs):
     row['nzp_std'] = np.std(nzp)
     row['parameters'] = cve.parameters_splits[0]
     return row
+
 
 # parameters
 n_splits = 5
@@ -38,8 +39,8 @@ n_rows, n_cols = sc.data_shape
 test_size = n_rows - train_size
 
 # feature selection parameters
-alphas = np.logspace(-5, -3.5, 20)       # Lasso
-lambdas = np.logspace(4.3, 6, 20)        # ARDR
+alphas = np.logspace(-5, -3.5, 20)          # LASSO
+lambdas = np.logspace(4.3, 6, 20)           # ARDR
 n_feature_vals = np.arange(50, n_cols, 20)  # RFE
 
 # indices for which fcs will be plotted
@@ -47,7 +48,7 @@ alpha_inds = [4, 15]
 lambda_inds = [6, 15]
 n_features_inds = [2, 10]
 
-# Lasso
+# LASSO
 summary_list = []
 for alpha in alphas:
     print('lasso', alpha, flush=True)
@@ -55,7 +56,7 @@ for alpha in alphas:
     summary_list.append(run_cve(kwargs))
 df_lasso = pd.DataFrame(summary_list)
 
-# Automatic Relevance Detection
+# ARDR
 summary_list = []
 for threshold_lambda in lambdas:
     print('ardr', threshold_lambda, flush=True)
@@ -63,7 +64,7 @@ for threshold_lambda in lambdas:
     summary_list.append(run_cve(kwargs))
 df_ardr = pd.DataFrame(summary_list)
 
-# Recursive feature eliminiation
+# RFE
 summary_list = []
 for n_features in n_feature_vals:
     print('RFE', n_features, flush=True)
@@ -111,7 +112,7 @@ ax3_y2 = ax3.twinx()
 ylim1 = [0.008, 0.02]
 ylim2 = [0, 1.1*n_cols]
 
-# lasso
+# LASSO
 ax1.semilogx(df_lasso.alpha, df_lasso.rmse, '-o', **kwargs_rmse)
 ax1.fill_between(df_lasso.alpha, df_lasso.rmse - df_lasso.rmse_std,
                  df_lasso.rmse + df_lasso.rmse_std, color=color1, alpha=alpha)
@@ -142,9 +143,9 @@ ax1.set_xlabel('Regularization parameter $\\alpha$', fontsize=fs)
 ax2.set_xlabel(r'$\lambda$ - Threshold', fontsize=fs)
 ax3.set_xlabel('Number of features', fontsize=fs)
 
-ax1.set_title('Lasso', fontsize=fs)
-ax2.set_title('Automatic Relevance Detection', fontsize=fs)
-ax3.set_title('Recursive Feature Eliminiation', fontsize=fs)
+ax1.set_title('LASSO', fontsize=fs)
+ax2.set_title('automatic relevance determination', fontsize=fs)
+ax3.set_title('recursive feature eliminiation', fontsize=fs)
 
 for ax in [ax1, ax2, ax3]:
     ax.set_ylabel('RMSE validation (eV/Å)', color=color1, fontsize=fs)
@@ -199,9 +200,9 @@ for ind, df in rfe_orbits.items():
     ax3.semilogy(df.radius, df.force_constant_norm, 'o', ms=ms, alpha=alpha,
                  label='n_features = {:d}'.format(n_feature_vals[ind]))
 
-ax1.set_title('Lasso', fontsize=fs)
-ax2.set_title('Automatic Relevance Detection', fontsize=fs)
-ax3.set_title('Recursive Feature Eliminiation', fontsize=fs)
+ax1.set_title('LASSO', fontsize=fs)
+ax2.set_title('automatic relevance determination', fontsize=fs)
+ax3.set_title('recursive feature eliminiation', fontsize=fs)
 
 for ax in [ax1, ax2, ax3]:
     ax.set_xlabel('Pair radius (A)', fontsize=fs)
