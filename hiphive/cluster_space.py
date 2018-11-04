@@ -105,14 +105,12 @@ class ClusterSpace:
 
     @property
     def cutoffs(self):
-        """ Cutoffs : cutoffs used for constructing the cluster space
-        """
+        """ Cutoffs : cutoffs used for constructing the cluster space """
         return deepcopy(self._cutoffs)
 
     @property
     def symprec(self):
-        """ float : symprec value used when constructing the cluster space
-        """
+        """ float : symprec value used when constructing the cluster space """
         return self._symprec
 
     @property
@@ -138,17 +136,19 @@ class ClusterSpace:
 
     @property
     def wyckoff_sites(self):
-        """ list : wyckoff sites in the primitive cell"""
+        """ list : wyckoff sites in the primitive cell """
         return self._symmetry_dataset['equivalent_atoms']
 
     @property
     def rotation_matrices(self):
-        """ list(numpy.ndarray) : symmetry elements (`3x3` matrices) representing rotations """
+        """ list(numpy.ndarray) : symmetry elements (`3x3` matrices)
+        representing rotations """
         return self._symmetry_dataset['rotations'].copy()
 
     @property
     def translation_vectors(self):
-        """ list(numpy.ndarray) : symmetry elements representing translations """
+        """ list(numpy.ndarray) : symmetry elements representing
+        translations """
         # TODO: bug incoming!
         return (self._symmetry_dataset['translations'] % 1).copy()
 
