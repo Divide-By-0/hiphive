@@ -4,11 +4,40 @@ system
 """
 import numpy as np
 import math
+import numba
+from collections import defaultdict as dd
 
 from ase.calculators.calculator import Calculator, all_changes
 from ase.geometry import find_mic
 
 from .numba_calc import cluster_force_contribution
+
+
+@numba.jit(nopython=True)
+def _get_forces(clusters, force_constants,
+                atom_indices_list, atom_positions_list, atom_counts_list,
+                prefactors_list,
+                nbody, order,
+                forces, E,
+                displacements):
+    fc_tmp = np.zeros(3**order)
+    fc = np.zeros(3**order)
+    forces_tmp = np.zeros(forces.shape)
+    f = np.zeros(3)
+    for i in range(len(clusters)):
+        cluster = clusters[i]
+        fc[:] = force_constants[i].flat
+        atom_positions = atom_positions_list[i]
+        prefactors = prefactors_list[i]
+        cluster_force_contribution(atom_positions, prefactors, nbody,
+                                   fc_tmp, fc, order,
+                                   displacements,
+                                   cluster, f, forces_tmp)
+    forces += forces_tmp
+    E_tmp = 0
+    for atom_index in range(len(forces_tmp)):
+        E_tmp += np.dot(forces_tmp[atom_index], displacements[atom_index])
+    E -= E_tmp / order
 
 
 class ForceConstantCalculator(Calculator):
@@ -20,10 +49,10 @@ class ForceConstantCalculator(Calculator):
 
     Parameters
     -----------
-    atoms_ideal : ASE Atoms object
+    atoms_ideal : ase.Atoms
         ideal (reference) configuration (i.e. without displacements)
-    fcs: ForceConstants object
-        the ForceConstants object must be compatible with the ideal
+    fcs: ForceConstants
+        the force constants must be compatible with the ideal
         (reference) configuration
     """
 
@@ -41,20 +70,39 @@ class ForceConstantCalculator(Calculator):
         self.max_allowed_disp = 2 * np.min(sorted(np.unique(
             self.atoms_ideal.get_all_distances(mic=True).round(4)))[1])
 
-        self.force_constants = []
-        self.unique_representation = []
-        self.multiplicities = []
-        self.clusters = []
+        self.clusters = dd(list)
+        self.force_constants = dd(list)
+        self.atom_indices = dd(list)
+        self.atom_positions = dd(list)
+        self.atom_counts = dd(list)
+        self.prefactors = dd(list)
         # The main idea is to precompute the prefactor and multiplicities of
         # belonging to each cluster
         for cluster, fc in fcs.get_fc_dict().items():
-            self.clusters.append(tuple(cluster))
-            assert fc.shape == (3,) * len(cluster)
-            self.force_constants.append(fc)
+            argsort = np.argsort(cluster)  # TODO: is already True?
+            cluster = np.array(sorted(cluster))
+            nbody = len(set(cluster))
+            order = len(cluster)
+            key = (nbody, order)
+            self.clusters[key].append(cluster)
+            assert fc.shape == (3,) * order
+            self.force_constants[key].append(fc.transpose(argsort))
             unique = np.unique(cluster, return_index=True, return_counts=True)
-            self.unique_representation.append(unique)
-            multiplicity = np.prod(list(map(math.factorial, unique[2])))
-            self.multiplicities.append(multiplicity)
+            self.atom_indices[key].append(unique[0])
+            self.atom_positions[key].append(unique[1])
+            self.atom_counts[key].append(unique[2])
+            prefac = [-count/np.prod(list(map(math.factorial, unique[2])))
+                      for count in unique[2]]
+            self.prefactors[key].append(prefac)
+        for d in [self.clusters,
+                  self.force_constants,
+                  self.atom_indices,
+                  self.atom_positions,
+                  self.atom_counts,
+                  self.prefactors,
+                  ]:
+            for k, v in d.items():
+                d[k] = np.array(v)
 
     def calculate(self, atoms=None, properties=['energy'],
                   system_changes=all_changes):
@@ -99,31 +147,24 @@ class ForceConstantCalculator(Calculator):
 
         Returns
         -------
-        float, list of 3-dimensional vectors
+        float, list(list(float))
             energy and forces
         """
-
-        E = 0.0
+        E = np.zeros(1)
         forces = np.zeros((len(self.atoms), 3))
-        f = np.zeros(3)  # Temporary storage of single force
-        forces_tmp = np.zeros(forces.shape)
-        for unique_repr, fc, multiplicity, cluster in \
-                zip(self.unique_representation, self.force_constants,
-                    self.multiplicities, self.clusters):
-            order = len(cluster)
-            fc = fc.flatten()
-            fc_tmp = np.zeros(len(fc))
-            indices, positions, counts = unique_repr
-            prefactors = np.array([-count/multiplicity for count in counts])
-            forces_tmp *= 0
-            cluster_force_contribution(positions, prefactors, len(prefactors),
-                                       fc_tmp, fc, order,
-                                       self.displacements,
-                                       cluster, f, forces_tmp)
-            for i in set(cluster):
-                E += - np.dot(self.displacements[i], forces_tmp[i]) / order
-            forces += forces_tmp
-        return E, forces
+
+        for key in self.clusters.keys():
+            nbody = key[0]
+            order = key[1]
+            _get_forces(self.clusters[key],
+                        self.force_constants[key],
+                        self.atom_indices[key],
+                        self.atom_positions[key],
+                        self.atom_counts[key],
+                        self.prefactors[key],
+                        nbody, order,
+                        forces, E, self.displacements)
+        return float(E), forces
 
     def __repr__(self):
         fc_dict_str = '{{{}: {}, ...}}'.format(

@@ -1,7 +1,7 @@
 .. _advanced_interface_sklearn:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Interface with scikit-learn
+   single: Interface with scikit-learn
 
 
 Interface with :program:`scikit-learn`

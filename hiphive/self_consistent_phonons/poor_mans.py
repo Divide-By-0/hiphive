@@ -4,7 +4,7 @@ from hiphive import StructureContainer
 from hiphive.fitting import Optimizer
 from hiphive.utilities import prepare_structures
 from hiphive.structure_generation import generate_rattled_structures, \
-                                         generate_phonon_rattle_structures
+                                         generate_phonon_rattled_structures
 from hiphive.io.logging import set_config
 
 
@@ -15,15 +15,20 @@ set_config(level=40)
 def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
                   parameters_start=None):
     """
+    Constructs a set of self-consistent second-order force constants
+    that provides the closest match to the potential energy surface at
+    a the specified temperature.
 
     Parameters
     ----------
-    atoms_ideal : ASE Atoms
-        ideal atoms
-    calc : ASE Calculator
-        calculator to be used as reference potential
+    atoms_ideal : ase.Atoms
+        ideal structure
+    calc : ASE calculator object
+        `calculator
+        <https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html>`_
+        to be used as reference potential
     cs : ClusterSpace
-        clusterspace to project the reference potential on to
+        clusterspace onto which to project the reference potential
     T : float
         temperature in K
     alpha : float
@@ -32,8 +37,14 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
         number of iterations in poor mans
     n_structures : int
         number of structures to use when fitting
-    parameters_start : array-like
+    parameters_start : numpy.ndarray
         parameters from which to start the optimization
+
+    Returns
+    -------
+    list(numpy.ndarray)
+        sequence of parameter vectors generated while iterating to
+        self-consistency
     """
 
     if not 0 < alpha <= 1:
@@ -68,7 +79,7 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
         print('Iteration {}'.format(i))
         fcm.set_parameters(parameters_old)
         fc2 = fcm.get_force_constants().get_fc_array(order=2, format='ase')
-        phonon_rattled_structures = generate_phonon_rattle_structures(
+        phonon_rattled_structures = generate_phonon_rattled_structures(
             atoms_ideal, fc2, n_structures, T)
         prepare_structures(phonon_rattled_structures, atoms_ideal, calc)
 

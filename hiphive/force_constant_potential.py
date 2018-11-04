@@ -20,9 +20,9 @@ class ForceConstantPotential:
 
     Parameters
     ----------
-    cs : ClusterSpace object
+    cs : ClusterSpace
         The cluster space the model is based upon
-    parameters : array
+    parameters : numpy.ndarray
         The fitted paramteres
     """
 
@@ -62,7 +62,7 @@ class ForceConstantPotential:
 
     @staticmethod
     def read(f):
-        """Load a ForceConstantPotential object from a pickle file.
+        """Reads a force constant potential from file.
 
         Parameters
         ----------
@@ -71,7 +71,7 @@ class ForceConstantPotential:
 
         Returns
         -------
-        ForceConstantPotential object
+        ForceConstantPotential
             the original object as stored in the file
         """
         if isinstance(f, str):
@@ -84,7 +84,7 @@ class ForceConstantPotential:
                 raise Exception('Failed loading from file.')
 
     def write(self, f):
-        """Write a ForceConstantPotential instance to a pickle file.
+        """Writes a force constant potential to file.
 
         Parameters
         ----------
@@ -102,7 +102,7 @@ class ForceConstantPotential:
 
     @property
     def primitive_structure(self):
-        """ ASE Atoms object : structure of the lattice """
+        """ ase.Atoms : atomic structure """
         return self._prim.copy()
 
     @property
@@ -137,12 +137,13 @@ class ForceConstantPotential:
 
         Parameters
         ----------
-        atoms : ASE Atoms object
+        atoms : ase.Atoms
             input structure
 
         Returns
         -------
-        ForceConstants object
+        ForceConstants
+            force constants
         """
         return ForceConstantModel(atoms, self).get_force_constants()
 

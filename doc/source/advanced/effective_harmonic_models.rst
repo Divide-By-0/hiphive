@@ -1,7 +1,7 @@
 .. _advanced_effective_harmonic_models:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Effective harmonic models
+   single: Effective harmonic models
 
 Effective harmonic models
 =========================
@@ -49,7 +49,7 @@ training set:
 The phonon dispersions obtained in this fashion are shown in the following
 figure.
 
-.. figure:: _static/phonon_dispersions_from_effective_harmonic_models.svg
+.. figure:: _static/phonon_dispersions_ehm.svg
 
   Phonon dispersions for FCC Ni from a series of effective harmonic models
   generated from MD trajectories recorded at different temperatures.
@@ -65,16 +65,16 @@ Source code
 
     .. container:: header
 
-       Rattled structures are generated in |br|
-       ``tutorial/advanced/effective_harmonic_models/prepare_data.py``
+       MD structures are generated in |br|
+       ``tutorial/advanced/effective_harmonic_models/run_md_simulations.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/prepare_data.py
+    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/run_md_simulations.py
 
 .. container:: toggle
 
     .. container:: header
 
-       The force distributions are analyzed in |br|
-       ``tutorial/advanced/effective_harmonic_models/generate_harmonic_models.py``
+       Effective harmonic models are constructed and their phonon dispersions plotted in |br|
+       ``tutorial/advanced/effective_harmonic_models/generate_ehm_dispersions.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/generate_harmonic_models.py
+    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/generate_ehm_dispersions.py

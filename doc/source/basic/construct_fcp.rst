@@ -1,7 +1,7 @@
 .. _tutorial_construct_fcp:
 .. highlight:: python
 .. index::
-   single: Tutorial; Force constant potential construction
+   single: Force constant potential construction
 
 Force constant potential construction
 =====================================

@@ -29,7 +29,7 @@ class TestStructureContainer(unittest.TestCase):
             (len(supercell)*3, self.cs.number_of_dofs))
         calc = EMT()
         rattled_structures = []
-        for i in range(5):
+        for i in range(7):
             atoms = supercell.copy()
             atoms.set_calculator(calc)
             atoms.rattle(0.05, seed=i)
@@ -98,8 +98,10 @@ class TestStructureContainer(unittest.TestCase):
         """
         Test get structure indices via user tag.
         """
-        tags = ['group-1', 'group-2']
-        groups = [[0, 1, 2], [3, 4]]
+
+        # test get structure indices via single user_tag
+        tags = ['group-1', 'group-2', 'group-3']
+        groups = [[0, 1, 2], [3, 4], [5, 6]]
         for group, tag in zip(groups, tags):
             for i in group:
                 structure = self.rattled_structures[i]
@@ -108,6 +110,13 @@ class TestStructureContainer(unittest.TestCase):
         for target_group, tag in zip(groups, tags):
             group = self.sc.get_structure_indices(tag)
             self.assertEqual(target_group, group)
+
+        # test get structure indices with multiple user tags
+        target_indices = self.sc.get_structure_indices([tags[0], tags[1]])
+        self.assertEqual(target_indices, groups[0] + groups[1])
+
+        target_indices = self.sc.get_structure_indices([tags[1], tags[2]])
+        self.assertEqual(target_indices, groups[1] + groups[2])
 
     def test_write_and_read(self):
         """

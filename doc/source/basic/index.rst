@@ -1,5 +1,6 @@
 .. _tutorial_basics:
-.. index:: Tutorial, basics
+.. index::
+   single: Tutorial
 
 Basic tutorial
 **************

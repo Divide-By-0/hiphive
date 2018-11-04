@@ -26,9 +26,9 @@ class ForceConstantModel:
 
     Parameters
     ----------
-    atoms : ASE atoms object
+    atoms : ase.Atoms
         configuration to which the cluster space is to be applied
-    cs : :class:`ClusterSpace` object
+    cs : ClusterSpace
         a cluster space compatible with the structure of the atoms
     """
     def __init__(self, atoms, cs):
@@ -154,7 +154,7 @@ class ForceConstantModel:
 
         Returns
         -------
-        force constants : ForceConstants obj
+        force constants : ForceConstants
             the complete set of force constants
         """
 
@@ -177,7 +177,7 @@ class ForceConstantModel:
 
         Parameters
         ----------
-        parameters : list
+        parameters : list(float)
         """
         # TODO: Property of this?
         self.parameters = parameters
@@ -206,14 +206,14 @@ class ForceConstantModel:
         return self.parameters
 
     def get_forces(self, displacements):
-        """ Return the forces in the system given displacements.
+        """ Returns the forces in the system given displacements.
 
-        The parameters of the model must be set to get any result
+        The parameters of the model must be set to get any result.
 
-        Paramters
-        ---------
-        displacements : (N, 3) ndarray
-            The displacements of each atom in the supercell
+        Parameters
+        ----------
+        displacements : numpy.ndarray
+            displacements of each atom in the supercell (`N, 3` array)
         """
         F = np.zeros(displacements.shape)
         f = np.zeros(3)
@@ -238,12 +238,12 @@ class ForceConstantModel:
     def get_fit_matrix(self, displacements):
         """ Returns the matrix used to fit the parameters.
 
-        Represent the linear relation between the parameters and the forces
+        Represents the linear relation between the parameters and the forces.
 
-        Paramters
-        ---------
-        displacements : (N, 3) ndarray
-            The displacements of each atom in the supercell
+        Parameters
+        ----------
+        displacements : numpy.ndarrya
+            displacements of each atom in the supercell (`(N, 3)` array)
         """
 
         M = np.zeros((displacements.shape[0] * 3,

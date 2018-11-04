@@ -57,24 +57,24 @@ class TestForceConstants(unittest.TestCase):
         self.assertIsInstance(fcs, ForceConstants)
         self.assertEqual(fcs.orders, self.orders)
 
-    def test_setup_atoms(self):
+    def test_set_up_atoms(self):
         """
-        Test setup_atoms
+        Test set_up_atoms
         """
 
         # no atoms object
-        self.fcs._setup_atoms(None)
+        self.fcs._set_up_atoms(None)
         self.assertSequenceEqual(set(range(self.natoms)),
                                  self.fcs._allowed_atoms)
         self.assertIsNone(self.fcs._atoms)
 
         # with atoms object1
-        self.fcs._setup_atoms(self.atoms)
+        self.fcs._set_up_atoms(self.atoms)
         self.assertSequenceEqual(set(range(self.natoms)),
                                  self.fcs._allowed_atoms)
         self.assertEqual(self.fcs._atoms, self.atoms)
 
-    def test_setup_fc_dict(self):
+    def test_set_up_fc_dict(self):
         """
         TODO: Unclear how this should work
         """

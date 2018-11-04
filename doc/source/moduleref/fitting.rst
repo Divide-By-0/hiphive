@@ -1,6 +1,3 @@
-.. index::
-   single: Class reference; Optimizers
-
 .. module:: hiphive.fitting
 
 Optimizers
@@ -17,6 +14,7 @@ Optimizer
    :members:
    :undoc-members:
    :inherited-members:
+   :noindex:
 
 
 .. index::
@@ -29,6 +27,7 @@ EnsembleOptimizer
    :members:
    :undoc-members:
    :inherited-members:
+   :noindex:
 
 
 .. index::
@@ -41,3 +40,4 @@ CrossValidationEstimator
    :members:
    :undoc-members:
    :inherited-members:
+   :noindex:

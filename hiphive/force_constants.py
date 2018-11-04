@@ -27,7 +27,7 @@ class ForceConstants:
         identical force constants.
     fc_list : list
         list of force constants, one force constant for each cluster group
-    atoms: ASE Atoms object
+    atoms: ase.Atoms
         supercell corresponding to the fcs
 
     Attributes
@@ -40,9 +40,9 @@ class ForceConstants:
     def __init__(self, fc_dict=None, cluster_groups=None, fc_list=None,
                  atoms=None):
 
-        # setup fc_dict
+        # set up fc_dict
         if fc_dict is None:
-            self._setup_fc_dict(cluster_groups, fc_list)
+            self._set_up_fc_dict(cluster_groups, fc_list)
             self._sparse = True
             self._cluster_groups = cluster_groups
             self._fc_list = fc_list
@@ -54,11 +54,11 @@ class ForceConstants:
         orders = np.unique([len(c) for c in self._fc_dict.keys()])
         self._orders = orders.tolist()
 
-        # setup atoms and allowed_atoms
-        self._setup_atoms(atoms)
+        # set up atoms and allowed_atoms
+        self._set_up_atoms(atoms)
 
-    def _setup_fc_dict(self, cluster_groups, fc_list):
-        """ Setup fc_dict from cluster_groups and fc_list """
+    def _set_up_fc_dict(self, cluster_groups, fc_list):
+        """ Set up fc_dict from cluster_groups and fc_list """
         if cluster_groups is None or fc_list is None:
             raise ValueError('Invalid input')
         if len(cluster_groups) != len(fc_list):
@@ -75,8 +75,8 @@ class ForceConstants:
 
         self._fc_dict = fc_dict
 
-    def _setup_atoms(self, atoms):
-        """ Setup atoms and sanity check its properties with fc_dict """
+    def _set_up_atoms(self, atoms):
+        """ Set up atoms and sanity check its properties with fc_dict """
         cluster_indices = [ind for c in self._fc_dict.keys() for ind in c]
         natoms = np.max(cluster_indices) + 1
         if atoms is None:
@@ -92,18 +92,19 @@ class ForceConstants:
             raise ValueError('Not all atoms are part of a force constant')
 
     def get_fc_array(self, order, format='phonopy'):
-        """ Return force constants in array format for specified order.
+        """ Returns force constants in array format for specified order.
 
         Parameters
         ----------
         order : int
             force constants for this order will be returned
-        format : string
-            specify which format (shape) the numpy array should have,
-            available are phonopy and ase
+        format : str
+            specify which format (shape) the NumPy array should have,
+            possible values are `phonopy` and `ase`
+
         Returns
         -------
-        NumPy array
+        numpy.ndarray
             NumPy array with shape `(N,)*order + (3,)*order` where `N` is
             the number of atoms
         """
@@ -125,7 +126,7 @@ class ForceConstants:
         return fc_array
 
     def get_fc_dict(self, order=None, permutations=False):
-        """ Return force constant dictionary for one specific order.
+        """ Returns force constant dictionary for one specific order.
 
         Parameters
         ----------
@@ -187,21 +188,22 @@ class ForceConstants:
             raise ValueError('Cluster must be tuple or list')
 
     def assert_acoustic_sum_rules(self, order=None, tol=1e-6):
-        """ Asserts that acoustic sum rules are enforced for fcs
+        """ Asserts that acoustic sum rules are enforced for force constants.
 
         Parameters
         ----------
-        order : int, Optional
+        order : int
             specifies which order to check, if None all are checked
         tol : float
             numeric tolerance for checking sum rules
 
         Raises
         ------
-        This method raise an assertion error if sum rules are not enforced.
+        AssertionError
+            if acoustic sum rules are not enforced
         """
 
-        # setup orders
+        # set up orders
         if order is None:
             orders = self.orders
         else:
@@ -226,30 +228,32 @@ class ForceConstants:
 
     @property
     def atoms(self):
-        """ ASE Atoms object: supercell corresponding to force constants """
+        """ ase.Atoms : supercell corresponding to force constants """
         return self._atoms
 
     @property
     def natoms(self):
-        """ int : Number of atoms (maximum index in a cluster +1) """
+        """ int : number of atoms (maximum index in a cluster +1) """
         return len(self._allowed_atoms)
 
     @property
     def orders(self):
-        """ list : List of the orders for which force constants exists """
+        """ list : orders for which force constants exist """
         return self._orders
 
     @property
     def sparse(self):
-        """ bool : If True the object was initialized with sparse data """
+        """ bool : if True the object was initialized with sparse data """
         return self._sparse
 
     @property
     def clusters(self):
+        """ list : sorted list of clusters (identified as tuple of site
+        indices) """
         return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
 
     def write(self, f):
-        """Write a ForceConstants instance to a file.
+        """Writes force constants to file.
 
         Parameters
         ----------
@@ -274,12 +278,12 @@ class ForceConstants:
 
     @staticmethod
     def read(f):
-        """Load a ForceConstants instance from file
+        """Reads force constants from file.
 
         Parameters
         ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
         """
         if isinstance(f, str):
             tar_file = tarfile.open(mode='r', name=f)
@@ -291,12 +295,12 @@ class ForceConstants:
 
     def print_cluster(self, cluster: tuple):
         """
-        Prints ForceConstants[cluster] in a nice format.
+        Prints force constants for a cluster in a nice format.
 
         Parameters
         ----------
-        cluster : tuple
-            tuple of ints indicating the sites belonging to the cluster
+        cluster : tuple(int)
+            sites belonging to the cluster
         """
         print(self._repr_fc(cluster))
 
@@ -351,7 +355,7 @@ def get_permuted_fcs(cluster, fc):
     ----------
     cluster : tuple
         tuple of ints indicating the sites belonging to the cluster
-    fc : NumPy array
+    fc : numpy.ndarray
         force constant for cluster
 
     Returns
@@ -374,7 +378,7 @@ def fc_array_to_dict(fc_array, cut_tol=1e-8):
 
     Parameters
     ----------
-    fc_array : array
+    fc_array : numpy.ndarray
         force constant array for one order
     cut_tol : float
         tolerance for which force constants to keep in dict
@@ -406,15 +410,15 @@ def compute_gamma_frequencies(fc2, masses):
 
     Parameters
     ----------
-    fc2 : ForceConstants object, NumPy array
-        Second order force constants
-    masses : list
-        list of masses for each atom
+    fc2 : ForceConstants or numpy.ndarray
+        second order force constants
+    masses : list(float)
+        mass for each atom
 
     Returns
     -------
-    gamma_frequencies : NumPy array
-        array of gamma frequencies in THz
+    gamma_frequencies : numpy.ndarray
+        Gamma frequencies in THz
     """
 
     # get fc2_array
@@ -456,14 +460,14 @@ def symbolize_force_constant(fc, tol=1e-10):
 
     Parameters
     ----------
-    fc : NumPy array
+    fc : numpy.ndarray
         force constant tensor
     tol : float
         tolerance used to decide whether two elements are identical
 
     Returns
     -------
-    NumPy array
+    numpy.ndarray
         symbolic representation of force constant matrix
     """
 

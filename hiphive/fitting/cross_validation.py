@@ -20,8 +20,9 @@ class CrossValidationEstimator(BaseOptimizer):
     """
     Optimizer with cross validation.
 
-    This optimizer first computes a cross-validation score and finally
-    generates a model using the full set of input data.
+    This optimizer can compute cross-validation scores in different ways.
+    It can also produce the finalized model (using the full input data) for
+    which the CV score is an estimation of its performance.
 
     Warning
     -------
@@ -32,18 +33,19 @@ class CrossValidationEstimator(BaseOptimizer):
 
     Parameters
     ----------
-    fit_data : tuple of NumPy (N, M) array and NumPy (N) array
+    fit_data : tupe(numpy.ndarray, numpy.ndarray)
         the first element of the tuple represents the fit matrix `A`
-        whereas the second element represents the vector of target
-        values `y`; here `N` (=rows of `A`, elements of `y`) equals the number
-        of target values and `M` (=columns of `A`) equals the number of
-        parameters
-    fit_method : string
+        (`N, M` array) while the second element represents the vector
+        of target values `y` (`N` array); here `N` (=rows of `A`,
+        elements of `y`) equals the number of target values and `M`
+        (=columns of `A`) equals the number of parameters
+    fit_method : str
         method to be used for training; possible choice are
-        "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr"
+        "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr",
+        "rfe-l2", "split-bregman"
     standardize : bool
         whether or not to standardize the fit matrix before fitting
-    validation_method : string
+    validation_method : str
         method to use for cross-validation; possible choices are
         "shuffle-split", "k-fold"
     number_of_splits : int
@@ -53,12 +55,14 @@ class CrossValidationEstimator(BaseOptimizer):
 
     Attributes
     ----------
-    train_scatter_data : ScatterData object (namedtuple)
+    train_scatter_data : ScatterData
         contains target and predicted values from each individual
-        traininig set in the cross-validation split
-    validation_scatter_data : ScatterData object (namedtuple)
+        traininig set in the cross-validation split;
+        :class:`ScatterData` is a namedtuple.
+    validation_scatter_data : ScatterData
         contains target and predicted values from each individual
-        validation set in the cross-validation split
+        validation set in the cross-validation split;
+        :class:`ScatterData` is a namedtuple.
     """
 
     def __init__(self, fit_data, fit_method='least-squares', standardize=True,
@@ -92,13 +96,13 @@ class CrossValidationEstimator(BaseOptimizer):
         self._rmse_train_final = None
 
     def train(self):
-        """ Construct the final model using all input data available. """
+        """ Constructs the final model using all input data available. """
         self._fit_results = fit(self._A, self._y, self.fit_method,
                                 self.standardize, **self._fit_kwargs)
         self._rmse_train_final = self.compute_rmse(self._A, self._y)
 
     def validate(self):
-        """ Run validation. """
+        """ Runs validation. """
         train_target, train_predicted = [], []
         valid_target, valid_predicted = [], []
         rmse_train_splits, rmse_valid_splits = [], []
@@ -127,9 +131,8 @@ class CrossValidationEstimator(BaseOptimizer):
             target=np.array(valid_target), predicted=np.array(valid_predicted))
 
     def _set_kwargs(self, kwargs):
-        """ Sets up fit_kwargs and split_kwargs
-
-        The different split methods need different keywords.
+        """ Sets up fit_kwargs and split_kwargs.
+        Different split methods need different keywords.
         """
         self._fit_kwargs = {}
         self._split_kwargs = {}
@@ -149,7 +152,7 @@ class CrossValidationEstimator(BaseOptimizer):
 
     @property
     def summary(self):
-        """ dict : Comprehensive information about the optimizer. """
+        """ dict : comprehensive information about the optimizer """
         info = super().summary
 
         # Add class specific data
@@ -179,49 +182,49 @@ class CrossValidationEstimator(BaseOptimizer):
 
     @property
     def validation_method(self):
-        """ string : validation method name. """
+        """ str : validation method name """
         return self._validation_method
 
     @property
     def number_of_splits(self):
-        """ string : number of splits (folds) used for cross-validation. """
+        """ str : number of splits (folds) used for cross-validation """
         return self._number_of_splits
 
     @property
     def parameters_splits(self):
-        """ NumPy array : all parameters obtained during cross-validation. """
+        """ numpy.ndarray : all parameters obtained during cross-validation """
         return self._parameters_splits
 
     @property
     def rmse_train_final(self):
         """
-        float : root mean squared error when using the full set of input data.
+        float : root mean squared error when using the full set of input data
         """
         return self._rmse_train_final
 
     @property
     def rmse_train(self):
         """ float : average root mean squared training error obtained during
-                    cross-validation. """
+        cross-validation """
         if self._rmse_train_splits is None:
             return None
         return np.sqrt(np.mean(self._rmse_train_splits**2))
 
     @property
     def rmse_train_splits(self):
-        """ list : root mean squared training errors obtained during
-                   cross-validation. """
+        """ list(float) : root mean squared training errors obtained during
+        cross-validation """
         return self._rmse_train_splits
 
     @property
     def rmse_validation(self):
-        """ float : average root mean squared cross-validation error. """
+        """ float : average root mean squared cross-validation error """
         if self._rmse_valid_splits is None:
             return None
         return np.sqrt(np.mean(self._rmse_valid_splits**2))
 
     @property
     def rmse_validation_splits(self):
-        """ list : root mean squared validation errors obtained during
-                   cross-validation. """
+        """ list(float) : root mean squared validation errors obtained during
+        cross-validation """
         return self._rmse_valid_splits
