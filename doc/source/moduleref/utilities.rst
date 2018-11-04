@@ -5,6 +5,7 @@ Other functions
 ===============
 
 
+.. _self_consistent_phonons:
 
 .. index::
    single: Self-consistent phonons

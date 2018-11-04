@@ -1,4 +1,4 @@
-.. _self_consistent_phonons:
+.. _self_consistent_phonons_tutorial:
 .. highlight:: python
 .. index::
    single: Self-consistent phonons
@@ -12,8 +12,9 @@ In this section the usage of the basic self-consistent phonons module in
 :ref:`effective harmonic models tutorial <advanced_effective_harmonic_models>`
 i.e. FCC nickel with an EMT calculator as reference potential.
 
-The basic algorithm for self-consistent phonons in :program:`hiphive` resembles
-the algorithm in [ErrCalMau14]_.
+The :ref:`basic algorithm for self-consistent phonons
+<self_consistent_phonons>` in :program:`hiphive` resembles the
+algorithm in [ErrCalMau14]_.
 
 First an harmonic model :math:`\Phi(\mathbf{x}_0)` is generated from the
 initial parameter vector :math:`\mathbf{x}_0` obtained from fitting with
