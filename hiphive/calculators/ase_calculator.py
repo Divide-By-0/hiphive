@@ -49,11 +49,8 @@ class ForceConstantCalculator(Calculator):
 
     Parameters
     -----------
-    atoms_ideal : ase.Atoms
-        ideal (reference) configuration (i.e. without displacements)
     fcs: ForceConstants
-        the force constants must be compatible with the ideal
-        (reference) configuration
+        the force constants instance must contain atoms.
     """
 
     implemented_properties = ['energy', 'forces']
