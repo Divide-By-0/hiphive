@@ -91,7 +91,7 @@ def is_rotation(R, cell_metric=None):
     R : numpy.ndarray
         rotation matrix (`3x3` array)
     cell_metric : numpy.ndarray
-        optimal cell metric if the rotation is in scaled coordinates
+        cell metric if the rotation is in scaled coordinates
     """
     if not cell_metric:
         cell_metric = np.eye(3)

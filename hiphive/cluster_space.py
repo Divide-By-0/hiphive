@@ -185,8 +185,8 @@ class ClusterSpace:
 
         Returns
         -------
-        list(float)
-            list of the parameter indices associated with the requested order
+        list(int)
+            list of parameter indices associated with the requested order
 
         Raises
         ------
