@@ -24,11 +24,11 @@ def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
     -----------
     filename: str
         input file name
-    atoms_prim: ASE Atoms object
-        primitive configuration (equivalent to ``POSCAR`` file used in the
+    atoms_prim: ase.Atoms
+        primitive configuration (equivalent to ``POSCAR`` file used in
         shengBTE calculation)
-    atoms_super: ASE Atoms object
-        supercell configuration (equivalent to ``SPOSCAR`` file used in the
+    atoms_super: ase.Atoms
+        supercell configuration (equivalent to ``SPOSCAR`` file used in
         shengBTE calculation)
 
     Returns
@@ -36,7 +36,7 @@ def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
     dict
         dictionary with keys corresponding to triplets in `atoms_super` and
         values corresponding to their force constants as a NumPy (3,3,3) array.
-        Dictionary is sparse in permutations.
+        The dictionary is sparse in permutations.
     """
 
     basis = atoms_prim.positions.copy()
@@ -100,14 +100,14 @@ def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
     -----------
     filename: str
         input file name
-    atoms_prim: ASE Atoms object
+    atoms_prim: ase.Atoms
         primitive configuration (equivalent to ``POSCAR`` file used in the
         shengBTE calculation)
-    atoms_super: ASE Atoms object
+    atoms_super: ase.Atoms
         supercell configuration (equivalent to ``SPOSCAR`` file used in the
         shengBTE calculation)
-    fc3_dict : dictionary
-        third order force constant matrix; the dictionary be sparse in
+    fc3_dict : dict
+        third order force constant matrix; the dictionary is sparse in
         permutations
 
     """
@@ -153,9 +153,9 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
 
     Parameters
     ----------
-    pos : list/NumPy array
+    pos : list or numpy.ndarray
         target value
-    pos_array : list of lists/NumPy arrays
+    pos_array : list(list) or list(numpy.ndarray)
         list/array to search
     dist_tol : float
         tolerance imposed during testing
@@ -163,7 +163,8 @@ def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
     Returns
     -------
     int
-        index of matching entry in pos_array; None if no match has been found
+        index of matching entry in `pos_array`; `None` if no match has
+        been found
     """
 
     diff = np.abs(pos_array - pos).sum(axis=1)

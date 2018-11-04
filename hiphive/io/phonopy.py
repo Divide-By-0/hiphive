@@ -33,7 +33,7 @@ def _filename_to_format(filename):
 
 
 def read_phonopy_fc2(filename, format=None):
-    """Parse a second order force constant file in phonopy format.
+    """Parse a second-order force constant file in phonopy format.
 
     Parameters
     ----------
@@ -44,8 +44,9 @@ def read_phonopy_fc2(filename, format=None):
 
     Returns
     -------
-    NumPy (N,N,3,3) array
-        second order force constant matrix where `N` is the number of atoms
+    numpy.ndarray
+        second-order force constant matrix (`N,N,3,3` array)
+        where `N` is the number of atoms
     """
     fc2_readers = {
         'text': _read_phonopy_fc2_text,
@@ -60,16 +61,16 @@ def read_phonopy_fc2(filename, format=None):
 
 
 def write_phonopy_fc2(filename, fc2, format=None):
-    """Write second order force constant matrix in phonopy format.
+    """Write second-order force constant matrix in phonopy format.
 
     Parameters
     ----------
     filename : str
         output file name
-    fc2 : ForceConstants or NumPy array
-        second order force constant matrix
+    fc2 : ForceConstants or numpy.ndarray
+        second-order force constant matrix
     format : str
-       specify the file-format, if None tries to guess the format from filename
+       specify the file-format, if None try to guess the format from filename
      """
     fc2_writers = {
         'text': _write_phonopy_fc2_text,
@@ -107,7 +108,7 @@ def read_phonopy_fc3(filename):
 
     Returns
     -------
-    NumPy array
+    numpy.ndarray
         third order force constant matrix
     """
     with h5py.File(filename, 'r') as hf:
@@ -125,7 +126,7 @@ def write_phonopy_fc3(filename, fc3):
     ----------
     filename : str
         output file name
-    fc3 : ForceConstants or NumPy array
+    fc3 : ForceConstants or numpy.ndarray
         third order force constant matrix
     """
 
@@ -147,7 +148,7 @@ def write_phonopy_fc3(filename, fc3):
 
 
 def _read_phonopy_fc2_text(filename):
-    """ Reads phonopy-fc2 file in text format """
+    """ Reads phonopy-fc2 file in text format. """
     with open(filename, 'r') as f:
         lines = f.readlines()
         for n, line in enumerate(lines):
@@ -166,7 +167,7 @@ def _read_phonopy_fc2_text(filename):
 
 
 def _read_phonopy_fc2_hdf5(filename):
-    """Reads phonopy-fc2 file in hdf5 format  """
+    """ Reads phonopy-fc2 file in hdf5 format. """
     with h5py.File(filename, 'r') as hf:
         if 'force_constants' in hf.keys():
             fc2 = hf['force_constants'][:]
@@ -178,7 +179,7 @@ def _read_phonopy_fc2_hdf5(filename):
 
 
 def _write_phonopy_fc2_text(filename, fc2):
-    """ Writes fc2 NumPy array to filename in text format """
+    """ Writes second-order force constants to file in text format. """
     Natoms = fc2.shape[0]
     with open(filename, 'w') as f:
         f.write('{:}\n'.format(Natoms))
@@ -192,7 +193,7 @@ def _write_phonopy_fc2_text(filename, fc2):
 
 
 def _write_phonopy_fc2_hdf5(filename, fc2):
-    """ Writes fc2 NumPy array to filename in hdf5 format """
+    """ Writes second-order force constants to file in hdf5 format. """
     with h5py.File(filename, 'w') as hf:
         hf.create_dataset('fc2', data=fc2)
         hf.flush()

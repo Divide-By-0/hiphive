@@ -11,8 +11,6 @@ ClusterSpace
 
 .. autoclass:: ClusterSpace
    :members:
-   :undoc-members:
-   :noindex:
 
 
 .. index::
@@ -24,4 +22,3 @@ Cutoffs
 .. autoclass:: hiphive.cluster_filter.Cutoffs
    :members:
    :undoc-members:
-   :noindex:

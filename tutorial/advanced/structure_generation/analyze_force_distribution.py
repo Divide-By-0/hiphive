@@ -20,16 +20,18 @@ def get_histogram_data(data, bins=100):
 
 
 def get_distributions(structure_list, ref_pos, calc):
-    """ Get distributions of interatomic distances, and displacements.
+    """ Gets distributions of interatomic distances and displacements.
 
     Parameters
     ----------
-    structure_list : list of ASE Atoms objects
+    structure_list : list(ase.Atoms)
         list of structures used for computing distributions
-    ref_pos : Numpy array (N, 3)
-        reference positions used for computing the displacements
-    calc : ASE Calculator object
-        calculator used for computing forces
+    ref_pos : numpy.ndarray
+        reference positions used for computing the displacements (`Nx3` array)
+    calc : ASE calculator object
+        `calculator
+        <https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html>`_
+        used for computing forces
     """
     distances, displacements, forces = [], [], []
     for atoms in structure_list:

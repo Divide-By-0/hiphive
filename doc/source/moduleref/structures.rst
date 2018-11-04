@@ -11,8 +11,6 @@ StructureContainer
 
 .. autoclass:: StructureContainer
    :members:
-   :undoc-members:
-   :noindex:
 
 
 .. index::
@@ -23,8 +21,6 @@ FitStructure
 
 .. autoclass:: hiphive.structure_container.FitStructure
    :members:
-   :undoc-members:
-   :noindex:
 
 
 .. index::
@@ -36,4 +32,12 @@ Structure generation
 .. automodule:: hiphive.structure_generation
    :members:
    :undoc-members:
+   :noindex:
+
+
+
+Other functions
+---------------
+
+.. autofunction:: hiphive.structure_container.atoms_equals
    :noindex:
