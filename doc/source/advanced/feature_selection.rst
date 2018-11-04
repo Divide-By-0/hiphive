@@ -1,7 +1,7 @@
 .. _feature_selection:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Feature selection
+   single: Feature selection
 
 Feature selection
 =================

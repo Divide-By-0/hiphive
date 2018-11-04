@@ -1,7 +1,7 @@
 .. _tutorial_molecular_dynamics_simulations:
 .. highlight:: python
 .. index::
-   single: Tutorial; Molecular dynamics simulations
+   single: Molecular dynamics simulations
 
 Molecular dynamics simulations
 ==============================

@@ -1,7 +1,7 @@
 .. _advanced_structure_generation:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Structure generation
+   single: Structure generation
 
 Structure generation
 ====================

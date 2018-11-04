@@ -1,7 +1,7 @@
 .. _advanced_learning_curve:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Learning curve
+   single: Learning curve
 
 Learning curve
 ==============

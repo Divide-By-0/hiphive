@@ -1,7 +1,7 @@
 .. _self_consistent_phonons:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Self-consistent phonons
+   single: Self-consistent phonons
 
 
 Self-consistent phonons
