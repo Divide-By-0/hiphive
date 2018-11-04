@@ -11,6 +11,7 @@ ForceConstantPotential
 .. autoclass:: hiphive.ForceConstantPotential
    :members:
    :undoc-members:
+   :noindex:
 
 
 
@@ -23,6 +24,7 @@ ForceConstantCalculator
 .. autoclass:: hiphive.calculators.ForceConstantCalculator
    :members:
    :undoc-members:
+   :noindex:
 
 
 
@@ -35,6 +37,7 @@ ForceConstants
 .. autoclass:: hiphive.ForceConstants
    :members:
    :undoc-members:
+   :noindex:
 
 
 
@@ -45,3 +48,4 @@ Constraints
 -----------
 
 .. autofunction:: hiphive.enforce_rotational_sum_rules
+   :noindex:
