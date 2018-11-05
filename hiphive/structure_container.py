@@ -381,6 +381,13 @@ class FitStructure:
         return 'FitStructure({!r}, {!r})'.format(self.atoms, self.user_tag)
 
     def write(self, fileobj):
+        """ Write the instance to file.
+
+        Parameters
+        ----------
+        fileobj : str or file object
+            name of input file (str) or stream to write to (file object)
+        """
         if isinstance(fileobj, str):
             tar_file = tarfile.open(name=fileobj, mode='w')
         else:
@@ -397,6 +404,18 @@ class FitStructure:
 
     @staticmethod
     def read(fileobj, read_fit_matrix=True):
+        """ Read a OrientationFamily instance from a file.
+
+        Parameters
+        ----------
+        fileobj : str or file object
+            name of input file (str) or stream to read from (file object)
+        read_fit_matrix : bool
+            whether or not to read the fit_matrix
+        Returns
+        -------
+        FitStructure instance
+        """
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
         else:
