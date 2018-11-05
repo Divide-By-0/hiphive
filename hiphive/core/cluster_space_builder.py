@@ -90,7 +90,7 @@ def build_cluster_space(cluster_space, prototype_structure):
     logger.info('Constraints:')
     logger.info('   Acoustic: {}'.format(cluster_space.sum_rules))
     logger.info('   Total number of degrees of freedom: {}'
-                .format(cluster_space.number_of_dofs))
+                .format(cluster_space.n_dofs))
 
     """  The eigentensors are rescaled depending on order to create a more well
     behaved system for fitting. NOTE! In here the constratints are rescaled too

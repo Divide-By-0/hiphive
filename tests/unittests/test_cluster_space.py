@@ -113,12 +113,12 @@ class TestClusterSpace(unittest.TestCase):
         # test that indices are increasing with order and correct number
         self.assertLess(max(inds2), min(inds3))
         self.assertLess(max(inds3), min(inds4))
-        self.assertEqual(len(inds2+inds3+inds4), cs4.number_of_dofs)
+        self.assertEqual(len(inds2+inds3+inds4), cs4.n_dofs)
 
         # test that correct indices are obtained
-        self.assertSequenceEqual(inds2, range(cs2.number_of_dofs))
-        self.assertSequenceEqual(inds2+inds3, range(cs3.number_of_dofs))
-        self.assertSequenceEqual(inds2+inds3+inds4, range(cs4.number_of_dofs))
+        self.assertSequenceEqual(inds2, range(cs2.n_dofs))
+        self.assertSequenceEqual(inds2+inds3, range(cs3.n_dofs))
+        self.assertSequenceEqual(inds2+inds3+inds4, range(cs4.n_dofs))
 
 
 if __name__ == '__main__':

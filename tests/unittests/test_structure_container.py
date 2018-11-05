@@ -26,7 +26,7 @@ class TestStructureContainer(unittest.TestCase):
         # setup supercells
         supercell = prim.repeat(4)
         self.rand_fit_matrix = np.random.random(
-            (len(supercell)*3, self.cs.number_of_dofs))
+            (len(supercell)*3, self.cs.n_dofs))
         calc = EMT()
         rattled_structures = []
         for i in range(7):
@@ -85,7 +85,7 @@ class TestStructureContainer(unittest.TestCase):
         structure = self.rattled_structures[0]
         self.assertIsNone(self.sc.data_shape)
         self.sc.add_structure(structure)
-        target_shape = (3 * len(structure), self.cs.number_of_dofs)
+        target_shape = (3 * len(structure), self.cs.n_dofs)
         self.assertEqual(self.sc.data_shape, target_shape)
 
     def test_cluster_space(self):

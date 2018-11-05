@@ -27,4 +27,4 @@ assert len(parameters_traj) == n_iterations + 1
 
 # check that parameters are of correct size
 for parameters in parameters_traj:
-    assert len(parameters) == cs.number_of_dofs
+    assert len(parameters) == cs.n_dofs
