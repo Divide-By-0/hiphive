@@ -48,7 +48,7 @@ class CrossValidationEstimator(BaseOptimizer):
     validation_method : str
         method to use for cross-validation; possible choices are
         "shuffle-split", "k-fold"
-    number_of_splits : int
+    n_splits : int
         number of times the fit data set will be split for the cross-validation
     seed : int
         seed for pseudo random number generator
@@ -66,7 +66,7 @@ class CrossValidationEstimator(BaseOptimizer):
     """
 
     def __init__(self, fit_data, fit_method='least-squares', standardize=True,
-                 validation_method='k-fold', number_of_splits=10,
+                 validation_method='k-fold', n_splits=10,
                  seed=42, **kwargs):
 
         super().__init__(fit_data, fit_method, standardize, seed)
@@ -78,13 +78,13 @@ class CrossValidationEstimator(BaseOptimizer):
                 msg += [' * ' + key]
             raise ValueError('\n'.join(msg))
         self._validation_method = validation_method
-        self._number_of_splits = number_of_splits
+        self._n_splits = n_splits
 
         self._set_kwargs(kwargs)
 
         # data set splitting object
         self._splitter = validation_methods[validation_method](
-            n_splits=self.number_of_splits, random_state=seed,
+            n_splits=self.n_splits, random_state=seed,
             **self._split_kwargs)
 
         self.train_scatter_data = None
@@ -157,7 +157,7 @@ class CrossValidationEstimator(BaseOptimizer):
 
         # Add class specific data
         info['validation_method'] = self.validation_method
-        info['number_of_splits'] = self.number_of_splits
+        info['n_splits'] = self.n_splits
         info['rmse_train_final'] = self.rmse_train_final
         info['rmse_train'] = self.rmse_train
         info['rmse_train_splits'] = self.rmse_train_splits
@@ -174,7 +174,7 @@ class CrossValidationEstimator(BaseOptimizer):
         kwargs = dict()
         kwargs['fit_method'] = self.fit_method
         kwargs['validation_method'] = self.validation_method
-        kwargs['number_of_splits'] = self.number_of_splits
+        kwargs['n_splits'] = self.n_splits
         kwargs['seed'] = self.seed
         kwargs = {**kwargs, **self._fit_kwargs, **self._split_kwargs}
         return 'CrossValidationEstimator((A, y), {})'.format(
@@ -186,9 +186,9 @@ class CrossValidationEstimator(BaseOptimizer):
         return self._validation_method
 
     @property
-    def number_of_splits(self):
+    def n_splits(self):
         """ str : number of splits (folds) used for cross-validation """
-        return self._number_of_splits
+        return self._n_splits
 
     @property
     def parameters_splits(self):
