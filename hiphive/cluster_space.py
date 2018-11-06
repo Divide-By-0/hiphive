@@ -265,9 +265,9 @@ class ClusterSpace:
         cutoff_matrix = np.vstack(([[None] * n_cols], cutoff_matrix))
 
         # collect cluster, orbit, eigentensor counts
-        cluster_counts = np.zeros((n_rows, n_cols)).astype(int)
-        orbit_counts = np.zeros((n_rows, n_cols)).astype(int)
-        eigentensor_counts = np.zeros((n_rows, n_cols)).astype(int)
+        cluster_counts = np.zeros((n_rows, n_cols), dtype=int)
+        orbit_counts = np.zeros((n_rows, n_cols), dtype=int)
+        eigentensor_counts = np.zeros((n_rows, n_cols), dtype=int)
         for orbit in self.orbits:
             proto_cluster = self.cluster_list[orbit.prototype_index]
             order = len(proto_cluster)
