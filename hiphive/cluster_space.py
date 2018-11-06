@@ -272,10 +272,7 @@ class ClusterSpace:
             proto_cluster = self.cluster_list[orbit.prototype_index]
             order = len(proto_cluster)
             nbody = len(set(proto_cluster))
-            n_clusters = 0
-            for of in orbit.orientation_families:
-                n_clusters += len(of.cluster_indices)
-            cluster_counts[nbody-1, order-2] += n_clusters
+            cluster_counts[nbody-1, order-2] += len(orbit.orientaion_families)
             orbit_counts[nbody-1, order-2] += 1
             eigentensor_counts[nbody-1, order-2] += len(orbit.eigentensors)
 
