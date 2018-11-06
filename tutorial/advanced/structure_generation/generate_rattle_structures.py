@@ -49,7 +49,7 @@ write('structures_rattle.extxyz', structures_rattle)
 # Monte Carlo rattle
 print('Monte Carlo rattle')
 structures_mc_rattle = generate_mc_rattled_structures(
-    supercell, n_structures, 0.25*rattle_std, min_distance, N_iter=20)
+    supercell, n_structures, 0.25*rattle_std, min_distance, n_iter=20)
 write('structures_mc_rattle.extxyz', structures_mc_rattle)
 
 
