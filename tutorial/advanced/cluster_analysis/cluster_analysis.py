@@ -29,8 +29,8 @@ for order in cs.cutoffs.orders:
             cutoff+tol, order)
         sub_orbits = df.query(selection)
         num_orbits = len(sub_orbits)
-        num_clusters = sub_orbits.number_of_clusters.sum()
-        num_params = sub_orbits.number_of_parameters.sum()
+        num_clusters = sub_orbits.n_clusters.sum()
+        num_params = sub_orbits.n_parameters.sum()
         parameter_data[order].append(
             [cutoff, num_orbits, num_clusters, num_params])
     parameter_data[order] = np.array(parameter_data[order])

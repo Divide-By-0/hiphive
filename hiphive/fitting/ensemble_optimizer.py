@@ -57,7 +57,7 @@ class EnsembleOptimizer(BaseOptimizer):
         # set training size
         if isinstance(train_size, float):
             self._train_size = int(
-                np.round(train_size * self.number_of_target_values))
+                np.round(train_size * self.n_target_values))
         elif isinstance(train_size, int):
             self._train_size = train_size
         else:
@@ -88,10 +88,10 @@ class EnsembleOptimizer(BaseOptimizer):
         optimizers = []
         for _ in range(self.ensemble_size):
             # construct training and test sets
-            train_set = rs.choice(np.arange(self.number_of_target_values),
+            train_set = rs.choice(np.arange(self.n_target_values),
                                   self.train_size, replace=self.bootstrap)
             test_set = np.setdiff1d(
-                range(self.number_of_target_values), train_set)
+                range(self.n_target_values), train_set)
 
             # train
             opt = Optimizer(

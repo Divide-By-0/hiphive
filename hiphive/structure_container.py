@@ -73,7 +73,7 @@ class StructureContainer:
     def data_shape(self):
         """ tuple : tuple of integers representing the shape of the fit data
         matrix """
-        n_cols = self._cs.number_of_dofs
+        n_cols = self._cs.n_dofs
         n_rows = sum(len(fs) * 3 for fs in self)
         if n_rows == 0:
             return None

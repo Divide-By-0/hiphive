@@ -39,7 +39,7 @@ for fit_method in fit_methods:
                                        validation_method='shuffle-split',
                                        train_size=train_fraction,
                                        test_size=test_fraction,
-                                       number_of_splits=n_splits,
+                                       n_splits=n_splits,
                                        **fit_kwargs[fit_method])
         cve.validate()
         row = dict(train_size=train_size,

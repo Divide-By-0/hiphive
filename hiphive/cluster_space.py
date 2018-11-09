@@ -95,13 +95,13 @@ class ClusterSpace:
     # TODO: Should everything here be properties? deepcopy/ref etc.?
     # TODO: Docstrings for properties
     @property
-    def number_of_dofs(self):
+    def n_dofs(self):
         """int : number of free parameters in the model
 
         If the sum rules are not enforced the number of DOFs is the same as
         the total number of eigentensors in all orbits.
         """
-        return self._get_number_of_dofs()
+        return self._get_n_dofs()
 
     @property
     def cutoffs(self):
@@ -230,9 +230,9 @@ class ClusterSpace:
             d['order'] = orbit.order
             d['radius'] = orbit.radius
             d['maximum_distance'] = orbit.maximum_distance
-            d['number_of_clusters'] = len(orbit.orientation_families)
+            d['n_clusters'] = len(orbit.orientation_families)
             d['eigentensors'] = orbit.eigentensors
-            d['number_of_parameters'] = len(d['eigentensors'])
+            d['n_parameters'] = len(d['eigentensors'])
 
             types, wyckoff_sites = [], []
             for atom_index in self.cluster_list[orbit.prototype_index]:
@@ -265,7 +265,7 @@ class ClusterSpace:
                 ('radius',       '{:^8.4f}'.format(orbit['radius'])),
                 ('prototype',    '{:^18}'
                  .format(str(orbit['prototype_cluster']))),
-                ('clusters',     '{:^4}'.format(orbit['number_of_clusters'])),
+                ('clusters',     '{:^4}'.format(orbit['n_clusters'])),
                 ('parameters',   '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
 
@@ -290,7 +290,7 @@ class ClusterSpace:
             print(str_orbit(i, orbit))
         print(''.center(width, '='))
 
-    def _get_number_of_dofs(self):
+    def _get_n_dofs(self):
         """ Returns the number of degrees of freedom. """
         return self._cvs.shape[1]
 
@@ -319,7 +319,7 @@ class ClusterSpace:
             k = orbit['order']
             orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
             orders[k]['num_clusters'] = orders[k].get('num_clusters', 0) + \
-                orbit['number_of_clusters']
+                orbit['n_clusters']
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
@@ -338,7 +338,7 @@ class ClusterSpace:
                 ('Total number of clusters',
                  sum([order['num_clusters'] for order in orders.values()])),
                 ('Total number of parameters',
-                 self._get_number_of_dofs()
+                 self._get_n_dofs()
                  )]
         for field, value in data:
             if str(value).count('\n') > 1:
@@ -364,9 +364,9 @@ class ClusterSpace:
         """ Maps irreducible parameters to the real parameters associated with
         the eigentensors.
         """
-        if len(parameters) != self.number_of_dofs:
+        if len(parameters) != self.n_dofs:
             raise ValueError('Invalid number of parameters, please provide {} '
-                             'parameters'.format(self.number_of_dofs))
+                             'parameters'.format(self.n_dofs))
         return self._cvs.dot(parameters)
 
     def copy(self):

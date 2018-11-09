@@ -58,7 +58,7 @@ class TestCrossValidationEstimator(unittest.TestCase):
         n_splits = 7
         for validation_method in validation_methods:
             cve = CrossValidationEstimator(
-                (self.A, self.y), number_of_splits=n_splits,
+                (self.A, self.y), n_splits=n_splits,
                 validation_method=validation_method)
 
             self.assertIsNone(cve._rmse_train_splits)
