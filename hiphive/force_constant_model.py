@@ -144,7 +144,7 @@ class ForceConstantModel:
             bar.tick()
         bar.close()
         if isinstance(cs, ClusterSpace):
-            self.parameters = np.zeros(self.cs.number_of_dofs)
+            self.parameters = np.zeros(self.cs.n_dofs)
 
     def get_force_constants(self):
         """Obtain the force constants of the super cell

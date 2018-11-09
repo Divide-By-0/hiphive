@@ -31,17 +31,37 @@ class Cutoffs:
                    'Make sure cutoffs are in decreasing order'
 
     @property
+    def cutoff_matrix(self):
+        """ numpy.ndarray : copy of cutoff matrix """
+        return self._cutoff_matrix.copy()
+
+    @property
     def orders(self):
-        """ list : order of allowed clusters """
+        """ list(int) : allowed orders """
         return list(range(2, self.max_order + 1))
 
     @property
     def nbodies(self):
-        """ list : body count of allowed clusters """
+        """ list(int) : allowed bodies """
         return list(range(2, self.max_nbody + 1))
 
     def get_cutoff(self, order, nbody):
-        """ Returns cutoff for a given body and order. """
+        """
+        Returns cutoff for a given body and order.
+
+        Parameters
+        ----------
+        float
+
+        Raises
+        ------
+        ValueError
+            if order is not in orders
+        ValueError
+            if nbody is not in nbodies
+        ValueError
+            if nbody is larger than order
+        """
         if order not in self.orders:
             raise ValueError('order not in orders')
         if nbody not in self.nbodies:
