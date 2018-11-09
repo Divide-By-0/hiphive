@@ -29,7 +29,7 @@ class ClusterSpace:
 
     Parameters
     ----------
-    prototype_struture : ase.Atoms
+    prototype_structure : ase.Atoms
         prototype structure; spglib will be used to find a suitable cell based
         on this structure.
     cutoffs : list or Cutoffs
