@@ -255,7 +255,7 @@ class ClusterSpace:
 
     def print_tables(self):
         """ Prints table data, i.e. information as a function of order and
-        n-body for the clusterspace """
+        n-body for the clusterspace. """
 
         n_rows = self.cutoffs.max_nbody
         n_cols = self.cutoffs.max_order - 1

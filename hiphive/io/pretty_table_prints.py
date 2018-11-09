@@ -3,7 +3,7 @@ import numpy as np
 
 
 def _obj2str(a, none_char='-'):
-    """ cast object a  to str """
+    """ Casts object a to str. """
     if isinstance(a, float):
         # if the float is 2.49999999 then round
         if str(a)[::-1].find('.') > 5:
@@ -17,15 +17,15 @@ _array2str = np.vectorize(_obj2str)
 
 
 def print_table(matrix, sum_=False):
-    """ Print matrix data in a nice table format
+    """ Prints matrix data in a nice table format.
 
     The matrix element matrix[i][j] should correspond to information about
     order j+2 and n-body i+1.
 
     Example
     --------
-    matrix = np.array([[None, None], [4.0, 3.0]])
-    print_table(matrix)
+    >> matrix = numpy.array([[None, None], [4.0, 3.0]])
+    >> print_table(matrix)
 
      body/order |  2  |  3
     ------------------------
@@ -34,8 +34,8 @@ def print_table(matrix, sum_=False):
 
     Parameters
     ----------
-    matrix : NumPy array (must be two dimensional)
-        Matrix to be printed
+    matrix : numpy.ndarray
+        matrix to be printed
     sum: : bool
         whether or not to print the sum along each row and column
     """
@@ -60,7 +60,7 @@ def print_table(matrix, sum_=False):
 
 
 def _build_table_frame(order, nbody, sum_=False):
-    """ Build/initialze table/array """
+    """ Builds/initializes table/array. """
     if sum_:
         A = np.empty((nbody+2, order+1), dtype='object')
         A[0, -1] = 'sum'
@@ -75,7 +75,7 @@ def _build_table_frame(order, nbody, sum_=False):
 
 
 def _print_table(table):
-    """ Prints 2D array with str elements """
+    """ Prints 2D array with str elements. """
     n_rows, n_cols = table.shape
 
     # find maximum widths for each column

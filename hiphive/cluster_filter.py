@@ -32,21 +32,36 @@ class Cutoffs:
 
     @property
     def cutoff_matrix(self):
-        """ NumPy Array : copy of cutoff matrix """
+        """ numpy.ndarray : copy of cutoff matrix """
         return self._cutoff_matrix.copy()
 
     @property
     def orders(self):
-        """ list : list of all orders in Cutoffs """
+        """ list(int) : list of all orders in Cutoffs """
         return list(range(2, self.max_order + 1))
 
     @property
     def nbodies(self):
-        """ list : list of all orders in Cutoffs """
+        """ list(int) : list of all orders in Cutoffs """
         return list(range(2, self.max_nbody + 1))
 
     def get_cutoff(self, order, nbody):
-        """ Returns cutoff for a given body and order. """
+        """
+        Returns cutoff for a given body and order.
+
+        Parameters
+        ----------
+        float
+
+        Raises
+        ------
+        ValueError
+            if order is not in orders
+        ValueError
+            if nbody is not in nbodies
+        ValueError
+            if nbody is larger than order
+        """
         if order not in self.orders:
             raise ValueError('order not in orders')
         if nbody not in self.nbodies:
