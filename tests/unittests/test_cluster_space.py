@@ -66,6 +66,13 @@ class TestClusterSpace(unittest.TestCase):
         cutoffs_obj = Cutoffs(np.array([[5.0, 5.0, 5.0], [4.0, 4.0, 4.0]]))
         ClusterSpace(self.prim, cutoffs_obj)
 
+    def test_print_tables(self):
+        """
+        Test that print tables works
+        """
+        cs = ClusterSpace(self.prim, [5.0, 5.0])
+        cs.print_tables()
+
     def test_print_orbits(self):
         """
         Test that print orbits works
