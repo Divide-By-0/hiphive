@@ -26,16 +26,14 @@ logger = logger.getChild('ClusterSpace')
 
 class ClusterSpace:
     # TODO: Inherit from base class to ease the use of FCP
-    # TODO: Is this type of docstring correct?
-    # TODO: Fix cutoffs parameter when new Cutoffs objects is implemented
-    """Primitive object handling cluster and force constants for a structure.
+    """Primitive object for handling clusters and force constants of a structure.
 
     Parameters
     ----------
-    prototype_struture : ASE Atoms object
+    prototype_struture : ase.Atoms
         prototype structure; spglib will be used to find a suitable cell based
         on this structure.
-    cutoffs : list or Cutoffs obj
+    cutoffs : list or Cutoffs
         cutoff radii for different orders starting with second order
     sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
@@ -49,10 +47,12 @@ class ClusterSpace:
 
     Examples
     --------
-    To instantiate a ClusterSpace object one has to specify a prototype
-    structure and cutoff radii for each cluster order that should be included.
-    For example the following snippet will set up a ClusterSpace object for a
-    BCC structure including second order terms up to a distance of 5 A and
+
+    To instantiate a :class:`ClusterSpace` object one has to specify a
+    prototype structure and cutoff radii for each cluster order that
+    should be included.  For example the following snippet will set up
+    a :class:`ClusterSpace` object for a body-centered-cubic (BCC)
+    structure including second order terms up to a distance of 5 A and
     third order terms up to a distance of 4 A.
 
     >>> from ase.build import bulk
@@ -106,14 +106,12 @@ class ClusterSpace:
 
     @property
     def cutoffs(self):
-        """ Cutoffs object : cutoffs used for constructing the cluster space
-        """
+        """ Cutoffs : cutoffs used for constructing the cluster space """
         return deepcopy(self._cutoffs)
 
     @property
     def symprec(self):
-        """ float : symprec value used when constructing the cluster space
-        """
+        """ float : symprec value used when constructing the cluster space """
         return self._symprec
 
     @property
@@ -128,7 +126,7 @@ class ClusterSpace:
 
     @property
     def primitive_structure(self):
-        """ ASE Atoms object : structure of the lattice """
+        """ ase.Atoms : structure of the lattice """
         return self._prim.copy()
 
     @property
@@ -139,40 +137,41 @@ class ClusterSpace:
 
     @property
     def wyckoff_sites(self):
-        """ list : wyckoff sites in the primitive cell"""
+        """ list : wyckoff sites in the primitive cell """
         return self._symmetry_dataset['equivalent_atoms']
 
     @property
     def rotation_matrices(self):
-        """ list of 3x3 matrices : symmetry elements representing rotations """
+        """ list(numpy.ndarray) : symmetry elements (`3x3` matrices)
+        representing rotations """
         return self._symmetry_dataset['rotations'].copy()
 
     @property
     def translation_vectors(self):
-        """ list of 3-vectors : symmetry elements representin translations """
+        """ list(numpy.ndarray) : symmetry elements representing
+        translations """
         # TODO: bug incoming!
         return (self._symmetry_dataset['translations'] % 1).copy()
 
     @property
     def permutations(self):
-        """ list of vectors : lookup for permutation references """
+        """ list(numpy.ndarray) : lookup for permutation references """
         return deepcopy(self._permutations)
 
     @property
     def atom_list(self):
-        """ BiMap object : atoms inside the cutoff relative to the of the
-                           center cell """
+        """ BiMap : atoms inside the cutoff relative to the of the center cell
+        """
         return self._atom_list
 
     @property
     def cluster_list(self):
-        """ BiMap object : clusters possible within the cutoff """
+        """ BiMap : clusters possible within the cutoff """
         return self._cluster_list
 
     @property
     def orbits(self):  # TODO: add __getitem__ method
-        """ list of Orbit objects : orbits associated with the lattice
-                                    structure. """
+        """ list(Orbit) : orbits associated with the lattice structure. """
         return self._orbits
 
     def get_parameter_indices(self, order):
@@ -187,8 +186,8 @@ class ClusterSpace:
 
         Returns
         -------
-        list
-            list of the parameter indices associated with the requested order
+        list(int)
+            list of parameter indices associated with the requested order
 
         Raises
         ------
@@ -221,8 +220,8 @@ class ClusterSpace:
 
     @property
     def orbit_data(self):
-        """ list : list of dictionaries containing detailed information for
-                   each orbit, e.g., cluster radius and atom types.
+        """ list(dict) : detailed information for each orbit, e.g., cluster
+        radius and atom types.
         """
         data = []
         p = 0
@@ -408,7 +407,7 @@ class ClusterSpace:
         return deepcopy(self)
 
     def write(self, fileobj):
-        """ Saves to file or to a file-like object.
+        """ Writes cluster space to file.
 
         The instance is saved into a custom format based on tar-files. The
         resulting file will be a valid tar file and can be browsed by by a tar
@@ -454,12 +453,12 @@ class ClusterSpace:
         tar_file.close()
 
     def read(f):
-        """ Reads a ClusterSpace instance from file.
+        """ Reads a cluster space from file.
 
         Parameters
         ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
         """
 
         # Instantiate empty cs obj.
@@ -492,4 +491,5 @@ class ClusterSpace:
         cs._dropped_orbits = read_list_custom(
             tar_file, 'dropped_orbits', Orbit.read)
 
+        tar_file.close()
         return cs

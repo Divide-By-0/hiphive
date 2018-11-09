@@ -1,7 +1,7 @@
 .. _tutorial_prepare_reference_data:
 .. highlight:: python
 .. index::
-   single: Tutorial; Preparing reference data
+   single: Preparing reference data
 
 Preparation of reference data
 =============================

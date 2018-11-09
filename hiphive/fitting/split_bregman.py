@@ -12,13 +12,13 @@ def fit_split_bregman(A, y, mu=1e-3, lmbda=100, n_iters=1000, tol=1e-6,
                       verbose=0):
     """
     Split-Bregman algorithm described in T. Goldstein and S. Osher,
-    SIAM J. Imaging Sci. 2, 323 (2009); doi:10.1137/080725891
+    SIAM J. Imaging Sci. 2, 323 (2009); doi:10.1137/080725891.
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     mu : float
         Sparseness parameter
@@ -32,9 +32,9 @@ def fit_split_bregman(A, y, mu=1e-3, lmbda=100, n_iters=1000, tol=1e-6,
     Returns
     ----------
     results : dict
-        dict containing parameters
-
+        parameters
     """
+
     n_cols = A.shape[1]
     d = np.zeros(n_cols)
     b = np.zeros(n_cols)
@@ -74,25 +74,25 @@ def fit_split_bregman(A, y, mu=1e-3, lmbda=100, n_iters=1000, tol=1e-6,
 
 
 def _objective_function(x, A, y, mu, lmbda, d, b, AtA, ftA):
-    """ Objective function to minimized.
+    """ Objective function to be minimized.
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     mu : float
         the parameter that adjusts sparseness.
     lmbda : float
         Split Bregman parameter
-    d : numpy array
+    d : numpy.ndarray
         same notation as Nelson, Hart paper
-    b : numpy array
+    b : numpy.ndarray
         same notation as Nelson, Hart paper
-    AtA : matrix
+    AtA : numpy.ndarray
         sensing matrix transpose times sensing matrix.
-    ftA : matrix
+    ftA : numpy.ndarray
         np.dot(y.conj().transpose(), A)
     """
 
@@ -120,21 +120,21 @@ def _objective_function_derivative(x, A, y, mu, lmbda, d, b, AtA, ftA):
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     mu : float
         the parameter that adjusts sparseness.
     lmbda : float
         Split Bregman parameter
-    d : numpy array
+    d : numpy.ndarray
         same notation as Nelson, Hart paper
-    b : numpy array
+    b : numpy.ndarray
         same notation as Nelson, Hart paper
-    AtA : matrix
+    AtA : numpy.ndarray
         sensing matrix transpose times sensing matrix.
-    ftA : matrix
+    ftA : numpy.ndarray
         np.dot(y.conj().transpose(), A)
 
     """
@@ -151,7 +151,7 @@ def _shrink(y, alpha):
 
     Parameters
     -----------
-    y : numpy array
+    y : numpy.ndarray
     alpha : float
     """
     return np.sign(y) * np.maximum(np.abs(y) - alpha, 0.0)

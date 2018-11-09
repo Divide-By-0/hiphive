@@ -39,11 +39,11 @@ def fit(X, y, fit_method, standardize=True, **kwargs):
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray or list(list(float))
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
-    fit_method : string
+    fit_method : str
         method to be used for training; possible choice are
         "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr"
     standardize : bool
@@ -52,8 +52,7 @@ def fit(X, y, fit_method, standardize=True, **kwargs):
     Returns
     ----------
     results : dict
-        dict containing parameters and possibly pther information obtained by
-        the fit_method
+        parameters and other pertinent information
     """
 
     if fit_method not in available_fit_methods:
@@ -76,21 +75,21 @@ def fit(X, y, fit_method, standardize=True, **kwargs):
 
 def _fit_least_squares(X, y):
     """
-    Return the least-squares solution `a` to the linear problem `Xa=y`.
+    Returns the least-squares solution `a` to the linear problem `Xa=y`.
 
     This function is a wrapper to the `linalg.lstsq` function in NumPy.
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
 
     Returns
     ----------
     results : dict
-        dict containing parameters
+        parameters
     """
     results = dict()
     results['parameters'] = np.linalg.lstsq(X, y, rcond=-1)[0]
@@ -111,9 +110,9 @@ def _fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     alpha : float
         alpha value
@@ -123,7 +122,7 @@ def _fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
     Returns
     ----------
     results : dict
-        dictionary containing parameters
+        parameters
     """
     if alpha is None:
         return _fit_lassoCV(X, y, fit_intercept=fit_intercept, **kwargs)
@@ -138,14 +137,14 @@ def _fit_lasso(X, y, alpha=None, fit_intercept=False, **kwargs):
 def _fit_lassoCV(X, y, alphas=None, fit_intercept=False, cv=10, n_jobs=-1,
                  **kwargs):
     """
-    Return the solution `a` to the linear problem `Xa=y` obtained by using
+    Returns the solution `a` to the linear problem `Xa=y` obtained by using
     the LassoCV method as implemented in scitkit-learn.
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     alphas : list / array
         list of alpha values to be evaluated during regularization path
@@ -157,10 +156,10 @@ def _fit_lassoCV(X, y, alphas=None, fit_intercept=False, cv=10, n_jobs=-1,
     Returns
     -------
     results : dict
-        dictionary containing parameters,
-        alpha_optimal (alpha value that yields the lowest validation rmse),
-        alpha_path (all tested alpha values),
-        mse_path (mse for validation set for each alpha)
+        parameters as well as
+        `alpha_optimal` (alpha value that yields the lowest validation RMSE),
+        `alpha_path` (all tested alpha values),
+        `mse_path` (MSE for validation set for each alpha)
     """
 
     if alphas is None:
@@ -187,9 +186,9 @@ def _fit_elasticnet(X, y, alpha=None, fit_intercept=False, **kwargs):
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     alpha : float
         alpha value
@@ -199,7 +198,7 @@ def _fit_elasticnet(X, y, alpha=None, fit_intercept=False, **kwargs):
     Returns
     ----------
     results : dict
-        dictionary containing parameters
+        parameters
     """
     if alpha is None:
         return _fit_elasticnetCV(X, y, fit_intercept=fit_intercept, **kwargs)
@@ -215,18 +214,18 @@ def _fit_elasticnet(X, y, alpha=None, fit_intercept=False, **kwargs):
 def _fit_elasticnetCV(X, y, alphas=None, l1_ratio=None, fit_intercept=False,
                       cv=10, n_jobs=-1, **kwargs):
     """
-    Return the solution `a` to the linear problem `Xa=y` obtained by using
+    Returns the solution `a` to the linear problem `Xa=y` obtained by using
     the ElasticNetCV method as implemented in scitkit-learn.
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
-    alphas : list / array
+    alphas : list or numpy.ndarray
         list of alpha values to be evaluated during regularization path
-    l1_ratio : float or list of floats
+    l1_ratio : float or list(float)
         l1_ratio values to be evaluated during regularization path
     fit_intercept : bool
         center data or not, forwarded to sklearn
@@ -236,12 +235,12 @@ def _fit_elasticnetCV(X, y, alphas=None, l1_ratio=None, fit_intercept=False,
     Returns
     -------
     results : dict
-        dictionary containing parameters,
-        alpha_optimal (alpha value that yields the lowest validation rmse),
-        alpha_path (all tested alpha values),
-        l1_ratio_optmal (alpha value that yields the lowest validation rmse),
-        l1_ratio_pathh (all tested l1_ratio values)
-        mse_path (mse for validation set for each alpha and l1_ratio)
+        parameters as well as
+        `alpha_optimal` (alpha value that yields the lowest validation RMSE),
+        `alpha_path` (all tested alpha values),
+        `l1_ratio_optmal` (alpha value that yields the lowest validation RMSE),
+        `l1_ratio_path` (all tested `l1_ratio` values)
+        `mse_path` (MSE for validation set for each alpha and `l1_ratio`)
     """
 
     if alphas is None:
@@ -266,14 +265,14 @@ def _fit_elasticnetCV(X, y, alphas=None, l1_ratio=None, fit_intercept=False,
 
 def _fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
     """
-    Return the solution `a` to the linear problem `Xa=y` obtained by using
+    Returns the solution `a` to the linear problem `Xa=y` obtained by using
     Bayesian ridge regression as implemented in scitkit-learn.
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     fit_intercept : bool
         center data or not, forwarded to sklearn
@@ -281,7 +280,7 @@ def _fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
     Returns
     ----------
     results : dict
-        dict containing parameters
+        parameters
     """
     brr = BayesianRidge(fit_intercept=fit_intercept, **kwargs)
     brr.fit(X, y)
@@ -292,15 +291,15 @@ def _fit_bayesian_ridge(X, y, fit_intercept=False, **kwargs):
 
 def _fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
     """
-    Return the solution `a` to the linear problem `Xa=y` obtained by using
+    Returns the solution `a` to the linear problem `Xa=y` obtained by using
     the automatic relevance determination regression (ARDR) method as
     implemented in scitkit-learn.
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     threshold_lambda : float
         threshold lambda parameter forwarded to sklearn
@@ -310,7 +309,7 @@ def _fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
     Returns
     ----------
     results : dict
-        dictionary containing parameters
+        parameters
     """
     ardr = ARDRegression(threshold_lambda=threshold_lambda,
                          fit_intercept=fit_intercept, **kwargs)
@@ -321,7 +320,7 @@ def _fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
 
 
 def _fit_rfe_l2(X, y, n_features=None, step=None, **kwargs):
-    """RFE L2 fitting
+    """Recursive feature elimination (RFE) L2 fitting
 
     RFE - L2 fitting is a mix between first obtaining the important
     features using recursive feature elimination (RFE) as implemented
@@ -330,9 +329,9 @@ def _fit_rfe_l2(X, y, n_features=None, step=None, **kwargs):
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     n_features : int
         number of features to select, if None RFECV will be used to determine
@@ -343,7 +342,7 @@ def _fit_rfe_l2(X, y, n_features=None, step=None, **kwargs):
     Returns
     ----------
     results : dict
-        dictionary containing parameters and selected features
+        parameters and selected features
     """
 
     n_params = X.shape[1]
@@ -369,16 +368,16 @@ def _fit_rfe_l2(X, y, n_features=None, step=None, **kwargs):
 
 
 def _fit_rfe_l2_CV(X, y, step=None, rank=1, n_jobs=-1, **kwargs):
-    """RFE L2 fitting with CV
+    """Recursive feature elimination (RFE) L2 fitting with cross-validation (CV).
 
     Recursive feature elimination - L2 fitting using cross-validation
     for optimizing the number of features.
 
     Parameters
     -----------
-    X : matrix / array
+    X : numpy.ndarray
         fit matrix
-    y : array
+    y : numpy.ndarray
         target array
     step : int
         number of parameters to eliminate in each iteration
@@ -388,7 +387,7 @@ def _fit_rfe_l2_CV(X, y, step=None, rank=1, n_jobs=-1, **kwargs):
     Returns
     ----------
     results : dict
-        dictionary containing parameters and selected features
+        parameters and selected features
 
     """
 

@@ -1,7 +1,7 @@
 .. _advanced_effective_harmonic_models:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Effective harmonic models
+   single: Effective harmonic models
 
 Effective harmonic models
 =========================

@@ -29,9 +29,9 @@ class StructureContainer:
 
     Parameters
     -----------
-    cs : ClusterSpace object
+    cs : ClusterSpace
         cluster space that is the basis for the container
-    fit_structure_list : list of FitStructure objects (optional)
+    fit_structure_list : list(FitStructure)
          structures to be added to the container
     """
 
@@ -39,13 +39,13 @@ class StructureContainer:
         """
         Attributes
         -----------
-        _cs : ClusterSpace object
-            ClusterSpace object which is the basis for the container
-        _structure_list : list
-            List of FitStructure objects
-        _previous_fcm : ForceConstantModel object
+        _cs : ClusterSpace
+            cluster space that is the basis for the container
+        _structure_list : list(FitStructure)
+            structures to add to container
+        _previous_fcm : ForceConstantModel
             FCM object used for last fit matrix calculation
-        _previous_atoms: ASE Atoms object
+        _previous_atoms: ase.Atoms
             atoms object used in last fit_matrix calculation; it is used to
             decided if the previous FCM can be used for a new structure or not,
             which often enables a considerable speed-up
@@ -81,7 +81,7 @@ class StructureContainer:
 
     @property
     def cluster_space(self):
-        """ ClusterSpace object : copy of the cluster space the structure
+        """ ClusterSpace : copy of the cluster space the structure
         container is based on"""
         return self._cs.copy()
 
@@ -90,15 +90,17 @@ class StructureContainer:
 
         Parameters
         ----------
-        user_tag : string
-            user tag used for selecting structures
+        user_tag : str, list
+            user tag or list of user tags used for selecting structures
 
         Returns
         -------
         list
             list of structures with specified user tag
         """
-        return [i for i, s in enumerate(self) if s.user_tag == user_tag]
+        if isinstance(user_tag, str):
+            user_tag = [user_tag]
+        return [i for i, s in enumerate(self) if s.user_tag in user_tag]
 
     @staticmethod
     def read(fileobj, read_structures=True):
@@ -106,8 +108,8 @@ class StructureContainer:
 
         Parameters
         ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
         read_structures : bool
             if True the structures will be read; if False only the cluster
             space will be read
@@ -156,17 +158,18 @@ class StructureContainer:
     def add_structure(self, atoms, user_tag=None, **meta_data):
         """Add a structure to the container.
 
-        Note that custom information about the atoms object may not be stored
-        inside, for example a SinglePointCalculator will not be kept.
+        Note that custom information about the atoms object may not be
+        stored inside, for example an ASE
+        :class:`SinglePointCalculator` will not be kept.
 
         Parameters
         ----------
-        atoms : ASE Atoms object
+        atoms : ase.Atoms
             the structure to be added; the Atoms object must contain
             supplementary per-atom arrays with displacements and forces
-        user_tag : string
+        user_tag : str
             custom user tag to identify structure
-        compute_fit_matrix : boolean
+        compute_fit_matrix : bool
             if True the fit matrix of the structure is computed
         meta_data : dict
             dict with meta_data about the atoms
@@ -213,7 +216,7 @@ class StructureContainer:
 
         Returns
         -------
-        NumPy array, NumPy array
+        numpy.ndarray, numpy.ndarray
             stacked fit matrices, stacked target forces for the structures
         """
         if structures is None:
@@ -236,7 +239,7 @@ class StructureContainer:
 
         Parameters
         ----------
-        include_orbits : boolean
+        include_orbits : bool
             if True also print the list of orbits associated with the
             cluster space
         """
@@ -316,12 +319,12 @@ class FitStructure:
 
     Parameters
     ----------
-    atoms : ASE Atoms object
+    atoms : ase.Atoms
         supercell structure
-    user_tag : string
+    user_tag : str
         custom user tag
-    fit_matrix : NumPy array
-        fit matrix; NumPy (N, M) array with `N = 3 * len(atoms)`
+    fit_matrix : numpy.ndarray
+        fit matrix, `N, M` array with `N = 3 * len(atoms)`
     meta_data : dict
         any meta data that needs to be stored in the FitStructure
     """
@@ -336,30 +339,31 @@ class FitStructure:
 
     @property
     def fit_matrix(self):
-        """NumPy array : the fit matrix"""
+        """ numpy.ndarray : the fit matrix """
         return self._fit_matrix
 
     @property
     def atoms(self):
-        """ASE Atoms object : supercell structure"""
+        """ ase.Atoms : supercell structure """
         return self._atoms
 
     @property
     def forces(self):
-        """NumPy array : forces"""
+        """ numpy.ndarray : forces """
         return self._atoms.get_array('forces')
 
     @property
     def displacements(self):
-        """NumPy array : atomic displacements"""
+        """ numpy.ndarray : atomic displacements """
         return self._atoms.get_array('displacements')
 
     @property
     def user_tag(self):
+        """ str : custom user tag """
         return str(self._user_tag)
 
     def __getattr__(self, key):
-        """Accesses meta_data if possible and returns value"""
+        """ Accesses meta_data if possible and returns value. """
         if key not in self.meta_data.keys():
             return super().__getattribute__(key)
         return self.meta_data[key]
@@ -377,6 +381,13 @@ class FitStructure:
         return 'FitStructure({!r}, {!r})'.format(self.atoms, self.user_tag)
 
     def write(self, fileobj):
+        """ Write the instance to file.
+
+        Parameters
+        ----------
+        fileobj : str or file object
+            name of input file (str) or stream to write to (file object)
+        """
         if isinstance(fileobj, str):
             tar_file = tarfile.open(name=fileobj, mode='w')
         else:
@@ -393,6 +404,18 @@ class FitStructure:
 
     @staticmethod
     def read(fileobj, read_fit_matrix=True):
+        """ Read a OrientationFamily instance from a file.
+
+        Parameters
+        ----------
+        fileobj : str or file object
+            name of input file (str) or stream to read from (file object)
+        read_fit_matrix : bool
+            whether or not to read the fit_matrix
+        Returns
+        -------
+        FitStructure instance
+        """
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
         else:
@@ -410,15 +433,13 @@ def atoms_equals(atoms1, atoms2, tol=1e-10):
 
     Parameters
     ----------
-    atoms1 : ASE Atoms object
-        atoms object 1
-    atoms2 : ASE Atoms object
-        atoms object 2
+    atoms1 : ase.Atoms
+    atoms2 : ase.Atoms
 
     Returns
     -------
     bool
-        True if atoms are equal, else False
+        True if atoms are equal, False otherwise
     """
 
     # pbc

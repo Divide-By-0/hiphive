@@ -49,11 +49,8 @@ class ForceConstantCalculator(Calculator):
 
     Parameters
     -----------
-    atoms_ideal : ASE Atoms object
-        ideal (reference) configuration (i.e. without displacements)
-    fcs: ForceConstants object
-        the ForceConstants object must be compatible with the ideal
-        (reference) configuration
+    fcs: ForceConstants
+        the force constants instance must contain atoms.
     """
 
     implemented_properties = ['energy', 'forces']
@@ -147,7 +144,7 @@ class ForceConstantCalculator(Calculator):
 
         Returns
         -------
-        float, list of 3-dimensional vectors
+        float, list(list(float))
             energy and forces
         """
         E = np.zeros(1)

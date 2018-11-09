@@ -5,20 +5,20 @@ from ase.neighborlist import NeighborList
 
 # TODO: Use another base class to hide internals from user
 class Cutoffs:
-    """ Contains information about cutoff config, meaning which clusters
-    shall be allowed (inside cutoff) and which are not.
+    """ This class maintains information about the cutoff configuration,
+    i.e. which clusters will be included (="inside cutoff"). It also
+    encapsulates functionality that is used e.g., during cluster space
+    construction.
 
-    Contains conventient functionality to be used in the algorithms
-
-    Note that n-body refers to number of atoms in a cluster,
-    e.g. the cluster (0011) is a two-body cluster of fourth order and
-    the cluster (123) is a three-body cluster of third order
+    Here, `n-body` refers to number of atoms in a cluster. For example
+    the cluster (0011) is a two-body cluster of fourth order and the
+    cluster (123) is a three-body cluster of third order.
 
     Parameters
     ----------
-    cutoff_matrix
-        cutoff_matrix[i][j] corresponds to the cutoff for order `i+2` and
-        nbody `j+2`. Elements where j>i will be ignored.
+    cutoff_matrix : numpy.ndarray
+        the matrix element `ij` provides to the cutoff for order `i+2`
+        and nbody `j+2`; elements with `j>i` will be ignored
     """
 
     def __init__(self, cutoff_matrix):
@@ -37,12 +37,12 @@ class Cutoffs:
 
     @property
     def orders(self):
-        """ list(int) : list of all orders in Cutoffs """
+        """ list(int) : allowed orders """
         return list(range(2, self.max_order + 1))
 
     @property
     def nbodies(self):
-        """ list(int) : list of all orders in Cutoffs """
+        """ list(int) : allowed bodies """
         return list(range(2, self.max_nbody + 1))
 
     def get_cutoff(self, order, nbody):
@@ -102,7 +102,7 @@ class Cutoffs:
         return np.count_nonzero(arr) + (nbody - 1)
 
     def write(self, fileobj):
-        """ Write Cutoffs to file in pickle format.
+        """ Writes instance to file.
 
         Parameters
         ----------
@@ -112,7 +112,7 @@ class Cutoffs:
         pickle.dump(self._cutoff_matrix, fileobj)
 
     def read(fileobj):
-        """ Reads a Cutoffs instance from file.
+        """ Reads an instance from file.
 
         Parameters
         ----------
@@ -156,7 +156,7 @@ def is_cutoff_allowed(atoms, cutoff):
 
     Parameters
     ----------
-    atoms : ASE Atoms object
+    atoms : ase.Atoms
         structure used for checking compatibility with cutoff
     cutoff : float
         cutoff to be tested
@@ -184,7 +184,7 @@ def estimate_maximum_cutoff(atoms, max_iter=11):
 
     Parameters
     ----------
-    atoms : ASE Atoms object
+    atoms : ase.Atoms
         structure used for checking compatibility with cutoff
     max_iter : int
         number of iterations in binary search

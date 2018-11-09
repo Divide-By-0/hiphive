@@ -16,17 +16,17 @@ def relate_structures(reference, target):
 
     Parameters
     ----------
-    reference : ASE Atoms
+    reference : ase.Atoms
         The reference structure to be mapped
-    target : ASE Atoms
+    target : ase.Atoms
         The target structure
 
     Returns
     -------
-    R : NumPy (3, 3) array
-        The rotation matrix in Cartesian coordinates
-    T : NumPy (3) array
-        The translation vector in Cartesian coordinates
+    R : numpy.ndarray
+        rotation matrix in Cartesian coordinates (`3x3` array)
+    T : numpy.ndarray
+        translation vector in Cartesian coordinates
     """
 
     logger.debug('Reference atoms:')
@@ -88,10 +88,10 @@ def is_rotation(R, cell_metric=None):
 
     Parameters
     ----------
-    R : Numpy 3x3 matrix
-        The rotation matrix
-    cell_metric: Numpy 3x3 matrix
-        Optinal cell metric if the rotation is in scaled coordinates
+    R : numpy.ndarray
+        rotation matrix (`3x3` array)
+    cell_metric : numpy.ndarray
+        cell metric if the rotation is in scaled coordinates
     """
     if not cell_metric:
         cell_metric = np.eye(3)
@@ -104,7 +104,8 @@ def is_rotation(R, cell_metric=None):
 
 
 def _find_rotations(reference_cell_metric, target_cell_metric):
-    """Generate all proper and improper rotations aligning two cell metrics"""
+    """ Generates all proper and improper rotations aligning two cell
+    metrics. """
 
     rotations = []
     V1 = reference_cell_metric
@@ -144,7 +145,7 @@ def _assert_numbers_match(reference_numbers, target_numbers):
 
 
 def _assert_volume_match(reference_cell, target_cell):
-    """Assert cell sizes are equal"""
+    """ Asserts cell sizes are equal. """
     reference_volume = np.linalg.det(reference_cell)
     target_volume = np.linalg.det(target_cell)
     assert_text = ('Cell sizes do not match. Check lattice constants!\n'
@@ -158,14 +159,15 @@ def _assert_volume_match(reference_cell, target_cell):
 
 # TODO: tol
 def get_primitive_cell(atoms, to_primitive=True, no_idealize=True):
-    """Get primitive cell from spglib
+    """ Gets primitive cell from spglib.
 
     Parameters
     ----------
-    atoms: ASE Atoms object
-    to_primitive: bool
+    atoms : ase.Atoms
+        atomic structure
+    to_primitive : bool
         passed to spglib
-    no_idealize: bool
+    no_idealize : bool
         passed to spglib
     """
     if not all(atoms.pbc):
@@ -191,8 +193,10 @@ def rotate_atoms(atoms, rotation):
 
     Parameters
     ----------
-    atoms : ASE Atoms object
-    rotation: Numpy 3x3 matrix
+    atoms : ase.Atoms
+        atomic structure
+    rotation : numpy.ndarray
+        rotation matrix (`3x3` array)
     """
 
     cell = np.dot(rotation, atoms.cell.T).T
@@ -202,10 +206,20 @@ def rotate_atoms(atoms, rotation):
 
 
 def _find_translation(reference, target):
-    """Given two compatible atoms returns the translation
+    """Returns the translation between two compatible atomic structures.
 
-    I.e. the two atoms obj must describe the same structure when infinitely
-    repeated but differ by a translation
+    The two structures must describe the same structure when infinitely
+    repeated but differ by a translation.
+
+    Parameters
+    ----------
+    reference : ase.Atoms
+    target : ase.Atoms
+
+    Returns
+    -------
+    numpy.ndarray or None
+        translation vector or `None` if structures are incompatible
     """
 
     atoms = atoms_module.Atoms(cell=target.cell,
@@ -226,27 +240,35 @@ def _find_translation(reference, target):
     return None
 
 
-def atoms_equal(atoms_1, atoms_2):
-    """Compares two configurations with periodic boundary conditions.
+def atoms_equal(atoms1, atoms2):
+    """ Checks whether two configurations are identical.  To be considered
+    equal the structures must have the same cell metric, elemental
+    occupation, scaled positions (modulo one), and periodic boundary
+    conditions.
 
-    The atoms should have the same
-    * cell
-    * elements
-    * scaled positions (mod 1)
-    * pbc
+    Unlike the ``__eq__`` operator of :class:`ase.Atoms` the order of the
+    atoms does not matter.
 
-    Compared to Atoms.__eq__ the order of the atoms does not matter
+    Parameters
+    ----------
+    atoms1 : ase.Atoms
+    atoms2 : ase.Atoms
+
+    Returns
+    -------
+    bool
+        True if atoms are equal, False otherwise
     """
-    nAtoms = len(atoms_1)
+    nAtoms = len(atoms1)
     # TODO: tol
-    if not (np.allclose(atoms_1.cell, atoms_2.cell, atol=1e-4) and
-            nAtoms == len(atoms_2) and
-            sorted(atoms_1.numbers) == sorted(atoms_2.numbers) and
-            all(atoms_1.pbc == atoms_2.pbc)):
+    if not (np.allclose(atoms1.cell, atoms2.cell, atol=1e-4) and
+            nAtoms == len(atoms2) and
+            sorted(atoms1.numbers) == sorted(atoms2.numbers) and
+            all(atoms1.pbc == atoms2.pbc)):
         return False
-    new_cell = (atoms_1.cell + atoms_2.cell) / 2
-    pos = [a.position for a in atoms_1] + [a.position for a in atoms_2]
-    num = [a.number for a in atoms_1] + [a.number for a in atoms_2]
+    new_cell = (atoms1.cell + atoms2.cell) / 2
+    pos = [a.position for a in atoms1] + [a.position for a in atoms2]
+    num = [a.number for a in atoms1] + [a.number for a in atoms2]
     s3 = atoms_module.Atoms(cell=new_cell, positions=pos, numbers=num,
                             pbc=True)
     for i in range(nAtoms):

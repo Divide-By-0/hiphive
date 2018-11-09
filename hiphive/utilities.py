@@ -10,27 +10,27 @@ logger = logger.getChild('utilities')
 
 
 def get_wrapped_displacements(positions, ideal_positions, cell):
-    """Compute the smallest possible displacements from positions and
-    ideal_positions given cell.
+    """Computes the smallest possible displacements from positions and
+    ideal positions given a cell metric.
 
     Notes
     -----
-    * uses `find_mic` from ASE
+    * uses :func:`ase.geometry.find_mic`
     * assumes `pbc=[True, True, True]`.
 
     Parameters
     ----------
-    positions : array
-        positions array
-    ideal_positions : array
+    positions : numpy.ndarray
+        positions
+    ideal_positions : numpy.ndarray
         ideal positions from which displacements are computed
-    cell : array
-        cell with shape (3,3)
+    cell : numpy.ndarray
+        cell metric with shape `(3,3)`
 
     Returns
     -------
-    array
-        array with wrapped displacements
+    numpy.ndarray
+        wrapped displacements
     """
 
     displacements = []
@@ -41,8 +41,12 @@ def get_wrapped_displacements(positions, ideal_positions, cell):
 
 
 def prepare_structures(structures, atoms_ideal, calc):
-    """ Prepare a set of structures in the format a StructureContainer likes
-    them. Changes structures in place """
+    """
+    Prepares a set of structures in the format suitable for a
+    :class:`StructureContainer <hiphive.StructureContainer>`.
+
+    **Note:** Changes the structures in place.
+    """
     for atoms in structures:
         atoms.set_calculator(calc)
         forces = atoms.get_forces()
@@ -54,21 +58,21 @@ def prepare_structures(structures, atoms_ideal, calc):
 
 
 def get_neighbor_shells(atoms, cutoff, dist_tol=1e-5):
-    """ Get list of neighbor shells
+    """ Gets list of neighbor shells.
 
     Distances are grouped into shells via the following algorithm:
 
-    1. Find smallest atomic distance d_min
+    1. Find smallest atomic distance `d_min`
 
-    2. Find all pair distances in the range d_min + 1 * dist_tol
+    2. Find all pair distances in the range `d_min + 1 * dist_tol`
 
     3. Construct a shell from these and pop them from distance list
 
-    4. Goto 1.
+    4. Go to 1.
 
     Parameters
     ----------
-    atoms : ASE atoms object
+    atoms : ase.Atoms
         Atoms used for finding shells
     cutoff : float
         exclude neighbor shells which have a distance larger than cutoff
@@ -77,8 +81,8 @@ def get_neighbor_shells(atoms, cutoff, dist_tol=1e-5):
 
     Returns
     -------
-    list
-        list of Shell objects
+    list(Shell)
+        neighbor shells
     """
 
     # TODO: Remove this once this feature have been in ASE long enough
@@ -124,7 +128,7 @@ class Shell:
 
     Parameters
     ----------
-    types : list/tuple
+    types : list or tuple
         atomic types for neighbor shell
     distance : float
         interatomic distance for neighbor shell

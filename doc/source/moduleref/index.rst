@@ -1,7 +1,4 @@
 .. _moduleref:
-.. index::
-   single: Function reference; general
-   single: Class reference; general
 
 User interface
 **************
@@ -14,5 +11,6 @@ User interface
    structures
    force_constants
    fitting
+   utilities
    io
    core

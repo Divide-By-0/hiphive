@@ -1,5 +1,6 @@
 .. _tutorial_advanced_topics:
-.. index:: Tutorial, advanced topics
+.. index::
+   single: Advanced topics
 
 Advanced topics
 ***************

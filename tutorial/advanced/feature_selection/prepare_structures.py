@@ -1,4 +1,3 @@
-import os
 from ase.io import write
 from ase.cluster import Icosahedron
 from ase.optimize import BFGS
@@ -7,7 +6,7 @@ from hiphive.structure_generation import generate_rattled_structures
 
 
 # parameters
-structures_fname = 'structures/rattled_structures.extxyz'
+structures_fname = 'rattled_structures.extxyz'
 number_of_structures = 10
 particle_size = 3
 a0 = 4.05
@@ -41,6 +40,4 @@ for structure in structures:
     structure.calc = None
 
 # save structures
-if not os.path.isdir(os.path.dirname(structures_fname)):
-    os.mkdir(os.path.dirname(structures_fname))
 write(structures_fname, structures)
