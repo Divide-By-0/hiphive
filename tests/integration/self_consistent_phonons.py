@@ -2,7 +2,7 @@ from ase.build import bulk
 from ase.calculators.emt import EMT
 
 from hiphive import ClusterSpace
-from hiphive.self_consistent_phonons import poor_mans_scp
+from hiphive.self_consistent_phonons import self_consistent_harmonic_model
 
 
 # parameters
@@ -19,7 +19,7 @@ calc = EMT()
 
 # run scp
 cs = ClusterSpace(atoms, cutoffs)
-parameters_traj = poor_mans_scp(
+parameters_traj = self_consistent_harmonic_model(
         atoms, calc, cs, T, alpha, n_iterations, n_structures)
 
 # check the length of parameters_traj, +1 because initial model is included
