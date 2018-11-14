@@ -32,7 +32,7 @@ def get_displacements(atoms, atoms_ideal):
     numpy.ndarray
         wrapped displacements
     """
-    if atoms.numbers != atoms_ideal.numbers:
+    if not np.array_equal(atoms.numbers, atoms_ideal.numbers):
         raise ValueError('Atomic numbers do not match')
 
     displacements = []
