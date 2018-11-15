@@ -9,18 +9,17 @@ from ase.build import bulk
 from ase.calculators.emt import EMT
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 from hiphive.fitting import Optimizer
-from hiphive.utilities import get_wrapped_displacements
+from hiphive.utilities import get_displacements
 from hiphive.structure_generation import generate_phonon_rattled_structures
 
 
 tol = 1e-8
 
 
-def check_structure_displacements(atoms_prototype, atoms, max_disp):
-    assert np.all(atoms_prototype.numbers == atoms.numbers)
-    assert np.linalg.norm(atoms_prototype.cell - atoms.cell) < tol
-    disps = get_wrapped_displacements(atoms_prototype.positions,
-                                      atoms.positions, atoms.cell)
+def check_structure_displacements(atoms_ideal, atoms, max_disp):
+    assert np.all(atoms_ideal.numbers == atoms.numbers)
+    assert np.linalg.norm(atoms_ideal.cell - atoms.cell) < tol
+    disps = get_displacements(atoms, atoms_ideal)
 
     disps = np.linalg.norm(disps, axis=1)
     assert np.max(disps) < max_disp
@@ -38,8 +37,7 @@ cs = ClusterSpace(atoms_ideal, [6.0])
 atoms_rattle = atoms_ideal.copy()
 atoms_rattle.rattle(0.01)
 atoms_rattle.set_calculator(calc)
-disps = get_wrapped_displacements(
-    atoms_rattle.positions, atoms_ideal.positions, atoms_ideal.cell)
+disps = get_displacements(atoms_rattle, atoms_ideal)
 forces = atoms_rattle.get_forces()
 atoms_rattle.positions = atoms_ideal.get_positions()
 atoms_rattle.new_array('displacements', disps)
