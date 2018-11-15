@@ -33,7 +33,7 @@ def get_displacements(atoms, atoms_ideal):
         wrapped displacements
     """
     if not np.array_equal(atoms.numbers, atoms_ideal.numbers):
-        raise ValueError('Atomic numbers do not match')
+        raise ValueError('Atomic numbers do not match.')
 
     displacements = []
     for pos, ideal_pos in zip(atoms.positions, atoms_ideal.positions):
