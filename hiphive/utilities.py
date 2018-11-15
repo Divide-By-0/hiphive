@@ -9,7 +9,7 @@ from .io.logging import logger
 logger = logger.getChild('utilities')
 
 
-def get_wrapped_displacements(positions, ideal_positions, cell):
+def get_displacements(atoms, atoms_ideal):
     """Computes the smallest possible displacements from positions and
     ideal positions given a cell metric.
 
@@ -32,11 +32,13 @@ def get_wrapped_displacements(positions, ideal_positions, cell):
     numpy.ndarray
         wrapped displacements
     """
+    if not np.array_equal(atoms.numbers, atoms_ideal.numbers):
+        raise ValueError('Atomic numbers do not match.')
 
     displacements = []
-    for pos, ideal_pos in zip(positions, ideal_positions):
+    for pos, ideal_pos in zip(atoms.positions, atoms_ideal.positions):
         v_ij = np.array([pos - ideal_pos])
-        displacements.append(find_mic(v_ij, cell, pbc=True)[0][0])
+        displacements.append(find_mic(v_ij, atoms_ideal.cell, pbc=True)[0][0])
     return np.array(displacements)
 
 
@@ -50,8 +52,7 @@ def prepare_structures(structures, atoms_ideal, calc):
     for atoms in structures:
         atoms.set_calculator(calc)
         forces = atoms.get_forces()
-        displacements = get_wrapped_displacements(
-            atoms.positions, atoms_ideal.positions, atoms_ideal.cell)
+        displacements = get_displacements(atoms, atoms_ideal)
         atoms.positions = atoms_ideal.get_positions()
         atoms.new_array('forces', forces)
         atoms.new_array('displacements', displacements)

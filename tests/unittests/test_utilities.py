@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 
 from ase.build import bulk
-from hiphive.utilities import get_wrapped_displacements, get_neighbor_shells
+from hiphive.utilities import get_displacements, get_neighbor_shells
 
 
 class TestUtilities(unittest.TestCase):
@@ -13,20 +13,19 @@ class TestUtilities(unittest.TestCase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    def test_wrapped_displacements(self):
+    def test_get_displacements(self):
         """
-        Test get wrapped displacements function
+        Test get_displacements function
         """
         for symbol in ['Al', 'Ti', 'Si']:
-            atoms = bulk(symbol).repeat(4)
-            ideal_positions = atoms.get_positions()
+            atoms_ideal = bulk(symbol).repeat(4)
 
+            atoms = atoms_ideal.copy()
             atoms.rattle(1.0)  # This causes atoms to go outside cell
-            ref_disps = atoms.positions - ideal_positions
+            ref_disps = atoms.positions - atoms_ideal.positions
 
             atoms.wrap()
-            disps = get_wrapped_displacements(
-                atoms.positions, ideal_positions, atoms.cell)
+            disps = get_displacements(atoms, atoms_ideal)
             np.testing.assert_almost_equal(ref_disps, disps)
 
     def test_get_shells(self):
