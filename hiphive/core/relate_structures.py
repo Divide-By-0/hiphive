@@ -235,12 +235,12 @@ def _find_translation(reference, target):
         T = atom.position - atoms_atom_0.position
         atoms_copy = atoms.copy()
         atoms_copy.positions += T
-        if atoms_equal(atoms_copy, target):
+        if are_nonpaired_configurations_equal(atoms_copy, target):
             return T
     return None
 
 
-def atoms_equal(atoms1, atoms2):
+def are_nonpaired_configurations_equal(atoms1, atoms2):
     """ Checks whether two configurations are identical.  To be considered
     equal the structures must have the same cell metric, elemental
     occupation, scaled positions (modulo one), and periodic boundary
