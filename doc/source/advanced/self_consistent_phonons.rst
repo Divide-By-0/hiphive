@@ -62,7 +62,7 @@ Source code
 
     .. container:: header
 
-       Prepare data |br|
+       Run self-consistent phonons |br|
        ``tutorial/advanced/self_consistent_phonons/run_self_consistent_phonons.py``
 
     .. literalinclude:: ../../../tutorial/advanced/self_consistent_phonons/run_self_consistent_phonons.py
