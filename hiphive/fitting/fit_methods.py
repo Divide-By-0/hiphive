@@ -34,7 +34,7 @@ from sklearn.preprocessing import StandardScaler
 logger = logger.getChild('fit_methods')
 
 
-def fit(X, y, fit_method, standardize=True, **kwargs):
+def fit(X, y, fit_method, standardize=True, check_condition=True, **kwargs):
     """ Wrapper function for all available fit methods.
 
     Parameters
@@ -48,6 +48,9 @@ def fit(X, y, fit_method, standardize=True, **kwargs):
         "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr"
     standardize : bool
         whether or not to standardize the fit matrix before fitting
+    check_condition : bool
+        whether or not to carry out a check of the condition number or not.
+        This can be sligthly time consuimg for larger matrices.
 
     Returns
     ----------
@@ -61,6 +64,11 @@ def fit(X, y, fit_method, standardize=True, **kwargs):
         for key in available_fit_methods:
             msg += [' * ' + key]
         raise ValueError('\n'.join(msg))
+
+    if check_condition:
+        cond = np.linalg.cond(X)
+        if cond > 1e10:
+            logger.warning('Condition number is large, {}'.format(cond))
 
     if standardize:
         ss = StandardScaler(copy=False, with_mean=False, with_std=True)
