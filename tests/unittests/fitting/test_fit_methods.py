@@ -40,7 +40,7 @@ class TestFitMethods(unittest.TestCase):
     def test_with_large_condition_number(self):
         """Test fit with very large condition number"""
 
-        # setup fit matrix with linearly dependent columns
+        # set up fit matrix with linearly dependent columns
         A_tmp = self.A.copy()
         A_tmp[:, 0] = A_tmp[:, 1]
 

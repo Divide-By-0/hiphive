@@ -51,8 +51,10 @@ class CrossValidationEstimator(BaseOptimizer):
     n_splits : int
         number of times the fit data set will be split for the cross-validation
     check_condition : bool
-        whether or not to carry out a check of the condition number or not.
-        This can be sligthly time consuimg for larger matrices.
+        whether or not to carry out a check of the condition number
+
+        N.B.: This can be sligthly more time consuming for larger
+        matrices.
     seed : int
         seed for pseudo random number generator
 

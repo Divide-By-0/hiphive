@@ -49,8 +49,10 @@ def fit(X, y, fit_method, standardize=True, check_condition=True, **kwargs):
     standardize : bool
         whether or not to standardize the fit matrix before fitting
     check_condition : bool
-        whether or not to carry out a check of the condition number or not.
-        This can be sligthly time consuimg for larger matrices.
+        whether or not to carry out a check of the condition number
+
+        N.B.: This can be sligthly more time consuming for larger
+        matrices.
 
     Returns
     ----------
