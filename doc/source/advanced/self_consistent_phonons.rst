@@ -65,4 +65,4 @@ Source code
        Prepare data |br|
        ``tutorial/advanced/self_consistent_phonons/run_self_consistent_phonons.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/anharmonic_energy_surface/prepare_data.py
+    .. literalinclude:: ../../../tutorial/advanced/self_consistent_phonons/run_self_consistent_phonons.py
