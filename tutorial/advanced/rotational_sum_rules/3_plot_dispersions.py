@@ -58,18 +58,17 @@ fig = plt.figure(figsize=(7.0, 4.8))
 ax1 = fig.add_subplot(1, 1, 1)
 
 ax1.plot(qvec_normal, freqs_normal, '-', lw=lw, color='tab:blue')
-ax1.plot(np.nan, np.nan, '-', lw=lw, color='tab:blue', label='Translational')
+ax1.plot(np.nan, np.nan, '-', lw=lw, color='tab:blue', label='T')
 
-ax1.plot(qvec_rot, freqs_rot, '--', lw=lw, color='tab:orange')
-ax1.plot(np.nan, np.nan, '--', lw=lw, color='tab:orange',
-         label='Huang + Born-Huang')
 
 ax1.plot(qvec_huang, freqs_huang, '--', lw=lw, color='tab:red')
-ax1.plot(np.nan, np.nan, '--', lw=lw, color='tab:red', label='Huang')
+ax1.plot(np.nan, np.nan, '--', lw=lw, color='tab:red', label='T + H')
 
 ax1.plot(qvec_bornhuang, freqs_bornhuang, '--', lw=lw, color='tab:green')
-ax1.plot(np.nan, np.nan, '--', lw=lw, color='tab:green', label='Born-Huang')
+ax1.plot(np.nan, np.nan, '--', lw=lw, color='tab:green', label='T + BH')
 
+ax1.plot(qvec_rot, freqs_rot, '--', lw=lw, color='tab:orange')
+ax1.plot(np.nan, np.nan, '--', lw=lw, color='tab:orange', label='T + H + BH')
 
 ax1.set_xlabel('Wave vector', fontsize=fs)
 ax1.set_ylabel('Frequency (THz)', fontsize=fs)
