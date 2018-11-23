@@ -1,7 +1,7 @@
 .. _advanced_cluster_analysis:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Cluster analysis
+   single: Cluster analysis
 
 Cluster analysis
 ================

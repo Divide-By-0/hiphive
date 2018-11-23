@@ -1,10 +1,10 @@
 .. _advanced_compare_fcs:
 .. highlight:: python
 .. index::
-   single: Advanced topics; Compare force constants
+   single: Force constants comparison
 
-Compare force constants
-=======================
+Force constants comparison
+==========================
 
 This tutorial demonstrates that :program:`hiPhive` reproduces second and third
 order force constants obtained using `phonopy

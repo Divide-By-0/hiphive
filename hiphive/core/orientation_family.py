@@ -1,7 +1,7 @@
 """
-The ``orientation_family`` module contains the OrientationFamily class, which
-acts like a struct that contains information about a set of equal clusters of
-equal orientation in space.
+This module contains the OrientationFamily class, which acts as a
+container for information concernign a set of clusters of equal
+orientation in space.
 """
 import pickle
 

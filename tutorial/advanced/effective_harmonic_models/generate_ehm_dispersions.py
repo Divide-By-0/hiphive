@@ -21,13 +21,12 @@ def get_band(q_start, q_stop, N):
 
 # parameters
 THz2meV = 4.13567
-cutoffs = [6.5]
-temperatures = range(200, 1401, 600)
+cutoffs = [6.5, 3.0]
+temperatures = [200, 800, 1400]
 dim = 5
 prim = bulk('Ni')
-# ------------------------------
 
-# set up phonon dispersion
+# set up phonon band paths
 Nq = 51
 G2X = get_band(np.array([0, 0, 0]), np.array([0.5, 0.5, 0]), Nq)
 X2K2G = get_band(np.array([0.5, 0.5, 1.0]), np.array([0, 0, 0]), Nq)
@@ -47,12 +46,13 @@ for temperature in temperatures:
         sc.add_structure(structure, user_tag=user_tag.format(temperature))
 print(sc)
 
+# construct effective harmonic dispersions
 band_structures = []
 for temperature in temperatures:
 
     # Construct ForceConstantPotential
     structure_indices = sc.get_structure_indices(user_tag.format(temperature))
-    opt = Optimizer(sc.get_fit_data(structure_indices))
+    opt = Optimizer(sc.get_fit_data(structure_indices), train_size=1.0)
     opt.train()
     print(opt)
     fcp = ForceConstantPotential(cs, opt.parameters)
@@ -75,8 +75,8 @@ for temperature in temperatures:
     qvecs, qnorms, freqs, _ = phonopy.get_band_structure()
     band_structures.append([temperature, qnorms, freqs])
 
-# -----------------------------------------
 
+# plot dispersions
 fig = plt.figure()
 lw = 2.0
 fs = 14.0
@@ -107,4 +107,4 @@ plt.ylim([0.0, 50.0])
 
 plt.legend()
 plt.tight_layout()
-plt.savefig('phonon_dispersions_from_effective_harmonic_models.pdf')
+plt.savefig('phonon_dispersions_ehm.svg')

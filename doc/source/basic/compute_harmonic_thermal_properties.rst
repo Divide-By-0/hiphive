@@ -1,7 +1,7 @@
 .. _tutorial_harmonic_thermal_properties:
 .. highlight:: python
 .. index::
-   single: Tutorial; Thermal properties in the harmonic approximation
+   single: Thermal properties in the harmonic approximation
 
 Thermal properties in the harmonic approximation
 ================================================

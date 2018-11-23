@@ -4,17 +4,21 @@ from ase.neighborlist import NeighborList
 
 
 # TODO: Use another base class to hide internals from user
-# TODO: Add proper documentation/docstrings
 class Cutoffs:
-    """ Contains information about cutoff config
+    """ This class maintains information about the cutoff configuration,
+    i.e. which clusters will be included (="inside cutoff"). It also
+    encapsulates functionality that is used e.g., during cluster space
+    construction.
 
-    Contains conventient functionality to be used in the algorithms
+    Here, `n-body` refers to number of atoms in a cluster. For example
+    the cluster (0011) is a two-body cluster of fourth order and the
+    cluster (123) is a three-body cluster of third order.
 
     Parameters
     ----------
-    cutoff_matrix
-        cutoff_matrix[i][j] corresponds to the cutoff for order `i+2` and
-        nbody `j+2`. Elements where j>i will be ignored.
+    cutoff_matrix : numpy.ndarray
+        the matrix element `ij` provides to the cutoff for order `i+2`
+        and nbody `j+2`; elements with `j>i` will be ignored
     """
 
     def __init__(self, cutoff_matrix):
@@ -27,14 +31,43 @@ class Cutoffs:
                    'Make sure cutoffs are in decreasing order'
 
     @property
+    def cutoff_matrix(self):
+        """ numpy.ndarray : copy of cutoff matrix """
+        return self._cutoff_matrix.copy()
+
+    @property
     def orders(self):
-        """ list : list of all orders in Cutoffs """
+        """ list(int) : allowed orders """
         return list(range(2, self.max_order + 1))
 
-    def get_cutoff(self, order=None, nbody=None):
-        """ Returns cutoff for a given body and order. """
-        assert order is not None and nbody is not None
-        assert order >= nbody and nbody > 1
+    @property
+    def nbodies(self):
+        """ list(int) : allowed bodies """
+        return list(range(2, self.max_nbody + 1))
+
+    def get_cutoff(self, order, nbody):
+        """
+        Returns cutoff for a given body and order.
+
+        Parameters
+        ----------
+        float
+
+        Raises
+        ------
+        ValueError
+            if order is not in orders
+        ValueError
+            if nbody is not in nbodies
+        ValueError
+            if nbody is larger than order
+        """
+        if order not in self.orders:
+            raise ValueError('order not in orders')
+        if nbody not in self.nbodies:
+            raise ValueError('nbody not in nbodies')
+        if nbody > order:
+            raise ValueError('nbody can not be larger than order')
         return self._cutoff_matrix[nbody - 2, order - 2]
 
     @property
@@ -57,17 +90,19 @@ class Cutoffs:
 
     def max_nbody_cutoff(self, nbody):
         """ Return maximum cutoff for a given body. """
-        assert nbody > 1
+        if nbody not in self.nbodies:
+            raise ValueError('nbody not in nbodies')
         return np.max(self._cutoff_matrix[nbody - 2, max(0, nbody - 2):])
 
     def max_nbody_order(self, nbody):
         """ Returns maximum order for a given body """
-        assert nbody > 1
+        if nbody not in self.nbodies:
+            raise ValueError('nbody not in nbodies')
         arr = self._cutoff_matrix[nbody - 2, max(0, nbody - 2):]
         return np.count_nonzero(arr) + (nbody - 1)
 
     def write(self, fileobj):
-        """ Write Cutoffs to file in pickle format.
+        """ Writes instance to file.
 
         Parameters
         ----------
@@ -77,7 +112,7 @@ class Cutoffs:
         pickle.dump(self._cutoff_matrix, fileobj)
 
     def read(fileobj):
-        """ Reads a Cutoffs instance from file.
+        """ Reads an instance from file.
 
         Parameters
         ----------
@@ -121,7 +156,7 @@ def is_cutoff_allowed(atoms, cutoff):
 
     Parameters
     ----------
-    atoms : ASE Atoms object
+    atoms : ase.Atoms
         structure used for checking compatibility with cutoff
     cutoff : float
         cutoff to be tested
@@ -149,7 +184,7 @@ def estimate_maximum_cutoff(atoms, max_iter=11):
 
     Parameters
     ----------
-    atoms : ASE Atoms object
+    atoms : ase.Atoms
         structure used for checking compatibility with cutoff
     max_iter : int
         number of iterations in binary search

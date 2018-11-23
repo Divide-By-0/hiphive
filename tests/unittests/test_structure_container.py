@@ -7,7 +7,7 @@ from ase.build import bulk
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
 from hiphive import ClusterSpace, StructureContainer
-from hiphive.structure_container import FitStructure, atoms_equals
+from hiphive.structure_container import FitStructure, are_configurations_equal
 from io import StringIO
 
 
@@ -25,9 +25,11 @@ class TestStructureContainer(unittest.TestCase):
 
         # setup supercells
         supercell = prim.repeat(4)
+        self.rand_fit_matrix = np.random.random(
+            (len(supercell)*3, self.cs.n_dofs))
         calc = EMT()
         rattled_structures = []
-        for i in range(5):
+        for i in range(7):
             atoms = supercell.copy()
             atoms.set_calculator(calc)
             atoms.rattle(0.05, seed=i)
@@ -53,7 +55,8 @@ class TestStructureContainer(unittest.TestCase):
         self.assertIsInstance(sc, StructureContainer)
 
         # with FitStructures
-        fs_list = [FitStructure(atoms) for atoms in self.rattled_structures]
+        M = self.rand_fit_matrix
+        fs_list = [FitStructure(atoms, M) for atoms in self.rattled_structures]
         sc = StructureContainer(self.cs, fs_list)
         self.assertIsInstance(sc, StructureContainer)
 
@@ -62,7 +65,7 @@ class TestStructureContainer(unittest.TestCase):
         Test dunder len.
         """
         for structure in self.rattled_structures:
-            self.sc.add_structure(structure, compute_fit_matrix=False)
+            self.sc.add_structure(structure)
             self.assertEqual(len(self.sc), len(self.sc._structure_list))
 
     def test_getitem(self):
@@ -70,7 +73,7 @@ class TestStructureContainer(unittest.TestCase):
         Test dunder getitem.
         """
         for i, structure in enumerate(self.rattled_structures):
-            self.sc.add_structure(structure, compute_fit_matrix=False)
+            self.sc.add_structure(structure)
         for i, structure in enumerate(self.rattled_structures):
             fs = self.sc[i]
             self.assertEqual(fs.atoms, structure)
@@ -81,8 +84,8 @@ class TestStructureContainer(unittest.TestCase):
         """
         structure = self.rattled_structures[0]
         self.assertIsNone(self.sc.data_shape)
-        self.sc.add_structure(structure, compute_fit_matrix=True)
-        target_shape = (3 * len(structure), self.cs.number_of_dofs)
+        self.sc.add_structure(structure)
+        target_shape = (3 * len(structure), self.cs.n_dofs)
         self.assertEqual(self.sc.data_shape, target_shape)
 
     def test_cluster_space(self):
@@ -95,17 +98,25 @@ class TestStructureContainer(unittest.TestCase):
         """
         Test get structure indices via user tag.
         """
-        tags = ['group-1', 'group-2']
-        groups = [[0, 1, 2], [3, 4]]
+
+        # test get structure indices via single user_tag
+        tags = ['group-1', 'group-2', 'group-3']
+        groups = [[0, 1, 2], [3, 4], [5, 6]]
         for group, tag in zip(groups, tags):
             for i in group:
                 structure = self.rattled_structures[i]
-                self.sc.add_structure(structure, user_tag=tag,
-                                      compute_fit_matrix=False)
+                self.sc.add_structure(structure, user_tag=tag)
 
         for target_group, tag in zip(groups, tags):
             group = self.sc.get_structure_indices(tag)
             self.assertEqual(target_group, group)
+
+        # test get structure indices with multiple user tags
+        target_indices = self.sc.get_structure_indices([tags[0], tags[1]])
+        self.assertEqual(target_indices, groups[0] + groups[1])
+
+        target_indices = self.sc.get_structure_indices([tags[1], tags[2]])
+        self.assertEqual(target_indices, groups[1] + groups[2])
 
     def test_write_and_read(self):
         """
@@ -115,8 +126,7 @@ class TestStructureContainer(unittest.TestCase):
         # save
         temp_file = tempfile.TemporaryFile()
         for i, structure in enumerate(self.rattled_structures):
-            self.sc.add_structure(structure, user_tag='tag-{}'.format(i),
-                                  compute_fit_matrix=True)
+            self.sc.add_structure(structure, user_tag='tag-{}'.format(i))
         self.sc.write(temp_file)
 
         # read with fit matrices
@@ -130,9 +140,9 @@ class TestStructureContainer(unittest.TestCase):
         np.testing.assert_almost_equal(M, M_read)
         np.testing.assert_almost_equal(f, f_read)
 
-        # read without fit matrices
+        # read without structures
         temp_file.seek(0)
-        sc_read = StructureContainer.read(temp_file, read_fit_matrices=False)
+        sc_read = StructureContainer.read(temp_file, read_structures=False)
         temp_file.close()
         self.assertEqual(str(self.sc._cs), str(sc_read._cs))
         self.assertIsNone(sc_read.data_shape)
@@ -168,21 +178,24 @@ class TestStructureContainer(unittest.TestCase):
         self.sc.add_structure(structure)
         self.assertEqual(len(self.sc._structure_list), 1)
 
-    def test_update_fit_data(self):
+        # add structures with different E_pot (meta data)
+        self.sc.delete_all_structures()
+        for i, structure in enumerate(self.rattled_structures):
+            self.sc.add_structure(structure, E_pot=i)
+        self.assertEqual([fs.E_pot for fs in self.sc].count(0), 1)
+
+    def test_delete_all_structures(self):
         """
-        Test update fit data.
+        Test delete_all_structures functionality.
         """
+        # add structures
+        for structure in self.rattled_structures:
+            self.sc.add_structure(structure)
+        self.assertEqual(len(self.sc), len(self.rattled_structures))
 
-        # Add structure without fit matrix
-        structure = self.rattled_structures[0].copy()
-        self.sc.add_structure(structure, compute_fit_matrix=False)
-
-        # No fit data available
-        self.assertIsNone(self.sc._structure_list[0].fit_matrix)
-
-        # update
-        self.sc.update_fit_data()
-        self.assertIsNotNone(self.sc._structure_list[0].fit_matrix)
+        # remove structures
+        self.sc.delete_all_structures()
+        self.assertEqual(len(self.sc), 0)
 
     def test_get_fit_data(self):
         """
@@ -235,9 +248,9 @@ class TestStructureContainer(unittest.TestCase):
             self.assertIn('Total number of clusters   : 22',
                           capturedOutput.getvalue())
 
-    def test_atoms_equals(self):
+    def test_are_configurations_equal(self):
         """
-        Test the helper function atoms_equals
+        Test the helper function are_configurations_equal
         """
 
         # set up atoms objects
@@ -246,28 +259,28 @@ class TestStructureContainer(unittest.TestCase):
         atoms2 = atoms1.copy()
 
         # check that they are equal
-        self.assertTrue(atoms_equals(atoms1, atoms2))
+        self.assertTrue(are_configurations_equal(atoms1, atoms2))
 
         # False when pbc is changed
         atoms2_copy = atoms2.copy()
         atoms2_copy.pbc = [False, True, True]
-        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
 
         # False when cell is changed
         atoms2_copy = atoms2.copy()
         atoms2_copy.cell[1][2] += 0.1
-        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
 
         # False when different number of arrays
         atoms2_copy = atoms2.copy()
         atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
-        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
 
         # False when different named arrays
         atoms2_copy = atoms2.copy()
         atoms2_copy.set_array('forces', None)  # delete array
         atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
-        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
 
 
 class TestFitStructure(unittest.TestCase):
@@ -279,7 +292,8 @@ class TestFitStructure(unittest.TestCase):
 
     def setUp(self):
         self.atoms = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
-        self.fs = FitStructure(self.atoms, user_tag='mytest')
+        self.fit_matrix = np.random.random((len(self.atoms)*3, 50))
+        self.fs = FitStructure(self.atoms, self.fit_matrix, user_tag='mytest')
 
     def test_str(self):
         """
@@ -292,6 +306,29 @@ class TestFitStructure(unittest.TestCase):
         Test dunder repr.
         """
         self.assertIsInstance(repr(self.fs), str)
+
+    def test_getattr(self):
+        """
+        Test custom getattr function.
+        """
+        meta_data = dict(E_pot=2.123, dft_code='vasp', c=[0.5, 0.5])
+        fs = FitStructure(self.atoms, self.fit_matrix, user_tag='mytest',
+                          **meta_data)
+
+        # test the function call
+        for key, val in meta_data.items():
+            self.assertEqual(fs.__getattr__(key), val)
+
+        # test accessing meta_data as an attribute
+        self.assertEqual(fs.E_pot, meta_data['E_pot'])
+        self.assertEqual(fs.dft_code, meta_data['dft_code'])
+        self.assertEqual(fs.c, meta_data['c'])
+
+        # test regular attribute call
+        fs._user_tag
+        fs._atoms
+        with self.assertRaises(AttributeError):
+            fs.hello_world
 
 
 if __name__ == '__main__':

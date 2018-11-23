@@ -4,7 +4,6 @@ and structures, including the relationship between primitive cell and
 supercells that are derived thereof.
 """
 
-import numbers
 import pickle
 from ase import Atoms as aseAtoms
 import numpy as np
@@ -24,56 +23,16 @@ class Atom:
     relative to the origin of the underlying primitive cell. This class is used
     for handling the relationship between a primitive cell and supercells
     derived thereof.
-    Initialize self
 
     Parameters
     ----------
-    site/offset:
-        An Atom object can be initialized by providing either
-
-        * four elements, which are interpreted as
-          `site`, `offset_x`, `offset_y`, `offset_z`
-        * a list with four elements, which is interpreted as
-          [`site`, `offset_x`, `offset_y`, `offset_z`], or
-        * a list with two elements, which is interpreted as
-          [`site`, [`offset_x`, `offset_y`, `offset_z`]].
-
-        where all of the elements are integers. Here, `site` indicates the
-        index of a site in the primitive basis and `offset` describes the
-        translation of the atom position in the supercell relative to the
-        origin in units of the primitive cell vectors.
-
-    Examples
-    --------
-    The three following commands yield identical results
-
-    >>> atom = Atom(1, 0, 0, 3)
-    >>> atom = Atom(1, [0, 0, 3])
-    >>> atom = Atom([1, 0, 0, 3])
+    site : int
+        site index
+    offset : list(float) or numpy.ndarray
+        must contain three elements, offset_x, offset_y, offset_z
     """
-    def __init__(self, *args):
-        # TODO: Decide how to docstring classes!
-        # TODO: Explicit init rather than implicit init.
-        # If only one argument it must be a list (#3 in examples)
-        if len(args) == 1:
-            site = args[0][0]
-            offset = tuple(args[0][1:])
-        # If two arguments it must be a site and an offset array (#2)
-        elif len(args) == 2:
-            site = args[0]
-            offset = tuple(args[1])
-        # If four arguments it must be (#3)
-        elif len(args) == 4:
-            site = args[0]
-            offset = tuple(args[1:])
-        else:
-            raise TypeError
-
-        assert isinstance(site, numbers.Integral)
-        assert all(isinstance(i, numbers.Integral) for i in offset)
-        assert len(offset) == 3
-        assert site >= 0
-
+    def __init__(self, site, offset):
+        offset = tuple(offset)
         self._site = site
         self._offset = offset
 
@@ -84,7 +43,7 @@ class Atom:
 
     @property
     def offset(self):
-        """list of ints : translational offset of the supercell site relative
+        """list(int) : translational offset of the supercell site relative
         to the origin of the primitive cell in units of primitive lattice
         vectors"""
         return self._offset
@@ -101,6 +60,7 @@ class Atom:
 
     @staticmethod
     def spos_to_atom(spos, basis, tol=None):
+        # TODO: Why is this simply duplicated spos_to_atom from helper below?
         if not tol:
             # TODO: Link to config file
             tol = 1e-4
@@ -131,16 +91,15 @@ class Atoms(aseAtoms):
     primitive cell information.
 
     Saves and loads by pickle.
-
     """
     @property
     def basis(self):
-        """NumPy array : scaled coordinates of the sites in the primitive basis
+        """numpy.ndarray : scaled coordinates of the sites in the primitive basis
         """
         return self.get_scaled_positions().round(12) % 1
 
     def write(self, f):
-        """ Write the object to file.
+        """ Writes the object to file.
 
         Note: Only the cell, basis and numbers are stored!
 
@@ -189,14 +148,14 @@ def atom_to_spos(atom, basis):
 
     Parameters
     ----------
-    atom : hiPhive Atom object
+    atom : hiPhive.Atom
         supercell atom
-    basis : list
+    basis : list(list(float)) or numpy.ndarray
         positions of sites in the primitive basis
 
     Returns
     -------
-    array : NumPy array
+    numpy.ndarray
         scaled coordinates of an atom in a supercell
     """
     return np.add(atom.offset, basis[atom.site])
@@ -208,16 +167,16 @@ def spos_to_atom(spos, basis, tol=1e-4):
 
     Parameters
     ----------
-    spos : list
+    spos : list(list(float)) or numpy.ndarray
         scaled coordinates of an atom in a supercell
-    basis : list
+    basis : list(list(float)) or numpy.ndarray
         positions of sites in the primitive basis
     tol : float
         a general tolerance
 
     Returns
     -------
-    hiPhive Atom object
+    hiphive.Atom
          supercell atom
     """
     # TODO: Fix tolerance
@@ -253,19 +212,19 @@ def align_super_cell(sc, prim, symprec=None):
 
     Parameters
     ----------
-    sc : ASE Atoms object
+    sc : ase.Atoms
         supercell configuration
-    prim : ASE Atoms object
+    prim : ase.Atoms
         target primitive configuration
     symprec : float
         precision parameter forwarded to spglib
 
     Returns
     -------
-    tuple of ASE Atoms object, NumPy (3,3) array, 3-dimensional vector
-        The method returns the aligned supercell configuration as well as the
-        rotation matrix and the translation vector that related the input to
-        the aligned supercell configuration.
+    tuple(ase.Atoms, numpy.ndarray, numpy.ndarray)
+        aligned supercell configuration as well as rotation matrix
+        (`3x3` array) and translation vector (`3x1` array) that relate
+        the input to the aligned supercell configuration.
     """
 
     # TODO: Make sure the input is what we expect

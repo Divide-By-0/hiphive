@@ -15,9 +15,9 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
     ----------
     cs : ClusterSpace
         the underlying cluster space
-    parameters : array
+    parameters : numpy.ndarray
         parameters to be constrained
-    sum_rules : list of str
+    sum_rules : list(str)
         type of sum rules to enforce; possible values: 'Huang', 'Born-Huang'
     ridge_alpha : float
         hyperparameter to the ridge regression algorithm; keyword argument
@@ -30,7 +30,7 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
 
     Returns
     -------
-    array
+    numpy.ndarray
         constrained parameters
 
     Examples
@@ -48,7 +48,7 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
             sum_rules=['Huang', 'Born-Huang'])
         fcp = ForceConstantPotential(cs, new_params)
     """
-
+    parameters = parameters.copy()
     # handle optional kwargs input
     iterations = kwargs.pop('iterations', 10)
     ridge_alpha = kwargs.pop('ridge_alpha', 1e-6)

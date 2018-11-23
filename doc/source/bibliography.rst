@@ -16,23 +16,29 @@ Bibliography
    | Oxford University Press (1998)
    | `ISBN: 0198503695 <https://global.oup.com/academic/product/dynamical-theory-of-crystal-lattices-9780198503699>`_
 
-.. [LiCarKat14]
-   | W. Li, J. Carrete, N. A. Katcho, and N. Mingo
-   | *ShengBTE: A solver of the Boltzmann transport equation for phonons*
-   | Computer Physics Communications **185**, 1747 (2014)
-   | `doi: 10.1016/j.cpc.2014.02.015 <http://dx.doi.org/10.1016/j.cpc.2014.02.015>`_
-
 .. [CanWak08]
    | E. J. Candès and M. B. Wakin
    | *An Introduction To Compressive Sampling*
    | Signal Processing Magazine, IEEE **25**, 201 (2008)
    | `doi: 10.1109/MSP.2007.914731 <http://dx.doi.org/10.1109/MSP.2007.914731>`_
 
+.. [ErrCalMau14]
+   | I. Errea, M. Callandra, and F. Mauri
+   | *Anharmonic free energies and phonon dispersions from the stochastic self-consistent harmonic approximation: Application to platinum and palladium hydrides*
+   | Physical Review B **89**, 064302 (2014)
+   | `doi: 10.1103/PhysRevB.89.064302 <http://dx.doi.org/10.1103/PhysRevB.89.064302>`_
+
 .. [Ful10]
    | B. Fultz
    | *Vibrational thermodynamics of materials*
    | Progress in Materials Science **55**, 247 (2010)
    | `doi: 10.1016/j.pmatsci.2009.05.002 <http://dx.doi.org/10.1016/j.pmatsci.2009.05.002>`_
+
+.. [LiCarKat14]
+   | W. Li, J. Carrete, N. A. Katcho, and N. Mingo
+   | *ShengBTE: A solver of the Boltzmann transport equation for phonons*
+   | Computer Physics Communications **185**, 1747 (2014)
+   | `doi: 10.1016/j.cpc.2014.02.015 <http://dx.doi.org/10.1016/j.cpc.2014.02.015>`_
 
 .. [SanAndAsp15]
    | J. N. Sanders, X. Andrade, and Alán Aspuru-Guzik

@@ -22,7 +22,7 @@ class TestPhonopyIO(unittest.TestCase):
         prim = bulk('Ti')
         supercell = prim.repeat((4, 4, 2))
         cs = ClusterSpace(prim, [4.0, 4.0])
-        parameters = np.random.normal(0.0, 1.0, (cs.number_of_dofs, ))
+        parameters = np.random.normal(0.0, 1.0, (cs.n_dofs, ))
         fcm = ForceConstantModel(supercell, cs)
         fcm.set_parameters(parameters)
         self.fcs = fcm.get_force_constants()
