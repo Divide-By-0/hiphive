@@ -1,0 +1,101 @@
+import numpy as np
+import tempfile
+import unittest
+
+from ase.build import bulk
+from hiphive import ClusterSpace
+from hiphive.force_constant_model import ForceConstantModel
+from hiphive.io import read_force_constants, write_force_constants
+
+
+class TestIO(unittest.TestCase):
+    """
+    Unittest class for force constants io functionality.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # set up a dummy force constants
+        prim = bulk('Ti')
+        supercell = prim.repeat((4, 4, 2))
+        cs = ClusterSpace(prim, [4.0, 4.0])
+        parameters = np.random.normal(0.0, 1.0, (cs.n_dofs, ))
+        fcm = ForceConstantModel(supercell, cs)
+        fcm.set_parameters(parameters)
+        self.fcs = fcm.get_force_constants()
+        self.fc2 = self.fcs.get_fc_array(order=2)
+        self.fc3 = self.fcs.get_fc_array(order=3)
+
+    def test_fc2(self):
+        """
+        Test write/read for fc2.
+        """
+
+        for fc_input in [self.fcs, self.fc2]:
+            # test text format
+            temp_file = tempfile.NamedTemporaryFile()
+            write_force_constants(temp_file.name, fc_input,
+                                  format='phonopy-text')
+            fc2_read = read_force_constants(temp_file.name,
+                                            format='phonopy-text')
+            np.testing.assert_almost_equal(fc2_read, self.fc2)
+
+            # test hdf5 format
+            temp_file = tempfile.NamedTemporaryFile()
+            write_force_constants(temp_file.name, fc_input,
+                                  format='phonopy-hdf5')
+            fc2_read = read_force_constants(temp_file.name,
+                                            format='phonopy-hdf5')
+            np.testing.assert_almost_equal(fc2_read, self.fc2)
+
+        # test that format=None correctly guesses the format
+        temp_file = tempfile.NamedTemporaryFile(suffix='.hdf5')
+        write_force_constants(temp_file.name, self.fc2, format='phonopy')
+        fc2_read = read_force_constants(temp_file.name, format='phonopy')
+        np.testing.assert_almost_equal(fc2_read, self.fc2)
+
+        # test that erronoues format raises
+        with self.assertRaises(ValueError):
+            write_force_constants(temp_file.name, self.fc2,
+                                  format='buzzkill')
+        with self.assertRaises(ValueError):
+            read_force_constants(temp_file.name, format='heligoland')
+
+        # test that np.array with erronoues shape raises
+        with self.assertRaises(ValueError):
+            write_force_constants(temp_file.name, self.fc3, format='text')
+
+        # test that erronoues input raises error
+        for fc_input in [self.fc2.tolist(), self.fcs.get_fc_dict()]:
+            with self.assertRaises(TypeError):
+                write_force_constants(temp_file.name, fc_input,
+                                      format='phonopy')
+
+    def test_fc3(self):
+        """
+        Test write/read for fc3.
+        """
+
+        # test read and write
+        for fc_input in [self.fcs, self.fc3]:
+
+            # test phono3py format
+            temp_file = tempfile.NamedTemporaryFile()
+            write_force_constants(temp_file.name, fc_input, format='phono3py')
+            fc3_read = read_force_constants(temp_file.name, format='phono3py')
+            np.testing.assert_almost_equal(fc3_read, self.fc3)
+
+        # test that np.array with erronoues shape raises
+        with self.assertRaises(ValueError):
+            write_force_constants(temp_file.name, self.fc2)
+
+        # test that erronoues input type (list and dict) raises
+        for fc_input in [self.fc2.tolist(), self.fcs.get_fc_dict()]:
+            with self.assertRaises(TypeError):
+                write_force_constants(temp_file.name, fc_input,
+                                      format='phono3py')
+
+
+if __name__ == '__main__':
+    unittest.main()
