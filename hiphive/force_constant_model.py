@@ -243,8 +243,7 @@ class ForceConstantModel:
             displacements of each atom in the supercell (`(N, 3)` array)
         """
 
-        M = np.zeros((displacements.shape[0] * 3,
-                      len(self.parameters)))
+        M = np.zeros((displacements.shape[0] * 3, len(self.parameters)))
         bar = Progress(len(self.parameters))
         for i in range(len(self.parameters)):
             bar.tick()
