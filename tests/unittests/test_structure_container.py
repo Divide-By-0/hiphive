@@ -123,7 +123,16 @@ class TestStructureContainer(unittest.TestCase):
         Test the write and read functionality.
         """
 
-        # save
+        # save and read empty structure container
+        temp_file = tempfile.TemporaryFile()
+        self.sc.write(temp_file)
+        temp_file.seek(0)
+        sc_read = StructureContainer.read(temp_file)
+        self.assertEqual(str(self.sc._cs), str(sc_read._cs))
+        self.assertIsNone(sc_read._previous_fcm)
+        temp_file.close()
+
+        # save with structures
         temp_file = tempfile.TemporaryFile()
         for i, structure in enumerate(self.rattled_structures):
             self.sc.add_structure(structure, user_tag='tag-{}'.format(i))
