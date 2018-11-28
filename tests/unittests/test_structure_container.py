@@ -141,6 +141,7 @@ class TestStructureContainer(unittest.TestCase):
         # read with fit matrices
         temp_file.seek(0)
         sc_read = StructureContainer.read(temp_file)
+        self.assertIsNotNone(sc_read._previous_fcm)
 
         # check
         self.assertEqual(str(sc_read), str(self.sc))
