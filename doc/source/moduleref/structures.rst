@@ -39,5 +39,5 @@ Structure generation
 Other functions
 ---------------
 
-.. autofunction:: hiphive.structure_container.atoms_equals
+.. autofunction:: hiphive.structure_container.are_configurations_equal
    :noindex:
