@@ -7,6 +7,7 @@ from ase.build import bulk
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
 from hiphive import ClusterSpace, StructureContainer
+from hiphive.force_constant_model import ForceConstantModel
 from hiphive.structure_container import FitStructure, are_configurations_equal
 from io import StringIO
 
@@ -141,7 +142,7 @@ class TestStructureContainer(unittest.TestCase):
         # read with fit matrices
         temp_file.seek(0)
         sc_read = StructureContainer.read(temp_file)
-        self.assertIsNotNone(sc_read._previous_fcm)
+        self.assertIsInstance(sc_read._previous_fcm, ForceConstantModel)
 
         # check
         self.assertEqual(str(sc_read), str(self.sc))
