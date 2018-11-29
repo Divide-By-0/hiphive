@@ -19,7 +19,7 @@ from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   add_list_to_tarfile_custom,
                                   read_items_pickle,
                                   read_list_custom)
-from .cluster_filter import Cutoffs, CutoffMaximumBody
+from .cutoffs import Cutoffs, CutoffMaximumBody
 
 logger = logger.getChild('ClusterSpace')
 
