@@ -3,6 +3,7 @@ Contains the force constant modell (FCM) which handles cluster and force
 constant information of a super cell object.
 """
 import math
+import pickle
 import numpy as np
 
 from .cluster_space import ClusterSpace
@@ -248,3 +249,37 @@ class ForceConstantModel:
             M[:, i] = self.get_forces(displacements).flatten()
         bar.close()
         return M
+
+    @staticmethod
+    def read(f):
+        """Reads a force constant model from file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
+
+        Returns
+        -------
+        ForceConstantModel
+            the original object as stored in the file
+        """
+        if isinstance(f, str):
+            with open(f, 'rb') as fobj:
+                return pickle.load(fobj)
+        else:
+            return pickle.load(f)
+
+    def write(self, f):
+        """Writes a force constant model to file.
+
+        Parameters
+        ----------
+        f : str or file object
+            name of input file (str) or stream to write to (file object)
+        """
+        if isinstance(f, str):
+            with open(f, 'wb') as fobj:
+                pickle.dump(self, fobj)
+        else:
+            pickle.dump(self, f)
