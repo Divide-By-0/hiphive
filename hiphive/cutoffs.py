@@ -51,7 +51,8 @@ class Cutoffs:
 
         Parameters
         ----------
-        float
+        order : int
+        nbody : int
 
         Raises
         ------
@@ -61,6 +62,10 @@ class Cutoffs:
             if nbody is not in nbodies
         ValueError
             if nbody is larger than order
+
+        Returns
+        -------
+        float
         """
         if order not in self.orders:
             raise ValueError('order not in orders')
