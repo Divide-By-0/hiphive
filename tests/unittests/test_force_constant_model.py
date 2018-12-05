@@ -27,7 +27,7 @@ class TestForceConstantPotential(unittest.TestCase):
     def setUp(self):
         """ Create a ForceConstantModel. """
         self.fcm = ForceConstantModel(self.supercell, self.cs)
-        self.fcm.set_parameters(self.parameters)
+        self.fcm.parameters = self.parameters
 
     def test_write_and_read(self):
         """
