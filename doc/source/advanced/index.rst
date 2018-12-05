@@ -26,4 +26,5 @@ instructions.
    feature_selection
    anharmonic_energy_surface
    interface_with_sklearn
+   rotational_sum_rules
    self_consistent_phonons
