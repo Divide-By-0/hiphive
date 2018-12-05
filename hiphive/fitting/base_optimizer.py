@@ -70,8 +70,9 @@ class BaseOptimizer(ABC):
 
     def compute_rmse(self, A, y):
         """
-        Computes the root mean square error using the `A`, `y`, and the
-        vector of fitted parameters `x` corresponding to `||Ax-y||_2`.
+        Computes the root mean square error using :math:`A`, :math:`y`,
+        and the vector of fitted parameters :math:`x` corresponding to
+        :math:`||Ax-y||_2`.
 
         Parameters
         ----------
@@ -87,6 +88,7 @@ class BaseOptimizer(ABC):
         -------
         float
             root mean squared error
+
         """
         y_predicted = self.predict(A)
         delta_y = y_predicted - y
@@ -95,8 +97,8 @@ class BaseOptimizer(ABC):
 
     def predict(self, A):
         """
-        Predicts data given an input matrix `A`, i.e., `Ax`, where `x` is
-        the vector of the fitted parameters.
+        Predicts data given an input matrix :math:`A`, i.e., :math:`Ax`,
+        where :math:`x` is the vector of the fitted parameters.
 
         Parameters
         ----------
@@ -109,6 +111,7 @@ class BaseOptimizer(ABC):
         -------
         numpy.ndarray or float
             vector of predicted values; float if single row provided as input
+
         """
         return np.dot(A, self.parameters)
 

@@ -10,7 +10,7 @@ from .tools import ScatterData
 
 class Optimizer(BaseOptimizer):
     """
-    Optimizer for single `Ax = y` fit.
+    Optimizer for single :math:`Ax = y` fit.
 
     One has to specify either `train_size`/`test_size` or
     `train_set`/`test_set` If either `train_set` or `test_set` (or both)

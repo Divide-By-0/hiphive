@@ -23,7 +23,7 @@ topics section <advanced_interface_sklearn>`.
 
 The most commonly used fit methods in the present context are :term:`LASSO`,
 :term:`automatic relevance determination regression (ARDR) <ARDR>`,
-:term:`recursive feature elimination <RFE>` with :math:`\ell_2` fitting
+:term:`recursive feature elimination <RFE>` with :math:`\ell_2`-fitting
 (RFE-L2) as well as ordinary least-squares optimization (OLS). Their usage and
 performance is illustrated by the :ref:`feature selection <feature_selection>`
 and :ref:`learning curve <advanced_learning_curve>` examples in the
@@ -41,15 +41,15 @@ problem
 
 .. math::
 
-   \boldsymbol{X}\boldsymbol{w} = \boldsymbol{y},
+   \boldsymbol{A}\boldsymbol{x} = \boldsymbol{y},
 
-where :math:`\boldsymbol{X}` is the sensing matrix, :math:`\boldsymbol{y}` is
-the vector of target values, and :math:`\boldsymbol{w}` is the solution
+where :math:`\boldsymbol{A}` is the sensing matrix, :math:`\boldsymbol{y}` is
+the vector of target values, and :math:`\boldsymbol{x}` is the solution
 (parameter vector) that one seeks to obtain. The objective is given by
 
 .. math::
 
-   \left\Vert\boldsymbol{X}\boldsymbol{w} - \boldsymbol{y}\right\Vert^2_2
+   \left\Vert\boldsymbol{A}\boldsymbol{x} - \boldsymbol{y}\right\Vert^2_2
 
 
 The OLS optimizer is chosen by setting the ``fit_method`` keyword to
@@ -67,10 +67,10 @@ statistics and machine learning. The optimization objective is given by
 .. math::
 
    \frac{1}{2 n_\text{samples}}
-   \left\Vert\boldsymbol{X}\boldsymbol{w} - \boldsymbol{y}\right\Vert^2_2
-   + \alpha \Vert\boldsymbol{w}\Vert_1.
+   \left\Vert\boldsymbol{A}\boldsymbol{x} - \boldsymbol{y}\right\Vert^2_2
+   + \alpha \Vert\boldsymbol{x}\Vert_1.
 
-While the first term ensures that :math:`\boldsymbol{w}` is a solution to the
+While the first term ensures that :math:`\boldsymbol{x}` is a solution to the
 linear problem at hand, the second term introduces regularization and guides
 the algorithm toward finding sparse solutions, in the spirit of
 :term:`compressive sensing`. In general, LASSO is suited for solving strongly

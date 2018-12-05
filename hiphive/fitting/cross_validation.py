@@ -20,9 +20,10 @@ class CrossValidationEstimator(BaseOptimizer):
     """
     Optimizer with cross validation.
 
-    This optimizer can compute cross-validation scores in different ways.
-    It can also produce the finalized model (using the full input data) for
-    which the CV score is an estimation of its performance.
+    This optimizer can compute cross-validation (CV) scores in
+    different ways.  It can also produce the finalized model (using
+    the full input data) for which the CV score is an estimation of
+    its performance.
 
     Warning
     -------
@@ -68,6 +69,7 @@ class CrossValidationEstimator(BaseOptimizer):
         contains target and predicted values from each individual
         validation set in the cross-validation split;
         :class:`ScatterData` is a namedtuple.
+
     """
 
     def __init__(self, fit_data, fit_method='least-squares', standardize=True,
