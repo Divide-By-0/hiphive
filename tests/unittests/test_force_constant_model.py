@@ -39,14 +39,16 @@ class TestForceConstantPotential(unittest.TestCase):
             self.fcm.write(file)
             file.seek(0)
             fcm_read = ForceConstantModel.read(file)
-            np.testing.assert_almost_equal(self.fcm.parameters, fcm_read.parameters)
+            np.testing.assert_almost_equal(self.fcm.parameters,
+                                           fcm_read.parameters)
             self.assertEqual(self.fcm.atoms, fcm_read.atoms)
 
         # test with file name
         with tempfile.NamedTemporaryFile() as file:
             self.fcm.write(file.name)
             fcm_read = ForceConstantModel.read(file.name)
-            np.testing.assert_almost_equal(self.fcm.parameters, fcm_read.parameters)
+            np.testing.assert_almost_equal(self.fcm.parameters,
+                                           fcm_read.parameters)
             self.assertEqual(self.fcm.atoms, fcm_read.atoms)
 
 
