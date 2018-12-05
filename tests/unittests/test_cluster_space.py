@@ -66,6 +66,21 @@ class TestClusterSpace(unittest.TestCase):
         cutoffs_obj = Cutoffs(np.array([[5.0, 5.0, 5.0], [4.0, 4.0, 4.0]]))
         ClusterSpace(self.prim, cutoffs_obj)
 
+    def test_init_with_different_settings(self):
+        """
+        Test that initializing ClusterSpace with different settings works
+        """
+
+        # without sum rules
+        ClusterSpace(self.prim, [5.0, 5.0], sum_rules=False)
+
+    def test_print_tables(self):
+        """
+        Test that print tables works
+        """
+        cs = ClusterSpace(self.prim, [5.0, 5.0])
+        cs.print_tables()
+
     def test_print_orbits(self):
         """
         Test that print orbits works
@@ -97,6 +112,28 @@ class TestClusterSpace(unittest.TestCase):
             cs.write(file.name)
             cs_read = ClusterSpace.read(file.name)
             self.assertEqual(str(cs), str(cs_read))
+
+    def test_get_parameter_indices(self):
+        """
+        Test the get_parameter_indices function.
+        """
+        cs2 = ClusterSpace(self.prim, [5.0])
+        cs3 = ClusterSpace(self.prim, [5.0, 4.0])
+        cs4 = ClusterSpace(self.prim, [5.0, 4.0, 4.0])
+
+        inds2 = cs4.get_parameter_indices(order=2)
+        inds3 = cs4.get_parameter_indices(order=3)
+        inds4 = cs4.get_parameter_indices(order=4)
+
+        # test that indices are increasing with order and correct number
+        self.assertLess(max(inds2), min(inds3))
+        self.assertLess(max(inds3), min(inds4))
+        self.assertEqual(len(inds2+inds3+inds4), cs4.n_dofs)
+
+        # test that correct indices are obtained
+        self.assertSequenceEqual(inds2, range(cs2.n_dofs))
+        self.assertSequenceEqual(inds2+inds3, range(cs3.n_dofs))
+        self.assertSequenceEqual(inds2+inds3+inds4, range(cs4.n_dofs))
 
 
 if __name__ == '__main__':

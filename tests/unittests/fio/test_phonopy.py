@@ -22,7 +22,7 @@ class TestPhonopyIO(unittest.TestCase):
         prim = bulk('Ti')
         supercell = prim.repeat((4, 4, 2))
         cs = ClusterSpace(prim, [4.0, 4.0])
-        parameters = np.random.normal(0.0, 1.0, (cs.number_of_dofs, ))
+        parameters = np.random.normal(0.0, 1.0, (cs.n_dofs, ))
         fcm = ForceConstantModel(supercell, cs)
         fcm.set_parameters(parameters)
         self.fcs = fcm.get_force_constants()
@@ -63,7 +63,7 @@ class TestPhonopyIO(unittest.TestCase):
         with self.assertRaises(ValueError):
             write_phonopy_fc2(temp_file.name, self.fc3, format='text')
 
-        # test that erronoues input type raises
+        # test that erronoues input raises error
         for fc_input in [self.fc2.tolist(), self.fcs.get_fc_dict()]:
             with self.assertRaises(TypeError):
                 write_phonopy_fc2(temp_file.name, fc_input, format='text')

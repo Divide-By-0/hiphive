@@ -13,6 +13,7 @@ from .core.cluster_space_builder import build_cluster_space
 from .core.atoms import Atoms
 from .core.orbit import Orbit
 from .io.logging import logger
+from .io.pretty_table_prints import print_table
 from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   add_items_to_tarfile_custom,
                                   add_list_to_tarfile_custom,
@@ -25,16 +26,14 @@ logger = logger.getChild('ClusterSpace')
 
 class ClusterSpace:
     # TODO: Inherit from base class to ease the use of FCP
-    # TODO: Is this type of docstring correct?
-    # TODO: Fix cutoffs parameter when new Cutoffs objects is implemented
-    """Primitive object handling cluster and force constants for a structure.
+    """Primitive object for handling clusters and force constants of a structure.
 
     Parameters
     ----------
-    prototype_struture : ASE Atoms object
+    prototype_structure : ase.Atoms
         prototype structure; spglib will be used to find a suitable cell based
         on this structure.
-    cutoffs : list or Cutoffs obj
+    cutoffs : list or Cutoffs
         cutoff radii for different orders starting with second order
     sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
@@ -48,10 +47,12 @@ class ClusterSpace:
 
     Examples
     --------
-    To instantiate a ClusterSpace object one has to specify a prototype
-    structure and cutoff radii for each cluster order that should be included.
-    For example the following snippet will set up a ClusterSpace object for a
-    BCC structure including second order terms up to a distance of 5 A and
+
+    To instantiate a :class:`ClusterSpace` object one has to specify a
+    prototype structure and cutoff radii for each cluster order that
+    should be included.  For example the following snippet will set up
+    a :class:`ClusterSpace` object for a body-centered-cubic (BCC)
+    structure including second order terms up to a distance of 5 A and
     third order terms up to a distance of 4 A.
 
     >>> from ase.build import bulk
@@ -95,24 +96,22 @@ class ClusterSpace:
     # TODO: Should everything here be properties? deepcopy/ref etc.?
     # TODO: Docstrings for properties
     @property
-    def number_of_dofs(self):
+    def n_dofs(self):
         """int : number of free parameters in the model
 
         If the sum rules are not enforced the number of DOFs is the same as
         the total number of eigentensors in all orbits.
         """
-        return self._get_number_of_dofs()
+        return self._get_n_dofs()
 
     @property
     def cutoffs(self):
-        """ Cutoffs object : cutoffs used for constructing the cluster space
-        """
+        """ Cutoffs : cutoffs used for constructing the cluster space """
         return deepcopy(self._cutoffs)
 
     @property
     def symprec(self):
-        """ float : symprec value used when constructing the cluster space
-        """
+        """ float : symprec value used when constructing the cluster space """
         return self._symprec
 
     @property
@@ -127,7 +126,7 @@ class ClusterSpace:
 
     @property
     def primitive_structure(self):
-        """ ASE Atoms object : structure of the lattice """
+        """ ase.Atoms : structure of the lattice """
         return self._prim.copy()
 
     @property
@@ -138,46 +137,91 @@ class ClusterSpace:
 
     @property
     def wyckoff_sites(self):
-        """ list : wyckoff sites in the primitive cell"""
+        """ list : wyckoff sites in the primitive cell """
         return self._symmetry_dataset['equivalent_atoms']
 
     @property
     def rotation_matrices(self):
-        """ list of 3x3 matrices : symmetry elements representing rotations """
+        """ list(numpy.ndarray) : symmetry elements (`3x3` matrices)
+        representing rotations """
         return self._symmetry_dataset['rotations'].copy()
 
     @property
     def translation_vectors(self):
-        """ list of 3-vectors : symmetry elements representin translations """
+        """ list(numpy.ndarray) : symmetry elements representing
+        translations """
         # TODO: bug incoming!
         return (self._symmetry_dataset['translations'] % 1).copy()
 
     @property
     def permutations(self):
-        """ list of vectors : lookup for permutation references """
+        """ list(numpy.ndarray) : lookup for permutation references """
         return deepcopy(self._permutations)
 
     @property
     def atom_list(self):
-        """ BiMap object : atoms inside the cutoff relative to the of the
-                           center cell """
+        """ BiMap : atoms inside the cutoff relative to the of the center cell
+        """
         return self._atom_list
 
     @property
     def cluster_list(self):
-        """ BiMap object : clusters possible within the cutoff """
+        """ BiMap : clusters possible within the cutoff """
         return self._cluster_list
 
     @property
     def orbits(self):  # TODO: add __getitem__ method
-        """ list of Orbit objects : orbits associated with the lattice
-                                    structure. """
+        """ list(Orbit) : orbits associated with the lattice structure. """
         return self._orbits
+
+    def get_parameter_indices(self, order):
+        """
+        Returns a list of the parameter indices associated with the requested
+        order.
+
+        Parameters
+        ----------
+        order : int
+            order for which to return the parameter indices
+
+        Returns
+        -------
+        list(int)
+            list of parameter indices associated with the requested order
+
+        Raises
+        ------
+        ValueError
+            if the order is not included in the cluster space
+         """
+        order = int(order)
+        if order not in self.cutoffs.orders:
+            raise ValueError('Order must be in {}'.format(self.cutoffs.orders))
+        min_param = 0
+        max_param = 0
+        for orbit in self.orbits:
+            if orbit.order < order:
+                min_param += len(orbit.eigentensors)
+                max_param = min_param
+            elif orbit.order == order:
+                max_param += len(orbit.eigentensors)
+            else:
+                break
+        rows, cols = self._cvs.nonzero()
+        parameters = set()
+        for r, c in zip(rows, cols):
+            if min_param <= r < max_param:
+                parameters.add(c)
+        for r, c in zip(rows, cols):
+            if c in parameters:
+                assert min_param <= r < max_param, 'The internals are broken!'
+
+        return sorted(parameters)
 
     @property
     def orbit_data(self):
-        """ list : list of dictionaries containing detailed information for
-                   each orbit, e.g., cluster radius and atom types.
+        """ list(dict) : detailed information for each orbit, e.g., cluster
+        radius and atom types.
         """
         data = []
         p = 0
@@ -187,9 +231,9 @@ class ClusterSpace:
             d['order'] = orbit.order
             d['radius'] = orbit.radius
             d['maximum_distance'] = orbit.maximum_distance
-            d['number_of_clusters'] = len(orbit.orientation_families)
+            d['n_clusters'] = len(orbit.orientation_families)
             d['eigentensors'] = orbit.eigentensors
-            d['number_of_parameters'] = len(d['eigentensors'])
+            d['n_parameters'] = len(d['eigentensors'])
 
             types, wyckoff_sites = [], []
             for atom_index in self.cluster_list[orbit.prototype_index]:
@@ -208,6 +252,39 @@ class ClusterSpace:
 
         return data
 
+    def print_tables(self):
+        """ Prints table data, i.e. information as a function of order and
+        n-body for the clusterspace. """
+
+        n_rows = self.cutoffs.max_nbody
+        n_cols = self.cutoffs.max_order - 1
+
+        # collect cutoff matrix
+        cutoff_matrix = self.cutoffs.cutoff_matrix
+        cutoff_matrix = np.vstack(([[None] * n_cols], cutoff_matrix))
+
+        # collect cluster, orbit, eigentensor counts
+        cluster_counts = np.zeros((n_rows, n_cols), dtype=int)
+        orbit_counts = np.zeros((n_rows, n_cols), dtype=int)
+        eigentensor_counts = np.zeros((n_rows, n_cols), dtype=int)
+        for orbit in self.orbits:
+            proto_cluster = self.cluster_list[orbit.prototype_index]
+            order = len(proto_cluster)
+            nbody = len(set(proto_cluster))
+            cluster_counts[nbody-1, order-2] += len(orbit.orientation_families)
+            orbit_counts[nbody-1, order-2] += 1
+            eigentensor_counts[nbody-1, order-2] += len(orbit.eigentensors)
+
+        # print
+        print('Cutoff Matrix')
+        print_table(cutoff_matrix)
+        print('\nCluster counts')
+        print_table(cluster_counts, sum_=True)
+        print('\nOrbit counts')
+        print_table(orbit_counts, sum_=True)
+        print('\nEigentensor counts')
+        print_table(eigentensor_counts, sum_=True)
+
     def print_orbits(self):
         """ Prints a list of all orbits. """
         orbits = self.orbit_data
@@ -222,7 +299,7 @@ class ClusterSpace:
                 ('radius',       '{:^8.4f}'.format(orbit['radius'])),
                 ('prototype',    '{:^18}'
                  .format(str(orbit['prototype_cluster']))),
-                ('clusters',     '{:^4}'.format(orbit['number_of_clusters'])),
+                ('clusters',     '{:^4}'.format(orbit['n_clusters'])),
                 ('parameters',   '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
 
@@ -247,7 +324,7 @@ class ClusterSpace:
             print(str_orbit(i, orbit))
         print(''.center(width, '='))
 
-    def _get_number_of_dofs(self):
+    def _get_n_dofs(self):
         """ Returns the number of degrees of freedom. """
         return self._cvs.shape[1]
 
@@ -276,7 +353,7 @@ class ClusterSpace:
             k = orbit['order']
             orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
             orders[k]['num_clusters'] = orders[k].get('num_clusters', 0) + \
-                orbit['number_of_clusters']
+                orbit['n_clusters']
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
@@ -295,7 +372,7 @@ class ClusterSpace:
                 ('Total number of clusters',
                  sum([order['num_clusters'] for order in orders.values()])),
                 ('Total number of parameters',
-                 self._get_number_of_dofs()
+                 self._get_n_dofs()
                  )]
         for field, value in data:
             if str(value).count('\n') > 1:
@@ -321,16 +398,16 @@ class ClusterSpace:
         """ Maps irreducible parameters to the real parameters associated with
         the eigentensors.
         """
-        txt = ('Please provide {} parameters'
-               .format(self.number_of_dofs))
-        assert len(parameters) == self.number_of_dofs, txt
+        if len(parameters) != self.n_dofs:
+            raise ValueError('Invalid number of parameters, please provide {} '
+                             'parameters'.format(self.n_dofs))
         return self._cvs.dot(parameters)
 
     def copy(self):
         return deepcopy(self)
 
     def write(self, fileobj):
-        """ Saves to file or to a file-like object.
+        """ Writes cluster space to file.
 
         The instance is saved into a custom format based on tar-files. The
         resulting file will be a valid tar file and can be browsed by by a tar
@@ -376,12 +453,12 @@ class ClusterSpace:
         tar_file.close()
 
     def read(f):
-        """ Reads a ClusterSpace instance from file.
+        """ Reads a cluster space from file.
 
         Parameters
         ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
+        f : str or file object
+            name of input file (str) or stream to load from (file object)
         """
 
         # Instantiate empty cs obj.
@@ -414,4 +491,5 @@ class ClusterSpace:
         cs._dropped_orbits = read_list_custom(
             tar_file, 'dropped_orbits', Orbit.read)
 
+        tar_file.close()
         return cs

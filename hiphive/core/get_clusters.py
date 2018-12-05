@@ -31,7 +31,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
 
     Parameters
     ----------
-    atoms : ASE Atoms object
+    atoms : ase.Atoms
         can be a general atoms object but must have pbc=False.
     cutoffs : dict
         the keys specify the order while the values specify the cutoff radii
@@ -43,7 +43,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
 
     Returns
     -------
-    list of tuples
+    list(tuple(int))
         a list of clusters where each entry is a tuple of indices,
         which refer to the atoms in the input supercell
     """

@@ -27,9 +27,9 @@ class ForceConstantModel:
 
     Parameters
     ----------
-    atoms : ASE atoms object
+    atoms : ase.Atoms
         configuration to which the cluster space is to be applied
-    cs : :class:`ClusterSpace` object
+    cs : ClusterSpace
         a cluster space compatible with the structure of the atoms
     """
     def __init__(self, atoms, cs):
@@ -125,7 +125,7 @@ class ForceConstantModel:
 
                 cluster = cs.cluster_list[of.cluster_indices[0]]
                 if isinstance(cs, ClusterSpace):
-                    perm = cs.permutations[of.permutation_indices[0]]
+                    perm = cs._permutations[of.permutation_indices[0]]
                     cluster = [cluster[i] for i in np.argsort(perm)]
                 for atom in atom_list:
                     if not atom.site == cs.atom_list[cluster[0]].site:
@@ -145,7 +145,7 @@ class ForceConstantModel:
             bar.tick()
         bar.close()
         if isinstance(cs, ClusterSpace):
-            self.parameters = np.zeros(self.cs.number_of_dofs)
+            self.parameters = np.zeros(self.cs.n_dofs)
 
     def get_force_constants(self):
         """Obtain the force constants of the super cell
@@ -155,7 +155,7 @@ class ForceConstantModel:
 
         Returns
         -------
-        force constants : ForceConstants obj
+        force constants : ForceConstants
             the complete set of force constants
         """
 
@@ -178,7 +178,7 @@ class ForceConstantModel:
 
         Parameters
         ----------
-        parameters : list
+        parameters : list(float)
         """
         # TODO: Property of this?
         self.parameters = parameters
@@ -207,14 +207,14 @@ class ForceConstantModel:
         return self.parameters
 
     def get_forces(self, displacements):
-        """ Return the forces in the system given displacements.
+        """ Returns the forces in the system given displacements.
 
-        The parameters of the model must be set to get any result
+        The parameters of the model must be set to get any result.
 
-        Paramters
-        ---------
-        displacements : (N, 3) ndarray
-            The displacements of each atom in the supercell
+        Parameters
+        ----------
+        displacements : numpy.ndarray
+            displacements of each atom in the supercell (`N, 3` array)
         """
         F = np.zeros(displacements.shape)
         f = np.zeros(3)
@@ -240,12 +240,12 @@ class ForceConstantModel:
     def get_fit_matrix(self, displacements):
         """ Returns the matrix used to fit the parameters.
 
-        Represent the linear relation between the parameters and the forces
+        Represents the linear relation between the parameters and the forces.
 
-        Paramters
-        ---------
-        displacements : (N, 3) ndarray
-            The displacements of each atom in the supercell
+        Parameters
+        ----------
+        displacements : numpy.ndarrya
+            displacements of each atom in the supercell (`(N, 3)` array)
         """
 
         F = np.zeros(displacements.shape)

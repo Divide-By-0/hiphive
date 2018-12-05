@@ -62,7 +62,7 @@ for crystal, (prim, supercell) in crystal_structures.items():
         msg += '\n{}'.format(e)
         assert False, msg
 
-    parameters = np.random.random(cs.number_of_dofs)
+    parameters = np.random.random(cs.n_dofs)
     try:
         fcp = ForceConstantPotential(cs, parameters)
     except Exception as e:

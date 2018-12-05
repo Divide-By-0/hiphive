@@ -21,12 +21,12 @@ class Orbit:
     Attributes
     ----------
     orientation_families : list of OrientationFamily objs
-        The orientation families of the orbit
+        orientation families of the orbit
     eigensymmetries : list of tuples
-        Each eigensymmetry correspond to a pair where the first index is the
-        symmetry and the second is the permutation
-    eigentensors : list of NumPy arrays
-        The decomposition of the force constant into symmetry elements
+        each eigensymmetry corresponds to a pair where the first index
+        is the symmetry and the second is the permutation
+    eigentensors : list(numpy.ndarray)
+        decomposition of the force constant into symmetry elements
     """
 
     # TODO: Make properties of the parameters

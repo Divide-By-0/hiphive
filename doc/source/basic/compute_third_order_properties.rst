@@ -1,7 +1,7 @@
 .. _tutorial_phonon_lifetimes:
 .. highlight:: python
 .. index::
-   single: Tutorial; Phonon lifetimes
+   single: Phonon lifetimes
 
 Phonon lifetimes
 ================

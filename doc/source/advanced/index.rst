@@ -1,5 +1,6 @@
 .. _tutorial_advanced_topics:
-.. index:: Tutorial, advanced topics
+.. index::
+   single: Advanced topics
 
 Advanced topics
 ***************
@@ -25,3 +26,4 @@ instructions.
    feature_selection
    anharmonic_energy_surface
    interface_with_sklearn
+   self_consistent_phonons

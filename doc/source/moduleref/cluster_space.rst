@@ -11,7 +11,6 @@ ClusterSpace
 
 .. autoclass:: ClusterSpace
    :members:
-   :undoc-members:
 
 
 .. index::

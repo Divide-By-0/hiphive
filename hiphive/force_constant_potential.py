@@ -13,7 +13,6 @@ from .core.orientation_family import OrientationFamily
 from .core.tensors import rotation_to_cart_coord, rotate_tensor
 
 
-# TODO: Docstring
 # TODO: Fix the relation with cluster space
 class ForceConstantPotential:
     """ A finalized force constant model. Can produce force constants for any
@@ -21,9 +20,9 @@ class ForceConstantPotential:
 
     Parameters
     ----------
-    cs : ClusterSpace object
+    cs : ClusterSpace
         The cluster space the model is based upon
-    parameters : array
+    parameters : numpy.ndarray
         The fitted paramteres
     """
 
@@ -63,7 +62,7 @@ class ForceConstantPotential:
 
     @staticmethod
     def read(f):
-        """Load a ForceConstantPotential object from a pickle file.
+        """Reads a force constant potential from file.
 
         Parameters
         ----------
@@ -72,11 +71,12 @@ class ForceConstantPotential:
 
         Returns
         -------
-        ForceConstantPotential object
+        ForceConstantPotential
             the original object as stored in the file
         """
         if isinstance(f, str):
-            return pickle.load(open(f, 'rb'))
+            with open(f, 'rb') as fobj:
+                return pickle.load(fobj)
         else:
             try:
                 return pickle.load(f)
@@ -84,7 +84,7 @@ class ForceConstantPotential:
                 raise Exception('Failed loading from file.')
 
     def write(self, f):
-        """Write a ForceConstantPotential instance to a pickle file.
+        """Writes a force constant potential to file.
 
         Parameters
         ----------
@@ -92,7 +92,8 @@ class ForceConstantPotential:
             name of input file (str) or stream to write to (file object)
         """
         if isinstance(f, str):
-            pickle.dump(self, open(f, 'wb'))
+            with open(f, 'wb') as fobj:
+                pickle.dump(self, fobj)
         else:
             try:
                 pickle.dump(self, f)
@@ -101,7 +102,7 @@ class ForceConstantPotential:
 
     @property
     def primitive_structure(self):
-        """ ASE Atoms object : structure of the lattice """
+        """ ase.Atoms : atomic structure """
         return self._prim.copy()
 
     @property
@@ -116,7 +117,7 @@ class ForceConstantPotential:
             d['order'] = orbit.order
             d['radius'] = orbit.radius
             d['maximum_distance'] = orbit.maximum_distance
-            d['number_of_clusters'] = len(orbit.orientation_families)
+            d['n_clusters'] = len(orbit.orientation_families)
 
             types = []
             for atom_ind in self.cluster_list[orbit.prototype_index]:
@@ -136,12 +137,13 @@ class ForceConstantPotential:
 
         Parameters
         ----------
-        atoms : ASE Atoms object
+        atoms : ase.Atoms
             input structure
 
         Returns
         -------
-        ForceConstants object
+        ForceConstants
+            force constants
         """
         return ForceConstantModel(atoms, self).get_force_constants()
 
@@ -150,7 +152,7 @@ class ForceConstantPotential:
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
         cluster_counts = Counter()
         for orbit in orbits:
-            cluster_counts[orbit['order']] += orbit['number_of_clusters']
+            cluster_counts[orbit['order']] += orbit['n_clusters']
 
         n = 54
         s = []

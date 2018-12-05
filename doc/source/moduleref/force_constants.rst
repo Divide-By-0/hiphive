@@ -34,7 +34,6 @@ ForceConstants
 
 .. autoclass:: hiphive.ForceConstants
    :members:
-   :undoc-members:
 
 
 
@@ -45,3 +44,4 @@ Constraints
 -----------
 
 .. autofunction:: hiphive.enforce_rotational_sum_rules
+   :noindex:

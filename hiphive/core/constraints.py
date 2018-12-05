@@ -11,7 +11,7 @@ logger = logger.getChild('sum_rules')
 
 def create_constraint_map(cs):
 
-    logger.info('Starting constructing constraint matrices')
+    logger.debug('Starting constructing constraint matrices')
 
     # First we need to know the global index of a eigentensor given which
     # orbit it belongs to.
@@ -97,7 +97,7 @@ def create_constraint_map(cs):
 
     logger.debug('Finished constructing constraint matrices')
 
-    logger.info('Starting constructing constraint vectors')
+    logger.debug('Starting constructing constraint vectors')
     nullspace = M.nullspace()
     logger.debug('Assembling solutions...')
     row = []
@@ -111,5 +111,5 @@ def create_constraint_map(cs):
     # This is the final product, the constraint map (or constraint vectors)
     cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
 
-    logger.info('{} degrees of freedom'.format(cs._cvs.shape[1]))
+    logger.debug('{} degrees of freedom'.format(cs._cvs.shape[1]))
     logger.debug('Finished constructing constraint vectors')

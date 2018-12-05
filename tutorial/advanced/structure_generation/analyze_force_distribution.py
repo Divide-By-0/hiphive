@@ -20,16 +20,18 @@ def get_histogram_data(data, bins=100):
 
 
 def get_distributions(structure_list, ref_pos, calc):
-    """ Get distributions of interatomic distances, and displacements.
+    """ Gets distributions of interatomic distances and displacements.
 
     Parameters
     ----------
-    structure_list : list of ASE Atoms objects
+    structure_list : list(ase.Atoms)
         list of structures used for computing distributions
-    ref_pos : Numpy array (N, 3)
-        reference positions used for computing the displacements
-    calc : ASE Calculator object
-        calculator used for computing forces
+    ref_pos : numpy.ndarray
+        reference positions used for computing the displacements (`Nx3` array)
+    calc : ASE calculator object
+        `calculator
+        <https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html>`_
+        used for computing forces
     """
     distances, displacements, forces = [], [], []
     for atoms in structure_list:
@@ -46,34 +48,38 @@ def get_distributions(structure_list, ref_pos, calc):
 
 
 # read atoms
-temperature = 800
+T = 800
 reference_structure = read('reference_structure.xyz')
 ref_pos = reference_structure.get_positions()
-rattle_structures = read('structures_rattle.extxyz@:')
-mc_rattle_structures = read('structures_mc_rattle.extxyz@:')
-md_structures = read('md_trajectory_T{}.traj@:'.format(temperature))
+
+structures_rattle = read('structures_rattle.extxyz@:')
+structures_mc = read('structures_mc_rattle.extxyz@:')
+structures_phonon = read('structures_phonon_rattle_T{}.extxyz@:'.format(T))
+structures_md = read('md_trajectory_T{}.traj@:'.format(T))
 
 calc = EMT()
 
 # generate distributions
-rattle_distributions = get_distributions(rattle_structures, ref_pos, calc)
-mc_rattle_distributions = get_distributions(
-    mc_rattle_structures, ref_pos, calc)
-md_distributions = get_distributions(md_structures, ref_pos, calc)
+distributions_rattle = get_distributions(structures_rattle, ref_pos, calc)
+distributions_mc = get_distributions(structures_mc, ref_pos, calc)
+distributions_phonon = get_distributions(structures_phonon, ref_pos, calc)
+distributions_md = get_distributions(structures_md, ref_pos, calc)
 
 # plot
 fs = 14
 lw = 2.0
-fig = plt.figure(figsize=(12, 5))
+fig = plt.figure(figsize=(15, 5))
 ax1 = fig.add_subplot(1, 3, 1)
 ax2 = fig.add_subplot(1, 3, 2)
 ax3 = fig.add_subplot(1, 3, 3)
 
 units = OrderedDict(displacement='A', distance='A', force='eV/A')
 for ax, key in zip([ax1, ax2, ax3], units.keys()):
-    ax.plot(*rattle_distributions[key], label='rattle', lw=lw)
-    ax.plot(*mc_rattle_distributions[key], label='Monte Carlo rattle', lw=lw)
-    ax.plot(*md_distributions[key], label='MD {}K'.format(temperature), lw=lw)
+    ax.plot(*distributions_rattle[key], lw=lw, label='Rattle')
+    ax.plot(*distributions_mc[key], lw=lw, label='Monte Carlo rattle')
+    ax.plot(*distributions_phonon[key], lw=lw, label='Phonon rattle {}K'
+            .format(T))
+    ax.plot(*distributions_md[key], lw=lw, label='MD {}K'.format(T))
 
     ax.set_xlabel('{} ({})'.format(key.title(), units[key]), fontsize=fs)
     ax.set_xlim([np.min(bins[key]), np.max(bins[key])])
@@ -83,4 +89,4 @@ for ax, key in zip([ax1, ax2, ax3], units.keys()):
 
 ax1.set_ylabel('Distribution', fontsize=fs)
 plt.tight_layout()
-plt.savefig('structure_generation_distributions.pdf')
+plt.savefig('structure_generation_distributions.svg')
