@@ -190,7 +190,7 @@ class StructureContainer:
 
         # check if an identical atoms object already exists in the container
         for i, structure in enumerate(self._structure_list):
-            if atoms_equals(atoms_copy, structure.atoms):
+            if are_configurations_equal(atoms_copy, structure.atoms):
                 logger.warning('Skipping structure; is equal to structure'
                                ' {}'.format(i))
                 return
@@ -428,8 +428,9 @@ class FitStructure:
                             user_tag=items['user_tag'], **items['meta_data'])
 
 
-def atoms_equals(atoms1, atoms2, tol=1e-10):
-    """ Compare if two atoms are equals within some tolerance
+def are_configurations_equal(atoms1, atoms2, tol=1e-10):
+    """ Compare if two configurations are equal within some tolerance. This
+    includes checking all available arrays in the two atoms objects.
 
     Parameters
     ----------

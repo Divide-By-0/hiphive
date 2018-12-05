@@ -1,4 +1,4 @@
-from .poor_mans import poor_mans_scp
+from .self_consistent_harmonic_model import self_consistent_harmonic_model
 
 
-__all__ = ['poor_mans_scp']
+__all__ = ['self_consistent_harmonic_model']

@@ -149,9 +149,6 @@ class ForceConstantModel:
     def get_force_constants(self):
         """Obtain the force constants of the super cell
 
-        The force constants are given in a dict-like format and can be used to
-        set up for example a :class:`calculator` object.
-
         Returns
         -------
         force constants : ForceConstants
@@ -246,8 +243,7 @@ class ForceConstantModel:
             displacements of each atom in the supercell (`(N, 3)` array)
         """
 
-        M = np.zeros((displacements.shape[0] * 3,
-                      len(self.parameters)))
+        M = np.zeros((displacements.shape[0] * 3, len(self.parameters)))
         bar = Progress(len(self.parameters))
         for i in range(len(self.parameters)):
             bar.tick()

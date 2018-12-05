@@ -28,11 +28,17 @@ class BaseOptimizer(ABC):
         "rfe-l2", "split-bregman"
     standardize : bool
         whether or not to standardize the fit matrix before fitting
+    check_condition : bool
+        whether or not to carry out a check of the condition number
+
+        N.B.: This can be sligthly more time consuming for larger
+        matrices.
     seed : int
         seed for pseudo random number generator
     """
 
-    def __init__(self, fit_data, fit_method, standardize=True, seed=42):
+    def __init__(self, fit_data, fit_method, standardize=True,
+                 check_condition=True, seed=42):
         """
         Attributes
         ----------
@@ -58,6 +64,7 @@ class BaseOptimizer(ABC):
         self._n_cols = self._A.shape[1]
         self._fit_method = fit_method
         self._standarize = standardize
+        self._check_condition = check_condition
         self._seed = seed
         self._fit_results = {'parameters': None}
 

@@ -5,7 +5,7 @@ import sys
 
 from ase.build import bulk
 from hiphive import ClusterSpace
-from hiphive.cluster_filter import Cutoffs
+from hiphive.cutoffs import Cutoffs
 from io import StringIO
 
 
@@ -65,6 +65,14 @@ class TestClusterSpace(unittest.TestCase):
         """
         cutoffs_obj = Cutoffs(np.array([[5.0, 5.0, 5.0], [4.0, 4.0, 4.0]]))
         ClusterSpace(self.prim, cutoffs_obj)
+
+    def test_init_with_different_settings(self):
+        """
+        Test that initializing ClusterSpace with different settings works
+        """
+
+        # without sum rules
+        ClusterSpace(self.prim, [5.0, 5.0], sum_rules=False)
 
     def test_print_tables(self):
         """
