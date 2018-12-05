@@ -144,7 +144,7 @@ class ForceConstantModel:
             bar.tick()
         bar.close()
         if isinstance(cs, ClusterSpace):
-            self.parameters = np.zeros(self.cs.n_dofs)
+            self._parameters = np.zeros(self.cs.n_dofs)
 
     def get_force_constants(self):
         """Obtain the force constants of the super cell
@@ -169,15 +169,14 @@ class ForceConstantModel:
         return ForceConstants(
             cluster_groups=clusters, fc_list=fcs, atoms=self.atoms)
 
-    def set_parameters(self, parameters):
-        """ Sets the parameters of the model
+    @property
+    def parameters(self):
+        """ list(float): parameters """
+        return self._parameters
 
-        Parameters
-        ----------
-        parameters : list(float)
-        """
-        # TODO: Property of this?
-        self.parameters = parameters
+    @parameters.setter
+    def parameters(self, parameters):
+        self._parameters = parameters
         mapped_parameters = self.cs._map_parameters(parameters)
         p = 0
         for orb in self.orbits:
@@ -197,10 +196,6 @@ class ForceConstantModel:
                     for et, a in zip(of.eigentensors, mapped_parameters[p:]):
                         of.force_constant += et * a
             p += len(orb.eigentensors)
-
-    def get_parameters(self):
-        # TODO: Property of this?
-        return self.parameters
 
     def get_forces(self, displacements):
         """ Returns the forces in the system given displacements.
@@ -249,7 +244,7 @@ class ForceConstantModel:
             bar.tick()
             parameters = np.zeros(len(self.parameters))
             parameters[i] = 1.0
-            self.set_parameters(parameters)
+            self.parameters = parameters
             M[:, i] = self.get_forces(displacements).flatten()
         bar.close()
         return M
