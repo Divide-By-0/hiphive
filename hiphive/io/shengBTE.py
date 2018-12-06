@@ -37,7 +37,7 @@ def write_shengBTE_fc3(filename, fcs, atoms_prim):
     data_shengBTE = _fcs_to_shengBTE_data(fcs, prim)
 
     with open(filename, 'w') as f:
-        f.write('{}\n\n'.format(len(fc3_dict_sheng)))
+        f.write('{}\n\n'.format(len(data_shengBTE)))
 
         for index, ((i, j, k), fc_ijk) in enumerate(fc3_dict_sheng.items()):
 
