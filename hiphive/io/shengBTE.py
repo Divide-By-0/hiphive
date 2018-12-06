@@ -10,9 +10,7 @@ write_shengBTE_fc3 and pass the file to shengBTE
 """
 
 import numpy as np
-from itertools import product
-from ase.geometry import wrap_positions
-
+from ase.geometry import find_mic
 from ..core.atoms import spos_to_atom
 from ..force_constants import get_permuted_fcs
 
@@ -36,22 +34,7 @@ def write_shengBTE_fc3(filename, fcs, atoms_prim):
         shengBTE calculation)
     """
 
-    prim_cell = atoms_prim.cell
-    scaled_basis = atoms_prim.get_scaled_positions()
-
-    scaled_positions = np.linalg.solve(prim_cell.T, atoms_super.positions.T).T
-    index_offsets = [spos_to_atom(spos, scaled_basis)
-                     for spos in scaled_positions]
-    cell_positions = [np.dot(atom.offset, prim_cell) for atom in index_offsets]
-    basis_indices = [atom.site+1 for atom in index_offsets]
-
-    # Make sparse dict which contains only fcs where atom 0 is in primitive
-    fc3_dict_sheng = {}
-    for triplet, fc in fc3_dict.items():
-        for triplet_perm, fc_perm in get_permuted_fcs(triplet, fc).items():
-            if np.linalg.norm(cell_positions[triplet_perm[0]]) > 1e-10:
-                continue
-            fc3_dict_sheng[triplet_perm] = fc_perm
+    data_shengBTE = _fcs_to_shengBTE_data(fcs, prim)
 
     with open(filename, 'w') as f:
         f.write('{}\n\n'.format(len(fc3_dict_sheng)))
@@ -72,28 +55,69 @@ def write_shengBTE_fc3(filename, fcs, atoms_prim):
             f.write('\n')
 
 
-def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
-    """Return index of an entry specified by value in a list or an array.
+def _fcs_to_shengBTE_data(fcs, prim, cutoff=np.inf):
+    """ Produces a list containing fcs in shengBTE format """
 
-    Parameters
-    ----------
-    pos : list/NumPy array
-        target value
-    pos_array : list of lists/NumPy arrays
-        list/array to search
-    dist_tol : float
-        tolerance imposed during testing
+    atoms = fcs.atoms
+    indices, offsets = [], []
+    for atom in atoms:
+        spos = np.linalg.solve(prim.cell.T, atom.position)
+        for index, spos_prim in enumerate(prim.get_scaled_positions()):
+            offset = spos - spos_prim
+            rounded_offset = np.round(offset)
+            if not np.allclose(rounded_offset, offset, rtol=0, atol=1e-3):
+                continue
+            rounded_offset = rounded_offset.astype(np.int64)
+            assert np.allclose(rounded_offset, offset)
+            indices.append(index)
+            offsets.append(rounded_offset)
+            break
+        else:
+            raise Exception('prim not compatible with atoms')
+    indices, offsets = np.array(indices), np.array(offsets)
 
-    Returns
-    -------
-    int
-        index of matching entry in pos_array; None if no match has been found
-    """
+    mic = np.zeros((len(atoms), len(atoms)), dtype=bool)
+    for a0 in atoms:
+        for a1 in atoms:
+            dv = a1.position - a0.position
+            tmp = find_mic([dv], atoms.cell)
+            dv_mic, dr_mic = tmp[0][0], tmp[1][0]
+            mic[a0.index, a1.index] = np.allclose(
+                dv, dv_mic) and (dr_mic < cutoff)
 
-    diff = np.abs(pos_array - pos).sum(axis=1)
-    ind = np.argmin(diff)
-    if diff[ind] < dist_tol:
-        return ind
-    else:
-        print('Could not find pos in array')
-        return None
+    data = {}
+    n_atoms = len(atoms)
+    for i in range(n_atoms):
+        for j in range(n_atoms):
+            if not mic[i, j]:
+                continue
+            for k in range(n_atoms):
+                if not (mic[i, k] and mic[j, k]):
+                    continue
+
+                i0 = indices[i]
+                i1 = indices[j]
+                i2 = indices[k]
+                o0 = offsets[i]
+                o1 = offsets[j] - o0
+                o2 = offsets[k] - o0
+
+                key = (i0, i1, i2) + tuple(o1) + tuple(o2)
+
+                if key in data:
+                    continue
+
+                data[key] = fcs[i, j, k]
+
+    new_data = []
+    for k, fc in data.items():
+        if np.linalg.norm(fc) < 1e-8:
+            continue
+        entry = [k[0] + 1, k[1] + 1, k[2] + 1]
+        cell_pos1 = np.dot(k[3:6], prim.cell)
+        cell_pos2 = np.dot(k[6:9], prim.cell)
+        entry.extend([cell_pos1, cell_pos2])
+        entry.append(fc)
+        new_data.append(entry)
+
+    return new_data
