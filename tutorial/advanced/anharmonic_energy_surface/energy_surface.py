@@ -48,7 +48,7 @@ plt.plot(pes_fc3[:, 0], pes_fc3[:, 1], '-o', lw=lw, ms=ms, label='2nd+3rd')
 plt.xlim([np.min(dz_vals), np.max(dz_vals)])
 plt.ylim(bottom=0.0)
 
-plt.xlabel('Surface layer shift ($\mathrm{\AA}$)', fontsize=fs)
+plt.xlabel('Surface layer shift ($\\mathrm{\\AA}$)', fontsize=fs)
 plt.ylabel('Potential Energy (eV)', fontsize=fs)
 
 plt.gca().tick_params(labelsize=fs)
