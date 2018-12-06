@@ -100,7 +100,7 @@ for color, (T, qnorms, freqs) in zip(colors, band_structures):
     plt.plot(np.nan, np.nan, color=color, lw=lw, label='T = {}'.format(T))
 
 plt.xlabel('Wave vector $\\vec{q}$', fontsize=fs)
-plt.ylabel('$\omega$ (meV)', fontsize=fs)
+plt.ylabel('$\\omega$ (meV)', fontsize=fs)
 plt.xticks(kpts, kpts_labels, fontsize=fs)
 plt.xlim([0.0, qnorms[-1][-1]])
 plt.ylim([0.0, 50.0])

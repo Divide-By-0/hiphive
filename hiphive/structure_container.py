@@ -44,16 +44,13 @@ class StructureContainer:
         _structure_list : list(FitStructure)
             structures to add to container
         _previous_fcm : ForceConstantModel
-            FCM object used for last fit matrix calculation
-        _previous_atoms: ase.Atoms
-            atoms object used in last fit_matrix calculation; it is used to
-            decided if the previous FCM can be used for a new structure or not,
-            which often enables a considerable speed-up
+            FCM object used for last fit matrix calculation; check will be
+            carried out to decide if this FCM can be used for a new structure
+            or not, which often enables a considerable speed-up
         """
         self._cs = cs.copy()
 
         self._previous_fcm = None
-        self._previous_atoms = None
 
         # Add atoms from atoms_list
         self._structure_list = []
@@ -129,7 +126,16 @@ class StructureContainer:
             fit_structure_list = read_list_custom(
                 tar_file, 'fit_structure', FitStructure.read)
 
-        return StructureContainer(cs, fit_structure_list)
+        # setup StructureContainer
+        sc = StructureContainer(cs, fit_structure_list)
+
+        # Read previous FCM if it exists
+        if 'previous_fcm' in tar_file.getnames():
+            f = tar_file.extractfile('previous_fcm')
+            fcm = ForceConstantModel.read(f)
+            sc._previous_fcm = fcm
+
+        return sc
 
     def write(self, f):
         """Write a StructureContainer instance to a file.
@@ -145,8 +151,10 @@ class StructureContainer:
         else:
             tar_file = tarfile.open(mode='w', fileobj=f)
 
-        # save cs
+        # save cs and previous_fcm (if it exists)
         custom_items = dict(cluster_space=self._cs)
+        if self._previous_fcm is not None:
+            custom_items['previous_fcm'] = self._previous_fcm
         add_items_to_tarfile_custom(tar_file, custom_items)
 
         # save fit structures
@@ -303,9 +311,8 @@ class StructureContainer:
     def _compute_fit_matrix(self, atoms):
         """ Compute fit matrix for a single atoms object """
         logger.info('Computing fit matrix')
-        if atoms != self._previous_atoms:
+        if atoms != getattr(self._previous_fcm, 'atoms', None):
             logger.info('  Building new FCM object')
-            self._previous_atoms = atoms.copy()
             self._previous_fcm = ForceConstantModel(atoms, self._cs)
         else:
             logger.info('  Reusing old FCM object')

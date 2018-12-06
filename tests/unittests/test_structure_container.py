@@ -7,6 +7,7 @@ from ase.build import bulk
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
 from hiphive import ClusterSpace, StructureContainer
+from hiphive.force_constant_model import ForceConstantModel
 from hiphive.structure_container import FitStructure, are_configurations_equal
 from io import StringIO
 
@@ -123,7 +124,16 @@ class TestStructureContainer(unittest.TestCase):
         Test the write and read functionality.
         """
 
-        # save
+        # save and read empty structure container
+        temp_file = tempfile.TemporaryFile()
+        self.sc.write(temp_file)
+        temp_file.seek(0)
+        sc_read = StructureContainer.read(temp_file)
+        self.assertEqual(str(self.sc._cs), str(sc_read._cs))
+        self.assertIsNone(sc_read._previous_fcm)
+        temp_file.close()
+
+        # save with structures
         temp_file = tempfile.TemporaryFile()
         for i, structure in enumerate(self.rattled_structures):
             self.sc.add_structure(structure, user_tag='tag-{}'.format(i))
@@ -132,6 +142,7 @@ class TestStructureContainer(unittest.TestCase):
         # read with fit matrices
         temp_file.seek(0)
         sc_read = StructureContainer.read(temp_file)
+        self.assertIsInstance(sc_read._previous_fcm, ForceConstantModel)
 
         # check
         self.assertEqual(str(sc_read), str(self.sc))

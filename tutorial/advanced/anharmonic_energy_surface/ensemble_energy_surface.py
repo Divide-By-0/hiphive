@@ -48,7 +48,7 @@ plt.plot(pes_ave[:, 0], pes_ave[:, 1], 'k', lw=lw+1, label='Average model')
 
 plt.xlim([np.min(dz_vals), np.max(dz_vals)])
 plt.ylim(bottom=0.0)
-plt.xlabel('Surface layer shift ($\mathrm{\AA}$)', fontsize=fs)
+plt.xlabel('Surface layer shift ($\\mathrm{\\AA}$)', fontsize=fs)
 plt.ylabel('Potential Energy (eV)', fontsize=fs)
 plt.gca().tick_params(labelsize=fs)
 

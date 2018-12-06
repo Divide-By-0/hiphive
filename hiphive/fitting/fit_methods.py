@@ -332,10 +332,9 @@ def _fit_ardr(X, y, threshold_lambda=1e6, fit_intercept=False, **kwargs):
 def _fit_rfe_l2(X, y, n_features=None, step=None, **kwargs):
     """Recursive feature elimination (RFE) L2 fitting
 
-    RFE - L2 fitting is a mix between first obtaining the important
-    features using recursive feature elimination (RFE) as implemented
-    in scikit-learn and then carrying out an ordinary least-square fit
-    using the selected features.
+    RFE - L2 fitting is a method which runs recusrive feature elimination
+    (as implemented in scikit-learn) with least-square fitting. The final model
+    is obtained via a least-square fit using the selected features.
 
     Parameters
     -----------
@@ -380,8 +379,8 @@ def _fit_rfe_l2(X, y, n_features=None, step=None, **kwargs):
 def _fit_rfe_l2_CV(X, y, step=None, rank=1, n_jobs=-1, **kwargs):
     """Recursive feature elimination (RFE) L2 fitting with cross-validation (CV).
 
-    Recursive feature elimination - L2 fitting using cross-validation
-    for optimizing the number of features.
+    Recursive feature elimination with least-squares fitting using
+    cross-validation for optimizing the number of features.
 
     Parameters
     -----------

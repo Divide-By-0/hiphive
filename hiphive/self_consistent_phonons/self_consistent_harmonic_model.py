@@ -78,7 +78,7 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
     for i in range(n_iterations):
         # generate structures with old model
         print('Iteration {}'.format(i))
-        fcm.set_parameters(parameters_old)
+        fcm.parameters = parameters_old
         fc2 = fcm.get_force_constants().get_fc_array(order=2, format='ase')
         phonon_rattled_structures = generate_phonon_rattled_structures(
             atoms_ideal, fc2, n_structures, T)
