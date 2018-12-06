@@ -28,11 +28,17 @@ class BaseOptimizer(ABC):
         "rfe-l2", "split-bregman"
     standardize : bool
         whether or not to standardize the fit matrix before fitting
+    check_condition : bool
+        whether or not to carry out a check of the condition number
+
+        N.B.: This can be sligthly more time consuming for larger
+        matrices.
     seed : int
         seed for pseudo random number generator
     """
 
-    def __init__(self, fit_data, fit_method, standardize=True, seed=42):
+    def __init__(self, fit_data, fit_method, standardize=True,
+                 check_condition=True, seed=42):
         """
         Attributes
         ----------
@@ -58,13 +64,15 @@ class BaseOptimizer(ABC):
         self._n_cols = self._A.shape[1]
         self._fit_method = fit_method
         self._standarize = standardize
+        self._check_condition = check_condition
         self._seed = seed
         self._fit_results = {'parameters': None}
 
     def compute_rmse(self, A, y):
         """
-        Computes the root mean square error using the `A`, `y`, and the
-        vector of fitted parameters `x` corresponding to `||Ax-y||_2`.
+        Computes the root mean square error using :math:`A`, :math:`y`,
+        and the vector of fitted parameters :math:`x` corresponding to
+        :math:`||Ax-y||_2`.
 
         Parameters
         ----------
@@ -80,6 +88,7 @@ class BaseOptimizer(ABC):
         -------
         float
             root mean squared error
+
         """
         y_predicted = self.predict(A)
         delta_y = y_predicted - y
@@ -88,8 +97,8 @@ class BaseOptimizer(ABC):
 
     def predict(self, A):
         """
-        Predicts data given an input matrix `A`, i.e., `Ax`, where `x` is
-        the vector of the fitted parameters.
+        Predicts data given an input matrix :math:`A`, i.e., :math:`Ax`,
+        where :math:`x` is the vector of the fitted parameters.
 
         Parameters
         ----------
@@ -102,6 +111,7 @@ class BaseOptimizer(ABC):
         -------
         numpy.ndarray or float
             vector of predicted values; float if single row provided as input
+
         """
         return np.dot(A, self.parameters)
 
@@ -134,10 +144,10 @@ class BaseOptimizer(ABC):
         info = dict()
         info['fit_method'] = self.fit_method
         info['standardize'] = self.standardize
-        info['number_of_target_values'] = self.number_of_target_values
-        info['number_of_parameters'] = self.number_of_parameters
-        info['number_of_nonzero_parameters'] = \
-            self.number_of_nonzero_parameters
+        info['n_target_values'] = self.n_target_values
+        info['n_parameters'] = self.n_parameters
+        info['n_nonzero_parameters'] = \
+            self.n_nonzero_parameters
         return {**info, **self._fit_results}
 
     def __str__(self):
@@ -171,7 +181,7 @@ class BaseOptimizer(ABC):
             return self._fit_results['parameters'].copy()
 
     @property
-    def number_of_nonzero_parameters(self):
+    def n_nonzero_parameters(self):
         """ int : number of non-zero parameters """
         if self.parameters is None:
             return None
@@ -179,12 +189,12 @@ class BaseOptimizer(ABC):
             return np.count_nonzero(self.parameters)
 
     @property
-    def number_of_target_values(self):
+    def n_target_values(self):
         """ int : number of target values (=rows in `A` matrix) """
         return self._n_rows
 
     @property
-    def number_of_parameters(self):
+    def n_parameters(self):
         """ int : number of parameters (=columns in `A` matrix) """
         return self._n_cols
 

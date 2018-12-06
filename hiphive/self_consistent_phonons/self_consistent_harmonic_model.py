@@ -12,8 +12,9 @@ from hiphive.io.logging import set_config
 set_config(level=40)
 
 
-def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
-                  parameters_start=None):
+def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
+                                   n_iterations, n_structures,
+                                   parameters_start=None):
     """
     Constructs a set of self-consistent second-order force constants
     that provides the closest match to the potential energy surface at
@@ -77,7 +78,7 @@ def poor_mans_scp(atoms_ideal, calc, cs, T, alpha, n_iterations, n_structures,
     for i in range(n_iterations):
         # generate structures with old model
         print('Iteration {}'.format(i))
-        fcm.set_parameters(parameters_old)
+        fcm.parameters = parameters_old
         fc2 = fcm.get_force_constants().get_fc_array(order=2, format='ase')
         phonon_rattled_structures = generate_phonon_rattled_structures(
             atoms_ideal, fc2, n_structures, T)

@@ -19,7 +19,7 @@ fcm = ForceConstantModel(atoms, cs)
 
 # setup fcm calc
 params = np.random.random(len(fcm.parameters))
-fcm.set_parameters(params)
+fcm.parameters = params
 
 # setup ase calc
 fcs = fcm.get_force_constants()

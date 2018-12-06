@@ -125,7 +125,6 @@ def _get_orbits(permutation_map, extended_atoms, clusters,
                 basis, cell,
                 rotations, permutations):
     cluster_is_found = [False] * len(clusters)
-#    with ProgressManager(len(clusters)) as bar:
     orbits = []
     for cluster_index, cluster in enumerate(clusters):
         if cluster_is_found[cluster_index]:

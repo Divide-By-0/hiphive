@@ -7,7 +7,8 @@ from ase.build import bulk
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.calculators.emt import EMT
 from hiphive import ClusterSpace, StructureContainer
-from hiphive.structure_container import FitStructure, atoms_equals
+from hiphive.force_constant_model import ForceConstantModel
+from hiphive.structure_container import FitStructure, are_configurations_equal
 from io import StringIO
 
 
@@ -26,7 +27,7 @@ class TestStructureContainer(unittest.TestCase):
         # setup supercells
         supercell = prim.repeat(4)
         self.rand_fit_matrix = np.random.random(
-            (len(supercell)*3, self.cs.number_of_dofs))
+            (len(supercell)*3, self.cs.n_dofs))
         calc = EMT()
         rattled_structures = []
         for i in range(7):
@@ -85,7 +86,7 @@ class TestStructureContainer(unittest.TestCase):
         structure = self.rattled_structures[0]
         self.assertIsNone(self.sc.data_shape)
         self.sc.add_structure(structure)
-        target_shape = (3 * len(structure), self.cs.number_of_dofs)
+        target_shape = (3 * len(structure), self.cs.n_dofs)
         self.assertEqual(self.sc.data_shape, target_shape)
 
     def test_cluster_space(self):
@@ -123,7 +124,16 @@ class TestStructureContainer(unittest.TestCase):
         Test the write and read functionality.
         """
 
-        # save
+        # save and read empty structure container
+        temp_file = tempfile.TemporaryFile()
+        self.sc.write(temp_file)
+        temp_file.seek(0)
+        sc_read = StructureContainer.read(temp_file)
+        self.assertEqual(str(self.sc._cs), str(sc_read._cs))
+        self.assertIsNone(sc_read._previous_fcm)
+        temp_file.close()
+
+        # save with structures
         temp_file = tempfile.TemporaryFile()
         for i, structure in enumerate(self.rattled_structures):
             self.sc.add_structure(structure, user_tag='tag-{}'.format(i))
@@ -132,6 +142,7 @@ class TestStructureContainer(unittest.TestCase):
         # read with fit matrices
         temp_file.seek(0)
         sc_read = StructureContainer.read(temp_file)
+        self.assertIsInstance(sc_read._previous_fcm, ForceConstantModel)
 
         # check
         self.assertEqual(str(sc_read), str(self.sc))
@@ -248,9 +259,9 @@ class TestStructureContainer(unittest.TestCase):
             self.assertIn('Total number of clusters   : 22',
                           capturedOutput.getvalue())
 
-    def test_atoms_equals(self):
+    def test_are_configurations_equal(self):
         """
-        Test the helper function atoms_equals
+        Test the helper function are_configurations_equal
         """
 
         # set up atoms objects
@@ -259,28 +270,28 @@ class TestStructureContainer(unittest.TestCase):
         atoms2 = atoms1.copy()
 
         # check that they are equal
-        self.assertTrue(atoms_equals(atoms1, atoms2))
+        self.assertTrue(are_configurations_equal(atoms1, atoms2))
 
         # False when pbc is changed
         atoms2_copy = atoms2.copy()
         atoms2_copy.pbc = [False, True, True]
-        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
 
         # False when cell is changed
         atoms2_copy = atoms2.copy()
         atoms2_copy.cell[1][2] += 0.1
-        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
 
         # False when different number of arrays
         atoms2_copy = atoms2.copy()
         atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
-        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
 
         # False when different named arrays
         atoms2_copy = atoms2.copy()
         atoms2_copy.set_array('forces', None)  # delete array
         atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
-        self.assertFalse(atoms_equals(atoms1, atoms2_copy))
+        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
 
 
 class TestFitStructure(unittest.TestCase):

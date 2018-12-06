@@ -77,7 +77,7 @@ for q, freq, in zip(qnorms, freqs):
     plt.plot(q, freq, color='b', linewidth=2.0)
 
 plt.xlabel('Wave vector $\\vec{q}$', fontsize=14.0)
-plt.ylabel('Frequency $\omega$ (THz)', fontsize=14.0)
+plt.ylabel('Frequency $\\omega$ (THz)', fontsize=14.0)
 plt.xticks(kpts, kpts_labels, fontsize=14.0)
 plt.xlim([0.0, qnorms[-1][-1]])
 plt.ylim([0.0, 12.0])

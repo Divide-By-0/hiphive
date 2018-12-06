@@ -13,12 +13,13 @@ from .core.cluster_space_builder import build_cluster_space
 from .core.atoms import Atoms
 from .core.orbit import Orbit
 from .io.logging import logger
+from .io.pretty_table_prints import print_table
 from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   add_items_to_tarfile_custom,
                                   add_list_to_tarfile_custom,
                                   read_items_pickle,
                                   read_list_custom)
-from .cluster_filter import Cutoffs, CutoffMaximumBody
+from .cutoffs import Cutoffs, CutoffMaximumBody
 
 logger = logger.getChild('ClusterSpace')
 
@@ -29,7 +30,7 @@ class ClusterSpace:
 
     Parameters
     ----------
-    prototype_struture : ase.Atoms
+    prototype_structure : ase.Atoms
         prototype structure; spglib will be used to find a suitable cell based
         on this structure.
     cutoffs : list or Cutoffs
@@ -95,24 +96,22 @@ class ClusterSpace:
     # TODO: Should everything here be properties? deepcopy/ref etc.?
     # TODO: Docstrings for properties
     @property
-    def number_of_dofs(self):
+    def n_dofs(self):
         """int : number of free parameters in the model
 
         If the sum rules are not enforced the number of DOFs is the same as
         the total number of eigentensors in all orbits.
         """
-        return self._get_number_of_dofs()
+        return self._get_n_dofs()
 
     @property
     def cutoffs(self):
-        """ Cutoffs : cutoffs used for constructing the cluster space
-        """
+        """ Cutoffs : cutoffs used for constructing the cluster space """
         return deepcopy(self._cutoffs)
 
     @property
     def symprec(self):
-        """ float : symprec value used when constructing the cluster space
-        """
+        """ float : symprec value used when constructing the cluster space """
         return self._symprec
 
     @property
@@ -138,17 +137,19 @@ class ClusterSpace:
 
     @property
     def wyckoff_sites(self):
-        """ list : wyckoff sites in the primitive cell"""
+        """ list : wyckoff sites in the primitive cell """
         return self._symmetry_dataset['equivalent_atoms']
 
     @property
     def rotation_matrices(self):
-        """ list(numpy.ndarray) : symmetry elements (`3x3` matrices) representing rotations """
+        """ list(numpy.ndarray) : symmetry elements (`3x3` matrices)
+        representing rotations """
         return self._symmetry_dataset['rotations'].copy()
 
     @property
     def translation_vectors(self):
-        """ list(numpy.ndarray) : symmetry elements representing translations """
+        """ list(numpy.ndarray) : symmetry elements representing
+        translations """
         # TODO: bug incoming!
         return (self._symmetry_dataset['translations'] % 1).copy()
 
@@ -185,8 +186,8 @@ class ClusterSpace:
 
         Returns
         -------
-        list(float)
-            list of the parameter indices associated with the requested order
+        list(int)
+            list of parameter indices associated with the requested order
 
         Raises
         ------
@@ -230,9 +231,9 @@ class ClusterSpace:
             d['order'] = orbit.order
             d['radius'] = orbit.radius
             d['maximum_distance'] = orbit.maximum_distance
-            d['number_of_clusters'] = len(orbit.orientation_families)
+            d['n_clusters'] = len(orbit.orientation_families)
             d['eigentensors'] = orbit.eigentensors
-            d['number_of_parameters'] = len(d['eigentensors'])
+            d['n_parameters'] = len(d['eigentensors'])
 
             types, wyckoff_sites = [], []
             for atom_index in self.cluster_list[orbit.prototype_index]:
@@ -251,6 +252,39 @@ class ClusterSpace:
 
         return data
 
+    def print_tables(self):
+        """ Prints table data, i.e. information as a function of order and
+        n-body for the clusterspace. """
+
+        n_rows = self.cutoffs.max_nbody
+        n_cols = self.cutoffs.max_order - 1
+
+        # collect cutoff matrix
+        cutoff_matrix = self.cutoffs.cutoff_matrix
+        cutoff_matrix = np.vstack(([[None] * n_cols], cutoff_matrix))
+
+        # collect cluster, orbit, eigentensor counts
+        cluster_counts = np.zeros((n_rows, n_cols), dtype=int)
+        orbit_counts = np.zeros((n_rows, n_cols), dtype=int)
+        eigentensor_counts = np.zeros((n_rows, n_cols), dtype=int)
+        for orbit in self.orbits:
+            proto_cluster = self.cluster_list[orbit.prototype_index]
+            order = len(proto_cluster)
+            nbody = len(set(proto_cluster))
+            cluster_counts[nbody-1, order-2] += len(orbit.orientation_families)
+            orbit_counts[nbody-1, order-2] += 1
+            eigentensor_counts[nbody-1, order-2] += len(orbit.eigentensors)
+
+        # print
+        print('Cutoff Matrix')
+        print_table(cutoff_matrix)
+        print('\nCluster counts')
+        print_table(cluster_counts, sum_=True)
+        print('\nOrbit counts')
+        print_table(orbit_counts, sum_=True)
+        print('\nEigentensor counts')
+        print_table(eigentensor_counts, sum_=True)
+
     def print_orbits(self):
         """ Prints a list of all orbits. """
         orbits = self.orbit_data
@@ -265,7 +299,7 @@ class ClusterSpace:
                 ('radius',       '{:^8.4f}'.format(orbit['radius'])),
                 ('prototype',    '{:^18}'
                  .format(str(orbit['prototype_cluster']))),
-                ('clusters',     '{:^4}'.format(orbit['number_of_clusters'])),
+                ('clusters',     '{:^4}'.format(orbit['n_clusters'])),
                 ('parameters',   '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
 
@@ -290,7 +324,7 @@ class ClusterSpace:
             print(str_orbit(i, orbit))
         print(''.center(width, '='))
 
-    def _get_number_of_dofs(self):
+    def _get_n_dofs(self):
         """ Returns the number of degrees of freedom. """
         return self._cvs.shape[1]
 
@@ -319,7 +353,7 @@ class ClusterSpace:
             k = orbit['order']
             orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
             orders[k]['num_clusters'] = orders[k].get('num_clusters', 0) + \
-                orbit['number_of_clusters']
+                orbit['n_clusters']
 
         # basic information
         prototype = orders[list(orders.keys())[-1]]
@@ -338,7 +372,7 @@ class ClusterSpace:
                 ('Total number of clusters',
                  sum([order['num_clusters'] for order in orders.values()])),
                 ('Total number of parameters',
-                 self._get_number_of_dofs()
+                 self._get_n_dofs()
                  )]
         for field, value in data:
             if str(value).count('\n') > 1:
@@ -364,9 +398,9 @@ class ClusterSpace:
         """ Maps irreducible parameters to the real parameters associated with
         the eigentensors.
         """
-        if len(parameters) != self.number_of_dofs:
+        if len(parameters) != self.n_dofs:
             raise ValueError('Invalid number of parameters, please provide {} '
-                             'parameters'.format(self.number_of_dofs))
+                             'parameters'.format(self.n_dofs))
         return self._cvs.dot(parameters)
 
     def copy(self):

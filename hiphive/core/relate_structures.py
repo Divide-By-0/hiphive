@@ -93,7 +93,7 @@ def is_rotation(R, cell_metric=None):
     R : numpy.ndarray
         rotation matrix (`3x3` array)
     cell_metric : numpy.ndarray
-        optimal cell metric if the rotation is in scaled coordinates
+        cell metric if the rotation is in scaled coordinates
     """
     if not cell_metric:
         cell_metric = np.eye(3)
@@ -234,12 +234,12 @@ def _find_translation(reference, target):
         T = atom.position - atoms_atom_0.position
         atoms_copy = atoms.copy()
         atoms_copy.positions += T
-        if atoms_equal(atoms_copy, target):
+        if are_nonpaired_configurations_equal(atoms_copy, target):
             return T
     return None
 
 
-def atoms_equal(atoms1, atoms2):
+def are_nonpaired_configurations_equal(atoms1, atoms2):
     """ Checks whether two configurations are identical.  To be considered
     equal the structures must have the same cell metric, elemental
     occupation, scaled positions (modulo one), and periodic boundary

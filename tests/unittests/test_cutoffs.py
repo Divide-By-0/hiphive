@@ -2,12 +2,12 @@ import unittest
 import numpy as np
 
 from ase.build import bulk
-from hiphive.cluster_filter import estimate_maximum_cutoff, is_cutoff_allowed
+from hiphive.cutoffs import estimate_maximum_cutoff, is_cutoff_allowed
 
 
-class TestClusterFilter(unittest.TestCase):
+class TestCutoffs(unittest.TestCase):
     """
-    Unittest class for cluster_filter.
+    Unittest class for cutoffs.
     """
 
     def __init__(self, *args, **kwargs):

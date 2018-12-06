@@ -78,8 +78,9 @@ htmlhelp_basename = 'hiPhivedoc'
 intersphinx_mapping = \
     {'ase':    ('https://wiki.fysik.dtu.dk/ase', None),
      'numpy':  ('https://docs.scipy.org/doc/numpy/', None),
-     'h5py' :  ('http://docs.h5py.org/en/latest/', None),
-     'python': ('https://docs.python.org/3.6', None)}
+     'h5py':   ('http://docs.h5py.org/en/latest/', None)}
+# ,
+#      'python': ('https://docs.python.org/3.6', None)}
 
 # Options for LaTeX output
 _PREAMBLE = r"""

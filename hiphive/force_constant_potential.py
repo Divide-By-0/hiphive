@@ -117,7 +117,7 @@ class ForceConstantPotential:
             d['order'] = orbit.order
             d['radius'] = orbit.radius
             d['maximum_distance'] = orbit.maximum_distance
-            d['number_of_clusters'] = len(orbit.orientation_families)
+            d['n_clusters'] = len(orbit.orientation_families)
 
             types = []
             for atom_ind in self.cluster_list[orbit.prototype_index]:
@@ -152,7 +152,7 @@ class ForceConstantPotential:
         orbit_counts = Counter([orbit['order'] for orbit in orbits])
         cluster_counts = Counter()
         for orbit in orbits:
-            cluster_counts[orbit['order']] += orbit['number_of_clusters']
+            cluster_counts[orbit['order']] += orbit['n_clusters']
 
         n = 54
         s = []

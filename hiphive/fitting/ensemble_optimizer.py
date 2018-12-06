@@ -44,20 +44,26 @@ class EnsembleOptimizer(BaseOptimizer):
         training.
     bootstrap : bool
         if True sampling will be carried out with replacement
+    check_condition : bool
+        whether or not to carry out a check of the condition number
+
+        N.B.: This can be sligthly more time consuming for larger
+        matrices.
     seed : int
         seed for pseudo random number generator
     """
 
     def __init__(self, fit_data, fit_method='least-squares', standardize=True,
-                 ensemble_size=50, train_size=1.0, bootstrap=True, seed=42,
-                 **kwargs):
+                 ensemble_size=50, train_size=1.0, bootstrap=True,
+                 check_condition=True, seed=42, **kwargs):
 
-        super().__init__(fit_data, fit_method, standardize, seed)
+        super().__init__(fit_data, fit_method, standardize, check_condition,
+                         seed)
 
         # set training size
         if isinstance(train_size, float):
             self._train_size = int(
-                np.round(train_size * self.number_of_target_values))
+                np.round(train_size * self.n_target_values))
         elif isinstance(train_size, int):
             self._train_size = train_size
         else:
@@ -88,15 +94,16 @@ class EnsembleOptimizer(BaseOptimizer):
         optimizers = []
         for _ in range(self.ensemble_size):
             # construct training and test sets
-            train_set = rs.choice(np.arange(self.number_of_target_values),
+            train_set = rs.choice(np.arange(self.n_target_values),
                                   self.train_size, replace=self.bootstrap)
             test_set = np.setdiff1d(
-                range(self.number_of_target_values), train_set)
+                range(self.n_target_values), train_set)
 
             # train
-            opt = Optimizer(
-                (self._A, self._y), self.fit_method, train_set=train_set,
-                test_set=test_set, **self._kwargs)
+            opt = Optimizer((self._A, self._y), self.fit_method,
+                            train_set=train_set, test_set=test_set,
+                            check_condition=self._check_condition,
+                            **self._kwargs)
             opt.train()
             optimizers.append(opt)
 

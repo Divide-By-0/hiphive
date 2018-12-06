@@ -6,7 +6,7 @@ from ase.build import bulk
 from ase.calculators.emt import EMT
 
 from hiphive import ClusterSpace, ForceConstantPotential
-from hiphive.self_consistent_phonons import poor_mans_scp
+from hiphive.self_consistent_phonons import self_consistent_harmonic_model
 from phonopy import Phonopy
 from phonopy.structure.atoms import PhonopyAtoms
 
@@ -67,7 +67,7 @@ cs = ClusterSpace(atoms, cutoffs)
 dispersions = dict()
 parameters = dict()
 for T in temperatures:
-    parameters_traj = poor_mans_scp(
+    parameters_traj = self_consistent_harmonic_model(
         atoms, calc, cs, T, alpha, n_iterations, n_structures)
     fcp = ForceConstantPotential(cs, parameters_traj[-1])
     dispersions[T] = get_dispersion(prim, fcp)
@@ -88,7 +88,7 @@ T = 1400
 dp = [np.linalg.norm(p-p2) for p, p2 in zip(parameters[T], parameters[T][1:])]
 ax1.plot(dp, lw=lw)
 ax1.set_xlabel('Iteration', fontsize=fs)
-ax1.set_ylabel('$\Delta$ Parameters', fontsize=fs)
+ax1.set_ylabel('$\\Delta$ Parameters', fontsize=fs)
 ax1.set_title('T={}K'.format(T), fontsize=fs)
 ax1.set_xlim([0, n_iterations])
 ax1.set_ylim(bottom=0.0)

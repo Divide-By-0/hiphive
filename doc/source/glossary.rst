@@ -31,10 +31,10 @@ Optimization and machine learning
 =================================
 .. glossary::
 
-   Automatic relevance determination regression
+   ARDR
         Automatic relevance determination regression (ARDR) is an optimization
         algorithm provided by `scikit-learn
-        <http://scikit-learn.org/stable/auto_examples/linear_model/plot_ard.html>`_
+        <https://scikit-learn.org/stable/modules/linear_model.html#automatic-relevance-determination-ard>`_
 
    Compressive sensing
         `Compressive sensing (CS)
@@ -53,6 +53,13 @@ Optimization and machine learning
         learn.org/stable/modules/kernel_ridge.html>`_ combines `ridge
         regression <https://en.wikipedia.org/wiki/Tikhonov_regularization>`_
         with the `kernel trick <https://en.wikipedia.org/wiki/Kernel_method>`_.
+
+   RFE
+        In machine learning `recursive feature elimination (RFE)
+        <https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_
+        is a popular `feature selection
+        <https://en.wikipedia.org/wiki/Feature_selection>`_ process in model
+        construction.
 
    Regularization
         `Regularization
