@@ -31,10 +31,10 @@ where :math:`r_j^\beta` is the position vector of atom
 
 
 
-MoS<sub>2</sub> monolayer
--------------------------
+MoS:sub:`2` monolayer
+---------------------
 
-We will use a MoS<sub>2</sub> monolayer to showcase the importance of
+We will use a MoS:sub:`2` monolayer to showcase the importance of
 correctly imposing rotational sum rules, which are necessary in order
 to correctly obtain a quadratic dispersion for the lowermost
 transverse acoustic mode in the vicinity of the :math:`\Gamma`-point.
@@ -45,9 +45,8 @@ in the `MoS2_rattled_structures.extxyz` file.
 
 .. figure:: _static/MoS2_phonon_dispersion.svg
 
-    Phonon dispersion for MoS2 close to the gamma point with different
-    sum rules being enforced. Here T denotes translational sum rules,
-    BH Born-Huang and H Huang invariances.
+    Phonon dispersion for MoS2 close to the gamma point with translational (T)
+    sum rules as well as Born-Huang (BH) and Huang (H) invariances enforced.
 
 It is evident from the figure that it is important to enfore both of
 the aforementioned rotational sum rules in order to obtain a correct
