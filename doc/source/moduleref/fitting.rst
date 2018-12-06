@@ -9,7 +9,7 @@ Optimizers
 Overview
 --------
 
-Teh `scikit-learn library <https://scikit-learn.org/>`_ provides functionality
+The `scikit-learn library <https://scikit-learn.org/>`_ provides functionality
 for training linear models and a large number of related tools. The present
 module provides simplified interfaces for various linear model regression
 methods. These methods are set up in a way that work out of the box for typical
