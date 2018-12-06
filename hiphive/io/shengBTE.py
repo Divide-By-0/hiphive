@@ -11,15 +11,14 @@ write_shengBTE_fc3 and pass the file to shengBTE
 
 import numpy as np
 from ase.geometry import find_mic
-from ..core.atoms import spos_to_atom
-from ..force_constants import get_permuted_fcs
+from itertools import product
 
 
 def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
     raise NotImplementedError
 
 
-def write_shengBTE_fc3(filename, fcs, atoms_prim):
+def write_shengBTE_fc3(filename, fcs, prim):
     """Write third order force constants file in shengBTE format.
 
     Parameters
@@ -29,29 +28,28 @@ def write_shengBTE_fc3(filename, fcs, atoms_prim):
     fcs : ForceConstants
         forceconstants must contain atoms object, and it must be a repeated
         from the atoms_prim
-    atoms_prim: ASE Atoms object
+    prim: ASE Atoms object
         primitive configuration (equivalent to ``POSCAR`` file used in the
         shengBTE calculation)
     """
 
-    data_shengBTE = _fcs_to_shengBTE_data(fcs, prim)
+    fc3_data_shengBTE = _fcs_to_shengBTE_data(fcs, prim)
 
     with open(filename, 'w') as f:
-        f.write('{}\n\n'.format(len(data_shengBTE)))
+        f.write('{}\n\n'.format(len(fc3_data_shengBTE)))
 
-        for index, ((i, j, k), fc_ijk) in enumerate(fc3_dict_sheng.items()):
+        for index, fc3_row in enumerate(fc3_data_shengBTE, start=1):
+            i, j, k, cell_pos2, cell_pos3, fc3_ijk = fc3_row
 
             f.write('{:5d}\n'.format(index + 1))
 
-            f.write((3*'{:14.10f}'+'\n').format(*tuple(cell_positions[j])))
-            f.write((3*'{:14.10f}'+'\n').format(*tuple(cell_positions[k])))
-            f.write((3*'{:5d}'+'\n').format(basis_indices[i],
-                                            basis_indices[j],
-                                            basis_indices[k]))
+            f.write((3*'{:14.10f}'+'\n').format(*cell_pos2))
+            f.write((3*'{:14.10f}'+'\n').format(*cell_pos3))
+            f.write((3*'{:5d}'+'\n').format(i, j, k))
 
-            for x, y, z in product(range(3), range(3), range(3)):
+            for x, y, z in product(range(3), repeat=3):
                 f.write((3*' {:}').format(x+1, y+1, z+1))
-                f.write('    {:14.10f}\n'.format(fc_ijk[x, y, z]))
+                f.write('    {:14.10f}\n'.format(fc3_ijk[x, y, z]))
             f.write('\n')
 
 
@@ -73,7 +71,7 @@ def _fcs_to_shengBTE_data(fcs, prim, cutoff=np.inf):
             offsets.append(rounded_offset)
             break
         else:
-            raise Exception('prim not compatible with atoms')
+            raise ValueError('prim not compatible with supercell')
     indices, offsets = np.array(indices), np.array(offsets)
 
     mic = np.zeros((len(atoms), len(atoms)), dtype=bool)
