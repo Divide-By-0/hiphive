@@ -10,167 +10,112 @@ write_shengBTE_fc3 and pass the file to shengBTE
 """
 
 import numpy as np
+from ase.geometry import find_mic
 from itertools import product
-from ase.geometry import wrap_positions
-
-from ..core.atoms import spos_to_atom
-from ..force_constants import get_permuted_fcs
 
 
 def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
-    """Parse third order force constants file in shengBTE format.
-
-    Parameters
-    -----------
-    filename: str
-        input file name
-    atoms_prim: ase.Atoms
-        primitive configuration (equivalent to ``POSCAR`` file used in
-        shengBTE calculation)
-    atoms_super: ase.Atoms
-        supercell configuration (equivalent to ``SPOSCAR`` file used in
-        shengBTE calculation)
-
-    Returns
-    --------
-    dict
-        dictionary with keys corresponding to triplets in `atoms_super` and
-        values corresponding to their force constants as a NumPy (3,3,3) array.
-        The dictionary is sparse in permutations.
-    """
-
-    basis = atoms_prim.positions.copy()
-
-    fc3_dict = {}
-    with open(filename, 'r') as f:
-
-        lines = f.readlines()
-        num_fcs = int(lines[0])
-        line_index = 2
-        for i in range(1, num_fcs+1):
-
-            # sanity check
-            assert int(lines[line_index]) == i, (int(lines[line_index]), i)
-
-            # find atomic indices in supercell for the three atoms
-            cell_pos0 = np.array([0.0, 0.0, 0.0])
-            cell_pos1 = np.array([float(fld)
-                                 for fld in lines[line_index+1].split()])
-            cell_pos2 = np.array([float(fld)
-                                 for fld in lines[line_index+2].split()])
-
-            basis_index0, basis_index1, basis_index2 = \
-                [int(fld)-1 for fld in lines[line_index+3].split()]
-
-            spos0 = cell_pos0 + basis[basis_index0]
-            spos1 = cell_pos1 + basis[basis_index1]
-            spos2 = cell_pos2 + basis[basis_index2]
-
-            spos0, spos1, spos2 = wrap_positions([spos0, spos1, spos2],
-                                                 atoms_super.cell, pbc=True)
-
-            ind0 = find_pos_in_array(spos0, atoms_super.positions)
-            ind1 = find_pos_in_array(spos1, atoms_super.positions)
-            ind2 = find_pos_in_array(spos2, atoms_super.positions)
-
-            triplet = (ind0, ind1, ind2)
-            if triplet in fc3_dict.keys():
-                raise ValueError('Triplet found twice', ind0, ind1, ind2)
-
-            # parse only sorted clusters, potentially dangerous if shengBTE
-            # does not enforce permutation symmetry
-            if triplet == tuple(sorted(triplet)):
-                # parse fc_ijk
-                fc3_ijk = np.zeros((3, 3, 3))
-                for n in range(27):
-                    x, y, z = [int(fld) - 1
-                               for fld in lines[line_index+4+n].split()[:3]]
-                    fc3_ijk[x, y, z] = float(lines[line_index+4+n].split()[-1])
-                fc3_dict[triplet] = fc3_ijk
-
-            line_index += 32
-
-    return fc3_dict
+    raise NotImplementedError
 
 
-def write_shengBTE_fc3(filename, atoms_prim, atoms_super, fc3_dict):
+def write_shengBTE_fc3(filename, fcs, prim):
     """Write third order force constants file in shengBTE format.
 
     Parameters
     -----------
     filename: str
         input file name
-    atoms_prim: ase.Atoms
+    fcs : ForceConstants
+        forceconstants must contain atoms object, and it must be a repeated
+        from the atoms_prim
+    prim: ASE Atoms object
         primitive configuration (equivalent to ``POSCAR`` file used in the
         shengBTE calculation)
-    atoms_super: ase.Atoms
-        supercell configuration (equivalent to ``SPOSCAR`` file used in the
-        shengBTE calculation)
-    fc3_dict : dict
-        third order force constant matrix; the dictionary is sparse in
-        permutations
-
     """
 
-    prim_cell = atoms_prim.cell
-    scaled_basis = atoms_prim.get_scaled_positions()
-
-    scaled_positions = np.linalg.solve(prim_cell.T, atoms_super.positions.T).T
-    index_offsets = [spos_to_atom(spos, scaled_basis)
-                     for spos in scaled_positions]
-    cell_positions = [np.dot(atom.offset, prim_cell) for atom in index_offsets]
-    basis_indices = [atom.site+1 for atom in index_offsets]
-
-    # Make sparse dict which contains only fcs where atom 0 is in primitive
-    fc3_dict_sheng = {}
-    for triplet, fc in fc3_dict.items():
-        for triplet_perm, fc_perm in get_permuted_fcs(triplet, fc).items():
-            if np.linalg.norm(cell_positions[triplet_perm[0]]) > 1e-10:
-                continue
-            fc3_dict_sheng[triplet_perm] = fc_perm
+    fc3_data_shengBTE = _fcs_to_shengBTE_data(fcs, prim)
 
     with open(filename, 'w') as f:
-        f.write('{}\n\n'.format(len(fc3_dict_sheng)))
+        f.write('{}\n\n'.format(len(fc3_data_shengBTE)))
 
-        for index, ((i, j, k), fc_ijk) in enumerate(fc3_dict_sheng.items()):
+        for index, fc3_row in enumerate(fc3_data_shengBTE, start=1):
+            i, j, k, cell_pos2, cell_pos3, fc3_ijk = fc3_row
 
             f.write('{:5d}\n'.format(index + 1))
 
-            f.write((3*'{:14.10f}'+'\n').format(*tuple(cell_positions[j])))
-            f.write((3*'{:14.10f}'+'\n').format(*tuple(cell_positions[k])))
-            f.write((3*'{:5d}'+'\n').format(basis_indices[i],
-                                            basis_indices[j],
-                                            basis_indices[k]))
+            f.write((3*'{:14.10f}'+'\n').format(*cell_pos2))
+            f.write((3*'{:14.10f}'+'\n').format(*cell_pos3))
+            f.write((3*'{:5d}'+'\n').format(i, j, k))
 
-            for x, y, z in product(range(3), range(3), range(3)):
+            for x, y, z in product(range(3), repeat=3):
                 f.write((3*' {:}').format(x+1, y+1, z+1))
-                f.write('    {:14.10f}\n'.format(fc_ijk[x, y, z]))
+                f.write('    {:14.10f}\n'.format(fc3_ijk[x, y, z]))
             f.write('\n')
 
 
-def find_pos_in_array(pos, pos_array, dist_tol=1e-5):
-    """Return index of an entry specified by value in a list or an array.
+def _fcs_to_shengBTE_data(fcs, prim, cutoff=np.inf):
+    """ Produces a list containing fcs in shengBTE format """
 
-    Parameters
-    ----------
-    pos : list or numpy.ndarray
-        target value
-    pos_array : list(list) or list(numpy.ndarray)
-        list/array to search
-    dist_tol : float
-        tolerance imposed during testing
+    atoms = fcs.atoms
+    indices, offsets = [], []
+    for atom in atoms:
+        spos = np.linalg.solve(prim.cell.T, atom.position)
+        for index, spos_prim in enumerate(prim.get_scaled_positions()):
+            offset = spos - spos_prim
+            rounded_offset = np.round(offset)
+            if not np.allclose(rounded_offset, offset, rtol=0, atol=1e-3):
+                continue
+            rounded_offset = rounded_offset.astype(np.int64)
+            assert np.allclose(rounded_offset, offset)
+            indices.append(index)
+            offsets.append(rounded_offset)
+            break
+        else:
+            raise ValueError('prim not compatible with supercell')
+    indices, offsets = np.array(indices), np.array(offsets)
 
-    Returns
-    -------
-    int
-        index of matching entry in `pos_array`; `None` if no match has
-        been found
-    """
+    mic = np.zeros((len(atoms), len(atoms)), dtype=bool)
+    for a0 in atoms:
+        for a1 in atoms:
+            dv = a1.position - a0.position
+            tmp = find_mic([dv], atoms.cell)
+            dv_mic, dr_mic = tmp[0][0], tmp[1][0]
+            mic[a0.index, a1.index] = np.allclose(
+                dv, dv_mic) and (dr_mic < cutoff)
 
-    diff = np.abs(pos_array - pos).sum(axis=1)
-    ind = np.argmin(diff)
-    if diff[ind] < dist_tol:
-        return ind
-    else:
-        print('Could not find pos in array')
-        return None
+    data = {}
+    n_atoms = len(atoms)
+    for i in range(n_atoms):
+        for j in range(n_atoms):
+            if not mic[i, j]:
+                continue
+            for k in range(n_atoms):
+                if not (mic[i, k] and mic[j, k]):
+                    continue
+
+                i0 = indices[i]
+                i1 = indices[j]
+                i2 = indices[k]
+                o0 = offsets[i]
+                o1 = offsets[j] - o0
+                o2 = offsets[k] - o0
+
+                key = (i0, i1, i2) + tuple(o1) + tuple(o2)
+
+                if key in data:
+                    continue
+
+                data[key] = fcs[i, j, k]
+
+    new_data = []
+    for k, fc in data.items():
+        if np.linalg.norm(fc) < 1e-8:
+            continue
+        entry = [k[0] + 1, k[1] + 1, k[2] + 1]
+        cell_pos1 = np.dot(k[3:6], prim.cell)
+        cell_pos2 = np.dot(k[6:9], prim.cell)
+        entry.extend([cell_pos1, cell_pos2])
+        entry.append(fc)
+        new_data.append(entry)
+
+    return new_data
