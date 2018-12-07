@@ -41,7 +41,7 @@ def write_shengBTE_fc3(filename, fcs, prim):
         for index, fc3_row in enumerate(fc3_data_shengBTE, start=1):
             i, j, k, cell_pos2, cell_pos3, fc3_ijk = fc3_row
 
-            f.write('{:5d}\n'.format(index + 1))
+            f.write('{:5d}\n'.format(index))
 
             f.write((3*'{:14.10f}'+'\n').format(*cell_pos2))
             f.write((3*'{:14.10f}'+'\n').format(*cell_pos3))
