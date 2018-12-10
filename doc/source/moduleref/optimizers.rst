@@ -1,3 +1,9 @@
+.. _optimizers:
+
+.. index::
+   single: Function reference; optimizers
+   single: Class reference; optimizers
+
 .. module:: hiphive.fitting
 
 Optimizers

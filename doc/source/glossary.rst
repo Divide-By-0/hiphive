@@ -42,6 +42,13 @@ Optimization and machine learning
         compressive sampling, is an efficient method for constructing sparse
         solutions for linear systems.
 
+   CV
+   Cross validation
+        `Cross validation (CV)
+        <https://en.wikipedia.org/wiki/Cross-validation_(statistics)>`_
+        is commonly employed to evaluated the transferability and accuracy of 
+	linear problems.
+
    LASSO
         The `least absolute shrinkage and selection operator (LASSO)
         <https://en.wikipedia.org/wiki/Lasso_(statistics)>`_ is a method for
