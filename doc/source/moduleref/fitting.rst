@@ -52,7 +52,7 @@ the vector of target values, and :math:`\boldsymbol{x}` is the solution
    \left\Vert\boldsymbol{A}\boldsymbol{x} - \boldsymbol{y}\right\Vert^2_2
 
 
-The OLS optimizer is chosen by setting the ``fit_method`` keyword to
+The OLS method is chosen by setting the ``fit_method`` keyword to
 ``least-squares``.
 
 
@@ -79,8 +79,13 @@ underdetermined problems.
 The LASSO optimizer is chosen by setting the ``fit_method`` keyword to
 ``lasso``. The :math:`\alpha` parameter is set via the ``alpha`` keyword. If no
 value is specified a line scan will be carried out automatically to determine
-the optimal value. The training data can be automatically centered by setting
-the keyword ``fit_intercept`` to ``True``.
+the optimal value.
+
+==================== ========= ============================================ =========
+Parameter            Type      Description                                  Default
+==================== ========= ============================================ =========
+``alpha``            ``float`` controls the sparsity of the solution vector ``None``
+==================== ========= ============================================ =========
 
 
 ARDR
@@ -94,9 +99,14 @@ probabilistic model of the regression problem at hand. The method is also known
 as Sparse Bayesian Learning and Relevance Vector Machine.
 
 The ARDR optimizer is chosen by setting the ``fit_method`` keyword to ``ardr``.
-The threshold lambda parameter that is forwarded to scikit-learn is set via the
-``threshold_lambda`` keyword (default: 1e6). The training data can be
-automatically centered by setting the keyword ``fit_intercept`` to ``True``.
+The threshold lambda parameter, which controls the sparsity of the solution
+vector, is set via the ``threshold_lambda`` keyword (default: 1e6).
+
+==================== ========= ============================================ =========
+Parameter            Type      Description                                  Default
+==================== ========= ============================================ =========
+``threshold_lambda`` ``float`` controls the sparsity of the solution vector ``1e6``
+==================== ========= ============================================ =========
 
 
 RFE-L2
@@ -111,9 +121,14 @@ and then carrying out an ordinary least-square fit using the selected features.
 The RFE-L2 optimizer is chosen by setting the ``fit_method`` keyword to
 ``rfe-l2``. The ``n_features`` keyword allows one to specify the number of
 features to select. If this parameter is left unspecified RFE with
-cross-validation will be used to determine the optimal number of features. The
-number of parameters to eliminate in each iteration is set via the ``step``
-keyword.
+cross-validation will be used to determine the optimal number of features.
+
+==================== ========= =================================================== =========
+Parameter            Type      Description                                         Default
+==================== ========= =================================================== =========
+``n_features``       ``int``   number of features to select                        ``None``
+``step``             ``int``   number of parameters to eliminate in each iteration ``False``
+==================== ========= =================================================== =========
 
 
 Other methods
