@@ -21,6 +21,12 @@ def read_shengBTE_fc3(filename):
     ----------
     filename : str
         input file name
+
+    Returns
+    -------
+    list
+        list with shengBTE block entries, where an entry consist of
+        [i, j, k, cell_pos2, cell_pos3, fc3]
     """
     lines_per_fc_block = 32
 
