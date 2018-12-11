@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import re
-import subprocess
 import sys
 from setuptools import setup, find_packages
 
@@ -13,12 +12,8 @@ with open('README.rst', encoding='utf-8') as fd:
 
 with open('hiphive/__init__.py') as fd:
     lines = '\n'.join(fd.readlines())
-try:
-    git_label = subprocess.check_output(['git', 'describe',
-                                         '--tags', '--bbrev=0'])
-    version = git_label.strip().decode('utf-8')
-except Exception:
-    version = re.search("__version__ = '(.*)'", lines).group(1)
+
+version = re.search("__version__ = '(.*)'", lines).group(1)
 maintainer = re.search("__maintainer__ = '(.*)'", lines).group(1)
 maintainer_email = re.search("__maintainer_email__ = '(.*)'", lines).group(1)
 url = re.search("__url__ = '(.*)'", lines).group(1)
