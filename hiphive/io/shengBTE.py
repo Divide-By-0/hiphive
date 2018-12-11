@@ -14,8 +14,50 @@ from ase.geometry import find_mic
 from itertools import product
 
 
-def read_shengBTE_fc3(filename, atoms_prim, atoms_super):
-    raise NotImplementedError
+def read_shengBTE_fc3(filename):
+    """ Read shengBTE fc3 file.
+
+    Parameters
+    ----------
+    filename : str
+        input file name
+
+    Returns
+    -------
+    list
+        list with shengBTE block entries, where an entry consist of
+        [i, j, k, cell_pos2, cell_pos3, fc3]
+    """
+    lines_per_fc_block = 32
+
+    fc3_data_shengBTE = []
+    with open(filename, 'r') as f:
+        lines = f.readlines()
+        num_fcs = int(lines[0])
+        lind = 2
+        for i in range(1, num_fcs+1):
+            # sanity check
+            assert int(lines[lind]) == i, (int(lines[lind]), i)
+
+            # read cell poses
+            cell_pos2 = np.array([float(fld) for fld in lines[lind+1].split()])
+            cell_pos3 = np.array([float(fld) for fld in lines[lind+2].split()])
+
+            # read basis indices
+            i, j, k = (int(fld) for fld in lines[lind+3].split())
+
+            # read fc
+            fc3_ijk = np.zeros((3, 3, 3))
+            for n in range(27):
+                x, y, z = [int(fld) - 1 for fld in lines[lind+4+n].split()[:3]]
+                fc3_ijk[x, y, z] = float(lines[lind+4+n].split()[-1])
+
+            # append entry
+            entry = [i, j, k, cell_pos2, cell_pos3, fc3_ijk]
+            fc3_data_shengBTE.append(entry)
+            lind += lines_per_fc_block
+
+    return fc3_data_shengBTE
 
 
 def write_shengBTE_fc3(filename, fcs, prim):
