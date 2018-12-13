@@ -142,6 +142,7 @@ class BaseOptimizer(ABC):
     def summary(self):
         """ dict : comprehensive information about the optimizer """
         info = dict()
+        info['seed'] = self.seed
         info['fit_method'] = self.fit_method
         info['standardize'] = self.standardize
         info['n_target_values'] = self.n_target_values
