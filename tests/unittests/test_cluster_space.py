@@ -5,7 +5,7 @@ import sys
 
 from ase.build import bulk
 from hiphive import ClusterSpace
-from hiphive.cluster_filter import Cutoffs
+from hiphive.cutoffs import Cutoffs
 from io import StringIO
 
 

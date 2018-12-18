@@ -29,3 +29,11 @@ Utilities
 .. automodule:: hiphive.utilities
    :members:
    :undoc-members:
+
+
+
+Enforcing rotational sum rules
+------------------------------
+
+.. autofunction:: hiphive.core.rotational_constraints.enforce_rotational_sum_rules
+   :noindex:

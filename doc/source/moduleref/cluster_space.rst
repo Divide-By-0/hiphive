@@ -19,6 +19,6 @@ ClusterSpace
 Cutoffs
 -------
 
-.. autoclass:: hiphive.cluster_filter.Cutoffs
+.. automodule:: hiphive.cutoffs
    :members:
    :undoc-members:

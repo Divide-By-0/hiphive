@@ -1,4 +1,32 @@
+import numba
 import numpy as np
+
+
+@numba.jit(nopython=True)
+def _get_forces(clusters, force_constants,
+                atom_indices_list, atom_positions_list, atom_counts_list,
+                prefactors_list,
+                nbody, order,
+                forces, E,
+                displacements):
+    fc_tmp = np.zeros(3**order)
+    fc = np.zeros(3**order)
+    forces_tmp = np.zeros(forces.shape)
+    f = np.zeros(3)
+    for i in range(len(clusters)):
+        cluster = clusters[i]
+        fc[:] = force_constants[i].flat
+        atom_positions = atom_positions_list[i]
+        prefactors = prefactors_list[i]
+        cluster_force_contribution(atom_positions, prefactors, nbody,
+                                   fc_tmp, fc, order,
+                                   displacements,
+                                   cluster, f, forces_tmp)
+    forces += forces_tmp
+    E_tmp = 0
+    for atom_index in range(len(forces_tmp)):
+        E_tmp += np.dot(forces_tmp[atom_index], displacements[atom_index])
+    E -= E_tmp / order
 
 
 def cluster_force_contribution_einsum(positions, prefactors, numbers,

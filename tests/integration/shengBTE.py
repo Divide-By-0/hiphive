@@ -1,38 +1,37 @@
 """
-Tests shengBTE write and read third order force constants
+Tests shengBTE write force constants
 """
-
 import numpy as np
-import os
-import tempfile
-
+from tempfile import NamedTemporaryFile
 from ase.build import bulk
-from itertools import product
+from hiphive import ClusterSpace, ForceConstantPotential
+from hiphive.io.shengBTE import write_shengBTE_fc3, read_shengBTE_fc3,\
+                                _fcs_to_shengBTE_data
 
-from hiphive.io.shengBTE import read_shengBTE_fc3, write_shengBTE_fc3
 
+prim = bulk('Al', a=4.05)
+supercell = prim.repeat(5)
 
-tol = 1e-8
+cs = ClusterSpace(prim, [6.0, 6.0])
+params = np.random.random(cs.n_dofs)
+fcp = ForceConstantPotential(cs, params)
+fcs = fcp.get_force_constants(supercell)
 
-prim = bulk('Al', a=4.05, cubic=True)
-supercell = prim.repeat(2)
+with NamedTemporaryFile('w') as f:
 
-Natoms = len(supercell)
+    # write
+    write_shengBTE_fc3(f.name, fcs, prim)
 
-# setup index permutation symmetrized fc3 array
-fc3_dict_ref = {}
-for triplet in product(*[range(Natoms)]*3):
-    if triplet == tuple(sorted(triplet)):
-        fc3_dict_ref[triplet] = np.random.random((3, 3, 3))
+    # read
+    read_data = read_shengBTE_fc3(f.name)
 
-with tempfile.TemporaryDirectory() as test_dir:
-    # Write and read fc3 to hdf5 file
-    fc3_filename = os.path.join(test_dir, 'FORCE_CONSTANT_3RD')
-    write_shengBTE_fc3(fc3_filename, prim, supercell, fc3_dict_ref)
-    fc3_dict_read = read_shengBTE_fc3(fc3_filename, prim, supercell)
+    # compare
+    target_data = _fcs_to_shengBTE_data(fcs, prim)
+    for row, row2 in zip(read_data, target_data):
+        i, j, k, cell_pos2, cell_pos3, fc3_ijk = row
+        i2, j2, k2, cell_pos22, cell_pos32, fc3_ijk2 = row2
 
-    # Note fc3_dict_read does not contain all original clusters/fcs in fc_dict
-    for triplet, fc3_read in fc3_dict_read.items():
-        assert triplet in fc3_dict_ref.keys(), 'Bad triplet found'+str(triplet)
-        assert np.linalg.norm(fc3_read - fc3_dict_ref[triplet]) < tol, \
-            'Large diff between written and read fc3'
+        assert (i, j, k) == (i2, j2, k2)
+        assert np.allclose(cell_pos2, cell_pos22)
+        assert np.allclose(cell_pos3, cell_pos32)
+        assert np.allclose(fc3_ijk, fc3_ijk2)

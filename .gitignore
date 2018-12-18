@@ -2,7 +2,8 @@
 *~
 local/
 tmp*
-html
+html/
+public/
 
 # data files that should not be included
 *.*xyz

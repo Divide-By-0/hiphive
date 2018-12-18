@@ -13,12 +13,9 @@ from hiphive.utilities import get_displacements
 from hiphive.structure_generation import generate_phonon_rattled_structures
 
 
-tol = 1e-8
-
-
-def check_structure_displacements(atoms_ideal, atoms, max_disp):
+def check_structure_displacements(atoms_ideal, atoms, max_disp, cell_tol):
     assert np.all(atoms_ideal.numbers == atoms.numbers)
-    assert np.linalg.norm(atoms_ideal.cell - atoms.cell) < tol
+    assert np.linalg.norm(atoms_ideal.cell - atoms.cell) < cell_tol
     disps = get_displacements(atoms, atoms_ideal)
 
     disps = np.linalg.norm(disps, axis=1)
@@ -29,6 +26,7 @@ def check_structure_displacements(atoms_ideal, atoms, max_disp):
 n_structs = 10
 T = 1000
 max_disp = 1.0
+cell_tol = 1e-8
 atoms_ideal = bulk('Ni').repeat(5)
 calc = EMT()
 
@@ -53,4 +51,4 @@ fc2 = fcp.get_force_constants(atoms_ideal).get_fc_array(order=2, format='ase')
 # check rattle structures
 structures = generate_phonon_rattled_structures(atoms_ideal, fc2, n_structs, T)
 for atoms in structures:
-    check_structure_displacements(atoms_ideal, atoms, max_disp)
+    check_structure_displacements(atoms_ideal, atoms, max_disp, cell_tol)

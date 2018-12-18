@@ -14,6 +14,13 @@ def relate_structures(reference, target):
     The rotation and translation in Cartesian coordinates will map the
     reference structure onto the target
 
+    Aligning reference with target can be achieved via the transformations
+    >>> R, T = relate_structures(atoms_ref, atoms_target)
+    >>> atoms_ref_rotated = rotate_atoms(atoms, R)
+    >>> atoms_ref_rotated.translate(T)
+    >>> atoms_ref_rotated.wrap()
+    >>> atoms_ref_rotated == atoms_target
+
     Parameters
     ----------
     reference : ase.Atoms
@@ -46,10 +53,7 @@ def relate_structures(reference, target):
     _debug_log_atoms(target_primitive_cell)
 
     logger.debug('Sane check that primitive cells can match...')
-    _assert_numbers_match(reference_primitive_cell.numbers,
-                          target_primitive_cell.numbers)
-    _assert_volume_match(reference_primitive_cell.cell,
-                         target_primitive_cell.cell)
+    _assert_structures_match(reference_primitive_cell, target_primitive_cell)
 
     logger.debug('Finding rotations...')
     rotations = _find_rotations(reference_primitive_cell.cell,
@@ -132,29 +136,26 @@ def _find_rotations(reference_cell_metric, target_cell_metric):
     return rotations
 
 
-def _assert_numbers_match(reference_numbers, target_numbers):
-    """ Asserts that two configurations contain the same number and types of
-    atoms. """
-    reference_numbers = sorted(reference_numbers)
-    target_numbers = sorted(target_numbers)
-    assert_text = ('Atom species do not match.\n'
-                   'Reference: {}\n'
-                   'Target: {}').format(reference_numbers, target_numbers)
+def _assert_structures_match(ref, prim):
+    """ Asserts the structures are compatible with respect to number of atoms,
+    atomic numbers and volume.
 
-    assert reference_numbers == target_numbers, assert_text
+    TODO: tol
+    """
 
+    if len(ref) != len(prim):
+        raise ValueError(
+            'Number of atoms in reference primitive cell {} does not match '
+            'target primtive {}'.format(len(ref), len(prim)))
 
-def _assert_volume_match(reference_cell, target_cell):
-    """ Asserts cell sizes are equal. """
-    reference_volume = np.linalg.det(reference_cell)
-    target_volume = np.linalg.det(target_cell)
-    assert_text = ('Cell sizes do not match. Check lattice constants!\n'
-                   'Reference volume: {}, primitive cell metric:\n{}\n'
-                   'Target colume: {}, primitive cell metric:\n{}'
-                   .format(reference_volume, reference_cell,
-                           target_volume, target_cell))
-    # TODO: tol
-    assert np.isclose(reference_volume, target_volume), assert_text
+    if sorted(ref.numbers) != sorted(prim.numbers):
+        raise ValueError('Atomic numbers do not match\nReference: {}\nTarget:'
+                         ' {}\n'.format(ref.numbers, prim.numbers))
+
+    if not np.isclose(ref.get_volume(), prim.get_volume()):
+        raise ValueError(
+            'Volume for reference primitive cell {} does not match target '
+            'primitive cell {}\n'.format(ref.get_volume(), prim.get_volume()))
 
 
 # TODO: tol

@@ -10,7 +10,7 @@ User interface
    cluster_space
    structures
    force_constants
-   fitting
+   optimizers
    utilities
    io
    core

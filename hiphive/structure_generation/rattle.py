@@ -55,7 +55,7 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
 
     Rattling atom `i` is carried out as a Monte Carlo move that is
     accepted with a probability determined from the minimum
-    interatomic distance :math:`d_{ij}`.  If :math`\min(d_{ij})` is
+    interatomic distance :math:`d_{ij}`.  If :math`\\min(d_{ij})` is
     smaller than :math:`d_{min}` the move is only accepted with a low
     probability.
 

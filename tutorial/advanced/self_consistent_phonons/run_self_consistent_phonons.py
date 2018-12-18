@@ -88,7 +88,7 @@ T = 1400
 dp = [np.linalg.norm(p-p2) for p, p2 in zip(parameters[T], parameters[T][1:])]
 ax1.plot(dp, lw=lw)
 ax1.set_xlabel('Iteration', fontsize=fs)
-ax1.set_ylabel('$\Delta$ Parameters', fontsize=fs)
+ax1.set_ylabel('$\\Delta$ Parameters', fontsize=fs)
 ax1.set_title('T={}K'.format(T), fontsize=fs)
 ax1.set_xlim([0, n_iterations])
 ax1.set_ylim(bottom=0.0)
