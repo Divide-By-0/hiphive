@@ -23,7 +23,7 @@ def create_constraint_map(cs):
         n += nParams_in_orbit
 
     # If we dont want the sum rules an eye matrix is created instead.
-    if not cs.sum_rules:
+    if not cs.acoustic_sum_rules:
         row = list(range(n))
         col = list(range(n))
         data = [1.0]*n
@@ -92,7 +92,7 @@ def create_constraint_map(cs):
                         m[j, col] += sympy.nsimplify(et_flat[j])
             M = SparseMatrix.vstack(M, m)
             # only compress if there are very many elements
-            if M.nnz() > 1e6:  # TODO: tol
+            if M.nnz() > cs._config['max_number_constraint_elements']:
                 M = SparseMatrix.rref(M)[0]
 
     logger.debug('Finished constructing constraint matrices')

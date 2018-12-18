@@ -52,7 +52,7 @@ class ForceConstantModel:
         cs = self.cs
 
         aligned_super_cell, scR, _ = align_super_cell(
-            atoms, cs.primitive_structure)
+            atoms, cs.primitive_structure, cs.symprec)
         sc = aligned_super_cell.copy()
         sc.pbc = False
         sc.cell = cs.primitive_structure.cell
