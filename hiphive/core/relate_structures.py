@@ -14,10 +14,12 @@ def relate_structures(reference, target):
     The rotation and translation in Cartesian coordinates will map the
     reference structure onto the target
 
-    TODO: Fix example snippet below (could the rotate_atoms function be used?)
     Aligning reference with target can be achieved via the transformations
-    >>> atoms_ref.cell * R
-    >>> atoms_ref.positions*R + T
+    >>> R, T = relate_structures(atoms_ref, atoms_target)
+    >>> atoms_ref_rotated = rotate_atoms(atoms, R)
+    >>> atoms_ref_rotated.translate(T)
+    >>> atoms_ref_rotated.wrap()
+    >>> atoms_ref_rotated == atoms_target
 
     Parameters
     ----------
