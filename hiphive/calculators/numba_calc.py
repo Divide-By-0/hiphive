@@ -95,7 +95,20 @@ try:
             F[a, 1] += f[1]
             F[a, 2] += f[2]
 
+    @numba.jit(nopython=True)
+    def clusters_force_contribution_numba(positions, prefactors, numbers,
+                                          fc_tmp, fc, order,
+                                          disps,
+                                          clusters, f, F):
+        for i in range(clusters.shape[0]):
+            cluster = clusters[i, :]
+            cluster_force_contribution_numba(positions, prefactors, numbers,
+                                             fc_tmp, fc, order,
+                                             disps,
+                                             cluster, f, F)
+
     cluster_force_contribution = cluster_force_contribution_numba
+    clusters_force_contribution = clusters_force_contribution_numba
 
 except ImportError:
 

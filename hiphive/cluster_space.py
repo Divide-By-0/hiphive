@@ -20,6 +20,7 @@ from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   read_items_pickle,
                                   read_list_custom)
 from .cutoffs import Cutoffs, CutoffMaximumBody
+from .config import Config
 
 logger = logger.getChild('ClusterSpace')
 
@@ -35,7 +36,13 @@ class ClusterSpace:
         on this structure.
     cutoffs : list or Cutoffs
         cutoff radii for different orders starting with second order
-    sum_rules : bool
+    config : Config object
+        config object containing information on how the cluster space should
+        be built, e.g. values for tolerances and if acoustic sum rules be
+        enforced
+
+    If not config is given then kwargs can be used to specify:
+    acoustic_sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
         parameters.
     symprec : float
@@ -63,8 +70,7 @@ class ClusterSpace:
     # the thesis
     # TODO: Fix doc for n-body cutoff
 
-    def __init__(self, prototype_structure, cutoffs,
-                 sum_rules=True, symprec=1e-5, length_scale=0.1):
+    def __init__(self, prototype_structure, cutoffs, config=None, **kwargs):
 
         if not all(prototype_structure.pbc):
             raise ValueError('prototype_structure must have pbc.')
@@ -74,9 +80,14 @@ class ClusterSpace:
         if isinstance(cutoffs, list):
             self._cutoffs = CutoffMaximumBody(cutoffs, len(cutoffs) + 1)
 
-        self._symprec = symprec
-        self._length_scale = length_scale
-        self._sum_rules = sum_rules
+        if config is None:
+            config = Config(**kwargs)
+        else:
+            if not isinstance(config, Config):
+                raise TypeError('config kw must be of type {}'.format(Config))
+            if len(kwargs) > 0:
+                raise ValueError('use either Config or kwargs, not both')
+        self._config = config
 
         self._atom_list = None
         self._cluster_list = None
@@ -112,17 +123,17 @@ class ClusterSpace:
     @property
     def symprec(self):
         """ float : symprec value used when constructing the cluster space """
-        return self._symprec
+        return self._config['symprec']
 
     @property
-    def sum_rules(self):
-        """ bool : True if sum rules are enforced """
-        return self._sum_rules
+    def acoustic_sum_rules(self):
+        """ bool : True if acoustic sum rules are enforced """
+        return self._config['acoustic_sum_rules']
 
     @property
     def length_scale(self):
         """ float : normalization constant of the force constants """
-        return self._length_scale
+        return self._config['length_scale']
 
     @property
     def primitive_structure(self):
@@ -362,7 +373,7 @@ class ClusterSpace:
         s.append(' Cluster Space '.center(n, '='))
         data = [('Spacegroup',               self.spacegroup),
                 ('symprec',                  self.symprec),
-                ('Sum rules',                self.sum_rules),
+                ('Sum rules',                self.acoustic_sum_rules),
                 ('Length scale',             self.length_scale),
                 ('Cutoffs',                  self.cutoffs),
                 ('Cell',                     self.primitive_structure.cell),
@@ -390,9 +401,8 @@ class ClusterSpace:
         return '\n'.join(s)
 
     def __repr__(self):
-        s = 'ClusterSpace({!r}, {!r}, {!r}, {!r}, {!r})'
-        return s.format(self.primitive_structure, self.cutoffs, self.sum_rules,
-                        self.symprec, self.length_scale)
+        s = 'ClusterSpace({!r}, {!r}, {!r})'
+        return s.format(self.primitive_structure, self.cutoffs, self._config)
 
     def _map_parameters(self, parameters):
         """ Maps irreducible parameters to the real parameters associated with
@@ -428,7 +438,7 @@ class ClusterSpace:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
         # Attributes in pickle format
-        pickle_attributes = ['_symprec', '_length_scale', '_sum_rules',
+        pickle_attributes = ['_config',
                              '_symmetry_dataset', '_permutations',
                              '_atom_list', '_cluster_list']
         items_pickle = dict()

@@ -14,7 +14,8 @@ from .core.tensors import rotation_to_cart_coord, rotate_tensor
 from .core.utilities import Progress, BiMap
 from .force_constants import ForceConstants
 from .io.logging import logger
-from .calculators.numba_calc import cluster_force_contribution
+from .calculators.numba_calc import (clusters_force_contribution,
+                                     cluster_force_contribution)
 
 logger = logger.getChild('fcm')
 
@@ -51,7 +52,7 @@ class ForceConstantModel:
         cs = self.cs
 
         aligned_super_cell, scR, _ = align_super_cell(
-            atoms, cs.primitive_structure)
+            atoms, cs.primitive_structure, cs.symprec)
         sc = aligned_super_cell.copy()
         sc.pbc = False
         sc.cell = cs.primitive_structure.cell
@@ -219,6 +220,7 @@ class ForceConstantModel:
             for of in orbit.orientation_families:
                 fc = of.force_constant.flatten()
                 fc_tmp = fc.copy()
+
                 for cluster_index in of.cluster_indices:
                     cluster = self.cluster_list[cluster_index]
                     cluster_force_contribution(
@@ -239,14 +241,32 @@ class ForceConstantModel:
             displacements of each atom in the supercell (`(N, 3)` array)
         """
 
-        M = np.zeros((displacements.shape[0] * 3, len(self.parameters)))
-        bar = Progress(len(self.parameters))
-        for i in range(len(self.parameters)):
+        F = np.zeros(displacements.shape)
+        f = np.zeros(3)
+        M = np.zeros((F.size, self.cs._cvs.shape[0]))
+        et_index = 0
+        bar = Progress(len(self.orbits))
+        for orbit in self.orbits:
             bar.tick()
-            parameters = np.zeros(len(self.parameters))
-            parameters[i] = 1.0
-            self.parameters = parameters
-            M[:, i] = self.get_forces(displacements).flatten()
+            fc_tmp = np.zeros(3**orbit.order)
+            for of in orbit.orientation_families:
+                clusters = np.zeros((len(of.cluster_indices), orbit.order),
+                                    dtype=np.int64)
+                for i, cluster_index in enumerate(of.cluster_indices):
+                    clusters[i] = self.cluster_list[cluster_index]
+                for i, et in enumerate(of.eigentensors):
+                    F[:] = 0
+                    clusters_force_contribution(orbit.positions,
+                                                orbit.prefactors,
+                                                len(orbit.prefactors),
+                                                fc_tmp,
+                                                et.ravel(),
+                                                orbit.order,
+                                                displacements,
+                                                clusters, f, F)
+                    M[:, et_index + i] += F.flat
+            et_index += len(orbit.eigentensors)
+        M = M.dot(self.cs._cvs.toarray())
         bar.close()
         return M
 
