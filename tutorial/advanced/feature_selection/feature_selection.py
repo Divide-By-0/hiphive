@@ -13,7 +13,7 @@ from hiphive.fitting import CrossValidationEstimator
 
 def run_cve(fit_kwargs):
     cve = CrossValidationEstimator(
-        sc.get_fit_data(), number_of_splits=n_splits,
+        sc.get_fit_data(), n_splits=n_splits,
         train_size=train_size, test_size=test_size,
         validation_method='shuffle-split', **fit_kwargs)
     cve.validate()
