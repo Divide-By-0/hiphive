@@ -7,6 +7,39 @@ from ..io.logging import logger
 logger = logger.getChild('relate_structures')
 
 
+def align_supercell(supercell, prim, symprec=None):
+    """Rotate and translate a supercell configuration such that it is aligned
+    with the target primitive cell.
+
+    Parameters
+    ----------
+    sc : ase.Atoms
+        supercell configuration
+    prim : ase.Atoms
+        target primitive configuration
+    symprec : float
+        precision parameter forwarded to spglib
+
+    Returns
+    -------
+    tuple(ase.Atoms, numpy.ndarray, numpy.ndarray)
+        aligned supercell configuration as well as rotation matrix
+        (`3x3` array) and translation vector (`3x1` array) that relate
+        the input to the aligned supercell configuration.
+    """
+
+    # TODO: Make sure the input is what we expect
+
+    # find rotation and translation
+    R, T = relate_structures(supercell, prim)
+
+    # Create the aligned system
+    aligned_supercell = rotate_atoms(supercell, R)
+    aligned_supercell.translate(T)
+    aligned_supercell.wrap()
+    return aligned_supercell, R, T
+
+
 def relate_structures(reference, target, symprec=1e-5):
     """Finds rotation and translation operations that align two structures with
     periodic boundary conditions.
@@ -201,7 +234,6 @@ def rotate_atoms(atoms, rotation):
     rotation : numpy.ndarray
         rotation matrix (`3x3` array)
     """
-
     cell = np.dot(rotation, atoms.cell.T).T
     positions = np.dot(rotation, atoms.positions.T).T
     return atoms_module.Atoms(cell=cell, positions=positions,
