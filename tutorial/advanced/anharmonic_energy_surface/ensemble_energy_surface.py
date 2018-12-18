@@ -25,14 +25,14 @@ eopt.train()
 
 # average model
 fcm = ForceConstantModel(atoms_ideal, cs)
-fcm.set_parameters(eopt.parameters)
+fcm.parameters = eopt.parameters
 calc_ave = ForceConstantCalculator(fcm.get_force_constants())
 pes_ave = compute_energy_landscape(atoms_ideal, calc_ave, dz_vals)
 
 # ensemble models
 ensemble_pes = []
 for parameters in eopt.parameter_vectors:
-    fcm.set_parameters(parameters)
+    fcm.parameters = parameters
     calc = ForceConstantCalculator(fcm.get_force_constants())
     pes = compute_energy_landscape(atoms_ideal, calc, dz_vals)
     ensemble_pes.append(pes)
