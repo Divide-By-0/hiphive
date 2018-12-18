@@ -33,6 +33,7 @@ class ForceConstantPotential:
         self.atom_list = cs.atom_list.copy()
         self.orbits = []
         self.spacegroup = cs.spacegroup
+        self._config = cs._config
 
         # Extract the eigentensors from the cluster space and use the paramters
         # to construct the finalized force constants
@@ -59,6 +60,10 @@ class ForceConstantPotential:
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
             p += len(orb.eigentensors)
+
+    @property
+    def symprec(self):
+        return self._config['symprec']
 
     @staticmethod
     def read(f):

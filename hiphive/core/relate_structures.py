@@ -7,7 +7,7 @@ from ..io.logging import logger
 logger = logger.getChild('relate_structures')
 
 
-def relate_structures(reference, target):
+def relate_structures(reference, target, symprec=1e-5):
     """Finds rotation and translation operations that align two structures with
     periodic boundary conditions.
 
@@ -39,7 +39,7 @@ def relate_structures(reference, target):
     logger.debug('Reference atoms:')
     _debug_log_atoms(reference)
 
-    reference_primitive_cell = get_primitive_cell(reference)
+    reference_primitive_cell = get_primitive_cell(reference, symprec=symprec)
 
     logger.debug('Reference primitive cell')
     _debug_log_atoms(reference_primitive_cell)
@@ -47,7 +47,7 @@ def relate_structures(reference, target):
     logger.debug('Target atoms:')
     _debug_log_atoms(target)
 
-    target_primitive_cell = get_primitive_cell(target)
+    target_primitive_cell = get_primitive_cell(target, symprec=symprec)
 
     logger.debug('Target primitive cell')
     _debug_log_atoms(target_primitive_cell)
@@ -159,7 +159,8 @@ def _assert_structures_match(ref, prim):
 
 
 # TODO: tol
-def get_primitive_cell(atoms, to_primitive=True, no_idealize=True):
+def get_primitive_cell(atoms, to_primitive=True, no_idealize=True,
+                       symprec=1e-5):
     """ Gets primitive cell from spglib.
 
     Parameters
@@ -174,7 +175,8 @@ def get_primitive_cell(atoms, to_primitive=True, no_idealize=True):
     if not all(atoms.pbc):
         raise ValueError('atoms must have pbc.')
     spg_primitive_cell = spg.standardize_cell(atoms, to_primitive=True,
-                                              no_idealize=True)
+                                              no_idealize=True,
+                                              symprec=symprec)
     primitive_cell = atoms_module.Atoms(cell=spg_primitive_cell[0],
                                         scaled_positions=spg_primitive_cell[1],
                                         numbers=spg_primitive_cell[2],

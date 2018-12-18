@@ -88,7 +88,7 @@ def build_cluster_space(cluster_space, prototype_structure):
     logger.debug('Constructing constraint map')
     _create_constraint_map(cluster_space)
     logger.info('Constraints:')
-    logger.info('   Acoustic: {}'.format(cluster_space.sum_rules))
+    logger.info('   Acoustic: {}'.format(cluster_space.acoustic_sum_rules))
     logger.info('   Total number of degrees of freedom: {}'
                 .format(cluster_space.n_dofs))
 
