@@ -5,24 +5,11 @@ Module containing tensor related functions
 import numpy as np
 
 
-def get_einsum_path(indices_list, optimize='optimal'):
-    contr = []
-    for indices in indices_list:
-        arr = np.random.random((3,)*len(indices))
-        contr.append(arr)
-        contr.append(list(indices))
-    path = np.einsum_path(*contr, optimize=optimize)
-    return path[0]
-
-
 _paths = dict()
 
 
 def rotate_tensor(T, R, path=None):
     """Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ... """
-
-    if path is not None:
-        print('kw path is DEPRECATED!!!')
 
     order = len(T.shape)
     if order not in _paths:
