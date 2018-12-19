@@ -88,17 +88,22 @@ of target forces and :math:`\matrix{M}` is the fit matrix.
 This is in the spirit of the :term:`compressive sensing` approach
 [CanWak08]_ previously advocated for lattice dynamics [AndSanAsp12]_,
 [ZhoNieXia14]_, [SanAndAsp15]_. The present approach is, however, not
-restricted to a specific optimization strategy. Rather :program:`hiPhive` is
-interfaced with `scitkit-learn <http://scikit-learn.org/>`_ and provides a
-simple interface to several powerful optimization algorithms, including but not
-limited to
-`LASSO <scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_,
-`Bayesian ridge regression <http://scikit-learn.org/stable/auto_examples/linear_model/plot_bayesian_ridge.html>`_,
-`Bayesian Automatic Relevance Determination regression <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
-and conventional :math:`\ell_2`-norm based local minimization techniques.
-Furthermore, it is straightforward to include other optimization algorithms
-available via Python libraries such as e.g., `scipy <https://www.scipy.org/>`_
-or `TensorFlow <https://www.tensorflow.org/>`_.
+restricted to a specific optimization strategy. Rather
+:program:`hiPhive` is interfaced with `scitkit-learn
+<http://scikit-learn.org/>`_ [PedVarGra11]_ and provides a simple
+interface to several powerful optimization algorithms, including but
+not limited to the `least absolute shrinkage and selection operator
+(LASSO)
+<scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_,
+`Bayesian ridge regression
+<http://scikit-learn.org/stable/auto_examples/linear_model/plot_bayesian_ridge.html>`_,
+`automatic relevance determination regression (ARDR)
+<http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
+and conventional :math:`\ell_2`-norm based local minimization
+techniques. Furthermore, it is straightforward to include other
+optimization algorithms available via Python libraries such as e.g.,
+`scipy <https://www.scipy.org/>`_ or `TensorFlow
+<https://www.tensorflow.org/>`_.
 
 :program:`hiPhive` exploits crystal symmetries (via `Spglib
 <https://atztogo.github.io/spglib/>`_) and sum rules to minimize the

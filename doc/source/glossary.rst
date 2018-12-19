@@ -35,6 +35,7 @@ Optimization and machine learning
         Automatic relevance determination regression (ARDR) is an optimization
         algorithm provided by `scikit-learn
         <https://scikit-learn.org/stable/modules/linear_model.html#automatic-relevance-determination-ard>`_
+	[PedVarGra11]_
 
    Compressive sensing
         `Compressive sensing (CS)

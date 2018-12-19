@@ -40,6 +40,11 @@ Bibliography
    | Computer Physics Communications **185**, 1747 (2014)
    | `doi: 10.1016/j.cpc.2014.02.015 <http://dx.doi.org/10.1016/j.cpc.2014.02.015>`_
 
+.. [PedVarGra11]
+   | F. Pedregosa *et al.*,
+   | *Scikit-Learn: Machine Learning in Python*,
+   | Journal of Machine Learning Research **12**, 2825 (2011)
+
 .. [SanAndAsp15]
    | J. N. Sanders, X. Andrade, and Alán Aspuru-Guzik
    | *Compressed Sensing for the Fast Computation of Matrices: Application to Molecular Vibrations*,
