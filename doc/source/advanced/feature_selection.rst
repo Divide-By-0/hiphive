@@ -63,11 +63,9 @@ where :math:`n` is the number of parameters (or elements of
 When fitting with LASSO one sometimes obtains the following warning
 from scikit-learn:
 
-.. quote::
-
-    ConvergenceWarning: Objective did not converge. You might want to
+    *ConvergenceWarning: Objective did not converge. You might want to
     increase the number of iterations. Fitting data with very small
-    alpha may cause precision problems.
+    alpha may cause precision problems.*
 
 This can be solved, as suggested by the warning, by increasing
 ``max_iter``. Hence in this tutorial ``max_iter=100000`` is used,
