@@ -32,7 +32,7 @@ also be noted that for instance `scikit-learn
 here, provides further interesting feature selection techniques, such
 as orthogonal matching pursuit, which can be used with
 :program:`hiPhive` with little additional effort as demonstrated in
-`another tutorial <advanced_interface_sklearn>`.
+:ref:`another tutorial <advanced_interface_sklearn>`.
 
 
 LASSO
