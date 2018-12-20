@@ -7,7 +7,8 @@ import pickle
 import numpy as np
 
 from .cluster_space import ClusterSpace
-from .core.atoms import Atom, atom_to_spos, spos_to_atom, align_super_cell
+from .core.atoms import Atom, atom_to_spos, spos_to_atom
+from .core.relate_structures import align_supercell
 from .core.orbit import Orbit
 from .core.orientation_family import OrientationFamily
 from .core.tensors import rotation_to_cart_coord, rotate_tensor
@@ -51,7 +52,7 @@ class ForceConstantModel:
         atom_lookup = {}
         cs = self.cs
 
-        aligned_super_cell, scR, _ = align_super_cell(
+        aligned_super_cell, scR, _ = align_supercell(
             atoms, cs.primitive_structure, cs.symprec)
         sc = aligned_super_cell.copy()
         sc.pbc = False

@@ -7,11 +7,10 @@ supercells that are derived thereof.
 import pickle
 from ase import Atoms as aseAtoms
 import numpy as np
-from .relate_structures import relate_structures
 from ..io.logging import logger
 
 # TODO: Rename logger
-logger = logger.getChild('align_supercell')
+logger = logger.getChild('atoms')
 
 
 class Atom:
@@ -204,39 +203,3 @@ def spos_to_atom(spos, basis, tol=1e-4):
     s = '{} not compatible with {} and tolerance {}'.format(spos, basis, tol)
     # TODO: Should we throw more explicit error?
     raise Exception(s)
-
-
-def align_super_cell(sc, prim, symprec=None):
-    """Rotate and translate a supercell configuration such that it is aligned
-    with the target primitive cell.
-
-    Parameters
-    ----------
-    sc : ase.Atoms
-        supercell configuration
-    prim : ase.Atoms
-        target primitive configuration
-    symprec : float
-        precision parameter forwarded to spglib
-
-    Returns
-    -------
-    tuple(ase.Atoms, numpy.ndarray, numpy.ndarray)
-        aligned supercell configuration as well as rotation matrix
-        (`3x3` array) and translation vector (`3x1` array) that relate
-        the input to the aligned supercell configuration.
-    """
-
-    # TODO: Make sure the input is what we expect
-
-    R, T = relate_structures(sc, prim)
-
-    # Create the aligned system
-    aligned_sc = Atoms(sc.copy())
-    aligned_sc.pbc = False
-    aligned_sc.positions = np.dot(R, aligned_sc.positions.T).T + T
-    aligned_sc.cell = np.dot(R, sc.cell.T).T
-    aligned_sc.pbc = True
-    aligned_sc.wrap()
-
-    return aligned_sc, R, T
