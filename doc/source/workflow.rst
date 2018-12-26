@@ -37,7 +37,7 @@ The typical workflow involves the following steps:
    using the cluster space created previously and add a :orange:`set of input
    structures with reference forces` for training and validation
 
-#. fit the parameters using an :ref:`optimizer <optimizers>` (e.g.,
+#. fit the parameters using an :ref:`optimizer <overview_optimizers>` (e.g.,
    :class:`Optimizer <hiphive.fitting.Optimizer>`,
    :class:`EnsembleOptimizer <hiphive.fitting.EnsembleOptimizer>`, or
    :class:`CrossValidationEstimator <hiphive.fitting.CrossValidationEstimator>`)
@@ -106,7 +106,7 @@ validation, as demonstrated in the tutorial on :ref:`force constant potential
 construction <tutorial_construct_fcp>`. They can also be written to file for
 later use.
 
-.. _optimizers:
+.. _overview_optimizers:
 
 Optimizers
 ----------
