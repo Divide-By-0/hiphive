@@ -19,12 +19,12 @@ validation_methods = {
 
 class CrossValidationEstimator(BaseOptimizer):
     """
-    Optimizer with cross validation.
-
-    This optimizer can compute cross-validation (CV) scores in
-    different ways.  It can also produce the finalized model (using
-    the full input data) for which the CV score is an estimation of
-    its performance.
+    This class provides an optimizer with cross validation for solving the
+    linear :math:`\\boldsymbol{A}\\boldsymbol{x} = \\boldsymbol{y}` problem.
+    Cross-validation (CV) scores are calculated by splitting the
+    available reference data in multiple different ways.  It also produces
+    the finalized model (using the full input data) for which the CV score
+    is an estimation of its performance.
 
     Warning
     -------

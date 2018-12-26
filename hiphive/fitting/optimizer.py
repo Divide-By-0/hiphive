@@ -11,7 +11,8 @@ from .tools import ScatterData
 
 class Optimizer(BaseOptimizer):
     """
-    Optimizer for single :math:`Ax = y` fit.
+    This optimizer finds a solution to the linear
+    :math:`\\boldsymbol{A}\\boldsymbol{x}=\\boldsymbol{y}` problem.
 
     One has to specify either `train_size`/`test_size` or
     `train_set`/`test_set` If either `train_set` or `test_set` (or both)

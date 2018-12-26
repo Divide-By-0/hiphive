@@ -6,36 +6,44 @@ doi:10.1137/080725891
 
 import numpy as np
 from scipy.optimize import minimize
-from typing import Dict
 
 
 def fit_split_bregman(A: np.ndarray, y: np.ndarray, mu: float = 1e-3,
                       lmbda: float = 100, n_iters: int = 1000,
-                      tol: float = 1e-6, verbose: int = 0) -> Dict:
+                      tol: float = 1e-6, verbose: bool = False) -> dict:
     """
-    Determine the solution x to the linear problem Ax=y using the
-    split-Bregman algorithm described in T. Goldstein and S. Osher,
+    Determines the solution :math:`\\boldsymbol{x}` to the linear
+    problem :math:`\\boldsymbol{A}\\boldsymbol{x}=\\boldsymbol{y}` using
+    the split-Bregman algorithm described in T. Goldstein and S. Osher,
     SIAM J. Imaging Sci. 2, 323 (2009); doi:10.1137/080725891.
+    The thus obtained parameters are returned in the form of a
+    dictionary with a key named `parameters`
 
     Parameters
-    -----------
-    X
+    ----------
+    A
         fit matrix
     y
         target array
     mu
         sparseness parameter
     lmbda
-        split-Bregman parameter
+        weight of additional L2-norm in split-Bregman
     n_iters
-        maximal number of split-Bregman iterations.
+        maximal number of split-Bregman iterations
     tol
-        tolerance for when stopping split-Bregman iterations.
-
-    Returns
-    ----------
-    parameters in dictionary form
+        convergence criterion iterative minimization
+    verbose
+        if True print additional information pertaining to the optimization
+        to stdout
     """
+
+    def _shrink(y: np.ndarray, alpha: float) -> np.ndarray:
+        """
+        Shrinkage operator as defined in Eq. (11) of the paper by Nelson
+        et al., Phys. Rev. B 87, 035125 (2013); doi:10.1103/PhysRevB.87.035125.
+        """
+        return np.sign(y) * np.maximum(np.abs(y) - alpha, 0.0)
 
     n_cols = A.shape[1]
     d = np.zeros(n_cols)
@@ -130,7 +138,8 @@ def _objective_function_derivative(x: np.ndarray,
                                    b: np.ndarray,
                                    AtA: np.ndarray,
                                    ftA: np.ndarray) -> np.ndarray:
-    """ Returns the derivative of the objective function.
+    """
+    Returns the derivative of the objective function.
 
     Parameters
     -----------
@@ -154,12 +163,3 @@ def _objective_function_derivative(x: np.ndarray,
     ret = np.squeeze(np.dot(x[np.newaxis, :], AtA) -
                      ftA - lmbda*mu*(d - mu * x - b))
     return ret
-
-
-def _shrink(y: np.ndarray, alpha: float) -> np.ndarray:
-    """
-    Shrink operator as defined in Eq. (11) (p. 5)
-    in Nelson, Hart (Compressive sensing as a new
-    paradigm for model building).
-    """
-    return np.sign(y) * np.maximum(np.abs(y) - alpha, 0.0)

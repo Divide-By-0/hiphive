@@ -137,14 +137,46 @@ Parameter            Type      Description                                      
 ==================== ========= =================================================== =========
 
 
+split-Bregman
+^^^^^^^^^^^^^
+
+The split-Bregman method [GolOsh09]_ is designed to solve a broad class of
+:math:`\ell_1`-regularized problems. The solution vector :math:`\boldsymbol{x}`
+is given by
+
+.. math::
+
+    \boldsymbol{x}
+    = \arg\min_{\boldsymbol{x}, \boldsymbol{d}} \left\Vert\boldsymbol{d}\right\Vert_1
+    + \frac{1}{2} \left\Vert\boldsymbol{A}\boldsymbol{x} - \boldsymbol{y}\right\Vert^2
+    + \frac{\lambda}{2} \left\Vert\boldsymbol{d} - \mu \boldsymbol{x} \right\Vert^2,
+
+where :math:`\boldsymbol{d}` is an auxillary quantity, while :math:`\mu` and
+:math:`\lambda` are hyperparameters that control the sparseness of the solution
+and the efficiency of the algorithm.
+
+The split-Bregman implementation supports the following additional
+keywords.
+
+==================== ========= =================================================== =========
+Parameter            Type      Description                                         Default
+==================== ========= =================================================== =========
+``mu``               ``float`` sparseness parameter                                ``1e-3``
+``lmbda``            ``float`` weight of additional L2-norm in split-Bregman       ``100``
+``n_iters``          ``int``   maximal number of split-Bregman iterations          ``1000``
+``tol``              ``float`` convergence criterion iterative minimization        ``1e-6``
+``verbose``          ``bool``  print additional information to stdout              ``False``
+==================== ========= =================================================== =========
+
+
 Other methods
 ^^^^^^^^^^^^^
 
-Some other optimization methods are also available, including
-
-* `Elastic net <https://scikit-learn.org/stable/modules/linear_model.html#elastic-net>`_ (``elasticnet``)
-* `split-Bregman <https://dx.doi.org/10.1137/080725891>`_ (``split-bregman``)
-* `Bayesian ridge regression <https://scikit-learn.org/stable/modules/linear_model.html#bayesian-ridge-regression>`_ (``bayesian-ridge``)
+The optimizers furthermore support the `elastic net
+method <https://scikit-learn.org/stable/modules/linear_model.html#elastic-net>`_
+(``elasticnet``) as well as `Bayesian ridge regression
+<https://scikit-learn.org/stable/modules/linear_model.html#bayesian-ridge-regression>`_
+(``bayesian-ridge``).
 
 
 .. index::

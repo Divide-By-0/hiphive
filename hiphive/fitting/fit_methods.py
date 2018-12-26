@@ -41,7 +41,7 @@ def fit(X: Union[np.ndarray, List[List[float]]],
         check_condition: bool = True,
         **kwargs) -> dict:
     """
-    Wrapper function for all available fit methods.  The fucntion
+    Wrapper function for all available fit methods.  The function
     returns parameters and other pertinent information in the form of
     a dictionary.
 
@@ -383,7 +383,7 @@ def _fit_rfe_l2(X: np.ndarray, y: np.ndarray,
         return results
 
 
-def _fit_rfe_l2_CV(X: np.ndarray, y,
+def _fit_rfe_l2_CV(X: np.ndarray, y: np.ndarray,
                    step: np.ndarray = None,
                    rank: int = 1, n_jobs: int = -1,
                    **kwargs) -> dict:

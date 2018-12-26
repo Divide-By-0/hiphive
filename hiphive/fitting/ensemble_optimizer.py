@@ -12,9 +12,12 @@ from .optimizer import Optimizer
 
 
 class EnsembleOptimizer(BaseOptimizer):
-    """Ensemble optimizer that carries out a series of single optimization runs
-    using the :class:`Optimizer` class and then provides access to various
-    ensemble averaged quantities including e.g., errors and parameters.
+    """
+    The ensemble optimizer carries out a series of single optimization runs
+    using the :class:`Optimizer` class in order to solve the linear
+    :math:`\\boldsymbol{A}\\boldsymbol{x} = \\boldsymbol{y}` problem.
+    Subsequently, it provides access to various ensemble averaged
+    quantities such as errors and parameters.
 
     Warning
     -------
@@ -138,10 +141,11 @@ class EnsembleOptimizer(BaseOptimizer):
                 return_std: bool = False) \
             -> Union[np.ndarray, Tuple[np.ndarray, np.ndarray]]:
         """
-        Predicts data given an input matrix `A`, i.e., `Ax`, where `x` is
-        the vector of the fitted parameters.  The method returns the
-        vector of predicted values and optionally also the vector of
-        standard deviations.
+        Predicts data given an input matrix :math:`\boldsymbol{A}`,
+        i.e., :math:`\\boldsymbol{A}\\boldsymbol{x}`, where
+        :math:`\\boldsymbol{x}` is the vector of the fitted parameters.
+        The method returns the vector of predicted values and optionally also
+        the vector of standard deviations.
 
         By using all parameter vectors in the ensemble a standard deviation of
         the prediction can be obtained.
