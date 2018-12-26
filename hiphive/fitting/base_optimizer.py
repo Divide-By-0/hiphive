@@ -1,51 +1,53 @@
-
 """
 BaseOptimizer serves as base for all optimizers.
 """
 
 import numpy as np
 from abc import ABC, abstractmethod
+from typing import Tuple, Union
 from .fit_methods import available_fit_methods
 
 
 class BaseOptimizer(ABC):
-    """
-    BaseOptimizer class.
+    """BaseOptimizer class.
 
     Serves as base class for all Optimizers solving `Ax = y`.
 
     Parameters
     ----------
-    fit_data : tuple of NumPy (N, M) array and NumPy (N) array
-        the first element of the tuple represents the fit matrix `A`
-        whereas the second element represents the vector of target
-        values `y`; here `N` (=rows of `A`, elements of `y`) equals the number
-        of target values and `M` (=columns of `A`) equals the number of
-        parameters
+    fit_data : tuple(numpy.ndarray, numpy.ndarray)
+        the first element of the tuple represents the NxM-dimensional
+        fit matrix `A` whereas the second element represents the
+        vector of N-dimensional target values `y`; here `N` (=rows of
+        `A`, elements of `y`) equals the number of target values and
+        `M` (=columns of `A`) equals the number of parameters
     fit_method : str
         method to be used for training; possible choice are
         "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr",
         "rfe-l2", "split-bregman"
     standardize : bool
-        whether or not to standardize the fit matrix before fitting
+        if True the fit matrix is standardized before fitting
     check_condition : bool
-        whether or not to carry out a check of the condition number
-
-        N.B.: This can be sligthly more time consuming for larger
-        matrices.
+        if True the condition number will be checked
+        (this can be sligthly more time consuming for larger
+        matrices)
     seed : int
         seed for pseudo random number generator
     """
 
-    def __init__(self, fit_data, fit_method, standardize=True,
-                 check_condition=True, seed=42):
+    def __init__(self,
+                 fit_data: Tuple[np.ndarray, np.ndarray],
+                 fit_method: str,
+                 standardize: bool = True,
+                 check_condition: bool = True,
+                 seed: int = 42):
         """
         Attributes
         ----------
-        _A : NumPy (N, M) array
-            fit matrix
-        _y : NumPy (N) array
-            target values
+        _A : numpy.ndarray
+            fit matrix (N, M)
+        _y : numpy.ndarray
+            target values (N)
         """
 
         if fit_method not in available_fit_methods:
@@ -68,69 +70,60 @@ class BaseOptimizer(ABC):
         self._seed = seed
         self._fit_results = {'parameters': None}
 
-    def compute_rmse(self, A, y):
+    def compute_rmse(self, A: np.ndarray, y: np.ndarray) -> float:
         """
-        Computes the root mean square error using :math:`A`, :math:`y`,
+        Returns the root mean squared error (RMSE) using :math:`A`, :math:`y`,
         and the vector of fitted parameters :math:`x` corresponding to
         :math:`||Ax-y||_2`.
 
         Parameters
         ----------
-        A : numpy.ndarray
+        A
             fit matrix (`N,M` array) where `N` (=rows of `A`, elements
             of `y`) equals the number of target values and `M`
             (=columns of `A`) equals the number of parameters
             (=elements of `x`)
-        y : numpy.ndarray
+        y
             vector of target values
-
-        Returns
-        -------
-        float
-            root mean squared error
-
         """
         y_predicted = self.predict(A)
         delta_y = y_predicted - y
         rmse = np.sqrt(np.mean(delta_y**2))
         return rmse
 
-    def predict(self, A):
+    def predict(self, A: np.ndarray) -> Union[np.ndarray, float]:
         """
         Predicts data given an input matrix :math:`A`, i.e., :math:`Ax`,
         where :math:`x` is the vector of the fitted parameters.
 
         Parameters
         ----------
-        A : numpy.ndarray
+        A
             fit matrix where `N` (=rows of `A`, elements of `y`) equals the
             number of target values and `M` (=columns of `A`) equals the number
             of parameters
 
         Returns
         -------
-        numpy.ndarray or float
-            vector of predicted values; float if single row provided as input
-
+        vector of predicted values; float if single row provided as input
         """
         return np.dot(A, self.parameters)
 
-    def get_contributions(self, A):
+    def get_contributions(self, A: np.ndarray) -> np.ndarray:
         """
         Computes the average contribution to the predicted values from each
         element of the parameter vector.
 
         Parameters
         ----------
-        A : numpy.ndarray
+        A
             fit matrix where `N` (=rows of `A`, elements of `y`) equals the
             number of target values and `M` (=columns of `A`) equals the number
             of parameters
 
         Returns
         -------
-        numpy.ndarray
-            average contribution for each row of `A` from each parameter
+        average contribution for each row of `A` from each parameter
         """
         return np.mean(np.abs(np.multiply(A, self.parameters)), axis=0)
 

@@ -6,33 +6,35 @@ doi:10.1137/080725891
 
 import numpy as np
 from scipy.optimize import minimize
+from typing import Dict
 
 
-def fit_split_bregman(A, y, mu=1e-3, lmbda=100, n_iters=1000, tol=1e-6,
-                      verbose=0):
+def fit_split_bregman(A: np.ndarray, y: np.ndarray, mu: float = 1e-3,
+                      lmbda: float = 100, n_iters: int = 1000,
+                      tol: float = 1e-6, verbose: int = 0) -> Dict:
     """
-    Split-Bregman algorithm described in T. Goldstein and S. Osher,
+    Determine the solution x to the linear problem Ax=y using the
+    split-Bregman algorithm described in T. Goldstein and S. Osher,
     SIAM J. Imaging Sci. 2, 323 (2009); doi:10.1137/080725891.
 
     Parameters
     -----------
-    X : numpy.ndarray
+    X
         fit matrix
-    y : numpy.ndarray
+    y
         target array
-    mu : float
-        Sparseness parameter
-    lmbda : float
-        Split Bregman parameter
-    n_iters : int
-        maximal number of split bregman iterations.
-    tol : float
-        tolerance for when stopping split bregman iterations.
+    mu
+        sparseness parameter
+    lmbda
+        split-Bregman parameter
+    n_iters
+        maximal number of split-Bregman iterations.
+    tol
+        tolerance for when stopping split-Bregman iterations.
 
     Returns
     ----------
-    results : dict
-        parameters
+    parameters in dictionary form
     """
 
     n_cols = A.shape[1]
@@ -50,8 +52,9 @@ def fit_split_bregman(A, y, mu=1e-3, lmbda=100, n_iters=1000, tol=1e-6,
         if verbose:
             print('Iteration ', i)
         args = (A, y, mu, lmbda, d, b, AtA, ftA)
-        res = minimize(_objective_function, x, args, method='BFGS', options={
-                       'disp': False}, jac=_objective_function_derivative)
+        res = minimize(_objective_function, x, args, method='BFGS',
+                       options={'disp': False},
+                       jac=_objective_function_derivative)
         x = res.x
 
         d = _shrink(mu*x + b, 1.0/lmbda)
@@ -73,26 +76,29 @@ def fit_split_bregman(A, y, mu=1e-3, lmbda=100, n_iters=1000, tol=1e-6,
     return fit_results
 
 
-def _objective_function(x, A, y, mu, lmbda, d, b, AtA, ftA):
-    """ Objective function to be minimized.
+def _objective_function(x: np.ndarray, A: np.ndarray, y: np.ndarray,
+                        mu: float, lmbda: float, d: np.ndarray, b: np.ndarray,
+                        AtA: np.ndarray, ftA: np.ndarray) -> np.ndarray:
+    """
+    Returns the objective function to be minimized.
 
     Parameters
     -----------
-    X : numpy.ndarray
+    X
         fit matrix
-    y : numpy.ndarray
+    y
         target array
-    mu : float
+    mu
         the parameter that adjusts sparseness.
-    lmbda : float
+    lmbda
         Split Bregman parameter
-    d : numpy.ndarray
-        same notation as Nelson, Hart paper
-    b : numpy.ndarray
-        same notation as Nelson, Hart paper
-    AtA : numpy.ndarray
+    d
+        same notation as Nelson et al. paper
+    b
+        same notation as Nelson et al. paper
+    AtA
         sensing matrix transpose times sensing matrix.
-    ftA : numpy.ndarray
+    ftA
         np.dot(y.conj().transpose(), A)
     """
 
@@ -115,43 +121,45 @@ def _objective_function(x, A, y, mu, lmbda, d, b, AtA, ftA):
     return obj_function
 
 
-def _objective_function_derivative(x, A, y, mu, lmbda, d, b, AtA, ftA):
-    """ Derivative of the objective function.
+def _objective_function_derivative(x: np.ndarray,
+                                   A: np.ndarray,
+                                   y: np.ndarray,
+                                   mu: float,
+                                   lmbda: float,
+                                   d: np.ndarray,
+                                   b: np.ndarray,
+                                   AtA: np.ndarray,
+                                   ftA: np.ndarray) -> np.ndarray:
+    """ Returns the derivative of the objective function.
 
     Parameters
     -----------
-    X : numpy.ndarray
+    X
         fit matrix
-    y : numpy.ndarray
+    y
         target array
-    mu : float
+    mu
         the parameter that adjusts sparseness.
-    lmbda : float
+    lmbda
         Split Bregman parameter
-    d : numpy.ndarray
+    d
         same notation as Nelson, Hart paper
-    b : numpy.ndarray
+    b
         same notation as Nelson, Hart paper
-    AtA : numpy.ndarray
+    AtA
         sensing matrix transpose times sensing matrix.
-    ftA : numpy.ndarray
+    ftA
         np.dot(y.conj().transpose(), A)
-
     """
     ret = np.squeeze(np.dot(x[np.newaxis, :], AtA) -
                      ftA - lmbda*mu*(d - mu * x - b))
     return ret
 
 
-def _shrink(y, alpha):
+def _shrink(y: np.ndarray, alpha: float) -> np.ndarray:
     """
     Shrink operator as defined in Eq. (11) (p. 5)
     in Nelson, Hart (Compressive sensing as a new
     paradigm for model building).
-
-    Parameters
-    -----------
-    y : numpy.ndarray
-    alpha : float
     """
     return np.sign(y) * np.maximum(np.abs(y) - alpha, 0.0)
