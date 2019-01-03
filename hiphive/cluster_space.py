@@ -21,6 +21,7 @@ from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   read_list_custom)
 from .cutoffs import Cutoffs, CutoffMaximumBody
 from .config import Config
+from .filters import BaseClusterFilter
 
 logger = logger.getChild('ClusterSpace')
 
@@ -70,7 +71,7 @@ class ClusterSpace:
     # the thesis
     # TODO: Fix doc for n-body cutoff
 
-    def __init__(self, prototype_structure, cutoffs, config=None, **kwargs):
+    def __init__(self, prototype_structure, cutoffs, config=None, cluster_filter=None, **kwargs):
 
         if not all(prototype_structure.pbc):
             raise ValueError('prototype_structure must have pbc.')
@@ -88,6 +89,11 @@ class ClusterSpace:
             if len(kwargs) > 0:
                 raise ValueError('use either Config or kwargs, not both')
         self._config = config
+
+        if cluster_filter is None:
+            self._cluster_filter = BaseClusterFilter()
+        else:
+            self._cluster_filter = cluster_filter
 
         self._atom_list = None
         self._cluster_list = None

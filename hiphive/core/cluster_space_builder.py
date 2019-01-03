@@ -261,7 +261,8 @@ def _create_cluster_list(cs):
                   scaled_positions=spos,
                   pbc=False)
 
-    cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs._prim))
+    cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs._prim),
+                                    cs._cluster_filter)
 
     logger.info('Clusters:')
     counter = Counter(len(c) for c in cs._cluster_list)
