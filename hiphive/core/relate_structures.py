@@ -31,7 +31,7 @@ def align_supercell(supercell, prim, symprec=None):
     # TODO: Make sure the input is what we expect
 
     # find rotation and translation
-    R, T = relate_structures(supercell, prim)
+    R, T = relate_structures(supercell, prim, symprec=symprec)
 
     # Create the aligned system
     aligned_supercell = rotate_atoms(supercell, R)
@@ -191,7 +191,6 @@ def _assert_structures_match(ref, prim):
             'primitive cell {}\n'.format(ref.get_volume(), prim.get_volume()))
 
 
-# TODO: tol
 def get_primitive_cell(atoms, to_primitive=True, no_idealize=True,
                        symprec=1e-5):
     """ Gets primitive cell from spglib.
@@ -293,11 +292,12 @@ def are_nonpaired_configurations_equal(atoms1, atoms2):
     -------
     bool
         True if atoms are equal, False otherwise
+
+    TODO: tol
     """
-    nAtoms = len(atoms1)
-    # TODO: tol
+    n_atoms = len(atoms1)
     if not (np.allclose(atoms1.cell, atoms2.cell, atol=1e-4) and
-            nAtoms == len(atoms2) and
+            n_atoms == len(atoms2) and
             sorted(atoms1.numbers) == sorted(atoms2.numbers) and
             all(atoms1.pbc == atoms2.pbc)):
         return False
@@ -306,8 +306,8 @@ def are_nonpaired_configurations_equal(atoms1, atoms2):
     num = [a.number for a in atoms1] + [a.number for a in atoms2]
     s3 = atoms_module.Atoms(cell=new_cell, positions=pos, numbers=num,
                             pbc=True)
-    for i in range(nAtoms):
-        for j in range(nAtoms, len(s3)):
+    for i in range(n_atoms):
+        for j in range(n_atoms, len(s3)):
             d = s3.get_distance(i, j, mic=True)
             if abs(d) < 1e-4:  # TODO: tol
                 if s3[i].number != s3[j].number:
