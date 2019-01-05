@@ -147,9 +147,10 @@ def _create_primitive_cell(cs, prototype_structure):
 
     if numbers_match and cell_volume_match:
         prim = Atoms(prototype_structure)
+        prim.wrap()
     else:
         basis = spgPrim[1]
-        if np.any(spgPrim[1] > (1-cs.symprec)):
+        if np.any(spgPrim[1] > (1 - cs.symprec)):
             logger.debug('Found basis close to 1:\n' +
                          ' {}'.format(str(spgPrim[1])))
             basis = spgPrim[1].round(8) % 1  # TODO
