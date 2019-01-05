@@ -146,7 +146,7 @@ def _create_primitive_cell(cs, prototype_structure):
                                    atol=cs.symprec, rtol=0)
 
     if numbers_match and cell_volume_match:
-        prim = prototype_structure.copy()
+        prim = Atoms(prototype_structure)
     else:
         basis = spgPrim[1]
         if np.any(spgPrim[1] > (1-cs.symprec)):
