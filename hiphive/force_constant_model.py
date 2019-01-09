@@ -13,7 +13,7 @@ from .core.orbit import Orbit
 from .core.orientation_family import OrientationFamily
 from .core.tensors import rotation_to_cart_coord, rotate_tensor
 from .core.utilities import Progress, BiMap
-from .force_constants import ForceConstants
+from .force_constants import SortedForceConstants
 from .io.logging import logger
 from .calculators.numba_calc import (clusters_force_contribution,
                                      cluster_force_contribution)
@@ -158,19 +158,16 @@ class ForceConstantModel:
             the complete set of force constants
         """
 
-        fcs = []
-        clusters = []
+        fc_dict = dict()
         for orbit in self.orbits:
             for of in orbit.orientation_families:
-                fc = of.force_constant
-                fcs.append(fc.copy())
-                of_clusters = []
+                fc = of.force_constant.copy()
                 for cluster_index in of.cluster_indices:
                     cluster = self.cluster_list[cluster_index]
-                    of_clusters.append(tuple(cluster))
-                clusters.append(of_clusters)
-        return ForceConstants(
-            cluster_groups=clusters, fc_list=fcs, atoms=self.atoms)
+                    perm = np.argsort(cluster)
+                    sorted_cluster = tuple(sorted(cluster))
+                    fc_dict[sorted_cluster] = fc.transpose(perm)
+        return SortedForceConstants(fc_dict, self.atoms)
 
     @property
     def parameters(self):
