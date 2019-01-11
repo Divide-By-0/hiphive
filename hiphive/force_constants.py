@@ -23,7 +23,52 @@ class ForceConstants(ABC):
 
     @property
     def supercell(self):
-        return self._supercell
+        return self._supercell.copy()
+
+    def compute_gamma_frequencies(self):
+        fc2_array = self.get_fc_array(order=2)
+        masses = self.supercell.get_masses()
+        return _compute_gamma_frequencies(fc2_array, masses)
+
+    def get_fc_array(self, order, format='phonopy'):
+        """ Returns force constants in array format for specified order.
+
+        Parameters
+        ----------
+        order : int
+            force constants for this order will be returned
+        format : str
+            specify which format (shape) the NumPy array should have,
+            possible values are `phonopy` and `ase`
+
+        Returns
+        -------
+        numpy.ndarray
+            NumPy array with shape `(N,)*order + (3,)*order` where `N` is
+            the number of atoms
+        """
+        if order not in self.orders:
+            raise ValueError('Order not in orders')
+        if format not in ['ase', 'phonopy']:
+            raise ValueError('Format must be either ase or phonopy')
+
+        # generate fc array for phonopy format
+        fc_array = np.zeros((self.n_atoms, ) * order + (3, ) * order)
+        for cluster in product(range(self.n_atoms), repeat=order):
+            fc_array[cluster] = self[cluster]
+
+        if format == 'ase':
+            if order != 2:
+                raise ValueError('ASE format works only for order 2')
+            return fc_array.transpose([0, 2, 1, 3]).reshape(
+                self.n_atoms * 3, self.n_atoms * 3)
+        else:
+            return fc_array
+
+    def _sanity_check_dict(self, fc_dict):
+        for cluster in fc_dict.keys():
+            if not all(0 <= i < self.n_atoms for i in cluster):
+                raise ValueError('Cluster {} not in supercell'.format(cluster))
 
     @classmethod
     def from_arrays(cls, supercell, fc2_array=None, fc3_array=None):
@@ -31,14 +76,19 @@ class ForceConstants(ABC):
         if fc2_array is None and fc3_array is None:
             raise ValueError('please provide force constant arrays')
 
+        n_atoms = len(supercell)
         if fc2_array is None:
             fc2_dict = dict()
         else:
+            if fc2_array.shape != (n_atoms, n_atoms, 3, 3):
+                raise ValueError('fc2 array has wrong shape')
             fc2_dict = array_to_dense_dict(fc2_array)
 
         if fc3_array is None:
             fc3_dict = dict()
         else:
+            if fc3_array.shape != (n_atoms, n_atoms, n_atoms, 3, 3, 3):
+                raise ValueError('fc2 array has wrong shape')
             fc3_dict = array_to_dense_dict(fc3_array)
 
         fc_dict = {**fc2_dict, **fc3_dict}
@@ -77,51 +127,17 @@ class ForceConstants(ABC):
             fc3_array = io.phonopy.read_phonopy_fc3(fc3_fname)
 
         supercell = read(sposcar_fname)
-        return cls.from_arrays(fc2_array, fc3_array, supercell)
-
-    def get_fc_array(self, order, format='phonopy'):
-        """ Returns force constants in array format for specified order.
-
-        Parameters
-        ----------
-        order : int
-            force constants for this order will be returned
-        format : str
-            specify which format (shape) the NumPy array should have,
-            possible values are `phonopy` and `ase`
-
-        Returns
-        -------
-        numpy.ndarray
-            NumPy array with shape `(N,)*order + (3,)*order` where `N` is
-            the number of atoms
-        """
-        if order not in self.orders:
-            raise ValueError('Order not in orders')
-        if format not in ['ase', 'phonopy']:
-            raise ValueError('Format must be either ase or phonopy')
-
-        # generate fc array for phonopy format
-        fc_array = np.zeros((self.n_atoms, ) * order + (3, ) * order)
-        for cluster in product(range(self.n_atoms), repeat=order):
-            fc_array[cluster] = self[cluster]
-
-        if format == 'ase':
-            if order != 2:
-                raise ValueError('ASE format works only for order 2')
-            return fc_array.transpose([0, 2, 1, 3]).reshape(
-                self.n_atoms * 3, self.n_atoms * 3)
-        else:
-            return fc_array
+        return cls.from_arrays(supercell, fc2_array, fc3_array)
 
 
 class SortedForceConstants(ForceConstants):
     """ Forceconstants with label symmetries. """
 
     def __init__(self, fc_dict, supercell):
-        self._fc_dict = fc_dict
-        self._orders = list(set(len(c) for c in self._fc_dict.keys()))
         super().__init__(supercell)
+        self._sanity_check_dict(fc_dict)
+        self._fc_dict = fc_dict
+        self._orders = sorted(set(len(c) for c in self._fc_dict.keys()))
 
     def __getitem__(self, cluster):
         sorted_cluster = tuple(sorted(cluster))
@@ -139,13 +155,22 @@ class SortedForceConstants(ForceConstants):
         """ list : orders for which force constants exist """
         return self._orders.copy()
 
+    def _sanity_check_dict(self, fc_dict):
+        super()._sanity_check_dict(fc_dict)
+
+        # also check clusters are sorted
+        for cluster in fc_dict.keys():
+            if cluster != tuple(sorted(cluster)):
+                raise ValueError('Found unsorted cluster {}'.format(cluster))
+
 
 class RawForceConstants(ForceConstants):
 
     def __init__(self, fc_dict, supercell):
-        self._fc_dict = fc_dict
-        self._orders = list(set(len(c) for c in self._fc_dict.keys()))
         super().__init__(supercell)
+        self._sanity_check_dict(fc_dict)
+        self._fc_dict = fc_dict
+        self._orders = sorted(set(len(c) for c in self._fc_dict.keys()))
 
     def __getitem__(self, cluster):
         if cluster not in self._fc_dict.keys():
@@ -174,6 +199,11 @@ def array_to_dense_dict(fc_array):
     return fc_dict
 
 
+# ====================== #
+#     HELPER FUNCTIONS   #
+# ====================== #
+
+
 def check_label_symmetries(fc_dict):
     """ check label symmetries for dense fc dict """
     return False
@@ -182,3 +212,85 @@ def check_label_symmetries(fc_dict):
 def dense_dict_to_sparse_dict(fc_dict):
     """ Converts dense dict to sparse dict """
     pass
+
+
+def symbolize_force_constant(fc, tol=1e-10):
+    """Carry out a symbolic symmetrization of a force constant tensor.
+
+    Parameters
+    ----------
+    fc : numpy.ndarray
+        force constant tensor
+    tol : float
+        tolerance used to decide whether two elements are identical
+
+    Returns
+    -------
+    numpy.ndarray
+        symbolic representation of force constant matrix
+    """
+
+    fc_int = np.round(fc / tol).astype(int)
+
+    fc_chars = np.empty(fc_int.shape, dtype=object).flatten()
+    all_chars = ascii_lowercase + ascii_uppercase
+    lookup_chars = {}
+    for i, val in enumerate(fc_int.flatten()):
+        if val == 0:
+            fc_chars[i] = 0
+        elif val in lookup_chars.keys():
+            fc_chars[i] = lookup_chars[val]
+        elif -val in lookup_chars.keys():
+            fc_chars[i] = '-{:}'.format(lookup_chars[-val])
+        else:
+            lookup_chars[val] = all_chars[len(lookup_chars.keys())]
+            fc_chars[i] = lookup_chars[val]
+    return fc_chars.reshape(fc_int.shape)
+
+
+def _compute_gamma_frequencies(fc2, masses):
+    """ Computes gamma frequencies using second order force constants
+
+    Assumes fc2 is in eV/A2
+
+    Parameters
+    ----------
+    fc2 : numpy.ndarray
+        second order force constants in phonopy format
+    masses : list(float)
+        mass for each atom
+
+    Returns
+    -------
+    gamma_frequencies : numpy.ndarray
+        Gamma frequencies in THz
+    """
+
+    N = fc2.shape[0]
+    if len(masses) != N:
+        raise ValueError('Length of masses not compatible with fc2')
+    mass_matrix = np.sqrt(np.outer(masses, masses))
+
+    # divide with mass matrix
+    fc2_tmp = np.zeros((N, N, 3, 3))
+    for pair in product(range(N), repeat=2):
+        fc2_tmp[pair] = fc2[pair] / mass_matrix[pair]
+
+    # reshape into matrix and solve eigenvalues
+    fc2_tmp = fc2_tmp.transpose([0, 2, 1, 3]).reshape(N * 3, N * 3)
+    eigen_vals, _ = eig(fc2_tmp)
+    eigen_vals *= 1e20 / units.J * units.kg  # [1/s**2]
+    eigen_vals.sort()
+
+    # if negative eigenval, set frequency to negative
+    gamma_frequencies = []
+    for val in eigen_vals.real:
+        if val >= 0:
+            gamma_frequencies.append(np.sqrt(val))
+        else:
+            gamma_frequencies.append(-np.sqrt(np.abs(val)))
+
+    # Sort and convert to THz
+    gamma_frequencies = np.array(gamma_frequencies) / 1e12 / (2 * np.pi)
+    gamma_frequencies.sort()
+    return gamma_frequencies
