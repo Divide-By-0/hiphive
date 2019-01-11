@@ -4,6 +4,8 @@ This module provides functionality for storing and handling of force constants
 import numpy as np
 from abc import ABC, abstractmethod
 from itertools import product
+from ase.io import read
+from hiphive import io
 
 
 class ForceConstants(ABC):
@@ -24,12 +26,23 @@ class ForceConstants(ABC):
         return self._supercell
 
     @classmethod
-    def from_arrays(cls, fc2_array, fc3_array, supercell):
+    def from_arrays(cls, supercell, fc2_array=None, fc3_array=None):
         """ Construct FCS from numpy arrays. """
-        fc2_dict = array_to_dense_dict(fc2_array)
-        fc3_dict = array_to_dense_dict(fc3_array)
+        if fc2_array is None and fc3_array is None:
+            raise ValueError('please provide force constant arrays')
+
+        if fc2_array is None:
+            fc2_dict = dict()
+        else:
+            fc2_dict = array_to_dense_dict(fc2_array)
+
+        if fc3_array is None:
+            fc3_dict = dict()
+        else:
+            fc3_dict = array_to_dense_dict(fc3_array)
+
         fc_dict = {**fc2_dict, **fc3_dict}
-        return ForceConstants.from_dense_dict(fc_dict, supercell)
+        return cls.from_dense_dict(fc_dict, supercell)
 
     @classmethod
     def from_sparse_dict(cls, fc_dict, supercell):
@@ -48,7 +61,23 @@ class ForceConstants(ABC):
             return RawForceConstants(fc_dict, supercell=supercell)
 
     @classmethod
-    def read_phonopy(fc2_fname, fc3_fname, sposcar_fname, fc2_format=None)
+    def read_phonopy(cls, sposcar_fname, fc2_fname=None, fc3_fname=None, fc2_format=None):
+
+        if fc2_fname is None and fc3_fname is None:
+            raise ValueError('please specify a force constant file')
+
+        if fc2_fname is None:
+            fc2_array = None
+        else:
+            fc2_array = io.phonopy.read_phonopy_fc2(fc2_fname, format=fc2_format)
+
+        if fc3_fname is None:
+            fc3_array = None
+        else:
+            fc3_array = io.phonopy.read_phonopy_fc3(fc3_fname)
+
+        supercell = read(sposcar_fname)
+        return cls.from_arrays(fc2_array, fc3_array, supercell)
 
     def get_fc_array(self, order, format='phonopy'):
         """ Returns force constants in array format for specified order.
@@ -84,8 +113,6 @@ class ForceConstants(ABC):
                 self.n_atoms * 3, self.n_atoms * 3)
         else:
             return fc_array
-
-
 
 
 class SortedForceConstants(ForceConstants):

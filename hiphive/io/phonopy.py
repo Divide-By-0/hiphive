@@ -7,7 +7,7 @@ import warnings
 import os
 import numpy as np
 from itertools import product
-from .. import ForceConstants
+from hiphive.force_constants import ForceConstants
 from ..io.logging import logger
 
 with warnings.catch_warnings():
@@ -174,6 +174,8 @@ def _read_phonopy_fc2_hdf5(filename):
         elif 'fc2' in hf.keys():
             fc2 = hf['fc2'][:]
         else:
+            print(filename)
+            print(list(hf.keys()))
             raise IOError('Could not find fc2 in file {}'.format(filename))
     return fc2
 
