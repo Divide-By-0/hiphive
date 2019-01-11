@@ -20,6 +20,7 @@ instructions.
 
    cluster_analysis
    structure_generation
+   reference_calculations
    effective_harmonic_models
    compare_fcs
    learning_curve
