@@ -30,13 +30,13 @@ Forces from DFT calculations
 The primary objective is to compute forces with very high numerical
 accuracy.  For any technique that relies on a numerical evaluation of
 the forces (including practically all DFT methods) this requires
-tightening the convergence parameters. Note that this is not only
-recommended to generate input for :program:`hiphive` but any code that
-deals with forces and phonons.
+tightening the convergence parameters. This advice does not only
+applies when generating input for :program:`hiphive` but any time
+when dealing with forces and phonons.
 
 Below we provide specific recommendations for calculating reference
-forces using `VASP <https://www.vasp.at/>`__. The sections below apply
-again to any another code.
+forces using `VASP <https://www.vasp.at/>`__. The remaining sections
+are code-independent again.
 
 Assuming a set of configurations :ref:`has been generated
 <advanced_structure_generation>`, one has to compute the reference
@@ -60,15 +60,18 @@ silicon a typical ``INCAR`` file would be:
 For computational efficiency one should also set the `parallelization
 parameters
 <https://cms.mpi.univie.ac.at/wiki/index.php/Category:Parallelization>`_
-according to the available hardware.
+according to the available hardware. One also requires a ``KPOINTS``
+file that defines the **k**-point mesh used for sampling the Brillouin
+zone.
 
 For other materials some adjustments are probably in order (e.g., in
 the case of metals one can switch to Methfessel-Paxton smearing
-``ISMEAR>0``) but the general settings with regard to the accuracy of
+``ISMEAR>0`` but the general settings with regard to the accuracy of
 the calculations (e.g., ``PREC``, ``EDIFF``, ``LREAL``) should be kept
 or at least similar. In some cases the accuracy of the forces might be
 further improved by raising the ``ENAUG`` parameter above its default
-value.
+value. More information regarding these tags can be found in the `VASP
+manual <https://cms.mpi.univie.ac.at/wiki/index.php/Category:INCAR>`_.
 
 
 Compilation of output data
@@ -92,7 +95,8 @@ accomplished using code such as the following::
         db.write(atoms, filename=fname)
 
 Here, the file name is stored along the structural data to serve as an
-identifier.
+identifier during subsequent analysis.
+
 
 Compilation of structure container
 ----------------------------------
@@ -123,8 +127,8 @@ These data can then be easily prepared for further processing::
       atoms_tmp.new_array('forces', forces)
       structures.append(atoms_tmp)
 
-This list of structures is then readily compiled into a structure
-container for subsequent use::
+The list of structures is then compiled into a structure container for
+subsequent use::
 
     from hiphive import ClusterSpace, StructureContainer
 
@@ -138,5 +142,6 @@ container for subsequent use::
     sc.write(path_to_structure_container_filename)
 
 It is often good practice to write the structure container to file as
-this task needs to be done only once for a given set of cutoffs.
-Afterwards one can try different optimization and validation methods.
+it needs to compiled only once for a given set of cutoffs.  Afterwards
+one can apply different optimization and validation methods for
+constructing a force constant potential.
