@@ -18,9 +18,10 @@ instructions.
    :maxdepth: 2
    :caption: Contents:
 
-   cluster_analysis
    structure_generation
+   reference_calculations
    effective_harmonic_models
+   cluster_analysis
    compare_fcs
    learning_curve
    feature_selection

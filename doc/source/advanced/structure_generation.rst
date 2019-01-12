@@ -6,10 +6,12 @@
 Structure generation
 ====================
 
-The construction of force constant potentials (FCPs) crucially depends on the
-availability of suitable training and validation data. Once configurations are
-available the atomic forces can be readily computed, typically using methods
-such as density functional theory (DFT).
+The construction of force constant potentials (FCPs) crucially depends
+on the availability of suitable training and validation data. Once
+configurations are available the atomic forces can be readily
+computed, typically using methods such as density functional theory
+(DFT). The latter is demonstrated in the :ref:`tutorial on reference
+calculations <advanced_reference_calculations>`.
 
 It is, however, essential that the configurations in the training and
 validation sets represent a distribution of displacements (and ultimately
