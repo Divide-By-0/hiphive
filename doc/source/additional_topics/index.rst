@@ -1,14 +1,14 @@
-.. _tutorial_advanced_topics:
+.. _additional_topics:
 .. index::
-   single: Advanced topics
+   single: Additional topics
 
-Advanced topics
-***************
+Additional topics
+*****************
 
-The following tutorial sections illustrate some more advanced applications of
+The following tutorial sections illustrate applications of
 :program:`hiPhive`.
 
-Some of the following example employ `phonopy
+Some of the following examples employ `phonopy
 <https://atztogo.github.io/phonopy/>`_ and `phono3py
 <https://atztogo.github.io/phono3py/>`_ for analyzing force constants from
 :program:`hiPhive`. Please consult the respective websites for installation

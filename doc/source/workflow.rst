@@ -28,9 +28,9 @@ indicated in :green:`green`.
 The typical workflow involves the following steps:
 
 #. :ref:`generate a set of input structures
-   <advanced_structure_generation>` and :ref:`compute the forces in
+   <additional_topics_structure_generation>` and :ref:`compute the forces in
    these structures using a reference method
-   <advanced_reference_calculations>`, most commonly density
+   <additional_topics_reference_calculations>`, most commonly density
    functional theory
 
 #. initialize a :ref:`cluster space <cluster_space>` (via :class:`ClusterSpace
@@ -75,8 +75,8 @@ The final FCP can be used in a number of ways. For example one can
   anharmonic effects.
 
 This basic workflow is illustrated in detail in the :ref:`tutorial section
-<tutorial_basics>`. Further applications are discussed in the :ref:`advanced
-topics <tutorial_advanced_topics>` section.
+<basic_tutorial>`. Further applications are discussed in the :ref:`additional
+topics <additional_topics>` section.
 
 
 Key concepts

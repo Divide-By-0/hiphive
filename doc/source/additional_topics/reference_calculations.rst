@@ -1,4 +1,4 @@
-.. _advanced_reference_calculations:
+.. _additional_topics_reference_calculations:
 .. highlight:: python
 .. index::
    single: Reference calculations
@@ -8,7 +8,7 @@ Reference calculations
 
 For training a force constant potential one requires reference data in
 the form of forces (and displacements).  To this end, one must first
-:ref:`generate configurations <advanced_structure_generation>` and
+:ref:`generate configurations <additional_topics_structure_generation>` and
 then carry out calculations at a higher level of theory, typically
 density functional theory (DFT). The latter can be conveniently
 handled via the `atomic simulation environment (ASE)
@@ -39,7 +39,7 @@ forces using `VASP <https://www.vasp.at/>`__. The remaining sections
 are code-independent again.
 
 Assuming a set of configurations :ref:`has been generated
-<advanced_structure_generation>`, one has to compute the reference
+<additional_topics_structure_generation>`, one has to compute the reference
 forces. The numerical quality of the latter is very important whence
 the calculations should be converged rather tightly.  In the case of
 silicon a typical ``INCAR`` file would be:
