@@ -62,8 +62,7 @@ class EnsembleOptimizer(BaseOptimizer):
 
         # set training size
         if isinstance(train_size, float):
-            self._train_size = int(
-                np.round(train_size * self.n_target_values))
+            self._train_size = int(np.round(train_size * self.n_target_values))
         elif isinstance(train_size, int):
             self._train_size = train_size
         else:

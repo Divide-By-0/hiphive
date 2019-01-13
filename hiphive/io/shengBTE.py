@@ -65,12 +65,12 @@ def write_shengBTE_fc3(filename, fcs, prim):
 
     Parameters
     -----------
-    filename: str
+    filename : str
         input file name
     fcs : ForceConstants
         forceconstants must contain atoms object, and it must be a repeated
         from the atoms_prim
-    prim: ASE Atoms object
+    prim : ase.Atoms
         primitive configuration (equivalent to ``POSCAR`` file used in the
         shengBTE calculation)
     """
