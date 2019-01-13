@@ -13,49 +13,60 @@ digraph g {
 
   node [ fontname = "helvetica",
          fontsize = 12.0,
-         fontcolor=white,
-         shape="ellipse",
-         color=cornflowerblue,
-         style=filled];
+         fontcolor = black,
+         shape = ellipse,
+         color = "#a0c9e5",
+         style = filled];
 
-  Prototype [ color=darkgoldenrod2,
-              label="prototype structure\n(primitive cell)",
+  Prototype [ color="#ffca9c",
+              label="Prototype structure\n(primitive cell)",
               shape=box];
-  Cutoffs [ color=darkgoldenrod2,
-            label="cutoff radii for\neach order",
+  Cutoffs [ color="#ffca9c",
+            label="Cutoff radii for\neach order",
             shape=box];
-  Structures [ color=darkgoldenrod2,
-               label="input structures\nwith reference forces",
-	       shape=box];
+  Structures [ color="#ffca9c",
+               label="Input structures\nwith reference forces",
+	       shape=box,
+               href="../advanced/structure_generation.html",
+               target="_top"];
 
-  ClusterSpace [ href="../moduleref/cluster_space.html#hiphive.ClusterSpace",
+  ClusterSpace [ label="Cluster space",
+                 href="../moduleref/cluster_space.html#hiphive.ClusterSpace",
                  target="_top" ];
 
-  StructureContainer [ href="../moduleref/structures.html#hiphive.StructureContainer",
+  StructureContainer [ label="Structure container",
+                       href="../moduleref/structures.html#hiphive.StructureContainer",
                        target="_top" ];
   Optimizer [ label="Optimizer",
               href="../moduleref/fitting.html",
               target="_top"];
-  ForceConstantPotential [ href="../moduleref/force_constants.html#hiphive.ForceConstantPotential",
+  ForceConstantPotential [ label="Force constant potential",
+                           href="../moduleref/force_constants.html#hiphive.ForceConstantPotential",
                            target="_top" ];
-  ForceConstants [ href="../moduleref/force_constants.html#hiphive.ForceConstants",
+  ForceConstants [ label="Force constants",
+                   href="../moduleref/force_constants.html#hiphive.ForceConstants",
                    target="_top" ];
-  ForceConstantCalculator [ href="../moduleref/force_constants.html#hiphive.calculators.ForceConstantCalculator",
-                   target="_top" ];
+  ForceConstantCalculator [ label="Force constant calculator",
+                            href="../moduleref/force_constants.html#hiphive.calculators.ForceConstantCalculator",
+                            target="_top" ];
 
-  Supercell [ color=darkgoldenrod2,
-              label="supercell structure",
+  Supercell [ color="#ffca9c",
+              label="Supercell structure",
               shape=box];
 
   MD [ shape=rectangle,
-       color=darkgreen,
-       label="molecular dynamics simulations\n(via ASE)",
-       fontcolor=white];
+       color="#a2daa2",
+       label="Molecular dynamics (via ASE)",
+       fontcolor=black,
+       href="../basic/run_fourth_order_MD.html",
+       target="_top"];
 
   phonons [ shape=rectangle,
-            color=darkgreen,
-            label="properties related to phonons\n(via phonopy, phono3py, shengBTE)",
-            fontcolor=white];
+            color="#a2daa2",
+            label="Derived properties\n(via phono3py, \nphonopy, shengBTE)",
+            fontcolor=black,
+            href="../basic/compute_harmonic_thermal_properties.html",
+            target="_top"];
 
   Prototype -> ClusterSpace;
   Cutoffs -> ClusterSpace;
@@ -63,10 +74,10 @@ digraph g {
   ClusterSpace -> StructureContainer;
   Structures -> StructureContainer;
 
-  StructureContainer -> Optimizer [label="fit matrix and\nvector of target values"];
+  StructureContainer -> Optimizer [label="  Fit matrix and\n  vector of target values"];
 
   ClusterSpace -> ForceConstantPotential;
-  Optimizer -> ForceConstantPotential [label=parameters];
+  Optimizer -> ForceConstantPotential [label="  Parameters"];
 
   ForceConstantPotential -> ForceConstants;
   Supercell -> ForceConstants;

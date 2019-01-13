@@ -27,15 +27,22 @@ indicated in :green:`green`.
 
 The typical workflow involves the following steps:
 
+#. :ref:`generate a set of input structures
+   <additional_topics_structure_generation>` and :ref:`compute the forces in
+   these structures using a reference method
+   <additional_topics_reference_calculations>`, most commonly density
+   functional theory
+
 #. initialize a :ref:`cluster space <cluster_space>` (via :class:`ClusterSpace
    <hiphive.ClusterSpace>`) by providing a :orange:`prototype structure`
    (typically a primitive cell) as well as :orange:`cutoff radii for clusters
    of different orders`
 
 #. initialize a :ref:`structure container <structure_container>` (via
-   :class:`StructureContainer <hiphive.StructureContainer>`)
-   using the cluster space created previously and add a :orange:`set of input
-   structures with reference forces` for training and validation
+   :class:`StructureContainer <hiphive.StructureContainer>`) using the
+   cluster space from the second step and the :orange:`set of input
+   structures with reference forces` from the first step for training
+   and validation
 
 #. fit the parameters using an :ref:`optimizer <optimizers>` (e.g.,
    :class:`Optimizer <hiphive.fitting.Optimizer>`,
@@ -68,8 +75,8 @@ The final FCP can be used in a number of ways. For example one can
   anharmonic effects.
 
 This basic workflow is illustrated in detail in the :ref:`tutorial section
-<tutorial_basics>`. Further applications are discussed in the :ref:`advanced
-topics <tutorial_advanced_topics>` section.
+<basic_tutorial>`. Further applications are discussed in the :ref:`additional
+topics <additional_topics>` section.
 
 
 Key concepts

@@ -34,7 +34,7 @@ After importing necessary functions and classes from :program:`ASE` and
 :program:`hiPhive`, we read the structures produced in the :ref:`previous
 section <tutorial_prepare_reference_data>`.
 
-.. literalinclude:: ../../../tutorial/basic/2_construct_fcp.py
+.. literalinclude:: ../../../examples/basic_tutorial/2_construct_fcp.py
    :end-before: # set up cluster space
 
 Preparation of cluster space
@@ -47,7 +47,7 @@ set. Furthermore, one must specify the cutoffs up to the desired order. Here,
 the cutoffs are set to 5, 4, and 4 Å for pairs, triplets, and quadruplets,
 respectively.
 
-.. literalinclude:: ../../../tutorial/basic/2_construct_fcp.py
+.. literalinclude:: ../../../examples/basic_tutorial/2_construct_fcp.py
    :start-after: # set up cluster space
    :end-before: # ... and structure container
 
@@ -116,7 +116,7 @@ associated with each orbit. The latter is initialized by providing a
 :class:`ClusterSpace <hiphive.ClusterSpace>` object, after which several
 structures are added to the container.
 
-.. literalinclude:: ../../../tutorial/basic/2_construct_fcp.py
+.. literalinclude:: ../../../examples/basic_tutorial/2_construct_fcp.py
    :start-after: # ... and structure container
    :end-before: # train model
 
@@ -152,7 +152,7 @@ produced by the :func:`StructureContainer.get_fit_data
 and (2) calling the :func:`train <hiphive.fitting.Optimizer.train>`
 function of the optimizer object.
 
-.. literalinclude:: ../../../tutorial/basic/2_construct_fcp.py
+.. literalinclude:: ../../../examples/basic_tutorial/2_construct_fcp.py
    :start-after: # train model
    :end-before: # construct force constant potential
 
@@ -194,7 +194,7 @@ orbits of the cluster space into a :class:`ForceConstantPotential
 <hiphive.ForceConstantPotential>` that can be written to file for later
 use.
 
-.. literalinclude:: ../../../tutorial/basic/2_construct_fcp.py
+.. literalinclude:: ../../../examples/basic_tutorial/2_construct_fcp.py
    :start-after: # construct force constant potential
 
 
@@ -206,6 +206,6 @@ Source code
     .. container:: header
 
        The complete source code is available in
-       ``tutorial/basic/2_construct_fcp.py``
+       ``examples/basic_tutorial/2_construct_fcp.py``
 
-    .. literalinclude:: ../../../tutorial/basic/2_construct_fcp.py
+    .. literalinclude:: ../../../examples/basic_tutorial/2_construct_fcp.py
