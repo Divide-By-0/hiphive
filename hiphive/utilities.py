@@ -1,6 +1,7 @@
 """
 This module contains various support/utility functions.
 """
+
 import numpy as np
 from ase.geometry import find_mic
 from .io.logging import logger
@@ -10,7 +11,8 @@ logger = logger.getChild('utilities')
 
 
 def get_displacements(atoms, atoms_ideal):
-    """Computes the smallest possible displacements from positions and
+    """
+    Computes the smallest possible displacements from positions and
     ideal positions given a cell metric.
 
     Notes
@@ -20,12 +22,10 @@ def get_displacements(atoms, atoms_ideal):
 
     Parameters
     ----------
-    positions : numpy.ndarray
-        positions
-    ideal_positions : numpy.ndarray
-        ideal positions from which displacements are computed
-    cell : numpy.ndarray
-        cell metric with shape `(3,3)`
+    atoms : ase.Atoms
+        configuration with displaced atoms
+    atoms_ideal : ase.Atoms
+        ideal configuration relative to which displacements are computed
 
     Returns
     -------
