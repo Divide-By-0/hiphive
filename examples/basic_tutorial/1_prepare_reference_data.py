@@ -13,7 +13,7 @@ from hiphive.structure_generation import generate_mc_rattled_structures
 
 
 # parameters
-structures_fname = 'structures/rattled_structures.extxyz'
+structures_fname = 'rattled_structures.extxyz'
 number_of_structures = 5
 cell_size = 4
 rattle_std = 0.03

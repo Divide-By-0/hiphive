@@ -1,4 +1,4 @@
-.. _advanced_effective_harmonic_models:
+.. _additional_topics_effective_harmonic_models:
 .. highlight:: python
 .. index::
    single: Effective harmonic models
@@ -66,15 +66,15 @@ Source code
     .. container:: header
 
        MD structures are generated in |br|
-       ``tutorial/advanced/effective_harmonic_models/run_md_simulations.py``
+       ``examples/effective_harmonic_models/run_md_simulations.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/run_md_simulations.py
+    .. literalinclude:: ../../../examples/effective_harmonic_models/run_md_simulations.py
 
 .. container:: toggle
 
     .. container:: header
 
        Effective harmonic models are constructed and their phonon dispersions plotted in |br|
-       ``tutorial/advanced/effective_harmonic_models/generate_ehm_dispersions.py``
+       ``examples/effective_harmonic_models/generate_ehm_dispersions.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/effective_harmonic_models/generate_ehm_dispersions.py
+    .. literalinclude:: ../../../examples/effective_harmonic_models/generate_ehm_dispersions.py

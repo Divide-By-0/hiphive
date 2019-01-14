@@ -6,7 +6,7 @@
 Feature selection
 =================
 
-In this tutorial we explore the concept of feature selection while considering
+In this example we explore the concept of feature selection while considering
 three different methods
 
 * `Least absolute shrinkage and selection operator (LASSO) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_
@@ -32,7 +32,7 @@ also be noted that for instance `scikit-learn
 here, provides further interesting feature selection techniques, such
 as orthogonal matching pursuit, which can be used with
 :program:`hiPhive` with little additional effort as demonstrated in
-:ref:`another tutorial <advanced_interface_sklearn>`.
+:ref:`another tutorial <additional_topics_interface_sklearn>`.
 
 
 LASSO
@@ -138,24 +138,24 @@ Source code
     .. container:: header
 
         Structure preparation |br|
-        ``tutorial/advanced/feature_selection/prepare_structures.py``
+        ``examples/feature_selection/prepare_structures.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/feature_selection/prepare_structures.py
+    .. literalinclude:: ../../../examples/feature_selection/prepare_structures.py
 
 .. container:: toggle
 
     .. container:: header
 
         Setup of structure container |br|
-        ``tutorial/advanced/feature_selection/setup_structure_container.py``
+        ``examples/feature_selection/setup_structure_container.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/feature_selection/setup_structure_container.py
+    .. literalinclude:: ../../../examples/feature_selection/setup_structure_container.py
 
 .. container:: toggle
 
     .. container:: header
 
         Feature selection |br|
-        ``tutorial/advanced/feature_selection/feature_selection.py``
+        ``examples/feature_selection/feature_selection.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/feature_selection/feature_selection.py
+    .. literalinclude:: ../../../examples/feature_selection/feature_selection.py
