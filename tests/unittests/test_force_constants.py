@@ -187,12 +187,14 @@ class TestForceConstants(unittest.TestCase):
         # TODO : Added sorted fc3_array
         fc2_array = np.zeros((self.n_atoms, self.n_atoms, 3, 3))
         for pair in combinations_with_replacement(range(self.n_atoms), r=2):
+            pair2 = tuple(reversed(pair))
             fc2_pair = generate_random_force_constant(pair, True)
-            fc2_array[pair] = fc2_pair.T
+            fc2_array[pair] = fc2_pair
+            fc2_array[pair2] = fc2_pair.T
 
         fcs = ForceConstants.from_arrays(self.supercell, fc2_array)
         self.assertEqual(fcs.orders, [2])
-        self.assertIsInstance(fcs, RawForceConstants)
+        self.assertIsInstance(fcs, SortedForceConstants)
 
 
 

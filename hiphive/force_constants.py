@@ -183,6 +183,11 @@ class RawForceConstants(ForceConstants):
         return self._orders.copy()
 
 
+# ====================== #
+#     HELPER FUNCTIONS   #
+# ====================== #
+
+
 def array_to_dense_dict(fc_array):
     """ Construct a dense dict from an fc array in phonopy format. """
 
@@ -199,19 +204,33 @@ def array_to_dense_dict(fc_array):
     return fc_dict
 
 
-# ====================== #
-#     HELPER FUNCTIONS   #
-# ====================== #
-
-
 def check_label_symmetries(fc_dict):
-    """ check label symmetries for dense fc dict """
-    return False
+    """ check label symmetries for dense fc dict
+
+    TODO: tol
+    """
+    for cluster, fc in fc_dict.items():
+        inv_perm = np.argsort(np.argsort(cluster))
+        sorted_cluster = tuple(sorted(cluster))
+        if sorted_cluster not in fc_dict:
+            print(cluster)
+            return False
+        if not np.allclose(fc, fc_dict[sorted_cluster].transpose(inv_perm)):
+            return False
+    return True
 
 
 def dense_dict_to_sparse_dict(fc_dict):
-    """ Converts dense dict to sparse dict """
-    pass
+    """ Converts dense dict to sparse dict.
+
+    This does not check if label symmetry is True, but rather will just keep
+    the sorted clusters and their force constants.
+    """
+    fc_dict_sparse = dict()
+    for cluster, fc in fc_dict.items():
+        if cluster == tuple(sorted(cluster)):
+            fc_dict_sparse[cluster] = fc
+    return fc_dict_sparse
 
 
 def symbolize_force_constant(fc, tol=1e-10):
