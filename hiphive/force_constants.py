@@ -25,10 +25,10 @@ class ForceConstants(ABC):
     def supercell(self):
         return self._supercell.copy()
 
-    def compute_gamma_frequencies(self):
-        fc2_array = self.get_fc_array(order=2)
-        masses = self.supercell.get_masses()
-        return _compute_gamma_frequencies(fc2_array, masses)
+    @property
+    def clusters(self):
+        """ list : sorted list of clusters """
+        return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
 
     def get_fc_dict(self, order=None):
         """ Returns force constants in dict format for specified order, if no
@@ -37,7 +37,7 @@ class ForceConstants(ABC):
             return self._fc_dict
 
         if order not in self.orders:
-            raise ValueError('Order {} not in ForceConstants'.format(order))      
+            raise ValueError('Order {} not in ForceConstants'.format(order))
 
         fc_order = {}
         for c, fc in self._fc_dict.items():
@@ -79,6 +79,100 @@ class ForceConstants(ABC):
                 self.n_atoms * 3, self.n_atoms * 3)
         else:
             return fc_array
+
+    def compute_gamma_frequencies(self):
+        fc2_array = self.get_fc_array(order=2)
+        masses = self.supercell.get_masses()
+        return _compute_gamma_frequencies(fc2_array, masses)
+
+    def assert_acoustic_sum_rules(self, order=None, tol=1e-6):
+        """ Asserts that acoustic sum rules are enforced for force constants.
+
+        Parameters
+        ----------
+        order : int
+            specifies which order to check, if None all are checked
+        tol : float
+            numeric tolerance for checking sum rules
+
+        Raises
+        ------
+        AssertionError
+            if acoustic sum rules are not enforced
+        """
+
+        # set up orders
+        if order is None:
+            orders = self.orders
+        else:
+            if order not in self.orders:
+                raise ValueError('Order not available in FCS')
+            orders = [order]
+
+        atomic_indices = range(self.n_atoms)
+        for order in orders:
+            assert_msg = 'Acoustic sum rule order {} not enforced for atom' + \
+                ' {}'*(order-1) + ' x'
+            for ijk in product(atomic_indices, repeat=order-1):
+                fc_sum_ijk = np.zeros((3, )*order)
+                for l in atomic_indices:
+                    cluster = ijk + (l, )
+                    fc_sum_ijk += self[cluster]
+                assert np.linalg.norm(fc_sum_ijk) < tol, \
+                    assert_msg.format(order, *ijk)
+
+    def print_force_constant(self, cluster):
+        """
+        Prints force constants for a cluster in a nice format.
+
+        Parameters
+        ----------
+        cluster : tuple(int)
+            sites belonging to the cluster
+        """
+        print(self._repr_fc(cluster))
+
+    def __str__(self):
+        s = []
+        s.append(' ForceConstants '.center(54, '='))
+        s.append('Orders: {}'.format(self.orders))
+        s.append('Atoms: {}'.format(self.atoms))
+        s.append('')
+        if len(self) > 10:
+            for c in self.clusters[:3]:
+                s.append(self._repr_fc(c)+'\n')
+            s.append('...\n')
+            for c in self.clusters[-3:]:
+                s.append(self._repr_fc(c)+'\n')
+        else:
+            for c in self.clusters:
+                s.append(self._repr_fc(c)+'\n')
+        return '\n'.join(s)
+
+    def __repr__(self):
+        fc_dict_str = '{{{}: {}, ..., {}: {}}}'.format(
+            self.clusters[0], self[self.clusters[0]].round(5),
+            self.clusters[-1], self[self.clusters[-1]].round(5))
+        return 'ForceConstants(fc_dict={}, atoms={!r})'.format(
+            fc_dict_str, self.atoms)
+
+    def _repr_fc(self, cluster, precision=5, suppress=True):
+        """
+        Representation for single cluster and its force constant.
+
+        Parameters
+        ----------
+        cluster : tuple
+            tuple of ints indicating the sites belonging to the cluster
+        """
+        s = []
+        s.append('Cluster: {}'.format(cluster))
+        for atom_index in cluster:
+            s.append(str(self.atoms[atom_index]))
+        s.append('force constant:')
+        s.append(np.array_str(self[cluster], precision=precision,
+                 suppress_small=suppress))
+        return '\n'.join(s)
 
     def _sanity_check_dict(self, fc_dict):
         for cluster in fc_dict.keys():
