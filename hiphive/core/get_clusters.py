@@ -54,18 +54,19 @@ def get_clusters(atoms, cutoffs, nPrim, cluster_filter, multiplicity=True,
     for i in range(nPrim):
         for order in cutoffs.orders:
             cluster = (i,) * order
-            cluster_dict[order].append(cluster)
+            if cluster_filter(cluster):
+                cluster_dict[order].append(cluster)
     for nbody in range(2, cutoffs.max_nbody + 1):
         cutoff = cutoffs.max_nbody_cutoff(nbody)
         nbody_clusters, nbody_cutoffs = \
             generate_geometrical_clusters(atoms, nPrim, cutoff, nbody)
         for order in range(nbody, cutoffs.max_nbody_order(nbody) + 1):
             for cluster, cutoff in zip(nbody_clusters, nbody_cutoffs):
-                if not cluster_filter(cluster):
-                    continue
                 if cutoff < cutoffs.get_cutoff(nbody=nbody, order=order):
                     clusters = extend_cluster(cluster, order)
-                    cluster_dict[order].extend(clusters)
+                    for cluster in clusters:
+                        if cluster_filter(cluster):
+                            cluster_dict[order].append(cluster)
     cluster_list = BiMap()
     for key in sorted(cluster_dict):
         for cluster in sorted(cluster_dict[key]):
