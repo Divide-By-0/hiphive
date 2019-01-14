@@ -30,6 +30,21 @@ class ForceConstants(ABC):
         masses = self.supercell.get_masses()
         return _compute_gamma_frequencies(fc2_array, masses)
 
+    def get_fc_dict(self, order=None):
+        """ Returns force constants in dict format for specified order, if no
+        order is specified all orders are included. """
+        if order is None:
+            return self._fc_dict
+
+        if order not in self.orders:
+            raise ValueError('Order {} not in ForceConstants'.format(order))      
+
+        fc_order = {}
+        for c, fc in self._fc_dict.items():
+            if len(c) == order:
+                fc_order[c] = fc
+        return fc_order
+
     def get_fc_array(self, order, format='phonopy'):
         """ Returns force constants in array format for specified order.
 
