@@ -37,6 +37,9 @@ class ClusterSpace:
         on this structure.
     cutoffs : list or Cutoffs
         cutoff radii for different orders starting with second order
+    cluster_filter : ClusterFilter
+        accepts a subclass of hiphive.filters.BaseClusterFilter to further
+        control which orbits to include.
     config : Config object
         config object containing information on how the cluster space should
         be built, e.g. values for tolerances and if acoustic sum rules be

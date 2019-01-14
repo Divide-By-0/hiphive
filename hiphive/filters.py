@@ -6,11 +6,11 @@ class BaseClusterFilter:
     A correct subclass should implement the same methods
     """
     def __init__(self):
-        """ Init the filter with some parameters """
         pass
 
     def init(self, atoms):
-        """ The filter knows the environment of the primitive cell
+        """ The filter is passed the environment of the primitive cell
+
         Parameters
         ----------
         atoms : ase.Atoms
@@ -32,21 +32,21 @@ class BaseClusterFilter:
 
 
 class MaxTripletDistance(BaseClusterFilter):
+    """ Rejects large three-body clusters
+
+    If two or all pairs within the cluster is further away from each other
+    than the specified distance the cluster is rejected. Alternatively,
+    only one pair distance can be more than the specified cutoff
+
+    The filter only rejects for three-body clusters. All other are
+    accepted.
+
+    Parameters
+    ----------
+    max_dist : float
+        The maximum distance allowed for the two closest pairs
+    """
     def __init__(self, max_dist):
-        """ Rejects large three-body clusters
-
-        If two or all pairs within the cluster is further away from each other
-        than the specified distance the cluster is rejected. Alternatively,
-        only one pair distance can be more than the specified cutoff
-
-        The filter only rejects for three-body clusters. All other are
-        accepted.
-
-        Parameters
-        ----------
-        max_dist : float
-            The maximum distance allowed for the two closest pairs
-        """
         self._max_dist = max_dist
 
     def __call__(self, cluster):
