@@ -6,11 +6,16 @@ doi:10.1137/080725891
 
 import numpy as np
 from scipy.optimize import minimize
+from typing import Any, Dict
 
 
-def fit_split_bregman(A: np.ndarray, y: np.ndarray, mu: float = 1e-3,
-                      lmbda: float = 100, n_iters: int = 1000,
-                      tol: float = 1e-6, verbose: bool = False) -> dict:
+def fit_split_bregman(A: np.ndarray,
+                      y: np.ndarray,
+                      mu: float = 1e-3,
+                      lmbda: float = 100,
+                      n_iters: int = 1000,
+                      tol: float = 1e-6,
+                      verbose: bool = False) -> Dict[str, Any]:
     """
     Determines the solution :math:`\\boldsymbol{x}` to the linear
     problem :math:`\\boldsymbol{A}\\boldsymbol{x}=\\boldsymbol{y}` using

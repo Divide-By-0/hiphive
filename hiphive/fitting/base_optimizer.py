@@ -4,7 +4,7 @@ BaseOptimizer serves as base for all optimizers.
 
 import numpy as np
 from abc import ABC, abstractmethod
-from typing import Tuple, Union
+from typing import Any, Dict, Tuple, Union
 from .fit_methods import available_fit_methods
 
 
@@ -129,7 +129,7 @@ class BaseOptimizer(ABC):
         pass
 
     @property
-    def summary(self) -> dict:
+    def summary(self) -> Dict[str, Any]:
         """ comprehensive information about the optimizer """
         info = dict()
         info['seed'] = self.seed

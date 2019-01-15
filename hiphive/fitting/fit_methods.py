@@ -26,7 +26,7 @@ from sklearn.linear_model import (Lasso,
 from sklearn.model_selection import ShuffleSplit
 from sklearn.feature_selection import RFE, RFECV
 from sklearn.preprocessing import StandardScaler
-from typing import List, Union
+from typing import Any, Dict, List, Union
 from ..io.logging import logger
 from .split_bregman import fit_split_bregman
 
@@ -39,7 +39,7 @@ def fit(X: Union[np.ndarray, List[List[float]]],
         fit_method: str,
         standardize: bool = True,
         check_condition: bool = True,
-        **kwargs) -> dict:
+        **kwargs) -> Dict[str, Any]:
     """
     Wrapper function for all available fit methods.  The function
     returns parameters and other pertinent information in the form of
@@ -86,7 +86,7 @@ def fit(X: Union[np.ndarray, List[List[float]]],
     return results
 
 
-def _fit_least_squares(X: np.ndarray, y: np.ndarray) -> dict:
+def _fit_least_squares(X: np.ndarray, y: np.ndarray) -> Dict[str, Any]:
     """
     Returns the least-squares solution `a` to the linear problem
     `Xa=y` in the form of a dictionary with a key named `parameters`.
@@ -107,7 +107,7 @@ def _fit_least_squares(X: np.ndarray, y: np.ndarray) -> dict:
 
 def _fit_lasso(X: np.ndarray, y: np.ndarray,
                alpha: float = None, fit_intercept: bool = False,
-               **kwargs) -> dict:
+               **kwargs) -> Dict[str, Any]:
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by
     using the LASSO method as implemented in scitkit-learn in the form
@@ -147,7 +147,7 @@ def _fit_lassoCV(X: np.ndarray,
                  fit_intercept: bool = False,
                  cv: int = 10,
                  n_jobs: int = -1,
-                 **kwargs) -> dict:
+                 **kwargs) -> Dict[str, Any]:
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by
     using the LassoCV method as implemented in scitkit-learn in the
@@ -192,7 +192,7 @@ def _fit_lassoCV(X: np.ndarray,
 
 def _fit_elasticnet(X: np.ndarray, y: np.ndarray,
                     alpha: float = None, fit_intercept: bool = False,
-                    **kwargs) -> dict:
+                    **kwargs) -> Dict[str, Any]:
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by using
     the ElasticNet method as implemented in scitkit-learn in the
@@ -230,7 +230,7 @@ def _fit_elasticnetCV(X: np.ndarray,
                       fit_intercept: bool = False,
                       cv: int = 10,
                       n_jobs: int = -1,
-                      **kwargs) -> dict:
+                      **kwargs) -> Dict[str, Any]:
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by using
     the ElasticNetCV method as implemented in scitkit-learn in the
@@ -285,7 +285,8 @@ def _fit_elasticnetCV(X: np.ndarray,
 
 
 def _fit_bayesian_ridge(X: np.ndarray, y: np.ndarray,
-                        fit_intercept: bool = False, **kwargs) -> dict:
+                        fit_intercept: bool = False,
+                        **kwargs) -> Dict[str, Any]:
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by using
     Bayesian ridge regression as implemented in scitkit-learn in the
@@ -309,7 +310,7 @@ def _fit_bayesian_ridge(X: np.ndarray, y: np.ndarray,
 
 def _fit_ardr(X: np.ndarray, y: np.ndarray,
               threshold_lambda: float = 1e6, fit_intercept: bool = False,
-              **kwargs) -> dict:
+              **kwargs) -> Dict[str, Any]:
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by
     using the automatic relevance determination regression (ARDR)
@@ -336,7 +337,8 @@ def _fit_ardr(X: np.ndarray, y: np.ndarray,
 
 
 def _fit_rfe_l2(X: np.ndarray, y: np.ndarray,
-                n_features: int = None, step: int = None, **kwargs) -> dict:
+                n_features: int = None, step: int = None,
+                **kwargs) -> Dict[str, Any]:
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by
     recursive feature elimination (RFE) with least-squares fitting as
@@ -386,7 +388,7 @@ def _fit_rfe_l2(X: np.ndarray, y: np.ndarray,
 def _fit_rfe_l2_CV(X: np.ndarray, y: np.ndarray,
                    step: np.ndarray = None,
                    rank: int = 1, n_jobs: int = -1,
-                   **kwargs) -> dict:
+                   **kwargs) -> Dict[str, Any]:
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by
     recursive feature elimination (RFE) with least-squares fitting and

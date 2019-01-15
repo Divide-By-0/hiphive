@@ -4,7 +4,7 @@ Optimizer with cross validation score
 
 import numpy as np
 from sklearn.model_selection import KFold, ShuffleSplit
-from typing import Tuple
+from typing import Any, Dict, Tuple
 from .base_optimizer import BaseOptimizer
 from .optimizer import Optimizer
 from .fit_methods import fit
@@ -168,7 +168,7 @@ class CrossValidationEstimator(BaseOptimizer):
                     self._fit_kwargs[key] = val
 
     @property
-    def summary(self) -> dict:
+    def summary(self) -> Dict[str, Any]:
         """ comprehensive information about the optimizer """
         info = super().summary
 

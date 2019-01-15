@@ -6,7 +6,7 @@ http://scikit-learn.org/stable/modules/generated/sklearn.ensemble.BaggingRegress
 """
 
 import numpy as np
-from typing import List, Tuple, Union
+from typing import Any, Dict, List, Tuple, Union
 from .base_optimizer import BaseOptimizer
 from .optimizer import Optimizer
 
@@ -184,7 +184,7 @@ class EnsembleOptimizer(BaseOptimizer):
         return error_matrix
 
     @property
-    def summary(self) -> dict:
+    def summary(self) -> Dict[str, Any]:
         """ comprehensive information about the optimizer """
         info = super().summary
 

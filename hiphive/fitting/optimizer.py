@@ -3,7 +3,7 @@ Optimizer
 """
 import numpy as np
 from sklearn.model_selection import train_test_split
-from typing import List, Tuple, Union
+from typing import Any, Dict, List, Tuple, Union
 from .base_optimizer import BaseOptimizer
 from .fit_methods import fit
 from .tools import ScatterData
@@ -194,7 +194,7 @@ class Optimizer(BaseOptimizer):
         return np.array(train_set), np.array(test_set)
 
     @property
-    def summary(self) -> dict:
+    def summary(self) -> Dict[str, Any]:
         """ comprehensive information about the optimizer """
         info = super().summary
 
