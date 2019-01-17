@@ -31,7 +31,7 @@ theory (EMT) calculator provide by ASE
 would commonly resort to higher quality method such as density functional
 theory (DFT).
 
-.. literalinclude:: ../../../tutorial/basic/1_prepare_reference_data.py
+.. literalinclude:: ../../../examples/basic_tutorial/1_prepare_reference_data.py
    :end-before: # generate structures
 
 
@@ -48,7 +48,7 @@ displacements can lead to very short interatomic distances as shown in
 the following figure. Such situations are heavily penalized in e.g.,
 MD simulations because of the steep repulsive interaction.
 
-.. figure:: ../advanced/_static/structure_generation_distributions.svg
+.. figure:: ../additional_topics/_static/structure_generation_distributions.svg
 
   Distribution of forces for structures obtained by molecular
   dynamics (MD) simulation, standard rattle, as well as the Monte
@@ -56,8 +56,8 @@ MD simulations because of the steep repulsive interaction.
   :func:`generate_mc_rattled_structures
   <hiphive.structure_generation.generate_mc_rattled_structures>`
   function.  The scripts used for generating data and figure can be
-  found in :ref:`an example of the advanced topics section
-  <advanced_structure_generation>`.
+  found in :ref:`an example of the additional topics section
+  <additional_topics_structure_generation>`.
 
 The :func:`generate_mc_rattled_structures
 <hiphive.structure_generation.generate_mc_rattled_structures>` function
@@ -65,7 +65,7 @@ provides a means to overcome this issue. It implements a simple Monte Carlo
 procedure, which enforces a lower limit on any interatomic distance in the
 final structure (``minimum_distance``). Here, it is used to generate structures
 with randomized displacements. A more detailed discussion of this subject can
-be found :ref:`here <advanced_structure_generation>`.
+be found :ref:`here <additional_topics_structure_generation>`.
 
 .. warning::
 
@@ -78,7 +78,7 @@ be found :ref:`here <advanced_structure_generation>`.
 For each randomized structure we then compute the atomic forces. The final set
 of structures is written to file for later use.
 
-.. literalinclude:: ../../../tutorial/basic/1_prepare_reference_data.py
+.. literalinclude:: ../../../examples/basic_tutorial/1_prepare_reference_data.py
    :start-after: # generate structures
 
 
@@ -90,6 +90,6 @@ Source code
     .. container:: header
 
        The complete source code is available in
-       ``tutorial/basic/1_prepare_reference_data.py``
+       ``examples/basic_tutorial/1_prepare_reference_data.py``
 
-    .. literalinclude:: ../../../tutorial/basic/1_prepare_reference_data.py
+    .. literalinclude:: ../../../examples/basic_tutorial/1_prepare_reference_data.py

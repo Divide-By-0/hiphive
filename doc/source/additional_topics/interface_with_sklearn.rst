@@ -1,4 +1,4 @@
-.. _advanced_interface_sklearn:
+.. _additional_topics_interface_sklearn:
 .. highlight:: python
 .. index::
    single: Interface with scikit-learn
@@ -63,9 +63,9 @@ Source code
     .. container:: header
 
         Structure preparation |br|
-        ``tutorial/advanced/interface_with_sklearn/prepare_structures.py``
+        ``examples/interface_with_sklearn/prepare_structures.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/interface_with_sklearn/prepare_structures.py
+    .. literalinclude:: ../../../examples/interface_with_sklearn/prepare_structures.py
 
 
 .. container:: toggle
@@ -73,9 +73,9 @@ Source code
     .. container:: header
 
         t-SNE analysis |br|
-        ``tutorial/advanced/interface_with_sklearn/tsne_analysis.py``
+        ``examples/interface_with_sklearn/tsne_analysis.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/interface_with_sklearn/tsne_analysis.py
+    .. literalinclude:: ../../../examples/interface_with_sklearn/tsne_analysis.py
 
 
 .. container:: toggle
@@ -83,6 +83,6 @@ Source code
     .. container:: header
 
         Tools |br|
-        ``tutorial/advanced/interface_with_sklearn/tools.py``
+        ``examples/interface_with_sklearn/tools.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/interface_with_sklearn/tools.py
+    .. literalinclude:: ../../../examples/interface_with_sklearn/tools.py

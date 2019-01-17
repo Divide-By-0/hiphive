@@ -65,24 +65,24 @@ Source code
     .. container:: header
 
        setup structure container |br|
-       ``tutorial/advanced/rotational_sum_rules/1_setup_structure_container.py``
+       ``examples/rotational_sum_rules/1_setup_structure_container.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/rotational_sum_rules/1_setup_structure_container.py
+    .. literalinclude:: ../../../examples/rotational_sum_rules/1_setup_structure_container.py
 
 .. container:: toggle
 
     .. container:: header
 
        construct fcps with different sum rules imposed |br|
-       ``tutorial/advanced/rotational_sum_rules/2_construct_fcps.py``
+       ``examples/rotational_sum_rules/2_construct_fcps.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/rotational_sum_rules/2_construct_fcps.py
+    .. literalinclude:: ../../../examples/rotational_sum_rules/2_construct_fcps.py
 
 .. container:: toggle
 
     .. container:: header
 
        plot the phonon dispersion for each fcp |br|
-       ``tutorial/advanced/rotational_sum_rules/3_plot_dispersions.py``
+       ``examples/rotational_sum_rules/3_plot_dispersions.py``
 
-    .. literalinclude:: ../../../tutorial/advanced/rotational_sum_rules/3_plot_dispersions.py
+    .. literalinclude:: ../../../examples/rotational_sum_rules/3_plot_dispersions.py
