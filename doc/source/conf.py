@@ -24,6 +24,7 @@ extensions = [
     'sphinx.ext.autosummary',
     'sphinx.ext.napoleon',
     'sphinx.ext.graphviz',
+    'sphinx_autodoc_typehints',
     'sphinx_sitemap',
     'cloud_sptheme.ext.table_styling']
 
@@ -76,11 +77,11 @@ html_context = {
          ]}
 htmlhelp_basename = 'hiPhivedoc'
 intersphinx_mapping = \
-    {'ase':    ('https://wiki.fysik.dtu.dk/ase', None),
-     'numpy':  ('https://docs.scipy.org/doc/numpy/', None),
-     'h5py':   ('http://docs.h5py.org/en/latest/', None)}
-# ,
-#      'python': ('https://docs.python.org/3.6', None)}
+    {'ase':     ('https://wiki.fysik.dtu.dk/ase', None),
+     'numpy':   ('https://docs.scipy.org/doc/numpy/', None),
+     'h5py':    ('http://docs.h5py.org/en/latest/', None),
+     'scipy':   ('https://docs.scipy.org/doc/scipy/reference', None),
+     'sklearn': ('https://scikit-learn.org/stable', None)}
 
 # Options for LaTeX output
 _PREAMBLE = r"""
