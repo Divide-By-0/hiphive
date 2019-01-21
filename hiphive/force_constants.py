@@ -30,6 +30,18 @@ class ForceConstants(ABC):
         """ list : sorted list of clusters """
         return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
 
+    def __add__(self, fcs_other):
+        if type(self) != type(fcs_other):
+            raise ValueError('ForceConstants are of different types')
+
+        # if they have overlapping orders, raise
+        if any(order in self.orders for order in fcs_other.orders):
+            raise ValueError('forceconstants objects have overlapping orders')
+
+        # check that they share the same supercell
+        if self.supercell != fcs_other.supercell:
+            raise ValueError('supercell does not match')
+
     def get_fc_dict(self, order=None):
         """ Returns force constants in dict format for specified order, if no
         order is specified all orders are included. """
@@ -136,7 +148,7 @@ class ForceConstants(ABC):
         s = []
         s.append(' ForceConstants '.center(54, '='))
         s.append('Orders: {}'.format(self.orders))
-        s.append('Atoms: {}'.format(self.atoms))
+        s.append('Atoms: {}'.format(self.supercell))
         s.append('')
         if len(self) > 10:
             for c in self.clusters[:3]:
@@ -154,7 +166,7 @@ class ForceConstants(ABC):
             self.clusters[0], self[self.clusters[0]].round(5),
             self.clusters[-1], self[self.clusters[-1]].round(5))
         return 'ForceConstants(fc_dict={}, atoms={!r})'.format(
-            fc_dict_str, self.atoms)
+            fc_dict_str, self.supercell)
 
     def _repr_fc(self, cluster, precision=5, suppress=True):
         """
@@ -168,7 +180,7 @@ class ForceConstants(ABC):
         s = []
         s.append('Cluster: {}'.format(cluster))
         for atom_index in cluster:
-            s.append(str(self.atoms[atom_index]))
+            s.append(str(self.supercell[atom_index]))
         s.append('force constant:')
         s.append(np.array_str(self[cluster], precision=precision,
                  suppress_small=suppress))

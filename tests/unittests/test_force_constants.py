@@ -4,7 +4,7 @@ import numpy as np
 
 from itertools import product, combinations_with_replacement
 from ase.build import bulk
-from hiphive import ForceConstants
+from hiphive import ClusterSpace, ForceConstantPotential, ForceConstants
 from hiphive.force_constants import SortedForceConstants, RawForceConstants
 from hiphive.force_constants import symbolize_force_constant
 
@@ -160,12 +160,34 @@ class TestForceConstants(unittest.TestCase):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.supercell = bulk('Al', 'fcc', a=4.0).repeat(2)
+        self.supercell = bulk('Al', 'fcc').repeat(4)
         self.n_atoms = len(self.supercell)
+
+        cs2 = ClusterSpace(self.supercell, [5.0])
+        cs3 = ClusterSpace(self.supercell, [5.0, 4.0])
+        fcp2 = ForceConstantPotential(cs2, np.random.random(cs2.n_dofs))
+        fcp3 = ForceConstantPotential(cs3, np.random.random(cs3.n_dofs))
+        self.fcs3 = fcp3.get_force_constants(self.supercell)
+        self.fcs2 = fcp2.get_force_constants(self.supercell)
 
     def shortDescription(self):
         """ Prevents unittest from printing docstring in test cases."""
         return None
+
+    def test_get_fc_array(self):
+        """ Test get_fc_array """
+
+        # assert ValueError for unavaible orders
+        not_available = set(range(10)) - set(self.fcs3.orders)
+        for order in not_available:
+            with self.assertRaises(ValueError):
+                self.fcs3.get_fc_array(order=order)
+
+        # check shape is ok for available orders
+        for order in self.fcs3.orders:
+            fc_array = self.fcs3.get_fc_array(order=order)
+            target_shape = (self.n_atoms,) * order + (3,) * order
+            self.assertSequenceEqual(fc_array.shape, target_shape)
 
     def test_from_arrays(self):
         """ Test initalization via arrays. """
