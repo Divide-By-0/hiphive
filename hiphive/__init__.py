@@ -11,10 +11,10 @@ from .core.rotational_constraints import enforce_rotational_sum_rules
 
 # check versions
 from warnings import warn
-from packaging import version
+from distutils.version import StrictVersion
 
 from numpy import __version__ as np_version
-if version.parse(np_version) < version.parse('1.12'):
+if StrictVersion(np_version) < StrictVersion('1.12'):
     warn('\n'
          ' The numpy module is outdated (version {}).\n'
          ' hiphive requires at least numpy version 1.12.\n'
@@ -23,7 +23,7 @@ if version.parse(np_version) < version.parse('1.12'):
 
 # clean up imports
 del np_version
-del warn, version
+del warn, StrictVersion
 
 __project__ = 'hiPhive'
 __description__ = 'High-order force constants for the masses'
