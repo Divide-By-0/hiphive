@@ -257,6 +257,21 @@ class TestForceConstants(unittest.TestCase):
         for triplet in fcs3.clusters:
             np.testing.assert_almost_equal(fcs3[triplet], fcs23[triplet])
 
+    def test_print_force_constant(self):
+        """ Test print_force_constant """
+        self.fcs2.print_force_constant(self.fcs2.clusters[0])
+        self.fcs2.print_force_constant(self.fcs2.clusters[-1])
+
+        self.fcs3.print_force_constant(self.fcs3.clusters[0])
+        self.fcs3.print_force_constant(self.fcs3.clusters[-1])
+
+    def test_str_repr(self):
+        """ Test dunder str and dunder repr """
+        retval = str(self.fcs3)
+        self.assertIsInstance(retval, str)
+        retval = repr(self.fcs3)
+        self.assertIsInstance(retval, str)
+
     def test_compute_gamma_frequencies(self):
         """ Test compute_gamma_frequencies function. """
         freqs = self.fcs3.compute_gamma_frequencies()
@@ -285,6 +300,38 @@ class TestForceConstants(unittest.TestCase):
 
         # or for order 2 with large tol
         fcs.assert_acoustic_sum_rules(order=2, tol=0.1)
+
+
+
+class TestForceConstantsHelpers(unittest.TestCase):
+    """
+    Unittest class for force constant helper functions
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.supercell = bulk('Al', 'fcc').repeat(4)
+        self.n_atoms = len(self.supercell)
+
+        cs2 = ClusterSpace(self.supercell, [5.0])
+        fcp2 = ForceConstantPotential(cs2, np.random.random(cs2.n_dofs))
+        self.fcs2 = fcp2.get_force_constants(self.supercell)
+
+    def shortDescription(self):
+        """ Prevents unittest from printing docstring in test cases."""
+        return None
+
+    def test_array_to_dense_dict(self):
+        """ Test array_to_dense_dict """
+        pass
+
+    def test_check_label_symmetries(self):
+        """ Test check_label_symmetries """
+        pass
+
+    def test_dense_dict_to_sparse_dict(self):
+        """ Test dense_dict_to_sparse_dict """
+        pass
 
     def test_symbolize_force_constants(self):
         """ Test symbolize_force_constant function. """

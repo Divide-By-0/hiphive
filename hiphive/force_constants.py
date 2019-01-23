@@ -366,7 +366,6 @@ def check_label_symmetries(fc_dict):
         inv_perm = np.argsort(np.argsort(cluster))
         sorted_cluster = tuple(sorted(cluster))
         if sorted_cluster not in fc_dict:
-            print(cluster)
             return False
         if not np.allclose(fc, fc_dict[sorted_cluster].transpose(inv_perm)):
             return False
