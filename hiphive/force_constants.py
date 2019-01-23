@@ -4,11 +4,15 @@ This module provides functionality for storing and handling of force constants
 import numpy as np
 from abc import ABC, abstractmethod
 from itertools import product
+from string import ascii_lowercase, ascii_uppercase
+from scipy.linalg import eig
+from ase import units
 from ase.io import read
 from hiphive import io
 
 
 class ForceConstants(ABC):
+    """ Base class for force constants """
 
     def __init__(self, supercell):
         self._supercell = supercell.copy()
@@ -19,10 +23,12 @@ class ForceConstants(ABC):
 
     @property
     def n_atoms(self):
+        """ int : number of atoms """
         return len(self.supercell)
 
     @property
     def supercell(self):
+        """ ase.Atoms : supercell associated with the forceconstants """
         return self._supercell.copy()
 
     @property
@@ -30,7 +36,12 @@ class ForceConstants(ABC):
         """ list : sorted list of clusters """
         return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
 
+    def __len__(self):
+        """ int : number clusters and force constants """
+        return len(self._fc_dict)
+
     def __add__(self, fcs_other):
+        """ ForceConstants : Addition of two force constants """
         if type(self) != type(fcs_other):
             raise ValueError('ForceConstants are of different types')
 
@@ -40,11 +51,32 @@ class ForceConstants(ABC):
 
         # check that they share the same supercell
         if self.supercell != fcs_other.supercell:
-            raise ValueError('supercell does not match')
+            raise ValueError('supercells does not match')
+
+        # add force constants
+        fc_merged = {**self._fc_dict, **fcs_other._fc_dict}
+        if isinstance(self, SortedForceConstants):
+            return SortedForceConstants(fc_merged, self.supercell)
+        elif isinstance(self, RawForceConstants):
+            return RawForceConstants(fc_merged, self.supercell)
 
     def get_fc_dict(self, order=None):
-        """ Returns force constants in dict format for specified order, if no
-        order is specified all orders are included. """
+        """ Returns force constant dictionary for one specific order.
+
+        The returned dict may be sparse or may be dense depending on the
+        underlying forceconstants.
+
+        Parameters
+        ----------
+        order : int
+            fcs returned for this order
+
+        Returns
+        -------
+        dict
+            dictionary with keys corresponding to clusters and values to the
+            respective force constant
+        """
         if order is None:
             return self._fc_dict
 
@@ -369,9 +401,7 @@ def symbolize_force_constant(fc, tol=1e-10):
     numpy.ndarray
         symbolic representation of force constant matrix
     """
-
     fc_int = np.round(fc / tol).astype(int)
-
     fc_chars = np.empty(fc_int.shape, dtype=object).flatten()
     all_chars = ascii_lowercase + ascii_uppercase
     lookup_chars = {}

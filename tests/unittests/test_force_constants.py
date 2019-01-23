@@ -189,6 +189,21 @@ class TestForceConstants(unittest.TestCase):
             target_shape = (self.n_atoms,) * order + (3,) * order
             self.assertSequenceEqual(fc_array.shape, target_shape)
 
+    def test_gc_fc_dict(self):
+        """ Test get_fc_dict """
+
+        # assert ValueError for unavaible orders
+        not_available = set(range(10)) - set(self.fcs3.orders)
+        for order in not_available:
+            with self.assertRaises(ValueError):
+                self.fcs3.get_fc_dict(order=order)
+
+        # check that all returned force constants are of correct order
+        for order in self.fcs3.orders:
+            fc_dict = self.fcs3.get_fc_dict(order=order)
+            for cluster in fc_dict.keys():
+                self.assertEqual(len(cluster), order)
+
     def test_from_arrays(self):
         """ Test initalization via arrays. """
 
@@ -218,173 +233,78 @@ class TestForceConstants(unittest.TestCase):
         self.assertEqual(fcs.orders, [2])
         self.assertIsInstance(fcs, SortedForceConstants)
 
+    def test_len(self):
+        """ Test dunder len """
+        self.assertEqual(len(self.fcs2._fc_dict), len(self.fcs2))
+        self.assertEqual(len(self.fcs3._fc_dict), len(self.fcs3))
 
+    def test_add(self):
+        """ Test dunder add """
 
-#class TestForceConstants(unittest.TestCase):
-#    """
-#    Unittest class for ForceConstants.
-#    """
-#
-#    def shortDescription(self):
-#        """Prevents unittest from printing docstring in test cases."""
-#        return None
-#
-#    def setUp(self):
-#        """ Create an new ForceConstants from cluster_groups and fc_list. """
-#        self.fcs = ForceConstants(cluster_groups=self.cluster_groups,
-#                                  fc_list=self.fc_list,
-#                                  atoms=self.atoms)
-#
-#    def test_init(self):
-#        """
-#        Test initializing ForceConstants.
-#        """
-#
-#        # initialize via cluster_groups and fc_list
-#        fcs = ForceConstants(cluster_groups=self.cluster_groups,
-#                             fc_list=self.fc_list, atoms=self.atoms)
-#        self.assertIsInstance(fcs, ForceConstants)
-#        self.assertEqual(fcs.orders, self.orders)
-#
-#        # initialize via fc_dict
-#        fcs = ForceConstants(fc_dict=self.fc_dict, atoms=self.atoms)
-#        self.assertIsInstance(fcs, ForceConstants)
-#        self.assertEqual(fcs.orders, self.orders)
-#
-#    def test_set_up_atoms(self):
-#        """
-#        Test set_up_atoms
-#        """
-#
-#        # no atoms object
-#        self.fcs._set_up_atoms(None)
-#        self.assertSequenceEqual(set(range(self.natoms)),
-#                                 self.fcs._allowed_atoms)
-#        self.assertIsNone(self.fcs._atoms)
-#
-#        # with atoms object1
-#        self.fcs._set_up_atoms(self.atoms)
-#        self.assertSequenceEqual(set(range(self.natoms)),
-#                                 self.fcs._allowed_atoms)
-#        self.assertEqual(self.fcs._atoms, self.atoms)
-#
-#    def test_set_up_fc_dict(self):
-#        """
-#        TODO: Unclear how this should work
-#        """
-#        pass
-#
-#    def test_get_fc_array(self):
-#        """
-#        Test get_fc_array
-#        """
-#
-#        # assert ValueError for unavaible orders
-#        not_available = set(range(10)) - set(self.orders)
-#        for order in not_available:
-#            with self.assertRaises(ValueError):
-#                self.fcs.get_fc_array(order=order)
-#
-#        # check shape is ok for available orders
-#        for order in self.orders:
-#            fc_array = self.fcs.get_fc_array(order=order)
-#            target_shape = (self.natoms,) * order + (3,) * order
-#            self.assertSequenceEqual(fc_array.shape, target_shape)
-#
-#    def test_get_fc_dict(self):
-#        """
-#        TODO
-#        """
-#        pass
-#
-#    def test_getitem(self):
-#        """
-#        TODO
-#        """
-#        pass
-#
-#    def test_len(self):
-#        """
-#        Test dunder len
-#        """
-#        self.assertEqual(len(self.fcs._fc_dict), len(self.fcs))
-#
-#    def test_write_and_read(self):
-#        """
-#        Test the write and read functionality.
-#        """
-#
-#        # save
-#        temp_file = tempfile.TemporaryFile()
-#        self.fcs.write(temp_file)
-#
-#        # read
-#        temp_file.seek(0)
-#        fcs_read = ForceConstants.read(temp_file)
-#
-#        # check
-#        self.assertEqual(str(self.fcs), str(fcs_read))
-#        self.assertSequenceEqual(self.fcs.clusters, fcs_read.clusters)
-#        for c in self.fcs.clusters:
-#            np.testing.assert_almost_equal(self.fcs[c], fcs_read[c])
-#
-#    def test_assert_acoustic_sum_rules(self):
-#        """
-#        Test assert_acoustic_sum_rules.
-#        """
-#
-#        # make fc2 for which all sum rules are enforced
-#        fc2_array = np.zeros((10, 10, 3, 3))
-#        for i in range(10):
-#            for j in range(i, 10):
-#                fc2_ij = np.random.random((3, 3))
-#                fc2_array[i, j] = fc2_ij
-#                fc2_array[j, i] = fc2_ij.T
-#            fc2_array[i, i] = np.zeros((3, 3))
-#            fc2_array[i, i] = - np.sum(fc2_array[i], axis=0)
-#
-#        # check that assert sum rules passes
-#        fc2_dict = fc_array_to_dict(fc2_array)
-#        fcs = ForceConstants(fc2_dict)
-#        fcs.assert_acoustic_sum_rules()
-#
-#        # make fc2 for which all sum rules are enforced
-#        fc2_dict[(0, 0)] += 0.2
-#        fcs = ForceConstants(fc2_dict)
-#        # check that assert rum rules raises AssertionError
-#        with self.assertRaises(AssertionError):
-#            fcs.assert_acoustic_sum_rules()
-#
-#    def test_compute_gamma_frequencies(self):
-#        """
-#        Test compute_gamma_frequencies function.
-#        """
-#        freqs = compute_gamma_frequencies(self.fcs, self.atoms.get_masses())
-#        self.assertEqual(len(freqs), 3 * self.natoms)
-#
-#    def test_symbolize_force_constants(self):
-#        """
-#        Test symbolize_force_constant function.
-#        """
-#
-#        # test with diagonal second order fc
-#        fc2 = np.array([[2.2, 0, 0], [0, 2.2, 0], [0, 0, 2.2]])
-#        fc2_sym = symbolize_force_constant(fc2)
-#        for i in range(3):
-#            # diagonal elements
-#            self.assertEqual('a', fc2_sym[i][i])
-#            for j in set(range(3))-set([i]):
-#                # off diagonal elements
-#                self.assertEqual(0, fc2_sym[i][j])
-#
-#        # test with negative value
-#        fc2 = np.array([[1, 2, 3], [0, 0, 0], [-1, -2, -3]])
-#        fc2_sym = symbolize_force_constant(fc2)
-#        for i in range(3):
-#                self.assertEqual('-' + fc2_sym[0][i], fc2_sym[2][i])
-#                self.assertEqual(0, fc2_sym[1][i])
-#
-#
+        # setup third order fcs without any second order terms
+        fc3_dict = self.fcs3.get_fc_dict(order=3)
+        fcs3 = ForceConstants.from_sparse_dict(fc3_dict, self.supercell)
+
+        # adding, yeeha
+        fcs2 = self.fcs2
+        fcs23 = fcs2 + fcs3
+        self.assertEqual(len(fcs23), len(fcs2)+len(fcs3))
+        self.assertEqual(fcs23.orders, fcs2.orders+fcs3.orders)
+
+        # check that force constants agree
+        for pair in fcs2.clusters:
+            np.testing.assert_almost_equal(fcs2[pair], fcs23[pair])
+        for triplet in fcs3.clusters:
+            np.testing.assert_almost_equal(fcs3[triplet], fcs23[triplet])
+
+    def test_compute_gamma_frequencies(self):
+        """ Test compute_gamma_frequencies function. """
+        freqs = self.fcs3.compute_gamma_frequencies()
+        self.assertEqual(len(freqs), 3 * self.n_atoms)
+
+    def test_assert_acoustic_sum_rules(self):
+        """
+        Test assert_acoustic_sum_rules.
+        """
+
+        # check that assert sum rules passes
+        self.fcs2.assert_acoustic_sum_rules()
+        self.fcs3.assert_acoustic_sum_rules()
+
+        # setup fc2 which violates sum rules
+        fc2_dict = self.fcs3.get_fc_dict()
+        fc2_dict[(0, 0)] += 0.01
+        fcs = ForceConstants.from_sparse_dict(fc2_dict, self.supercell)
+
+        # check assertion error is raised
+        with self.assertRaises(AssertionError):
+            fcs.assert_acoustic_sum_rules()
+
+        # but not for third order
+        fcs.assert_acoustic_sum_rules(order=3)
+
+        # or for order 2 with large tol
+        fcs.assert_acoustic_sum_rules(order=2, tol=0.1)
+
+    def test_symbolize_force_constants(self):
+        """ Test symbolize_force_constant function. """
+
+        # test with diagonal second order fc
+        fc2 = np.array([[2.2, 0, 0], [0, 2.2, 0], [0, 0, 2.2]])
+        fc2_sym = symbolize_force_constant(fc2)
+        for i in range(3):
+            # diagonal elements
+            self.assertEqual('a', fc2_sym[i][i])
+            for j in set(range(3))-set([i]):
+                # off diagonal elements
+                self.assertEqual(0, fc2_sym[i][j])
+
+        # test with negative value
+        fc2 = np.array([[1, 2, 3], [0, 0, 0], [-1, -2, -3]])
+        fc2_sym = symbolize_force_constant(fc2)
+        for i in range(3):
+                self.assertEqual('-' + fc2_sym[0][i], fc2_sym[2][i])
+                self.assertEqual(0, fc2_sym[1][i])
 
 
 if __name__ == '__main__':
