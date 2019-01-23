@@ -4,6 +4,7 @@ import numpy as np
 
 from itertools import product, combinations_with_replacement
 from ase.build import bulk
+from ase.io import write
 from hiphive import ClusterSpace, ForceConstantPotential, ForceConstants
 from hiphive.force_constants import SortedForceConstants, RawForceConstants
 from hiphive.force_constants import symbolize_force_constant
@@ -35,8 +36,8 @@ class TestSortedForceConstants(unittest.TestCase):
         self.n_atoms = len(self.supercell)
 
         # setup dummy fc_dict
-        self.pairs = list(combinations_with_replacement(range(self.n_atoms), r=2))
-        self.triplets = list(combinations_with_replacement(range(self.n_atoms), r=3))
+        self.pairs = list(combinations_with_replacement(range(self.n_atoms), r=2))  # noqa
+        self.triplets = list(combinations_with_replacement(range(self.n_atoms), r=3))  # noqa
         fc_dict = dict()
         for cluster in self.pairs + self.triplets:
             fc_dict[cluster] = generate_random_force_constant(cluster, True)
@@ -209,7 +210,7 @@ class TestForceConstants(unittest.TestCase):
 
         # Unsorted arrays
         fc2_array = np.random.random((self.n_atoms, self.n_atoms, 3, 3))
-        fc3_array = np.random.random((self.n_atoms, self.n_atoms, self.n_atoms, 3, 3, 3))
+        fc3_array = np.random.random((self.n_atoms, self.n_atoms, self.n_atoms, 3, 3, 3))   # noqa
 
         fcs = ForceConstants.from_arrays(self.supercell, fc2_array, fc3_array)
         self.assertEqual(fcs.orders, [2, 3])
@@ -301,6 +302,25 @@ class TestForceConstants(unittest.TestCase):
         # or for order 2 with large tol
         fcs.assert_acoustic_sum_rules(order=2, tol=0.1)
 
+    def test_read_phonopy(self):
+        """ Test read_phonopy """
+
+        fc2_file = tempfile.NamedTemporaryFile()
+        fc3_file = tempfile.NamedTemporaryFile()
+        sposcar_file = tempfile.NamedTemporaryFile(prefix='SPOSCAR')
+
+        self.fcs3.write_to_phonopy(fc2_file.name, format='hdf5')
+        self.fcs3.write_to_phono3py(fc3_file.name)
+        write(sposcar_file.name, self.fcs3.supercell, format='vasp')
+
+        fcs_read = ForceConstants.read_phonopy(
+            sposcar_file.name, fc2_file.name, fc3_file.name, fc2_format='hdf5')
+
+        # check supercell
+        self.assertEqual(self.fcs3.supercell, fcs_read.supercell)
+        self.assertEqual(len(self.fcs3), len(fcs_read))
+        for c in self.fcs3.clusters:
+            np.testing.assert_almost_equal(self.fcs3[c], fcs_read[c])
 
 
 class TestForceConstantsHelpers(unittest.TestCase):

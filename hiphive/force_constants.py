@@ -8,7 +8,7 @@ from string import ascii_lowercase, ascii_uppercase
 from scipy.linalg import eig
 from ase import units
 from ase.io import read
-from hiphive import io
+from .io import phonopy as phonopyIO
 
 
 class ForceConstants(ABC):
@@ -264,7 +264,8 @@ class ForceConstants(ABC):
             return RawForceConstants(fc_dict, supercell=supercell)
 
     @classmethod
-    def read_phonopy(cls, sposcar_fname, fc2_fname=None, fc3_fname=None, fc2_format=None):
+    def read_phonopy(cls, sposcar_fname, fc2_fname=None, fc3_fname=None,
+                     fc2_format=None):
 
         if fc2_fname is None and fc3_fname is None:
             raise ValueError('please specify a force constant file')
@@ -272,15 +273,21 @@ class ForceConstants(ABC):
         if fc2_fname is None:
             fc2_array = None
         else:
-            fc2_array = io.phonopy.read_phonopy_fc2(fc2_fname, format=fc2_format)
+            fc2_array = phonopyIO.read_phonopy_fc2(fc2_fname, format=fc2_format)  #noqa
 
         if fc3_fname is None:
             fc3_array = None
         else:
-            fc3_array = io.phonopy.read_phonopy_fc3(fc3_fname)
+            fc3_array = phonopyIO.read_phonopy_fc3(fc3_fname)
 
         supercell = read(sposcar_fname)
         return cls.from_arrays(supercell, fc2_array, fc3_array)
+
+    def write_to_phonopy(self, fname, format=None):
+        phonopyIO.write_phonopy_fc2(fname, self, format=format)
+
+    def write_to_phono3py(self, fname):
+        phonopyIO.write_phonopy_fc3(fname, self)
 
 
 class SortedForceConstants(ForceConstants):
@@ -341,7 +348,7 @@ class RawForceConstants(ForceConstants):
 # ====================== #
 
 
-def array_to_dense_dict(fc_array):
+def array_to_dense_dict(fc_array, fc_tol=1e-10):
     """ Construct a dense dict from an fc array in phonopy format. """
 
     # sanity check
@@ -353,7 +360,9 @@ def array_to_dense_dict(fc_array):
     # construct dense dict
     fc_dict = dict()
     for cluster in product(range(n_atoms), repeat=order):
-        fc_dict[cluster] = fc_array[cluster]
+        fc = fc_array[cluster]
+        if np.linalg.norm(fc) > fc_tol:
+            fc_dict[cluster] = fc
     return fc_dict
 
 
