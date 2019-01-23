@@ -273,7 +273,7 @@ class ForceConstants(ABC):
         if fc2_fname is None:
             fc2_array = None
         else:
-            fc2_array = phonopyIO.read_phonopy_fc2(fc2_fname, format=fc2_format)  #noqa
+            fc2_array = phonopyIO.read_phonopy_fc2(fc2_fname, format=fc2_format)  # noqa
 
         if fc3_fname is None:
             fc3_array = None
