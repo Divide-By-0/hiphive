@@ -7,7 +7,8 @@ from ase.build import bulk
 from ase.io import write
 from hiphive import ClusterSpace, ForceConstantPotential, ForceConstants
 from hiphive.force_constants import SortedForceConstants, RawForceConstants
-from hiphive.force_constants import symbolize_force_constant
+from hiphive.force_constants import symbolize_force_constant,\
+    array_to_dense_dict, check_label_symmetries, dense_dict_to_sparse_dict
 
 
 def generate_random_force_constant(cluster, symmetric):
@@ -343,15 +344,47 @@ class TestForceConstantsHelpers(unittest.TestCase):
 
     def test_array_to_dense_dict(self):
         """ Test array_to_dense_dict """
-        pass
+        n = 10
+        fc_array = np.random.random((n, n, n, 3, 3, 3))
+        fc_dict = array_to_dense_dict(fc_array)
+
+        for triplet in product(range(n), repeat=3):
+            np.testing.assert_almost_equal(fc_array[triplet], fc_dict[triplet])
 
     def test_check_label_symmetries(self):
         """ Test check_label_symmetries """
-        pass
+
+        # setup dense fc dict with label symmetries
+        clusters = [(0, 1), (2, 5), (3, 4), (3, 5)]
+        fc_dense = dict()
+        for cluster in clusters:
+            fc = np.random.random((3, 3))
+            fc_dense[cluster] = fc
+            fc_dense[tuple(reversed(cluster))] = fc.T.copy()
+
+        # label symmetry is ok
+        self.assertEqual(check_label_symmetries(fc_dense), True)
+
+        # destroy label symmetry
+        fc_dense[(1, 0)][0, 1] += 0.001
+        self.assertEqual(check_label_symmetries(fc_dense), False)
 
     def test_dense_dict_to_sparse_dict(self):
         """ Test dense_dict_to_sparse_dict """
-        pass
+
+        # setup dense fc dict with label symmetries
+        clusters = [(0, 1), (2, 5), (3, 4), (3, 5)]
+        fc_dense = dict()
+        for cluster in clusters:
+            fc = np.random.random((3, 3))
+            fc_dense[cluster] = fc
+            fc_dense[tuple(reversed(cluster))] = fc.T.copy()
+
+        # check that sparse dict have all the correct information
+        fc_sparse = dense_dict_to_sparse_dict(fc_dense)
+        self.assertEqual(len(fc_sparse), len(clusters))
+        for c in clusters:
+            np.testing.assert_almost_equal(fc_sparse[c], fc_dense[c])
 
     def test_symbolize_force_constants(self):
         """ Test symbolize_force_constant function. """
