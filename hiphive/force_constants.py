@@ -271,7 +271,7 @@ class ForceConstants(ABC):
     def from_sparse_dict(cls, fc_dict, supercell):
         """ Assumes label symmetries, meaning only one cluster for each
         permuation should be included
-    
+
         Parameters
         ----------
         fc_dict : dict
