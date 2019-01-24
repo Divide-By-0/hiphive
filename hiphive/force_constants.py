@@ -125,6 +125,13 @@ class ForceConstants(ABC):
             return fc_array
 
     def compute_gamma_frequencies(self):
+        """ Computes gamma frequencies using the second order force constants.
+
+        Returns
+        -------
+        gamma_frequencies : numpy.ndarray
+            Gamma frequencies in THz
+        """
         fc2_array = self.get_fc_array(order=2)
         masses = self.supercell.get_masses()
         return _compute_gamma_frequencies(fc2_array, masses)
@@ -219,13 +226,26 @@ class ForceConstants(ABC):
         return '\n'.join(s)
 
     def _sanity_check_dict(self, fc_dict):
+        """ Check that all indices in clusters is between 0 and number of
+        atoms. """
         for cluster in fc_dict.keys():
             if not all(0 <= i < self.n_atoms for i in cluster):
                 raise ValueError('Cluster {} not in supercell'.format(cluster))
 
     @classmethod
     def from_arrays(cls, supercell, fc2_array=None, fc3_array=None):
-        """ Construct FCS from numpy arrays. """
+        """ Construct FCS from numpy arrays.
+
+        One or both of fc2_array and fc3_array must not be None
+
+        Parameters
+        ----------
+        supercell : ase.Atoms
+        fc2_array : np.ndarray
+            second order force constant in phonopy format
+        fc3_array : np.ndarray
+            third order force constant in phonopy format
+        """
         if fc2_array is None and fc3_array is None:
             raise ValueError('please provide force constant arrays')
 
@@ -250,13 +270,27 @@ class ForceConstants(ABC):
     @classmethod
     def from_sparse_dict(cls, fc_dict, supercell):
         """ Assumes label symmetries, meaning only one cluster for each
-        permuation should be included """
+        permuation should be included
+    
+        Parameters
+        ----------
+        fc_dict : dict
+            keys corresponding to clusters and values to the force constants
+        supercell : ase.Atoms
+        """
         return SortedForceConstants(fc_dict, supercell=supercell)
 
     @classmethod
     def from_dense_dict(cls, fc_dict, supercell):
-        """ All permutations of clusters must be listed, if label symmetries
-        are fullfilled, use SortedForceConstants """
+        """ All permutations of clusters that are not zero must be listed,
+        if label symmetries are fullfilled will return a SortedForceConstants
+
+        Parameters
+        ----------
+        fc_dict : dict
+            keys corresponding to clusters and values to the force constants
+        supercell : ase.Atoms
+        """
         if check_label_symmetries(fc_dict):
             fc_sparse_dict = dense_dict_to_sparse_dict(fc_dict)
             return SortedForceConstants(fc_sparse_dict, supercell=supercell)
@@ -266,6 +300,19 @@ class ForceConstants(ABC):
     @classmethod
     def read_phonopy(cls, sposcar_fname, fc2_fname=None, fc3_fname=None,
                      fc2_format=None):
+        """ Read force constants from a phonopy/phono3py calculation.
+
+        Parameters
+        ----------
+        sposcar_fname : str
+            name of sposcar file
+        fc2_fname : str
+            name of second order force constant file
+        fc3_fname : str
+            name of third order force constant file
+        fc2_format : str
+            format for second order force constants
+        """
 
         if fc2_fname is None and fc3_fname is None:
             raise ValueError('please specify a force constant file')
@@ -284,14 +331,36 @@ class ForceConstants(ABC):
         return cls.from_arrays(supercell, fc2_array, fc3_array)
 
     def write_to_phonopy(self, fname, format=None):
+        """
+        Parameters
+        ----------
+        fname : str
+            name of file to write second order force constant to
+        format : str
+            format for second order force constants
+        """
         phonopyIO.write_phonopy_fc2(fname, self, format=format)
 
     def write_to_phono3py(self, fname):
+        """
+        Parameters
+        ----------
+        fname : str
+            name of file to write third order force constant to
+        """
         phonopyIO.write_phonopy_fc3(fname, self)
 
 
 class SortedForceConstants(ForceConstants):
-    """ Forceconstants with label symmetries. """
+    """ Forceconstants with label symmetries.
+
+    Parameters
+    ----------
+    fc_dict : dict
+        keys corresponding to clusters and values to the force constants,
+        should only contain sorted clusters
+    supercell : ase.Atoms
+    """
 
     def __init__(self, fc_dict, supercell):
         super().__init__(supercell)
@@ -325,6 +394,15 @@ class SortedForceConstants(ForceConstants):
 
 
 class RawForceConstants(ForceConstants):
+    """ Forceconstants without label symmetries.
+
+    Parameters
+    ----------
+    fc_dict : dict
+        keys corresponding to clusters and values to the force constants,
+        should contain all clusters with nonzero force constants
+    supercell : ase.Atoms
+    """
 
     def __init__(self, fc_dict, supercell):
         super().__init__(supercell)
@@ -349,7 +427,18 @@ class RawForceConstants(ForceConstants):
 
 
 def array_to_dense_dict(fc_array, fc_tol=1e-10):
-    """ Construct a dense dict from an fc array in phonopy format. """
+    """ Construct a dense dict from an fc array in phonopy format.
+
+    force constants with norm smaller than fc_tol will be considered zero and
+    therfore not included in the fc_dict
+
+    Parameters
+    ----------
+    fc_array : np.ndarray
+        force constant array in phonopy format
+    fc_tol : float
+        tolerance for considering force constants zero or not
+    """
 
     # sanity check
     n_atoms = fc_array.shape[0]
@@ -370,6 +459,11 @@ def check_label_symmetries(fc_dict):
     """ check label symmetries for dense fc dict
 
     TODO: tol
+
+    Parameters
+    ----------
+    fc_dict : dict
+        keys corresponding to clusters and values to the force constants
     """
     for cluster, fc in fc_dict.items():
         inv_perm = np.argsort(np.argsort(cluster))
@@ -386,6 +480,11 @@ def dense_dict_to_sparse_dict(fc_dict):
 
     This does not check if label symmetry is True, but rather will just keep
     the sorted clusters and their force constants.
+
+    Parameters
+    ----------
+    fc_dict : dict
+        keys corresponding to clusters and values to the force constants
     """
     fc_dict_sparse = dict()
     for cluster, fc in fc_dict.items():
