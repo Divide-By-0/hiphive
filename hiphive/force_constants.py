@@ -15,6 +15,8 @@ class ForceConstants(ABC):
     """ Base class for force constants """
 
     def __init__(self, supercell):
+        if not all(supercell.pbc):
+            raise ValueError('supercell must have pbc.')
         self._supercell = supercell.copy()
 
     @abstractmethod
