@@ -3,7 +3,7 @@ Test of ForceConstants and the various ways of accessing FCs
 """
 
 import numpy as np
-
+from ase.build import bulk
 from numpy.linalg import norm
 from hiphive import ForceConstants
 from hiphive.force_constants import array_to_dense_dict
@@ -11,7 +11,7 @@ from hiphive.force_constants import array_to_dense_dict
 
 TOL = 1e-8
 
-supercell = ['Al'] * 4
+supercell = bulk('Al').repeat((2, 2, 1))
 fc2 = np.random.random((3, 3))
 fc3 = np.random.random((3, 3, 3))
 fc4 = np.random.random((3, 3, 3, 3))
@@ -53,7 +53,7 @@ assert norm(fc_array4[(0, 1, 2, 3)] - fc_dict[(0, 1, 2, 3)]) < TOL
 
 # Attempt to initialize ForceConstants from numpy array from phonopy
 N = 54
-supercell = ['Al'] * N
+supercell = bulk('Al').repeat((N, 1, 1))
 
 # setup fc2 which is symmetric in atomic indicies
 fc2_phonopy_dummy = np.zeros((N, N, 3, 3))
