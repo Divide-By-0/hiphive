@@ -256,9 +256,11 @@ def _create_cluster_list(cs):
 
     # Convert the atom list from site/offset to scaled positions
     spos = [a.spos(cs._prim.basis) for a in cs._atom_list]
+    numbers = [cs._prim.numbers[a.site] for a in cs._atom_list]
     # Make an atoms object out of the scaled positions
     atoms = Atoms(cell=cs._prim.cell,
                   scaled_positions=spos,
+                  numbers=numbers,
                   pbc=False)
 
     cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs._prim),
