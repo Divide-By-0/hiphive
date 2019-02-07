@@ -81,8 +81,10 @@ class ClusterSpace:
 
         if isinstance(cutoffs, Cutoffs):
             self._cutoffs = cutoffs
-        if isinstance(cutoffs, list):
+        elif isinstance(cutoffs, list):
             self._cutoffs = CutoffMaximumBody(cutoffs, len(cutoffs) + 1)
+        else:
+            raise TypeError('cutoffs must be a list or a Cutoffs object')
 
         if config is None:
             config = Config(**kwargs)
