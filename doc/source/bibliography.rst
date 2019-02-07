@@ -34,6 +34,12 @@ Bibliography
    | Progress in Materials Science **55**, 247 (2010)
    | `doi: 10.1016/j.pmatsci.2009.05.002 <http://dx.doi.org/10.1016/j.pmatsci.2009.05.002>`_
 
+.. [GolOsh09]
+   | T. Goldstein and S. Osher
+   | *The Split Bregman Method for L1-Regularized Problems*
+   | SIAM Journal of Imaging Science **2**, 323 (2009)
+   | `doi: 10.1137/080725891 <http://dx.doi.org/10.1137/080725891>`_
+
 .. [LiCarKat14]
    | W. Li, J. Carrete, N. A. Katcho, and N. Mingo
    | *ShengBTE: A solver of the Boltzmann transport equation for phonons*

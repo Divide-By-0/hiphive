@@ -22,9 +22,6 @@ description = re.search("__description__ = '(.*)'", lines).group(1)
 
 # PyPI name
 name = 'hiphive'
-# Linux-distributions may want to change the name:
-if 0:
-    name = 'python-hiphive'
 
 setup(name=name,
       version=version,
@@ -37,7 +34,7 @@ setup(name=name,
       install_requires=['ase',
                         'h5py',
                         'numba',
-                        'numpy',
+                        'numpy>=1.12',
                         'sklearn',
                         'spglib',
                         'sympy'],
