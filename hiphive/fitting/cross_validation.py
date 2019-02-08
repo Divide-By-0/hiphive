@@ -124,6 +124,7 @@ class CrossValidationEstimator(BaseOptimizer):
         parameters_splits = []
         for train_set, test_set in self._splitter.split(self._A):
             opt = Optimizer((self._A, self._y), self.fit_method,
+                            standardize=self.standardize,
                             train_set=train_set,
                             test_set=test_set,
                             check_condition=self._check_condition,
