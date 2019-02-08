@@ -150,13 +150,24 @@ def write_phonopy_fc3(filename, fc3):
 def _read_phonopy_fc2_text(filename):
     """ Reads phonopy-fc2 file in text format. """
     with open(filename, 'r') as f:
+
+        # read shape of force constants
+        line = f.readline()
+        line_ints = [int(x) for x in line.split()]
+        if len(line_ints) == 1:
+            n_atoms = line_ints[0]
+        elif len(line_ints) == 2:
+            assert line_ints[0] == line_ints[1]
+            n_atoms = line_ints[0]
+        else:
+            raise ValueError('Bad phonopy format')
+        fc2 = np.empty((n_atoms, n_atoms, 3, 3)) * np.nan
+
+        # read force constants
         lines = f.readlines()
         for n, line in enumerate(lines):
             flds = line.split()
-            if len(flds) == 1:  # first line in fc2 file
-                Natoms = int(flds[0])
-                fc2 = np.empty((Natoms, Natoms, 3, 3)) * np.nan
-            elif len(flds) == 2:
+            if len(flds) == 2:
                 i = int(flds[0]) - 1  # phonopy index starts with 1
                 j = int(flds[1]) - 1
                 for x in range(3):
@@ -180,10 +191,10 @@ def _read_phonopy_fc2_hdf5(filename):
 
 def _write_phonopy_fc2_text(filename, fc2):
     """ Writes second-order force constants to file in text format. """
-    Natoms = fc2.shape[0]
+    n_atoms = fc2.shape[0]
     with open(filename, 'w') as f:
-        f.write('{:}\n'.format(Natoms))
-        for i, j in product(range(Natoms), range(Natoms)):
+        f.write('{:5d} {:5d}\n'.format(n_atoms, n_atoms))
+        for i, j in product(range(n_atoms), range(n_atoms)):
             fc2_ij = fc2[(i, j)]
             if fc2_ij.shape != (3, 3):
                 raise ValueError('Invalid shape for fc2[({},{})]'.format(i, j))
