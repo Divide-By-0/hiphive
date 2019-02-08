@@ -63,7 +63,11 @@ class TestFitMethods(unittest.TestCase):
 
         # rfe-l2 with n_features
         n_features = int(0.5*self.n_cols)
-        res = fit(self.A, self.y, fit_method='rfe-l2', n_features=n_features)
+        step = 0.12
+        estimator = 'split-bregman'
+        final_estimator = 'rfe'
+        res = fit(self.A, self.y, fit_method='rfe', n_features=n_features,
+                  step=step, estimator=estimator, final_estimator=final_estimator)
         self.assertIsNotNone(res['parameters'])
         self.assertEqual(len(res['parameters']), self.n_cols)
         self.assertEqual(sum(res['features']), n_features)
