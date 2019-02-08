@@ -16,8 +16,7 @@ http://scikit-learn.org/stable/modules/linear_model.html
 
 import numpy as np
 from collections import OrderedDict
-from sklearn.linear_model import (LinearRegression,
-                                  Lasso,
+from sklearn.linear_model import (Lasso,
                                   LassoCV,
                                   Ridge,
                                   RidgeCV,
@@ -192,6 +191,41 @@ def _fit_lassoCV(X: np.ndarray,
     return results
 
 
+def _fit_ridge(X, y, alpha=None, fit_intercept=False, **kwargs):
+    if alpha is None:
+        ridge = RidgeCV(fit_intercept=fit_intercept, **kwargs)
+    else:
+        ridge = Ridge(alpha=alpha, fit_intercept=fit_intercept, **kwargs)
+    ridge.fit(X, y)
+    results = dict()
+    results['parameters'] = ridge.coef_
+    return results
+
+
+def _fit_bayesian_ridge(X: np.ndarray, y: np.ndarray,
+                        fit_intercept: bool = False,
+                        **kwargs) -> Dict[str, Any]:
+    """
+    Returns the solution `a` to the linear problem `Xa=y` obtained by using
+    Bayesian ridge regression as implemented in scitkit-learn in the
+    form of a dictionary with a key named `parameters`.
+
+    Parameters
+    -----------
+    X
+        fit matrix
+    y
+        target array
+    fit_intercept
+        center data or not, forwarded to sklearn
+    """
+    brr = BayesianRidge(fit_intercept=fit_intercept, **kwargs)
+    brr.fit(X, y)
+    results = dict()
+    results['parameters'] = brr.coef_
+    return results
+
+
 def _fit_elasticnet(X: np.ndarray, y: np.ndarray,
                     alpha: float = None, fit_intercept: bool = False,
                     **kwargs) -> Dict[str, Any]:
@@ -286,30 +320,6 @@ def _fit_elasticnetCV(X: np.ndarray,
     return results
 
 
-def _fit_bayesian_ridge(X: np.ndarray, y: np.ndarray,
-                        fit_intercept: bool = False,
-                        **kwargs) -> Dict[str, Any]:
-    """
-    Returns the solution `a` to the linear problem `Xa=y` obtained by using
-    Bayesian ridge regression as implemented in scitkit-learn in the
-    form of a dictionary with a key named `parameters`.
-
-    Parameters
-    -----------
-    X
-        fit matrix
-    y
-        target array
-    fit_intercept
-        center data or not, forwarded to sklearn
-    """
-    brr = BayesianRidge(fit_intercept=fit_intercept, **kwargs)
-    brr.fit(X, y)
-    results = dict()
-    results['parameters'] = brr.coef_
-    return results
-
-
 def _fit_ardr(X: np.ndarray, y: np.ndarray,
               threshold_lambda: float = 1e6, fit_intercept: bool = False,
               **kwargs) -> Dict[str, Any]:
@@ -349,7 +359,6 @@ class _Estimator:
 
     def fit(self, X, y):
         fit_func = fit_methods[self.fit_method]
-        print(self.fit_method, fit_func)
         results = fit_func(X, y, **self.kwargs)
         self.coef_ = results['parameters']
 
@@ -433,10 +442,11 @@ def fit_rfe(X, y, n_features=None, step=0.05, estimator='least-squares',
 fit_methods = OrderedDict([
     ('least-squares', _fit_least_squares),
     ('lasso', _fit_lasso),
-    ('elasticnet', _fit_elasticnet),
+    ('ridge', _fit_ridge),
     ('bayesian-ridge', _fit_bayesian_ridge),
+    ('elasticnet', _fit_elasticnet),
+    ('split-bregman', fit_split_bregman),
     ('ardr', _fit_ardr),
     ('rfe', fit_rfe),
-    ('split-bregman', fit_split_bregman)
     ])
 available_fit_methods = list(fit_methods.keys())
