@@ -19,10 +19,9 @@ from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   add_list_to_tarfile_custom,
                                   read_items_pickle,
                                   read_list_custom)
-from .cutoffs import Cutoffs, CutoffMaximumBody
-from .config import Config
-from .filters import BaseClusterFilter
+from .cutoffs import Cutoffs, CutoffMaximumBody, BaseClusterFilter
 
+from .config import Config
 logger = logger.getChild('ClusterSpace')
 
 
