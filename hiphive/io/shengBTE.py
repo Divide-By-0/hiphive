@@ -98,7 +98,7 @@ def write_shengBTE_fc3(filename, fcs, prim):
 def _fcs_to_shengBTE_data(fcs, prim, cutoff=np.inf):
     """ Produces a list containing fcs in shengBTE format """
 
-    atoms = fcs.atoms
+    atoms = fcs.supercell
     indices, offsets = [], []
     for atom in atoms:
         spos = np.linalg.solve(prim.cell.T, atom.position)

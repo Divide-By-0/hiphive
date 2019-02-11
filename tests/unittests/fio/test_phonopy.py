@@ -29,10 +29,12 @@ class TestPhonopyIO(unittest.TestCase):
         self.fc2 = self.fcs.get_fc_array(order=2)
         self.fc3 = self.fcs.get_fc_array(order=3)
 
+    def shortDescription(self):
+        """ Prevents unittest from printing docstring in test cases."""
+        return None
+
     def test_fc2(self):
-        """
-        Test write/read for fc2.
-        """
+        """ Test write/read for fc2. """
 
         for fc_input in [self.fcs, self.fc2]:
             # test read and write with text format
@@ -69,9 +71,7 @@ class TestPhonopyIO(unittest.TestCase):
                 write_phonopy_fc2(temp_file.name, fc_input, format='text')
 
     def test_fc3(self):
-        """
-        Test write/read for fc3.
-        """
+        """ Test write/read for fc3. """
 
         # test read and write
         for fc_input in [self.fcs, self.fc3]:
@@ -90,9 +90,7 @@ class TestPhonopyIO(unittest.TestCase):
                 write_phonopy_fc3(temp_file.name, fc_input)
 
     def test_filename_to_format(self):
-        """
-        Test filename_to_format functionality.
-        """
+        """ Test filename_to_format functionality. """
 
         # identify text format
         self.assertEqual(_filename_to_format('FORCE_CONSTANTS'), 'text')

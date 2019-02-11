@@ -21,7 +21,7 @@ fc2_00 = np.random.uniform(0.0, 5.0, (3, 3))
 fc2_01 = np.random.uniform(0.0, 5.0, (3, 3))
 fc2_11 = np.random.uniform(0.0, 5.0, (3, 3))
 fc_dict = {(0, 0): fc2_00, (0, 1): fc2_01, (1, 1): fc2_11}
-fcs = ForceConstants(fc_dict, atoms=atoms)
+fcs = ForceConstants.from_sparse_dict(fc_dict, supercell=atoms)
 
 # manual calc
 f0 = - (np.dot(fc2_00, disps[0]) + np.dot(fc2_01, disps[1]))

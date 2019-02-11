@@ -7,7 +7,7 @@ import warnings
 import os
 import numpy as np
 from itertools import product
-from .. import ForceConstants
+from ..force_constants import ForceConstants
 from ..io.logging import logger
 
 with warnings.catch_warnings():
@@ -72,6 +72,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
     format : str
        specify the file-format, if None try to guess the format from filename
      """
+
     fc2_writers = {
         'text': _write_phonopy_fc2_text,
         'hdf5': _write_phonopy_fc2_hdf5
