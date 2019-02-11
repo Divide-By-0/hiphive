@@ -32,7 +32,7 @@ ForceConstantCalculator
 ForceConstants
 --------------
 
-.. autoclass:: hiphive.ForceConstants
+.. automodule:: hiphive.force_constants
    :members:
 
 

@@ -1,6 +1,7 @@
 """
-This module provides functionality for storing and handling of force constants
+This module provides functionality for storing and handling of force constants.
 """
+
 import numpy as np
 from abc import ABC, abstractmethod
 from itertools import product
