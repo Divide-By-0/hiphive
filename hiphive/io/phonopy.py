@@ -175,8 +175,6 @@ def _read_phonopy_fc2_hdf5(filename):
         elif 'fc2' in hf.keys():
             fc2 = hf['fc2'][:]
         else:
-            print(filename)
-            print(list(hf.keys()))
             raise IOError('Could not find fc2 in file {}'.format(filename))
     return fc2
 

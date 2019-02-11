@@ -22,7 +22,7 @@ class ForceConstantCalculator(Calculator):
     Parameters
     -----------
     fcs: ForceConstants
-        the force constants instance must contain atoms.
+        the force constants instance must include the atomic configuration
     """
 
     implemented_properties = ['energy', 'forces']
@@ -31,7 +31,7 @@ class ForceConstantCalculator(Calculator):
         Calculator.__init__(self)
 
         if not isinstance(fcs, SortedForceConstants):
-            raise TypeError
+            raise TypeError('The FC calculator requires sorted FCs.')
         self.atoms_ideal = fcs.supercell.copy()
 
         # Nearest neighbor distance used as maximum displacement allowed,

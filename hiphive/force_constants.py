@@ -16,7 +16,8 @@ class ForceConstants(ABC):
 
     def __init__(self, supercell):
         if not all(supercell.pbc):
-            raise ValueError('supercell must have pbc.')
+            raise ValueError(
+                'configuration must have periodic boundary conditions')
         self._supercell = supercell.copy()
 
     @abstractmethod
@@ -30,7 +31,7 @@ class ForceConstants(ABC):
 
     @property
     def supercell(self):
-        """ ase.Atoms : supercell associated with the forceconstants """
+        """ ase.Atoms : supercell associated with force constants """
         return self._supercell.copy()
 
     @property
@@ -39,44 +40,41 @@ class ForceConstants(ABC):
         return sorted(self._fc_dict.keys(), key=lambda c: (len(c), c))
 
     def __len__(self):
-        """ int : number clusters and force constants """
+        """ int : number of clusters (or force constants) """
         return len(self._fc_dict)
 
     def __add__(self, fcs_other):
-        """ ForceConstants : Addition of two force constants """
+        """ ForceConstants : addition of two force constants """
         if type(self) != type(fcs_other):
             raise ValueError('ForceConstants are of different types')
 
         # if they have overlapping orders, raise
         if any(order in self.orders for order in fcs_other.orders):
-            raise ValueError('forceconstants objects have overlapping orders')
+            raise ValueError('ForceConstants objects share at least one order')
 
         # check that they share the same supercell
         if self.supercell != fcs_other.supercell:
-            raise ValueError('supercells does not match')
+            raise ValueError('supercells do not match')
 
         # add force constants
         fc_merged = {**self._fc_dict, **fcs_other._fc_dict}
-        if isinstance(self, SortedForceConstants):
-            return SortedForceConstants(fc_merged, self.supercell)
-        elif isinstance(self, RawForceConstants):
-            return RawForceConstants(fc_merged, self.supercell)
+        return self.__class__(fc_merged, self.supercell)
 
     def get_fc_dict(self, order=None):
         """ Returns force constant dictionary for one specific order.
 
         The returned dict may be sparse or may be dense depending on the
-        underlying forceconstants.
+        underlying force constants.
 
         Parameters
         ----------
         order : int
-            fcs returned for this order
+            force constants returned for this order
 
         Returns
         -------
         dict
-            dictionary with keys corresponding to clusters and values to the
+            dictionary with keys corresponding to clusters and values to
             respective force constant
         """
         if order is None:
@@ -164,8 +162,8 @@ class ForceConstants(ABC):
 
         atomic_indices = range(self.n_atoms)
         for order in orders:
-            assert_msg = 'Acoustic sum rule order {} not enforced for atom' + \
-                ' {}'*(order-1) + ' x'
+            assert_msg = 'Acoustic sum rule order {} not enforced for atom'
+            assert_msg += ' {}' * (order - 1) + ' x'
             for ijk in product(atomic_indices, repeat=order-1):
                 fc_sum_ijk = np.zeros((3, )*order)
                 for l in atomic_indices:
@@ -206,8 +204,8 @@ class ForceConstants(ABC):
         fc_dict_str = '{{{}: {}, ..., {}: {}}}'.format(
             self.clusters[0], self[self.clusters[0]].round(5),
             self.clusters[-1], self[self.clusters[-1]].round(5))
-        return 'ForceConstants(fc_dict={}, atoms={!r})'.format(
-            fc_dict_str, self.supercell)
+        return ('ForceConstants(fc_dict={}, atoms={!r})'
+                .format(fc_dict_str, self.supercell))
 
     def _repr_fc(self, cluster, precision=5, suppress=True):
         """
@@ -222,13 +220,13 @@ class ForceConstants(ABC):
         s.append('Cluster: {}'.format(cluster))
         for atom_index in cluster:
             s.append(str(self.supercell[atom_index]))
-        s.append('force constant:')
+        s.append('Force constant:')
         s.append(np.array_str(self[cluster], precision=precision,
                  suppress_small=suppress))
         return '\n'.join(s)
 
     def _sanity_check_dict(self, fc_dict):
-        """ Check that all indices in clusters is between 0 and number of
+        """ Checks that all indices in clusters are between 0 and number of
         atoms. """
         for cluster in fc_dict.keys():
             if not all(0 <= i < self.n_atoms for i in cluster):
@@ -236,13 +234,14 @@ class ForceConstants(ABC):
 
     @classmethod
     def from_arrays(cls, supercell, fc2_array=None, fc3_array=None):
-        """ Construct FCS from numpy arrays.
+        """ Constructs FCs from numpy arrays.
 
         One or both of fc2_array and fc3_array must not be None
 
         Parameters
         ----------
         supercell : ase.Atoms
+            supercell structure
         fc2_array : np.ndarray
             second order force constant in phonopy format
         fc3_array : np.ndarray
@@ -302,7 +301,7 @@ class ForceConstants(ABC):
     @classmethod
     def read_phonopy(cls, sposcar_fname, fc2_fname=None, fc3_fname=None,
                      fc2_format=None):
-        """ Read force constants from a phonopy/phono3py calculation.
+        """ Reads force constants from a phonopy/phono3py calculation.
 
         Parameters
         ----------
@@ -322,7 +321,8 @@ class ForceConstants(ABC):
         if fc2_fname is None:
             fc2_array = None
         else:
-            fc2_array = phonopyIO.read_phonopy_fc2(fc2_fname, format=fc2_format)  # noqa
+            fc2_array = phonopyIO.read_phonopy_fc2(fc2_fname,
+                                                   format=fc2_format)
 
         if fc3_fname is None:
             fc3_array = None
@@ -334,10 +334,12 @@ class ForceConstants(ABC):
 
     def write_to_phonopy(self, fname, format=None):
         """
+        Writes force constants to write in phonopy format.
+
         Parameters
         ----------
         fname : str
-            name of file to write second order force constant to
+            name of file to which to write second order force constant
         format : str
             format for second order force constants
         """
@@ -345,16 +347,18 @@ class ForceConstants(ABC):
 
     def write_to_phono3py(self, fname):
         """
+        Writes force constants to write in phono3py format.
+
         Parameters
         ----------
         fname : str
-            name of file to write third order force constant to
+            name of file to which to write third order force constant
         """
         phonopyIO.write_phonopy_fc3(fname, self)
 
 
 class SortedForceConstants(ForceConstants):
-    """ Forceconstants with label symmetries.
+    """ Force constants with label symmetries.
 
     Parameters
     ----------
@@ -396,7 +400,7 @@ class SortedForceConstants(ForceConstants):
 
 
 class RawForceConstants(ForceConstants):
-    """ Forceconstants without label symmetries.
+    """ Force constants without label symmetries.
 
     Parameters
     ----------
@@ -429,10 +433,10 @@ class RawForceConstants(ForceConstants):
 
 
 def array_to_dense_dict(fc_array, fc_tol=1e-10):
-    """ Construct a dense dict from an fc array in phonopy format.
+    """ Constructs a dense dict from an fc array in phonopy format.
 
-    force constants with norm smaller than fc_tol will be considered zero and
-    therfore not included in the fc_dict
+    Force constants with norm smaller than fc_tol will be considered zero and
+    therefore not included in the fc_dict.
 
     Parameters
     ----------
@@ -458,9 +462,11 @@ def array_to_dense_dict(fc_array, fc_tol=1e-10):
 
 
 def check_label_symmetries(fc_dict):
-    """ check label symmetries for dense fc dict
+    """ Checks label symmetries for dense fc dict.
 
-    TODO: tol
+    TODO
+    ----
+    tol, which one to use etc
 
     Parameters
     ----------
@@ -496,7 +502,7 @@ def dense_dict_to_sparse_dict(fc_dict):
 
 
 def symbolize_force_constant(fc, tol=1e-10):
-    """Carry out a symbolic symmetrization of a force constant tensor.
+    """Carries out a symbolic symmetrization of a force constant tensor.
 
     Parameters
     ----------
@@ -528,16 +534,16 @@ def symbolize_force_constant(fc, tol=1e-10):
 
 
 def _compute_gamma_frequencies(fc2, masses):
-    """ Computes gamma frequencies using second order force constants
+    """ Computes Gamma frequencies using second order force constants
 
-    Assumes fc2 is in eV/A2
+    Assumes fc2 is in units of eV/A2.
 
     Parameters
     ----------
     fc2 : numpy.ndarray
         second order force constants in phonopy format
     masses : list(float)
-        mass for each atom
+        mass of each atom
 
     Returns
     -------
@@ -545,18 +551,18 @@ def _compute_gamma_frequencies(fc2, masses):
         Gamma frequencies in THz
     """
 
-    N = fc2.shape[0]
-    if len(masses) != N:
+    n_atoms = fc2.shape[0]
+    if len(masses) != n_atoms:
         raise ValueError('Length of masses not compatible with fc2')
     mass_matrix = np.sqrt(np.outer(masses, masses))
 
     # divide with mass matrix
-    fc2_tmp = np.zeros((N, N, 3, 3))
-    for pair in product(range(N), repeat=2):
+    fc2_tmp = np.zeros((n_atoms, n_atoms, 3, 3))
+    for pair in product(range(n_atoms), repeat=2):
         fc2_tmp[pair] = fc2[pair] / mass_matrix[pair]
 
     # reshape into matrix and solve eigenvalues
-    fc2_tmp = fc2_tmp.transpose([0, 2, 1, 3]).reshape(N * 3, N * 3)
+    fc2_tmp = fc2_tmp.transpose([0, 2, 1, 3]).reshape(n_atoms * 3, n_atoms * 3)
     eigen_vals, _ = eig(fc2_tmp)
     eigen_vals *= 1e20 / units.J * units.kg  # [1/s**2]
     eigen_vals.sort()

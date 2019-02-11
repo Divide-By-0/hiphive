@@ -150,12 +150,12 @@ class ForceConstantModel:
             self._parameters = np.zeros(self.cs.n_dofs)
 
     def get_force_constants(self):
-        """Obtain the force constants of the super cell
+        """Returns the force constants of the super cell.
 
         Returns
         -------
         force constants : ForceConstants
-            the complete set of force constants
+            complete set of force constants
         """
 
         fc_dict = dict()
