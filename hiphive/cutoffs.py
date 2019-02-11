@@ -234,7 +234,7 @@ class BaseClusterFilter:
     def __init__(self):
         pass
 
-    def init(self, atoms):
+    def setup(self, atoms):
         """ The filter is passed the environment of the primitive cell
 
         Parameters

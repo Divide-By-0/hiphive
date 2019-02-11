@@ -10,7 +10,7 @@ from hiphive import ClusterSpace
 
 class SurfaceFilter(BaseClusterFilter):
 
-    def init(self, atoms):
+    def setup(self, atoms):
         self.atoms = atoms
         dist_tol = 1e-5
         z_pos = atoms.positions[:, 2]

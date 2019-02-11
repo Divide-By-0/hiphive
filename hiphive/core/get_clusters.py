@@ -49,7 +49,7 @@ def get_clusters(atoms, cutoffs, nPrim, cluster_filter, multiplicity=True,
     """
 
     logger.debug('Generating clusters...')
-    cluster_filter.init(atoms)
+    cluster_filter.setup(atoms)
     cluster_dict = defaultdict(list)
     for i in range(nPrim):
         for order in cutoffs.orders:
