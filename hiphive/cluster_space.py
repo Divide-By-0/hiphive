@@ -73,7 +73,8 @@ class ClusterSpace:
     # the thesis
     # TODO: Fix doc for n-body cutoff
 
-    def __init__(self, prototype_structure, cutoffs, config=None, cluster_filter=None, **kwargs):
+    def __init__(self, prototype_structure, cutoffs, config=None,
+                 cluster_filter=None, **kwargs):
 
         if not all(prototype_structure.pbc):
             raise ValueError('prototype_structure must have pbc.')
