@@ -139,17 +139,28 @@ def _create_primitive_cell(cs, prototype_structure):
     spgPrim = spg.standardize_cell(prototype_structure, no_idealize=True,
                                    to_primitive=True, symprec=cs.symprec)
 
-    basis = spgPrim[1]
-    if np.any(spgPrim[1] > (0.99)):
-        logger.debug('Found basis close to 1:\n' +
-                     ' {}'.format(str(spgPrim[1])))
-        basis = spgPrim[1].round(8) % 1
-        logger.debug('Wrapping to:\n' +
-                     ' {}'.format(str(basis)))
+    numbers_match = sorted(spgPrim[2]) == sorted(prototype_structure.numbers)
+    spg_cell_volume = np.abs(np.linalg.det(spgPrim[0].T))
+    prototype_cell_volume = np.abs(np.linalg.det(prototype_structure.cell.T))
+    # TODO: is symprec the best tolerance to use for volume check?
+    cell_volume_match = np.isclose(spg_cell_volume, prototype_cell_volume,
+                                   atol=cs.symprec, rtol=0)
 
-    prim = Atoms(cell=spgPrim[0],
-                 scaled_positions=basis,
-                 numbers=spgPrim[2], pbc=True)
+    if numbers_match and cell_volume_match:
+        prim = Atoms(prototype_structure)
+        prim.wrap()
+    else:
+        basis = spgPrim[1]
+        if np.any(spgPrim[1] > (1 - cs.symprec)):
+            logger.debug('Found basis close to 1:\n' +
+                         ' {}'.format(str(spgPrim[1])))
+            basis = spgPrim[1].round(8) % 1  # TODO
+            logger.debug('Wrapping to:\n' +
+                         ' {}'.format(str(basis)))
+
+        prim = Atoms(cell=spgPrim[0],
+                     scaled_positions=basis,
+                     numbers=spgPrim[2], pbc=True)
 
     # log primitive cell information
     logger.info('Primitive cell:')
