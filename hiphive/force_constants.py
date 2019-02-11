@@ -47,7 +47,7 @@ class ForceConstants(ABC):
     def __add__(self, fcs_other):
         """ ForceConstants : addition of two force constants """
         if type(self) != type(fcs_other):
-            raise ValueError('ForceConstants are of different types')
+            raise ValueError('ForceConstants objects are of different types')
 
         # if they have overlapping orders, raise
         if any(order in self.orders for order in fcs_other.orders):
@@ -126,7 +126,7 @@ class ForceConstants(ABC):
             return fc_array
 
     def compute_gamma_frequencies(self):
-        """ Computes gamma frequencies using the second order force constants.
+        """ Computes gamma frequencies using the second-order force constants.
 
         Returns
         -------
@@ -244,9 +244,9 @@ class ForceConstants(ABC):
         supercell : ase.Atoms
             supercell structure
         fc2_array : np.ndarray
-            second order force constant in phonopy format
+            second-order force constant in phonopy format
         fc3_array : np.ndarray
-            third order force constant in phonopy format
+            third-order force constant in phonopy format
         """
         if fc2_array is None and fc3_array is None:
             raise ValueError('please provide force constant arrays')
@@ -307,13 +307,13 @@ class ForceConstants(ABC):
         Parameters
         ----------
         sposcar_fname : str
-            name of sposcar file
+            name of file with supercell structure (`SPOSCAR`)
         fc2_fname : str
-            name of second order force constant file
+            name of second-order force constant file
         fc3_fname : str
-            name of third order force constant file
+            name of third-order force constant file
         fc2_format : str
-            format for second order force constants
+            format for second-order force constants
         """
 
         if fc2_fname is None and fc3_fname is None:
@@ -335,25 +335,25 @@ class ForceConstants(ABC):
 
     def write_to_phonopy(self, fname, format=None):
         """
-        Writes force constants to write in phonopy format.
+        Writes force constants in phonopy format.
 
         Parameters
         ----------
         fname : str
-            name of file to which to write second order force constant
+            name of file to which to write second-order force constant
         format : str
-            format for second order force constants
+            format for second-order force constants
         """
         phonopyIO.write_phonopy_fc2(fname, self, format=format)
 
     def write_to_phono3py(self, fname):
         """
-        Writes force constants to write in phono3py format.
+        Writes force constants in phono3py format.
 
         Parameters
         ----------
         fname : str
-            name of file to which to write third order force constant
+            name of file to which to write third-order force constant
         """
         phonopyIO.write_phonopy_fc3(fname, self)
 
@@ -535,14 +535,14 @@ def symbolize_force_constant(fc, tol=1e-10):
 
 
 def _compute_gamma_frequencies(fc2, masses):
-    """ Computes Gamma frequencies using second order force constants
+    """ Computes Gamma frequencies using second-order force constants
 
     Assumes fc2 is in units of eV/A2.
 
     Parameters
     ----------
     fc2 : numpy.ndarray
-        second order force constants in phonopy format
+        second-order force constants in phonopy format
     masses : list(float)
         mass of each atom
 
