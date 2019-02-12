@@ -124,6 +124,7 @@ class CrossValidationEstimator(BaseOptimizer):
         parameters_splits = []
         for train_set, test_set in self._splitter.split(self._A):
             opt = Optimizer((self._A, self._y), self.fit_method,
+                            standardize=self.standardize,
                             train_set=train_set,
                             test_set=test_set,
                             check_condition=self._check_condition,
@@ -211,6 +212,14 @@ class CrossValidationEstimator(BaseOptimizer):
     def parameters_splits(self) -> np.ndarray:
         """ all parameters obtained during cross-validation """
         return self._parameters_splits
+
+    @property
+    def n_nonzero_parameters_splits(self) -> list:
+        """ number of non-zero parameters for each split """
+        if self.parameters_splits is None:
+            return None
+        else:
+            return [np.count_nonzero(p) for p in self.parameters_splits]
 
     @property
     def rmse_train_final(self) -> float:

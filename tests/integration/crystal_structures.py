@@ -45,8 +45,6 @@ for crystal in binary_structures:
 
 # test all structures
 for crystal, (prim, supercell) in crystal_structures.items():
-    print('\nStructure: {}'.format(crystal))
-
     try:
         cs = ClusterSpace(prim, cutoffs)
     except Exception as e:

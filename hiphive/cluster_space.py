@@ -33,7 +33,7 @@ class ClusterSpace:
     ----------
     prototype_structure : ase.Atoms
         prototype structure; spglib will be used to find a suitable cell based
-        on this structure.
+        on this structure unless the cell is already a primitive cell.
     cutoffs : list or Cutoffs
         cutoff radii for different orders starting with second order
     cluster_filter : ClusterFilter

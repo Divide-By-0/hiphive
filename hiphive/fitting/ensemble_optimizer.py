@@ -110,6 +110,7 @@ class EnsembleOptimizer(BaseOptimizer):
 
             # train
             opt = Optimizer((self._A, self._y), self.fit_method,
+                            standardize=self.standardize,
                             train_set=train_set, test_set=test_set,
                             check_condition=self._check_condition,
                             **self._kwargs)

@@ -3,13 +3,15 @@ Test of ForceConstants and the various ways of accessing FCs
 """
 
 import numpy as np
-
+from ase.build import bulk
 from numpy.linalg import norm
 from hiphive import ForceConstants
-from hiphive.force_constants import fc_array_to_dict
+from hiphive.force_constants import array_to_dense_dict
+
 
 TOL = 1e-8
 
+supercell = bulk('Al').repeat((2, 2, 1))
 fc2 = np.random.random((3, 3))
 fc3 = np.random.random((3, 3, 3))
 fc4 = np.random.random((3, 3, 3, 3))
@@ -19,7 +21,7 @@ fc_dict[(0, 1)] = fc2
 fc_dict[(0, 1, 2)] = fc3
 fc_dict[(0, 1, 2, 3)] = fc4
 
-fcs = ForceConstants(fc_dict)
+fcs = ForceConstants.from_sparse_dict(fc_dict, supercell)
 
 
 # check get_item
@@ -51,6 +53,7 @@ assert norm(fc_array4[(0, 1, 2, 3)] - fc_dict[(0, 1, 2, 3)]) < TOL
 
 # Attempt to initialize ForceConstants from numpy array from phonopy
 N = 54
+supercell = bulk('Al').repeat((N, 1, 1))
 
 # setup fc2 which is symmetric in atomic indicies
 fc2_phonopy_dummy = np.zeros((N, N, 3, 3))
@@ -60,6 +63,6 @@ for i in range(N):
         fc2_phonopy_dummy[(i, j)] = M
         fc2_phonopy_dummy[(j, i)] = M.T
 
-fc_dict = fc_array_to_dict(fc2_phonopy_dummy)
-fcs = ForceConstants(fc_dict)
+fc_dict = array_to_dense_dict(fc2_phonopy_dummy)
+fcs = ForceConstants.from_dense_dict(fc_dict, supercell)
 assert np.linalg.norm(fcs.get_fc_array(order=2) - fc2_phonopy_dummy) < TOL

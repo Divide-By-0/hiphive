@@ -6,6 +6,7 @@ import numpy as np
 import math
 from collections import defaultdict as dd
 
+from hiphive.force_constants import SortedForceConstants
 from ase.calculators.calculator import Calculator, all_changes
 from ase.geometry import find_mic
 from .numba_calc import _get_forces
@@ -21,7 +22,7 @@ class ForceConstantCalculator(Calculator):
     Parameters
     -----------
     fcs: ForceConstants
-        the force constants instance must contain atoms.
+        the force constants instance must include the atomic configuration
     """
 
     implemented_properties = ['energy', 'forces']
@@ -29,9 +30,9 @@ class ForceConstantCalculator(Calculator):
     def __init__(self, fcs):
         Calculator.__init__(self)
 
-        if fcs.atoms is None:
-            raise ValueError('ForceConstants has no atoms object')
-        self.atoms_ideal = fcs.atoms.copy()
+        if not isinstance(fcs, SortedForceConstants):
+            raise TypeError('The FC calculator requires sorted FCs.')
+        self.atoms_ideal = fcs.supercell.copy()
 
         # Nearest neighbor distance used as maximum displacement allowed,
         # stops exploding MD simulations.
