@@ -1,20 +1,75 @@
 """
 The ``io.shengBTE`` module provides functions for reading and writing data
 files in shengBTE format.
-
-Todo
-----
-These functions have not really been tested, i.e. write a fc3 with
-write_shengBTE_fc3 and pass the file to shengBTE
-
 """
 
 import numpy as np
-from ase.geometry import find_mic
 from itertools import product
+from collections import namedtuple
+from hiphive.core.structures import Supercell
+from hiphive.force_constants import ForceConstants
 
 
-def read_shengBTE_fc3(filename):
+def read_shengBTE_fc3(filename, prim, supercell, symprec):
+    """Reads third-order force constants file in shengBTE format.
+
+    Parameters
+    ----------
+    filename : str
+        input file name
+    prim : ase.Atoms
+        primitive cell for the force constants
+    supercell : ase.Atoms
+        supercell onto which to map force constants
+    symprec : float
+        structural symmetry tolerance
+
+    Returns
+    -------
+    fcs : ForceConstants
+        third order force constants for the specified supercell
+    """
+
+    raw_sheng = _read_raw_sheng(filename)
+
+    sheng = _raw_to_fancy(raw_sheng, prim.cell)
+
+    fcs = _sheng_to_fcs(sheng, prim, supercell, symprec)
+
+    return fcs
+
+
+def write_shengBTE_fc3(filename, fcs, prim, symprec=1e-4, cutoff=np.inf,
+                       fc_tol=1e-8):
+    """Writes third-order force constants file in shengBTE format.
+
+    Parameters
+    -----------
+    filename : str
+        input file name
+    fcs : ForceConstants
+        force constants; the supercell associated with this object must be
+        based on prim
+    prim : ase.Atoms
+        primitive configuration (must be equivalent to structure used in the
+        shengBTE calculation)
+    symprec : float
+        structural symmetry tolerance
+    cutoff : float
+        all atoms in cluster must be within this cutoff
+    fc_tol : float
+        if the absolute value of the largest entry in a force constant is less
+        than fc_tol it will not be written
+    """
+
+    sheng = _fcs_to_sheng(fcs, prim, symprec, cutoff, fc_tol)
+
+    raw_sheng = _fancy_to_raw(sheng)
+
+    _write_raw_sheng(raw_sheng, filename)
+
+
+def _read_raw_sheng(filename):
     """ Read shengBTE fc3 file.
 
     Parameters
@@ -60,27 +115,49 @@ def read_shengBTE_fc3(filename):
     return fc3_data_shengBTE
 
 
-def write_shengBTE_fc3(filename, fcs, prim):
-    """Write third order force constants file in shengBTE format.
+_ShengEntry = namedtuple('Entry', ['site_0', 'site_1', 'site_2', 'pos_1',
+                                   'pos_2', 'fc', 'offset_1', 'offset_2'])
 
-    Parameters
-    -----------
-    filename : str
-        input file name
-    fcs : ForceConstants
-        forceconstants must contain atoms object, and it must be a repeated
-        from the atoms_prim
-    prim : ase.Atoms
-        primitive configuration (equivalent to ``POSCAR`` file used in the
-        shengBTE calculation)
+
+def _raw_to_fancy(raw_sheng, cell):
     """
+    Converts force constants as read from shengBTE file to the namedtuple
+    format defined above (_ShengEntry).
+    """
+    sheng = []
+    for raw_entry in raw_sheng:
+        p1, p2 = raw_entry[3:5]
+        offset_1 = np.linalg.solve(cell.T, p1).round(0).astype(int)
+        offset_2 = np.linalg.solve(cell.T, p2).round(0).astype(int)
+        entry = _ShengEntry(*(i - 1 for i in raw_entry[:3]), *raw_entry[3:],
+                            offset_1, offset_2)
+        sheng.append(entry)
+    return sheng
 
-    fc3_data_shengBTE = _fcs_to_shengBTE_data(fcs, prim)
+
+def _fancy_to_raw(sheng):
+    """
+    Converts force constants namedtuple format defined above (_ShengEntry) to
+    format used for writing shengBTE files.
+    """
+    raw_sheng = []
+    for entry in sheng:
+        raw_entry = list(entry[:6])
+        raw_entry[0] += 1
+        raw_entry[1] += 1
+        raw_entry[2] += 1
+        raw_sheng.append(raw_entry)
+
+    return raw_sheng
+
+
+def _write_raw_sheng(raw_sheng, filename):
+    """ See corresponding read function. """
 
     with open(filename, 'w') as f:
-        f.write('{}\n\n'.format(len(fc3_data_shengBTE)))
+        f.write('{}\n\n'.format(len(raw_sheng)))
 
-        for index, fc3_row in enumerate(fc3_data_shengBTE, start=1):
+        for index, fc3_row in enumerate(raw_sheng, start=1):
             i, j, k, cell_pos2, cell_pos3, fc3_ijk = fc3_row
 
             f.write('{:5d}\n'.format(index))
@@ -95,69 +172,83 @@ def write_shengBTE_fc3(filename, fcs, prim):
             f.write('\n')
 
 
-def _fcs_to_shengBTE_data(fcs, prim, cutoff=np.inf):
-    """ Produces a list containing fcs in shengBTE format """
+def _fcs_to_sheng(fcs, prim, symprec, cutoff, fc_tol):
+    """ Produces a list containing fcs in shengBTE format
 
-    atoms = fcs.supercell
-    indices, offsets = [], []
-    for atom in atoms:
-        spos = np.linalg.solve(prim.cell.T, atom.position)
-        for index, spos_prim in enumerate(prim.get_scaled_positions()):
-            offset = spos - spos_prim
-            rounded_offset = np.round(offset)
-            if not np.allclose(rounded_offset, offset, rtol=0, atol=1e-3):
-                continue
-            rounded_offset = rounded_offset.astype(np.int64)
-            assert np.allclose(rounded_offset, offset)
-            indices.append(index)
-            offsets.append(rounded_offset)
-            break
-        else:
-            raise ValueError('prim not compatible with supercell')
-    indices, offsets = np.array(indices), np.array(offsets)
+    prim and fcs.supercell must be aligned.
+    """
 
-    mic = np.zeros((len(atoms), len(atoms)), dtype=bool)
-    for a0 in atoms:
-        for a1 in atoms:
-            dv = a1.position - a0.position
-            tmp = find_mic([dv], atoms.cell)
-            dv_mic, dr_mic = tmp[0][0], tmp[1][0]
-            mic[a0.index, a1.index] = np.allclose(
-                dv, dv_mic) and (dr_mic < cutoff)
+    supercell = Supercell(fcs.supercell, prim, symprec)
+    assert all(fcs.supercell.pbc) and all(prim.pbc)
+
+    n_atoms = len(supercell)
+
+    D = fcs.supercell.get_all_distances(mic=False, vector=True)
+    D_mic = fcs.supercell.get_all_distances(mic=True, vector=True)
+    M = np.eye(n_atoms, dtype=bool)
+    for i in range(n_atoms):
+        for j in range(i + 1, n_atoms):
+            M[i, j] = (np.allclose(D[i, j], D_mic[i, j], atol=symprec, rtol=0)
+                       and np.linalg.norm(D[i, j]) < cutoff)
+            M[j, i] = M[i, j]
 
     data = {}
-    n_atoms = len(atoms)
-    for i in range(n_atoms):
-        for j in range(n_atoms):
-            if not mic[i, j]:
+    for a0 in supercell:
+        for a1 in supercell:
+            if not M[a0.index, a1.index]:
                 continue
-            for k in range(n_atoms):
-                if not (mic[i, k] and mic[j, k]):
+            for a2 in supercell:
+                if not (M[a0.index, a2.index] and M[a1.index, a2.index]):
                     continue
 
-                i0 = indices[i]
-                i1 = indices[j]
-                i2 = indices[k]
-                o0 = offsets[i]
-                o1 = offsets[j] - o0
-                o2 = offsets[k] - o0
+                offset_1 = np.subtract(a1.offset, a0.offset)
+                offset_2 = np.subtract(a2.offset, a0.offset)
 
-                key = (i0, i1, i2) + tuple(o1) + tuple(o2)
+                sites = (a0.site, a1.site, a2.site)
+
+                key = sites + tuple(offset_1) + tuple(offset_2)
+
+                ijk = (a0.index, a1.index, a2.index)
+
+                fc = fcs[ijk]
 
                 if key in data:
-                    continue
+                    assert np.allclose(data[key], fc, atol=fc_tol)
+                else:
+                    data[key] = fc
 
-                data[key] = fcs[i, j, k]
-
-    new_data = []
+    sheng = []
     for k, fc in data.items():
-        if np.linalg.norm(fc) < 1e-8:
+        if np.max(np.abs(fc)) < fc_tol:
             continue
-        entry = [k[0] + 1, k[1] + 1, k[2] + 1]
-        cell_pos1 = np.dot(k[3:6], prim.cell)
-        cell_pos2 = np.dot(k[6:9], prim.cell)
-        entry.extend([cell_pos1, cell_pos2])
-        entry.append(fc)
-        new_data.append(entry)
+        offset_1 = k[3:6]
+        pos_1 = np.dot(offset_1, prim.cell)
+        offset_2 = k[6:9]
+        pos_2 = np.dot(offset_2, prim.cell)
+        entry = _ShengEntry(*k[:3], pos_1, pos_2, fc, offset_1, offset_2)
+        sheng.append(entry)
 
-    return new_data
+    return sheng
+
+
+def _sheng_to_fcs(sheng, prim, supercell, symprec):
+    supercell_map = Supercell(supercell, prim, symprec)
+    fc_array = np.zeros((len(supercell),) * 3 + (3,) * 3)
+    mapped_clusters = np.zeros((len(supercell),) * 3, dtype=bool)
+
+    for atom in supercell_map:
+        i = atom.index
+        for entry in sheng:
+            if atom.site != entry.site_0:
+                continue
+            j = supercell_map.index(entry.site_1, entry.offset_1 + atom.offset)
+            k = supercell_map.index(entry.site_2, entry.offset_2 + atom.offset)
+            ijk = (i, j, k)
+            if mapped_clusters[ijk]:
+                raise Exception('Ambiguous force constant.'
+                                ' Supercell is too small')
+            fc_array[ijk] = entry.fc
+            mapped_clusters[ijk] = True
+
+    fcs = ForceConstants.from_arrays(supercell, fc3_array=fc_array)
+    return fcs
