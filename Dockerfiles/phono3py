@@ -1,0 +1,10 @@
+FROM python:latest
+
+RUN apt-get update
+RUN apt-get upgrade -qy
+RUN apt-get install -qy liblapack-dev liblapacke-dev
+
+RUN python3 -m pip install numpy
+RUN python3 -m pip install phonopy==1.13.2
+RUN python3 -m pip install phono3py==1.13.3.27
+
