@@ -393,8 +393,9 @@ def fit_rfe(X, y, n_features=None, step=0.05, estimator='least-squares',
         eliminate in each iteration. If given as a float then corresponds to
         the fraction of parameters to remove each iteration.
     estimator : str
-        a
+        fit method during RFE algorithm
     final_estimator : str
+        fit_method to be used in final fit,
         if None will default to whichever estimator is being used
     cv_splits : int
         number of cv-splits to carry out if finding optimal n_features

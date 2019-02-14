@@ -115,26 +115,46 @@ Parameter            Type      Description                                  Defa
 ==================== ========= ============================================ =========
 
 
-RFE-L2
-^^^^^^
+RFE
+^^^
+Recursive feature elimination (RFE) is a feature selection algorithm that
+obtains the optimal features by carrying out a series of fits, starting with
+all parameters and then eliminating the least important ones in each iteration.
+RFE therefore needs to be combined with a `fit_method`. Since RFE may require many hundreds
+of single fits its often adviable to simply use least-squares as training method, which is also the default,
+however this can be changed via the `estimator` keyword argument.
+Here we use (RFE) <RFE>` as `implemented in scikit-learn
+<https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_.
 
-Recursive feature elimination (RFE) with :math:`\ell_2`-fitting (RFE-L2) is a
-mix between first obtaining the important features using :term:`recursive
-feature elimination (RFE) <RFE>` as `implemented in scikit-learn
-<https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_
-and then carrying out an ordinary least-square fit using the selected features.
+Once the optimal features are obtained the final model is trained. The fit method for the final
+fit can be controlled via `final_estimator`.
 
-The RFE-L2 optimizer is chosen by setting the ``fit_method`` keyword to
-``rfe-l2``. The ``n_features`` keyword allows one to specify the number of
+Note here that `estimator` and `final_estimator` will simply use the training methods
+as defined in hiphive, e.g. if `estimator='lasso'` would mean a lassoCV scan is carried out for each fit in the recursive feature elimination algorithm.
+
+The RFE optimizer is chosen by setting the ``fit_method`` keyword to
+``rfe``. The ``n_features`` keyword allows one to specify the number of
 features to select. If this parameter is left unspecified RFE with
 cross-validation will be used to determine the optimal number of features.
 
-==================== ========= =================================================== =========
-Parameter            Type      Description                                         Default
-==================== ========= =================================================== =========
-``n_features``       ``int``   number of features to select                        ``None``
-``step``             ``int``   number of parameters to eliminate in each iteration ``False``
-==================== ========= =================================================== =========
++----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
+| Parameters                 | type              | description                                                                           | default             |
++----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
+| ``n_features``             | ``int``           | number of features to select                                                          | ``None``            |
++----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
+| ``step``                   | ``int``/``float`` | integer: number parameters to eliminate, float: percentage of parameters to eliminate | ``0.04``            |
++----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
+| ``estimator``              | ``str``           | fit method to be used in the RFE algorithm                                            | ``'least-squares'`` |
++----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
+| ``final_estimator``        | ``str``           | fit method to be used in the final fit once features have been obtained               | ``'least-squares'`` |
++----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
+| ``cv_splits``              | ``int``           | number of cv-splits (90/10) to carry out if finding optimal ``n_features``            | ``5``               |
++----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
+| ``estimator_kwargs``       | ``dict``          | keyword arguments to be passed to fit method defined by ``estimator``                 | ``{}``              |
++----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
+| ``final_estimator_kwargs`` | ``dict``          | keyword arguments to be passed to fit method defined by ``final_estimator``           | ``{}``              |
++----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
+        
 
 
 split-Bregman
