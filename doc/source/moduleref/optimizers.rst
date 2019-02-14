@@ -20,7 +20,7 @@ for training linear models and a large number of related tools. The present
 module provides simplified interfaces for various linear model regression
 methods. These methods are set up in a way that work out of the box for typical
 problems in cluster expansion and force constant potential construction,
-including slight adjustments to scitkit-learn default values.
+including slight adjustments to scikit-learn default values.
 
 If you need more flexibility, extended functionality or the ability to
 fine-tune parameters that are not included in this interface, it is possible to
@@ -94,8 +94,8 @@ Parameter            Type      Description                                  Defa
 ==================== ========= ============================================ =========
 
 
-ARDR
-^^^^
+Automatic relevance determination regression (ARDR)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Automatic relevance determination regression (ARDR) is an optimization
 algorithm provided by `scikit-learn
@@ -115,48 +115,6 @@ Parameter            Type      Description                                  Defa
 ==================== ========= ============================================ =========
 
 
-RFE
-^^^
-Recursive feature elimination (RFE) is a feature selection algorithm that
-obtains the optimal features by carrying out a series of fits, starting with
-all parameters and then eliminating the least important ones in each iteration.
-RFE therefore needs to be combined with a `fit_method`. Since RFE may require many hundreds
-of single fits its often adviable to simply use least-squares as training method, which is also the default,
-however this can be changed via the `estimator` keyword argument.
-Here we use (RFE) <RFE>` as `implemented in scikit-learn
-<https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_.
-
-Once the optimal features are obtained the final model is trained. The fit method for the final
-fit can be controlled via `final_estimator`.
-
-Note here that `estimator` and `final_estimator` will simply use the training methods
-as defined in hiphive, e.g. if `estimator='lasso'` would mean a lassoCV scan is carried out for each fit in the recursive feature elimination algorithm.
-
-The RFE optimizer is chosen by setting the ``fit_method`` keyword to
-``rfe``. The ``n_features`` keyword allows one to specify the number of
-features to select. If this parameter is left unspecified RFE with
-cross-validation will be used to determine the optimal number of features.
-
-+----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-| Parameters                 | type              | description                                                                           | default             |
-+----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-| ``n_features``             | ``int``           | number of features to select                                                          | ``None``            |
-+----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-| ``step``                   | ``int``/``float`` | integer: number parameters to eliminate, float: percentage of parameters to eliminate | ``0.04``            |
-+----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-| ``estimator``              | ``str``           | fit method to be used in the RFE algorithm                                            | ``'least-squares'`` |
-+----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-| ``final_estimator``        | ``str``           | fit method to be used in the final fit once features have been obtained               | same as estimator   |
-+----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-| ``cv_splits``              | ``int``           | number of cv-splits (90/10) to carry out if finding optimal ``n_features``            | ``5``               |
-+----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-| ``estimator_kwargs``       | ``dict``          | keyword arguments to be passed to fit method defined by ``estimator``                 | ``{}``              |
-+----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-| ``final_estimator_kwargs`` | ``dict``          | keyword arguments to be passed to fit method defined by ``final_estimator``           | ``{}``              |
-+----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-        
-
-
 split-Bregman
 ^^^^^^^^^^^^^
 
@@ -171,7 +129,7 @@ is given by
     + \frac{1}{2} \left\Vert\boldsymbol{A}\boldsymbol{x} - \boldsymbol{y}\right\Vert^2
     + \frac{\lambda}{2} \left\Vert\boldsymbol{d} - \mu \boldsymbol{x} \right\Vert^2,
 
-where :math:`\boldsymbol{d}` is an auxillary quantity, while :math:`\mu` and
+where :math:`\boldsymbol{d}` is an auxiliary quantity, while :math:`\mu` and
 :math:`\lambda` are hyperparameters that control the sparseness of the solution
 and the efficiency of the algorithm.
 
@@ -187,6 +145,51 @@ Parameter            Type      Description                                      
 ``tol``              ``float`` convergence criterion iterative minimization        ``1e-6``
 ``verbose``          ``bool``  print additional information to stdout              ``False``
 ==================== ========= =================================================== =========
+
+
+Recursive feature elimination
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Recursive feature elimination (RFE) is a feature selection algorithm that
+obtains the optimal features by carrying out a series of fits, starting with
+the full set of parameters and then iteratively eliminating the less important
+ones. RFE needs to be combined with a specific fit method. Since RFE may
+require many hundreds of single fits its often advisable to use ordinary
+least-squares as training method, which is the default behavior. The present
+implementation is based on `scikit-learn
+<https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_.
+
+The RFE optimizer is chosen by setting the ``fit_method`` keyword to
+``rfe``. The ``n_features`` keyword allows one to specify the number of
+features to select. If this parameter is left unspecified RFE with
+cross-validation will be used to determine the optimal number of features.
+
+After the optimal number of features has been determined the final model is
+trained. The fit method for the final fit can be controlled via
+``final_estimator``. Here, ``estimator`` and ``final_estimator`` can be set to
+any of the fit methods described in this section. For example,
+``estimator='lasso'`` implies that a LASSO-CV scan is carried out for each fit
+in the RFE algorithm.
+
++----------------------------+-----------+------------------------------------------------------------------------+---------------------+
+| Parameter                  | Type      | Description                                                            | Default             |
++============================+===========+========================================================================+=====================+
+| ``n_features``             | ``int``   | number of features to select                                           | ``None``            |
++----------------------------+-----------+------------------------------------------------------------------------+---------------------+
+| ``step``                   | ``int``   | number parameters to eliminate                                         | ``0.04``            |
++----------------------------+-----------+------------------------------------------------------------------------+---------------------+
+|                            | ``float`` | percentage of parameters to eliminate                                  | ``0.04``            |
++----------------------------+-----------+------------------------------------------------------------------------+---------------------+
+| ``cv_splits``              | ``int``   | number of CV splits (90/10) used when optimizing ``n_features``        | ``5``               |
++----------------------------+-----------+------------------------------------------------------------------------+---------------------+
+| ``estimator``              | ``str``   | fit method to be used in RFE algorithm                                 | ``'least-squares'`` |
++----------------------------+-----------+------------------------------------------------------------------------+---------------------+
+| ``final_estimator``        | ``str``   | fit method to be used in the final fit                                 | = ``estimator``     |
++----------------------------+-----------+------------------------------------------------------------------------+---------------------+
+| ``estimator_kwargs``       | ``dict``  | keyword arguments for fit method defined by ``estimator``              | ``{}``              |
++----------------------------+-----------+------------------------------------------------------------------------+---------------------+
+| ``final_estimator_kwargs`` | ``dict``  | keyword arguments for fit method defined by ``final_estimator``        | ``{}``              |
++----------------------------+-----------+------------------------------------------------------------------------+---------------------+
 
 
 Other methods
