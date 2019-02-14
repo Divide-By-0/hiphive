@@ -320,8 +320,10 @@ def _fit_elasticnetCV(X: np.ndarray,
     return results
 
 
-def _fit_ardr(X: np.ndarray, y: np.ndarray,
-              threshold_lambda: float = 1e6, fit_intercept: bool = False,
+def _fit_ardr(X: np.ndarray,
+              y: np.ndarray,
+              threshold_lambda: float = 1e6,
+              fit_intercept: bool = False,
               **kwargs) -> Dict[str, Any]:
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by
@@ -374,13 +376,13 @@ class _Estimator:
 def fit_rfe(X: np.ndarray,
             y: np.ndarray,
             n_features: int = None,
-            step: Union[int, float]=0.05,
+            step: Union[int, float] = 0.05,
             estimator: str = 'least-squares',
-            final_estimator: str=None,
-            estimator_kwargs: dict={},
-            final_estimator_kwargs: dict={},
-            cv_splits: int=5,
-            n_jobs: int=-1,
+            final_estimator: str = None,
+            estimator_kwargs: dict = {},
+            final_estimator_kwargs: dict = {},
+            cv_splits: int = 5,
+            n_jobs: int = -1,
             **rfe_kwargs):
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by
@@ -388,25 +390,25 @@ def fit_rfe(X: np.ndarray,
 
     Parameters
     -----------
-    X : np.ndarray
+    X
         fit matrix
-    y : np.ndarray
+    y
         target array
-    n_features : int
+    n_features
         number of features to select, if None sklearn.feature_selection.RFECV
         will be used to determine the optimal number of features
-    step : int/float
+    step
         if given as integer then corresponds to number of parameters to
         eliminate in each iteration. If given as a float then corresponds to
         the fraction of parameters to remove each iteration.
-    estimator : str
+    estimator
         fit method during RFE algorithm
-    final_estimator : str
+    final_estimator
         fit_method to be used in final fit,
         if None will default to whichever estimator is being used
-    cv_splits : int
+    cv_splits
         number of cv-splits to carry out if finding optimal n_features
-    n_jobs : int
+    n_jobs
         number of cores to use during the cross validation.
         -1 means using all processors.
     """
