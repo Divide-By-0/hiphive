@@ -376,7 +376,7 @@ class _Estimator:
 def fit_rfe(X: np.ndarray,
             y: np.ndarray,
             n_features: int = None,
-            step: Union[int, float] = 0.05,
+            step: Union[int, float] = 0.04,
             estimator: str = 'least-squares',
             final_estimator: str = None,
             estimator_kwargs: dict = {},
