@@ -125,11 +125,7 @@ class Cutoffs:
             input file to read from
         """
         data = pickle.load(fileobj)
-        if type(data) is np.ndarray:
-            return Cutoffs(data)
-        else:
-            cutoffs = data['cutoffs']
-            return CutoffMaximumBody(cutoffs, len(cutoffs) + 1)
+        return Cutoffs(data)
 
     def __str__(self):
         return str(self._cutoff_matrix)
