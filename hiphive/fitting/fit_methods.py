@@ -35,7 +35,7 @@ from .split_bregman import fit_split_bregman
 logger = logger.getChild('fit_methods')
 
 
-def fit(X: Union[np.ndarray, List[List[float]]],
+def fit(X: np.ndarray,
         y: np.ndarray,
         fit_method: str,
         standardize: bool = True,
@@ -371,9 +371,16 @@ class _Estimator:
         return np.dot(A, self.coef_)
 
 
-def fit_rfe(X, y, n_features=None, step=0.05, estimator='least-squares',
-            final_estimator=None, estimator_kwargs={},
-            final_estimator_kwargs={}, cv_splits=5, n_jobs=-1,
+def fit_rfe(X: np.ndarray,
+            y: np.ndarray,
+            n_features: int = None,
+            step: Union[int, float]=0.05,
+            estimator: str = 'least-squares',
+            final_estimator: str=None,
+            estimator_kwargs: dict={},
+            final_estimator_kwargs: dict={},
+            cv_splits: int=5,
+            n_jobs: int=-1,
             **rfe_kwargs):
     """
     Returns the solution `a` to the linear problem `Xa=y` obtained by
