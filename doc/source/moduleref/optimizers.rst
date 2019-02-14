@@ -146,7 +146,7 @@ cross-validation will be used to determine the optimal number of features.
 +----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
 | ``estimator``              | ``str``           | fit method to be used in the RFE algorithm                                            | ``'least-squares'`` |
 +----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
-| ``final_estimator``        | ``str``           | fit method to be used in the final fit once features have been obtained               | ``'least-squares'`` |
+| ``final_estimator``        | ``str``           | fit method to be used in the final fit once features have been obtained               | same as estimator   |
 +----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
 | ``cv_splits``              | ``int``           | number of cv-splits (90/10) to carry out if finding optimal ``n_features``            | ``5``               |
 +----------------------------+-------------------+---------------------------------------------------------------------------------------+---------------------+
