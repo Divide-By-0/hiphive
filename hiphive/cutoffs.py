@@ -127,8 +127,35 @@ class Cutoffs:
         data = pickle.load(fileobj)
         return Cutoffs(data)
 
+    def to_filename_tag(self):
+        """ Simple function turning cutoffs into a string to be used in e.g.
+        filenames. """
+        s = []
+        for i, c in enumerate(self._cutoff_matrix.tolist(), start=2):
+            s.append('{}body-{}'.format(i, str(c)[1:-1].replace(', ', '_')))
+        return '_'.join(s)
+
     def __str__(self):
-        return str(self._cutoff_matrix)
+        s = []
+        # find maximum widths for each column
+        cm = np.array(self._cutoff_matrix)
+        n_rows, n_cols = cm.shape
+        widths = []
+        for i in range(n_cols):
+            widths.append(max(len(str(val)) for val in cm[:, i])+2)
+
+        # formatting str for each row
+        row_format = '|'.join('{:^'+str(width)+'}' for width in widths)
+        for i in range(n_rows):
+            if i == 1:
+                s.append('-'*(sum(widths)+n_rows-1))
+            s.append(row_format.format(*cm[i, :]))
+        max_len = max(len(row) for row in s)
+        s = [' Cutoffs '.center(max_len, '=')] + s
+        return '\n'.join(s)
+
+    def __repr__(self):
+        return 'Cutoffs({!r})'.format(self._cutoff_matrix)
 
 
 class CutoffMaximumBody(Cutoffs):
