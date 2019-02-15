@@ -59,7 +59,8 @@ class ForceConstantModel:
         atom_list = BiMap()
         # TODO: fix this. see also 334d8572
         for spos in sc.get_scaled_positions():
-            atom_list.append(spos_to_atom(spos, cs.primitive_structure.basis))
+            atom_list.append(spos_to_atom(spos, cs.primitive_structure.basis,
+                                          cs.symprec))
         sorted_cluster_list = BiMap()
         if hasattr(cs, 'rotation_matrices'):
             rotations = []
@@ -74,7 +75,8 @@ class ForceConstantModel:
             spos = atom_to_spos(atom, cs.primitive_structure.basis)
             pos = np.dot(spos, cs.primitive_structure.cell)
             spos = np.dot(pos, np.linalg.inv(aligned_super_cell.cell))
-            atom = spos_to_atom(spos, aligned_super_cell.basis)
+            atom = spos_to_atom(spos, aligned_super_cell.basis,
+                                self.cs.symprec)
             atom_lookup[tupd_atom] = atom.site
             return atom.site
 

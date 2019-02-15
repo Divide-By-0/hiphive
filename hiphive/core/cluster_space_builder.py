@@ -288,7 +288,8 @@ def _create_orbits(cs):
                             cs.rotation_matrices,
                             cs.translation_vectors,
                             cs.permutations,
-                            cs._prim)
+                            cs._prim,
+                            cs.symprec)
 
     counter = Counter(orb.order for orb in cs._orbits)
     logger.info('Orbits:')
