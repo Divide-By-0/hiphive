@@ -8,8 +8,8 @@ import numpy as np
 from collections import Counter
 
 from .force_constant_model import ForceConstantModel
-from .core.orbit import Orbit
-from .core.orientation_family import OrientationFamily
+from .core.orbits import Orbit
+from .core.orbits import OrientationFamily
 from .core.tensors import rotation_to_cart_coord, rotate_tensor
 
 
