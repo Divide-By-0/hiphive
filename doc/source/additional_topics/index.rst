@@ -20,12 +20,13 @@ instructions.
 
    structure_generation
    reference_calculations
-   effective_harmonic_models
+   cutoffs_and_cluster_filters
    cluster_analysis
+   effective_harmonic_models
    compare_fcs
    learning_curve
    feature_selection
-   anharmonic_energy_surface
    interface_with_sklearn
+   anharmonic_energy_surface
    rotational_sum_rules
    self_consistent_phonons
