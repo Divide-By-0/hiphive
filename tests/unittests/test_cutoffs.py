@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 
 from ase.build import bulk
-from hiphive.cutoffs import estimate_maximum_cutoff, is_cutoff_allowed
+from hiphive.cutoffs import Cutoffs, estimate_maximum_cutoff, is_cutoff_allowed
 
 
 class TestCutoffs(unittest.TestCase):
@@ -12,6 +12,14 @@ class TestCutoffs(unittest.TestCase):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        self.cm = [[6.0, 6.0, 6.0, 5.0, 5.0],
+                   [0.0, 5.0, 4.0, 3.0, 2.0],
+                   [0.0, 0.0, 4.0, 3.0, 0.0]]
+
+    def shortDescription(self):
+        """ Prevents unittest from printing docstring in test cases. """
+        return None
 
     def test_estimate_maximum_cutoff(self):
         """
@@ -39,6 +47,19 @@ class TestCutoffs(unittest.TestCase):
             self.assertTrue(is_cutoff_allowed(atoms, c))
         for c in nonallowed_cutoffs:
             self.assertFalse(is_cutoff_allowed(atoms, c))
+
+    def test_str_repr(self):
+        """ Test dunder str and dunder repr """
+        cutoffs = Cutoffs(self.cm)
+        self.assertIsInstance(str(cutoffs), str)
+        self.assertIsInstance(repr(cutoffs), str)
+
+    def test_to_filename_tag(self):
+        """ Test to_filename_tag function """
+        cutoffs = Cutoffs(self.cm)
+        tag = cutoffs.to_filename_tag()
+        self.assertIsInstance(tag, str)
+        self.assertNotIn(' ', tag)
 
 
 if __name__ == '__main__':

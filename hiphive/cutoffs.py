@@ -1,6 +1,7 @@
 import pickle
 import numpy as np
 from ase.neighborlist import NeighborList
+from hiphive.io.pretty_table_prints import table_array_to_string
 
 
 # TODO: Use another base class to hide internals from user
@@ -127,8 +128,27 @@ class Cutoffs:
         data = pickle.load(fileobj)
         return Cutoffs(data)
 
+    def to_filename_tag(self):
+        """ Simple function turning cutoffs into a string to be used in e.g.
+        filenames. """
+        s = []
+        for i, c in enumerate(self._cutoff_matrix.tolist(), start=2):
+            s.append('{}body-{}'.format(i, '_'.join(map(str, c))))
+        return '_'.join(s)
+
     def __str__(self):
-        return str(self._cutoff_matrix)
+        cutoff_matrix = self._cutoff_matrix.copy()
+        cutoff_matrix = np.vstack(([[None] * len(self.orders)], cutoff_matrix))
+        s = table_array_to_string(cutoff_matrix)
+
+        width = max(len(c) for c in s.split('\n'))
+        header = ' Cutoffs '.center(width, '=') + '\n'
+        bottom = '\n' + ''.center(width, '=')
+        s = header + s + bottom
+        return s
+
+    def __repr__(self):
+        return 'Cutoffs({!r})'.format(self._cutoff_matrix)
 
 
 class CutoffMaximumBody(Cutoffs):
