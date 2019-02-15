@@ -10,7 +10,7 @@ from hiphive.core.structures import Supercell
 from hiphive.force_constants import ForceConstants
 
 
-def read_shengBTE_fc3(filename, prim, supercell, symprec):
+def read_shengBTE_fc3(filename, prim, supercell, symprec=1e-5):
     """Reads third-order force constants file in shengBTE format.
 
     Parameters
@@ -39,7 +39,7 @@ def read_shengBTE_fc3(filename, prim, supercell, symprec):
     return fcs
 
 
-def write_shengBTE_fc3(filename, fcs, prim, symprec=1e-4, cutoff=np.inf,
+def write_shengBTE_fc3(filename, fcs, prim, symprec=1e-5, cutoff=np.inf,
                        fc_tol=1e-8):
     """Writes third-order force constants file in shengBTE format.
 
