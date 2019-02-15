@@ -132,7 +132,7 @@ class Cutoffs:
         filenames. """
         s = []
         for i, c in enumerate(self._cutoff_matrix.tolist(), start=2):
-            s.append('{}body-{}'.format(i, str(c)[1:-1].replace(', ', '_')))
+            s.append('{}body-{}'.format(i, '_'.join(map(str, c))))
         return '_'.join(s)
 
     def __str__(self):

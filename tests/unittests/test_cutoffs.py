@@ -61,5 +61,6 @@ class TestCutoffs(unittest.TestCase):
         self.assertIsInstance(tag, str)
         self.assertNotIn(' ', tag)
 
+
 if __name__ == '__main__':
     unittest.main()
