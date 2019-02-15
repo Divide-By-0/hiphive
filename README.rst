@@ -30,7 +30,7 @@ Installation
 **hiPhive** can be installed via `pip`::
 
     pip3 install hiphive
-    
+
 If you want to get the absolutely latest (development) version you can clone the repo and then install **hiPhive** via::
 
   git clone git@gitlab.com:materials-modeling/hiphive.git

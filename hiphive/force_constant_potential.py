@@ -28,6 +28,7 @@ class ForceConstantPotential:
 
     def __init__(self, cs, parameters):
 
+        self._parameters = parameters.copy()
         self._prim = cs.primitive_structure.copy()
         self.cluster_list = cs.cluster_list.copy()
         self.atom_list = cs.atom_list.copy()
@@ -60,6 +61,10 @@ class ForceConstantPotential:
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
             p += len(orb.eigentensors)
+
+    @property
+    def parameters(self):
+        return self._parameters.copy()
 
     @property
     def symprec(self):
