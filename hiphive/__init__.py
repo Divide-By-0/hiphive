@@ -40,7 +40,7 @@ __all__ = ['ClusterSpace',
            'StructureContainer',
            'ForceConstantPotential',
            'ForceConstants',
-           'core_config',
+           'config',
            'enforce_rotational_sum_rules',
            'io']
 __maintainer__ = 'The hiPhive developers team'
