@@ -1,6 +1,7 @@
 import pickle
 import numpy as np
 from ase.neighborlist import NeighborList
+from hiphive.io.pretty_table_prints import table_array_to_string
 
 
 # TODO: Use another base class to hide internals from user
@@ -136,23 +137,15 @@ class Cutoffs:
         return '_'.join(s)
 
     def __str__(self):
-        s = []
-        # find maximum widths for each column
-        cm = np.array(self._cutoff_matrix)
-        n_rows, n_cols = cm.shape
-        widths = []
-        for i in range(n_cols):
-            widths.append(max(len(str(val)) for val in cm[:, i])+2)
+        cutoff_matrix = self._cutoff_matrix.copy()
+        cutoff_matrix = np.vstack(([[None] * len(self.orders)], cutoff_matrix))
+        s = table_array_to_string(cutoff_matrix)
 
-        # formatting str for each row
-        row_format = '|'.join('{:^'+str(width)+'}' for width in widths)
-        for i in range(n_rows):
-            if i == 1:
-                s.append('-'*(sum(widths)+n_rows-1))
-            s.append(row_format.format(*cm[i, :]))
-        max_len = max(len(row) for row in s)
-        s = [' Cutoffs '.center(max_len, '=')] + s
-        return '\n'.join(s)
+        width = max(len(c) for c in s.split('\n'))
+        header = ' Cutoffs '.center(width, '=') + '\n'
+        bottom = '\n' + ''.center(width, '=')
+        s = header + s + bottom
+        return s
 
     def __repr__(self):
         return 'Cutoffs({!r})'.format(self._cutoff_matrix)
