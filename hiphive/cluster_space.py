@@ -11,7 +11,7 @@ from copy import deepcopy
 
 from .core.cluster_space_builder import build_cluster_space
 from .core.atoms import Atoms
-from .core.orbit import Orbit
+from .core.orbits import Orbit
 from .io.logging import logger
 from .io.pretty_table_prints import print_table
 from .io.read_write_files import (add_items_to_tarfile_pickle,
