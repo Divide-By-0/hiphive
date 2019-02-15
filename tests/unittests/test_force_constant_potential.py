@@ -24,14 +24,16 @@ class TestForceConstantPotential(unittest.TestCase):
         self.cs = cs
         self.parameters = parameters
 
+    def shortDescription(self):
+        """Prevents unittest from printing docstring in test cases."""
+        return None
+
     def setUp(self):
         """ Create a ForceConstantPotential. """
         self.fcp = ForceConstantPotential(self.cs, self.parameters)
 
     def test_write_and_read(self):
-        """
-        Test the write and read functionality.
-        """
+        """ Test the write and read functionality. """
 
         # test with file object
         with tempfile.TemporaryFile() as file:
@@ -47,18 +49,14 @@ class TestForceConstantPotential(unittest.TestCase):
             self.assertEqual(str(self.fcp), str(fcp_read))
 
     def test_orbit_data(self):
-        """
-        Test orbit_data property
-        """
+        """ Test orbit_data property """
         orbit_data = self.fcp.orbit_data
         self.assertEqual(len(orbit_data), len(self.fcp.orbits))
         for orb in orbit_data:
             self.assertIsInstance(orb, dict)
 
     def test_get_force_constants(self):
-        """
-        Test get_force_constants
-        """
+        """ Test get_force_constants """
 
         # test that return type is ForceConstants
         supercell = self.prim.repeat(3)
@@ -72,16 +70,16 @@ class TestForceConstantPotential(unittest.TestCase):
             np.testing.assert_almost_equal(fc_ij, fc_ji.T)
 
     def test_str(self):
-        """
-        Test dunder str.
-        """
+        """ Test dunder str. """
         self.assertIsInstance(str(self.fcp), str)
 
     def test_repr(self):
-        """
-        Test dunder repr.
-        """
+        """ Test dunder repr. """
         self.assertIsInstance(repr(self.fcp), str)
+
+    def test_parameters_property(self):
+        """ Test parameters property """
+        np.testing.assert_almost_equal(self.fcp.parameters, self.parameters)
 
 
 if __name__ == '__main__':
