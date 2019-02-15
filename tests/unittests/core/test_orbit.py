@@ -2,8 +2,7 @@ import numpy as np
 import tempfile
 import unittest
 
-from hiphive.core.orbit import Orbit
-from hiphive.core.orientation_family import OrientationFamily
+from hiphive.core.orbits import Orbit, OrientationFamily
 
 
 class TestStructureOrbit(unittest.TestCase):
