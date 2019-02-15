@@ -5,11 +5,11 @@ from collections import Counter
 from ase.neighborlist import NeighborList
 
 from .atoms import Atom, Atoms
-from .get_clusters import get_clusters
-from .get_orbits import get_orbits
+from .clusters import get_clusters
+from .orbits import get_orbits
 from ..io.logging import logger
 from .eigentensors import create_eigentensors as _create_eigentensors
-from .constraints import create_constraint_map as _create_constraint_map
+from .translational_constraints import create_constraint_map as _create_constraint_map  # noqa
 from .tensors import rotate_tensor
 from .utilities import BiMap
 

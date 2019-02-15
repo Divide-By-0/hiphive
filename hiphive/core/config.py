@@ -2,7 +2,7 @@
 # throughout the code in the core functionality.
 
 
-class core_config:
+class config:
     class eigensymmetries:
         rotation_integer_tolerance = 1e-12
         method = 'iterative'
