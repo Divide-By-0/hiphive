@@ -195,7 +195,9 @@ in the RFE algorithm.
 Other methods
 ^^^^^^^^^^^^^
 
-The optimizers furthermore support the `elastic net
+The optimizers furthermore support the `ridge
+method <https://scikit-learn.org/stable/modules/linear_model.html#ridge-regression>`_
+(``ridge``), the `elastic net
 method <https://scikit-learn.org/stable/modules/linear_model.html#elastic-net>`_
 (``elasticnet``) as well as `Bayesian ridge regression
 <https://scikit-learn.org/stable/modules/linear_model.html#bayesian-ridge-regression>`_
