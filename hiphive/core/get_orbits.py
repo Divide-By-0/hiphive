@@ -14,7 +14,7 @@ logger = logger.getChild('get_orbits')
 
 # This is the interface accessible for cluster_space
 def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
-               permutations, prim):
+               permutations, prim, symprec):
     """Generate a list of the orbits for the clusters in a supercell
     configuration.
 
@@ -57,7 +57,7 @@ def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
 
     logger.debug('Creating permutation map...')
     permutation_map, extended_atoms = \
-        get_permutation_map(atoms, rotations, translations, basis)
+        get_permutation_map(atoms, rotations, translations, basis, symprec)
 
     logger.debug('Creating orbits...')
     orbits = _get_orbits(permutation_map, extended_atoms, clusters, basis,
@@ -97,7 +97,7 @@ def prepare_translations(translation_vectors):
     return translation_vectors
 
 
-def get_permutation_map(atoms, rotations, translations, basis):
+def get_permutation_map(atoms, rotations, translations, basis, symprec):
 
     extended_atoms = atoms.copy()
 
@@ -109,7 +109,7 @@ def get_permutation_map(atoms, rotations, translations, basis):
         for atom_index, spos in enumerate(scaled_positions):
 
             new_spos = np.dot(R, spos) + T
-            new_atom = Atom.spos_to_atom(new_spos, basis)
+            new_atom = Atom.spos_to_atom(new_spos, basis, symprec)
 
             if new_atom not in extended_atoms:
                 extended_atoms.append(new_atom)
