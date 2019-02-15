@@ -254,9 +254,6 @@ class BaseClusterFilter:
 
     A correct subclass should implement the same methods
     """
-    def __init__(self):
-        pass
-
     def setup(self, atoms):
         """ The filter is passed the environment of the primitive cell
 
@@ -266,7 +263,6 @@ class BaseClusterFilter:
             Non-pbc primitive cell plus neighboring atoms
         """
         self._atoms = atoms
-        pass
 
     def __call__(self, cluster):
         """ Return True or False when a cluster is proposed

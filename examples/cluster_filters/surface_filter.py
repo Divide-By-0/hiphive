@@ -5,7 +5,10 @@ from ase.calculators.emt import EMT
 from ase.optimize import BFGS
 
 from hiphive.filters import BaseClusterFilter
-from hiphive import ClusterSpace
+from hiphive import ClusterSpace, StructureContainer
+from hiphive.fitting import CrossValidationEstimator
+from hiphive.structure_generation import generate_rattled_structures
+from hiphive.utilities import prepare_structures
 
 
 class SurfaceFilter(BaseClusterFilter):
@@ -27,6 +30,16 @@ class SurfaceFilter(BaseClusterFilter):
             return True
         else:
             return any(c in self.surface_indices for c in cluster)
+
+
+def evaluate_cs(cs, structures):
+    sc = StructureContainer(cs)
+    for x in structures:
+        sc.add_structure(x)
+    cve = CrossValidationEstimator(sc.get_fit_data(), n_splits=10)
+    cve.validate()
+    print(cve)
+    return cve.summary
 
 
 # setup atoms and filter
@@ -52,3 +65,12 @@ cs2_sf = ClusterSpace(atoms, cutoffs2, cluster_filter=sf)
 print('Degrees of freedom second order                :', cs1.n_dofs)
 print('Degrees of freedom fourth order                :', cs2.n_dofs)
 print('Degrees of freedom fourth order with filter    :', cs2_sf.n_dofs)
+
+# testing
+structures = generate_rattled_structures(atoms, n_structures=25, rattle_std=0.03)
+prepare_structures(structures, atoms, calc)
+
+# second order only
+cve1 = evaluate_cs(cs1, structures)
+cve2 = evaluate_cs(cs2, structures)
+cve2_sf = evaluate_cs(cs2_sf, structures)
