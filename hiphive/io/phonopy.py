@@ -7,7 +7,7 @@ import warnings
 import os
 import numpy as np
 from itertools import product
-from .. import ForceConstants
+from ..force_constants import ForceConstants
 from ..io.logging import logger
 
 with warnings.catch_warnings():
@@ -19,7 +19,7 @@ logger = logger.getChild('io_phonopy')
 
 
 def _filename_to_format(filename):
-    """ Try to guess the format from the filename """
+    """ Tries to guess the format from the filename """
     basename = os.path.basename(filename)
 
     if basename == 'FORCE_CONSTANTS':
@@ -33,7 +33,7 @@ def _filename_to_format(filename):
 
 
 def read_phonopy_fc2(filename, format=None):
-    """Parse a second-order force constant file in phonopy format.
+    """Parses a second-order force constant file in phonopy format.
 
     Parameters
     ----------
@@ -61,7 +61,7 @@ def read_phonopy_fc2(filename, format=None):
 
 
 def write_phonopy_fc2(filename, fc2, format=None):
-    """Write second-order force constant matrix in phonopy format.
+    """Writes second-order force constant matrix in phonopy format.
 
     Parameters
     ----------
@@ -72,6 +72,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
     format : str
        specify the file-format, if None try to guess the format from filename
      """
+
     fc2_writers = {
         'text': _write_phonopy_fc2_text,
         'hdf5': _write_phonopy_fc2_hdf5
@@ -86,8 +87,8 @@ def write_phonopy_fc2(filename, fc2, format=None):
         raise TypeError('fc2 should be ForceConstants or NumPy array')
 
     # check that fc2 has correct shape
-    Natoms = fc2_array.shape[0]
-    if fc2_array.shape != (Natoms, Natoms, 3, 3):
+    n_atoms = fc2_array.shape[0]
+    if fc2_array.shape != (n_atoms, n_atoms, 3, 3):
         raise ValueError('fc2 has wrong shape')
 
     # write
@@ -99,7 +100,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
 
 
 def read_phonopy_fc3(filename):
-    """Parse a third order force constant file in phonopy hdf5 format.
+    """Parses a third order force constant file in phonopy hdf5 format.
 
     Parameters
     ----------
@@ -120,7 +121,7 @@ def read_phonopy_fc3(filename):
 
 
 def write_phonopy_fc3(filename, fc3):
-    """Write third order force constant matrix in phonopy hdf5 format.
+    """Writes third order force constant matrix in phonopy hdf5 format.
 
     Parameters
     ----------
@@ -138,8 +139,8 @@ def write_phonopy_fc3(filename, fc3):
         raise TypeError('fc3 should be ForceConstants or NumPy array')
 
     # check that fc3 has correct shape
-    Natoms = fc3_array.shape[0]
-    if fc3_array.shape != (Natoms, Natoms, Natoms, 3, 3, 3):
+    n_atoms = fc3_array.shape[0]
+    if fc3_array.shape != (n_atoms, n_atoms, n_atoms, 3, 3, 3):
         raise ValueError('fc3 has wrong shape')
 
     with h5py.File(filename, 'w') as hf:
@@ -150,13 +151,24 @@ def write_phonopy_fc3(filename, fc3):
 def _read_phonopy_fc2_text(filename):
     """ Reads phonopy-fc2 file in text format. """
     with open(filename, 'r') as f:
+
+        # read shape of force constants
+        line = f.readline()
+        line_ints = [int(x) for x in line.split()]
+        if len(line_ints) == 1:
+            n_atoms = line_ints[0]
+        elif len(line_ints) == 2:
+            assert line_ints[0] == line_ints[1]
+            n_atoms = line_ints[0]
+        else:
+            raise ValueError('Unsupported or incorrect phonopy format')
+        fc2 = np.full((n_atoms, n_atoms, 3, 3), np.nan)
+
+        # read force constants
         lines = f.readlines()
         for n, line in enumerate(lines):
             flds = line.split()
-            if len(flds) == 1:  # first line in fc2 file
-                Natoms = int(flds[0])
-                fc2 = np.empty((Natoms, Natoms, 3, 3)) * np.nan
-            elif len(flds) == 2:
+            if len(flds) == 2:
                 i = int(flds[0]) - 1  # phonopy index starts with 1
                 j = int(flds[1]) - 1
                 for x in range(3):
@@ -180,10 +192,10 @@ def _read_phonopy_fc2_hdf5(filename):
 
 def _write_phonopy_fc2_text(filename, fc2):
     """ Writes second-order force constants to file in text format. """
-    Natoms = fc2.shape[0]
+    n_atoms = fc2.shape[0]
     with open(filename, 'w') as f:
-        f.write('{:}\n'.format(Natoms))
-        for i, j in product(range(Natoms), range(Natoms)):
+        f.write('{:5d} {:5d}\n'.format(n_atoms, n_atoms))
+        for i, j in product(range(n_atoms), repeat=2):
             fc2_ij = fc2[(i, j)]
             if fc2_ij.shape != (3, 3):
                 raise ValueError('Invalid shape for fc2[({},{})]'.format(i, j))

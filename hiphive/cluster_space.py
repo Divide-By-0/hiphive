@@ -19,10 +19,9 @@ from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   add_list_to_tarfile_custom,
                                   read_items_pickle,
                                   read_list_custom)
-from .cutoffs import Cutoffs, CutoffMaximumBody
-from .config import Config
-from .filters import BaseClusterFilter
+from .cutoffs import Cutoffs, CutoffMaximumBody, BaseClusterFilter
 
+from .config import Config
 logger = logger.getChild('ClusterSpace')
 
 
@@ -34,7 +33,7 @@ class ClusterSpace:
     ----------
     prototype_structure : ase.Atoms
         prototype structure; spglib will be used to find a suitable cell based
-        on this structure.
+        on this structure unless the cell is already a primitive cell.
     cutoffs : list or Cutoffs
         cutoff radii for different orders starting with second order
     cluster_filter : ClusterFilter
@@ -74,15 +73,18 @@ class ClusterSpace:
     # the thesis
     # TODO: Fix doc for n-body cutoff
 
-    def __init__(self, prototype_structure, cutoffs, config=None, cluster_filter=None, **kwargs):
+    def __init__(self, prototype_structure, cutoffs, config=None,
+                 cluster_filter=None, **kwargs):
 
         if not all(prototype_structure.pbc):
             raise ValueError('prototype_structure must have pbc.')
 
         if isinstance(cutoffs, Cutoffs):
             self._cutoffs = cutoffs
-        if isinstance(cutoffs, list):
+        elif isinstance(cutoffs, list):
             self._cutoffs = CutoffMaximumBody(cutoffs, len(cutoffs) + 1)
+        else:
+            raise TypeError('cutoffs must be a list or a Cutoffs object')
 
         if config is None:
             config = Config(**kwargs)
