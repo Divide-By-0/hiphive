@@ -39,15 +39,29 @@ def print_table(matrix, sum_=False):
     sum: : bool
         whether or not to print the sum along each row and column
     """
+    table_str = table_array_to_string(matrix, sum_)
+    print(table_str)
+
+
+def table_array_to_string(matrix, sum_=False):
+    """ Generate nice table string from a numpy array with floats/ints """
+    table_array = _generate_table_array(matrix, sum_)
+    table_array_str = _array2str(table_array)
+    table_str = _generate_table_str(table_array_str)
+    return table_str
+
+
+def _generate_table_array(table_array, sum_=False):
+    """ Generate table in numpy array format """
 
     # initialze table
-    n_rows, n_cols = matrix.shape
+    n_rows, n_cols = table_array.shape
     A = _build_table_frame(order=n_cols+1, nbody=n_rows, sum_=sum_)
 
     # fill table
     for order, nbody in product(range(2, n_cols+2), range(1, n_rows+1)):
         if nbody <= order:
-            A[nbody, order-1] = matrix[nbody-1, order-2]
+            A[nbody, order-1] = table_array[nbody-1, order-2]
 
     if sum_:
         for i, row in enumerate(A[1:-1, 1:-1], start=1):
@@ -56,7 +70,29 @@ def print_table(matrix, sum_=False):
             A[-1, i] = sum(val for val in col if val is not None)
         A[-1, -1] = ''
 
-    _print_table(_array2str(A))
+    return A
+
+
+def _generate_table_str(table_array):
+    """ Generate a string from a numpy array of strings """
+    table_str = []
+    n_rows, n_cols = table_array.shape
+
+    # find maximum widths for each column
+    widths = []
+    for i in range(n_cols):
+        widths.append(max(len(val) for val in table_array[:, i])+2)
+
+    # formatting str for each row
+    row_format = '|'.join('{:^'+str(width)+'}' for width in widths)
+
+    # finalize
+    for i in range(n_rows):
+        if i == 1:
+            table_str.append('-'*(sum(widths)+n_rows-1))
+        table_str.append(row_format.format(*table_array[i, :]))
+    table_str = '\n'.join(table_str)
+    return table_str
 
 
 def _build_table_frame(order, nbody, sum_=False):
