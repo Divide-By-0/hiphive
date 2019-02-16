@@ -1,3 +1,6 @@
+"""
+Functionality for enforcing rotational sum rules
+"""
 from sklearn.linear_model import Ridge
 import numpy as np
 from scipy.sparse import coo_matrix

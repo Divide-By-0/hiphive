@@ -1,3 +1,7 @@
+"""
+Functionality for enforcing translational sum rules
+"""
+
 import sympy
 from scipy.sparse import coo_matrix
 import numpy as np

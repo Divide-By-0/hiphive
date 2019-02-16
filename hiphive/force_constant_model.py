@@ -8,9 +8,8 @@ import numpy as np
 
 from .cluster_space import ClusterSpace
 from .core.atoms import Atom, atom_to_spos, spos_to_atom
-from .core.relate_structures import align_supercell
-from .core.orbit import Orbit
-from .core.orientation_family import OrientationFamily
+from .core.structure_alignment import align_supercell
+from .core.orbits import Orbit, OrientationFamily
 from .core.tensors import rotation_to_cart_coord, rotate_tensor
 from .core.utilities import Progress, BiMap
 from .force_constants import SortedForceConstants
@@ -60,7 +59,8 @@ class ForceConstantModel:
         atom_list = BiMap()
         # TODO: fix this. see also 334d8572
         for spos in sc.get_scaled_positions():
-            atom_list.append(spos_to_atom(spos, cs.primitive_structure.basis))
+            atom_list.append(spos_to_atom(spos, cs.primitive_structure.basis,
+                                          cs.symprec))
         sorted_cluster_list = BiMap()
         if hasattr(cs, 'rotation_matrices'):
             rotations = []
@@ -75,7 +75,8 @@ class ForceConstantModel:
             spos = atom_to_spos(atom, cs.primitive_structure.basis)
             pos = np.dot(spos, cs.primitive_structure.cell)
             spos = np.dot(pos, np.linalg.inv(aligned_super_cell.cell))
-            atom = spos_to_atom(spos, aligned_super_cell.basis)
+            atom = spos_to_atom(spos, aligned_super_cell.basis,
+                                self.cs.symprec)
             atom_lookup[tupd_atom] = atom.site
             return atom.site
 
