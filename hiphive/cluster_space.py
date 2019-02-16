@@ -19,9 +19,9 @@ from .io.read_write_files import (add_items_to_tarfile_pickle,
                                   add_list_to_tarfile_custom,
                                   read_items_pickle,
                                   read_list_custom)
-from .cutoffs import Cutoffs, CutoffMaximumBody
-from .config import Config
+from .cutoffs import Cutoffs, CutoffMaximumBody, BaseClusterFilter
 
+from .config import Config
 logger = logger.getChild('ClusterSpace')
 
 
@@ -36,6 +36,9 @@ class ClusterSpace:
         on this structure unless the cell is already a primitive cell.
     cutoffs : list or Cutoffs
         cutoff radii for different orders starting with second order
+    cluster_filter : ClusterFilter
+        accepts a subclass of hiphive.filters.BaseClusterFilter to further
+        control which orbits to include.
     config : Config object
         config object containing information on how the cluster space should
         be built, e.g. values for tolerances and if acoustic sum rules be
@@ -70,7 +73,8 @@ class ClusterSpace:
     # the thesis
     # TODO: Fix doc for n-body cutoff
 
-    def __init__(self, prototype_structure, cutoffs, config=None, **kwargs):
+    def __init__(self, prototype_structure, cutoffs, config=None,
+                 cluster_filter=None, **kwargs):
 
         if not all(prototype_structure.pbc):
             raise ValueError('prototype_structure must have pbc.')
@@ -90,6 +94,11 @@ class ClusterSpace:
             if len(kwargs) > 0:
                 raise ValueError('use either Config or kwargs, not both')
         self._config = config
+
+        if cluster_filter is None:
+            self._cluster_filter = BaseClusterFilter()
+        else:
+            self._cluster_filter = cluster_filter
 
         self._atom_list = None
         self._cluster_list = None
