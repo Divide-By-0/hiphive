@@ -221,48 +221,49 @@ def estimate_maximum_cutoff(atoms, max_iter=11):
 
 
 class BaseClusterFilter:
-    """ The base cluster filter used in hiphive
+    """Base cluster filter class.
 
-    This filter simply accepts all proposed clusters
-
-    A correct subclass should implement the same methods
+    This filter simply accepts all proposed clusters.  A proper
+    subclass must implement the same methods.
     """
     def setup(self, atoms):
-        """ The filter is passed the environment of the primitive cell
+        """ The filter is passed the environment of the primitive cell.
 
         Parameters
         ----------
         atoms : ase.Atoms
-            Non-pbc primitive cell plus neighboring atoms
+            non-pbc primitive cell plus neighboring atoms
         """
         self._atoms = atoms
 
     def __call__(self, cluster):
-        """ Return True or False when a cluster is proposed
+        """ Returns True or False when a cluster is proposed.
 
         Parameters
         ----------
         cluster : tuple(int)
-            the indices of the proposed cluster refering to the internal atoms
-            object
+            indices of proposed cluster referenced to the internal
+            atoms object
         """
         return True
 
 
 class MaxTripletDistance(BaseClusterFilter):
-    """ Rejects large three-body clusters
+    """Rejects large three-body clusters.
 
-    If two or all pairs within the cluster is further away from each other
-    than the specified distance the cluster is rejected. Alternatively,
-    only one pair distance can be more than the specified cutoff
+    If two or all pairs within the cluster are further away from each
+    other than the specified distance the cluster is
+    rejected. Alternatively, only one pair distance can exceed the
+    specified cutoff.
 
-    The filter only rejects for three-body clusters. All other are
-    accepted.
+    The filter only rejects for three-body clusters. All other
+    clusters are accepted.
 
     Parameters
     ----------
     max_dist : float
-        The maximum distance allowed for the two closest pairs
+        maximum distance allowed for the two closest pairs
+
     """
     def __init__(self, max_dist):
         self._max_dist = max_dist
