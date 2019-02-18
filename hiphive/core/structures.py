@@ -3,21 +3,29 @@ from ase import Atoms
 
 
 def site_offset_to_spos(site, offset, basis_spos):
+    """ Returns the scaled position of an atom at specified site and offset
+    relative to the basis in scaled coordinates"""
     return offset + basis_spos[site]
 
 
 def spos_to_pos(spos, cell):
+    """ Returns the Cartesian coordinate given the scaled coordinate and cell
+    metric (cell vectors as rows)"""
     return np.dot(spos, cell)
 
 
 def pos_to_spos(pos, cell):
+    """ Inverse of sps_to_pos"""
     return np.linalg.solve(cell.T, pos)
 
 
 def spos_to_site_offset(spos, basis_spos, symprec):
+    """ Returns the site and offset of the atom at the specified scaled
+    coordinate given the scaled positions of the basis atoms"""
     for site, sp in enumerate(basis_spos):
         offset = spos - sp
         rounded_offset = offset.round(0).astype(np.int64)
+        # TODO: fix tolerance (symprec should be w.r.t. cart. coord.)
         if np.allclose(rounded_offset, offset, rtol=0, atol=symprec):
             return site, rounded_offset
     raise Exception('spos {} not compatible with basis {} using symprec {}'
@@ -25,16 +33,19 @@ def spos_to_site_offset(spos, basis_spos, symprec):
 
 
 def pos_to_site_offset(pos, cell, basis_spos, symprec):
+    """ helper to map pos -> spos -> site/offset"""
     spos = pos_to_spos(pos, cell)
     return spos_to_site_offset(spos, basis_spos, symprec)
 
 
 def site_offset_to_pos(site, offset, cell, basis_spos):
+    """ helper to map site/offset -> spos -> pos"""
     spos = site_offset_to_spos(site, offset, basis_spos)
     return spos_to_pos(spos, cell)
 
 
 class BaseAtom:
+    """ This class represents an atom placed in an infinite crustal"""
     def __init__(self, site, offset):
         assert type(site) is int, type(site)
         assert len(offset) == 3, len(offset)
@@ -52,10 +63,12 @@ class BaseAtom:
         return self._offset
 
     def astype(self, dtype):
+        """ Useful arguments: list, tuple, np.int64"""
         return dtype((self._site, *self._offset))
 
 
 class Atom(BaseAtom):
+    """ This class represents a crystal atom in a given structure"""
     def __init__(self, *args, **kwargs):
         self._structure = kwargs.pop('structure', None)
         super().__init__(*args, **kwargs)
@@ -72,6 +85,8 @@ class Atom(BaseAtom):
 
 
 class SupercellAtom(Atom):
+    """ Represents an atom in a supercell but site and offset given by an
+    underlying primitve cell"""
     def __init__(self, *args, **kwargs):
         self._index = kwargs.pop('index')
         assert type(self._index) is int
@@ -83,6 +98,9 @@ class SupercellAtom(Atom):
 
 
 class Structure:
+    """ This class essentially wraps the ase.Atoms class but is a bit more
+    carefull about pbc and scaled coordinates. It also returns hiphive.Atom
+    objects instead"""
     def __init__(self, atoms, symprec=1e-6):
         spos = atoms.get_scaled_positions(wrap=False)
         for sp in spos.flat:
@@ -128,6 +146,8 @@ class Structure:
 
 
 class Supercell:
+    """ This class tries to represent atoms in a supercell as positioned on the
+    primitve lattice"""
     def __init__(self, supercell, prim, symprec):
         self._supercell = Structure(supercell)
         self._prim = Structure(prim)
