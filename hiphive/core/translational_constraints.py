@@ -7,7 +7,8 @@ from scipy.sparse import coo_matrix
 import numpy as np
 
 from ..io.logging import logger
-from .utilities import SparseMatrix
+from .utilities import SparseMatrix, BiMap
+from .orbits import get_orbits
 
 
 logger = logger.getChild('sum_rules')
@@ -60,22 +61,22 @@ def create_constraint_map(cs):
             for i in np.unique(cs.wyckoff_sites):
                 prefix_list.append((i,))
         else:
-            for orbit in cs.orbits:
-                if orbit.order != order - 1:
+            tmp_cluster_set = set()
+            for cluster in cs._cluster_list:
+                if len(cluster) != order:
                     continue
-                if (orbit.maximum_distance >
-                        np.max(cs.cutoffs._cutoff_matrix[:, order - 2])):
-                    continue
-                prefix = tuple(cs.cluster_list[orbit.prototype_index])
-                prefix_list.append(prefix)
-            for orbit in cs._dropped_orbits:
-                if orbit.order != order - 1:
-                    continue
-                if (orbit.maximum_distance >
-                        np.max(cs.cutoffs._cutoff_matrix[:, order - 2])):
-                    continue
-                prefix = tuple(cs.cluster_list[orbit.prototype_index])
-                prefix_list.append(prefix)
+                for i in range(order):
+                    c = tuple(cluster[:i]) + tuple(cluster[i+1:])
+                    if c[0] < len(cs._prim):
+                        tmp_cluster_set.add(c)
+            tmp_cluster_list = BiMap()
+            for c in tmp_cluster_set:
+                tmp_cluster_list.append(c)
+            orbits = get_orbits(tmp_cluster_list, cs._atom_list,
+                                cs.rotation_matrices, cs.translation_vectors,
+                                cs.permutations, cs._prim, cs.symprec)
+            for orb in orbits:
+                prefix_list.append(tmp_cluster_list[orb.prototype_index])
 
         m = SparseMatrix(3**order, M.shape[1], 0)  # intermediate matrix
         # Now loop over the prefix and add the last atom index
