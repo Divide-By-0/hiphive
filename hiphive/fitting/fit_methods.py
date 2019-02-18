@@ -464,4 +464,3 @@ fit_methods = OrderedDict([
     ('rfe', fit_rfe),
     ])
 available_fit_methods = list(fit_methods.keys())
-
