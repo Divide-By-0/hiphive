@@ -72,7 +72,7 @@ class TestClusterSpace(unittest.TestCase):
         """
 
         # without sum rules
-        ClusterSpace(self.prim, [5.0, 5.0], sum_rules=False)
+        ClusterSpace(self.prim, [5.0, 5.0], acoustic_sum_rules=False)
 
     def test_print_tables(self):
         """
