@@ -162,8 +162,8 @@ def _write_raw_sheng(raw_sheng, filename):
 
             f.write('{:5d}\n'.format(index))
 
-            f.write((3*'{:14.10f}'+'\n').format(*cell_pos2))
-            f.write((3*'{:14.10f}'+'\n').format(*cell_pos3))
+            f.write((3*'{:14.10f} '+'\n').format(*cell_pos2))
+            f.write((3*'{:14.10f} '+'\n').format(*cell_pos3))
             f.write((3*'{:5d}'+'\n').format(i, j, k))
 
             for x, y, z in product(range(3), repeat=3):
