@@ -144,7 +144,7 @@ def write_phonopy_fc3(filename, fc3):
         raise ValueError('fc3 has wrong shape')
 
     with h5py.File(filename, 'w') as hf:
-        hf.create_dataset('fc3', data=fc3_array)
+        hf.create_dataset('fc3', data=fc3_array, compression='gzip')
         hf.flush()
 
 
@@ -207,5 +207,5 @@ def _write_phonopy_fc2_text(filename, fc2):
 def _write_phonopy_fc2_hdf5(filename, fc2):
     """ Writes second-order force constants to file in hdf5 format. """
     with h5py.File(filename, 'w') as hf:
-        hf.create_dataset('fc2', data=fc2)
+        hf.create_dataset('fc2', data=fc2, compression='gzip')
         hf.flush()
