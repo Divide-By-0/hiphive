@@ -8,6 +8,21 @@ import numpy as np
 _paths = dict()
 
 
+def rotation_tensor_as_matrix(R, order):
+    einsum_input = []
+    for i in range(order):
+        einsum_input.append(R)
+        einsum_input.append([i, order + i])
+    R_tensor = np.einsum(*einsum_input)
+    R_matrix = R_tensor.reshape((3**order, 3**order))
+    return R_matrix
+
+
+def rotate_tensor_precalc(T, R):
+    order = len(T.shape)
+    return np.dot(T.ravel(), R).reshape((3,) * order)
+
+
 def rotate_tensor(T, R, path=None):
     """Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ... """
 
