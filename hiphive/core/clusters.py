@@ -12,7 +12,7 @@ logger = logger.getChild('get_clusters')
 
 
 # TODO: This function could be made a bit more general
-def get_clusters(atoms, cutoffs, nPrim, cluster_filter, multiplicity=True,
+def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
                  use_geometrical_order=False):
     """Generate a list of all clusters in the atoms object which includes the
     center atoms with positions within the cell metric. The cutoff determines
@@ -49,13 +49,11 @@ def get_clusters(atoms, cutoffs, nPrim, cluster_filter, multiplicity=True,
     """
 
     logger.debug('Generating clusters...')
-    cluster_filter.setup(atoms)
     cluster_dict = defaultdict(list)
     for i in range(nPrim):
         for order in cutoffs.orders:
             cluster = (i,) * order
-            if cluster_filter(cluster):
-                cluster_dict[order].append(cluster)
+            cluster_dict[order].append(cluster)
     for nbody in range(2, cutoffs.max_nbody + 1):
         cutoff = cutoffs.max_nbody_cutoff(nbody)
         nbody_clusters, nbody_cutoffs = \
@@ -65,8 +63,7 @@ def get_clusters(atoms, cutoffs, nPrim, cluster_filter, multiplicity=True,
                 if cutoff < cutoffs.get_cutoff(nbody=nbody, order=order):
                     clusters = extend_cluster(cluster, order)
                     for cluster in clusters:
-                        if cluster_filter(cluster):
-                            cluster_dict[order].append(cluster)
+                        cluster_dict[order].append(cluster)
     cluster_list = BiMap()
     for key in sorted(cluster_dict):
         for cluster in sorted(cluster_dict[key]):

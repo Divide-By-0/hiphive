@@ -274,8 +274,9 @@ def _create_cluster_list(cs):
                   numbers=numbers,
                   pbc=False)
 
-    cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs._prim),
-                                    cs._cluster_filter)
+    cs._cluster_filter.setup(atoms)
+
+    cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs._prim))
 
     logger.info('Clusters:')
     counter = Counter(len(c) for c in cs._cluster_list)
@@ -293,6 +294,20 @@ def _create_orbits(cs):
                             cs.permutations,
                             cs._prim,
                             cs.symprec)
+    orbits_to_drop = []
+    for i, orbit in enumerate(cs.orbits):
+        if not cs._cluster_filter(cs._cluster_list[orbit.prototype_index]):
+            orbits_to_drop.append(i)
+
+    reduced_orbits = []
+    cs._dropped_orbits = []
+
+    for i in range(len(cs.orbits)):
+        if i in orbits_to_drop:
+            cs._dropped_orbits.append(cs.orbits[i])
+        else:
+            reduced_orbits.append(cs.orbits[i])
+    cs._orbits = reduced_orbits
 
     counter = Counter(orb.order for orb in cs._orbits)
     logger.info('Orbits:')
@@ -308,7 +323,6 @@ def _drop_orbits(cs):
             orbits_to_drop.append(i)
 
     reduced_orbits = []
-    cs._dropped_orbits = []
 
     for i in range(len(cs.orbits)):
         if i in orbits_to_drop:
@@ -326,7 +340,7 @@ def _drop_orbits(cs):
     logger.info('    Total number of parameters: {}'
                 .format(sum(n_ets.values())))
     if len(cs._dropped_orbits) > 0:
-        logger.info('    Discarded orbits due to symmetry:')
+        logger.info('    Discarded orbits:')
         for orb in cs._dropped_orbits:
             logger.info('        {}'
                         .format(cs.cluster_list[orb.prototype_index]))
