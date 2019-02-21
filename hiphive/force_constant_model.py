@@ -10,7 +10,8 @@ from .cluster_space import ClusterSpace
 from .core.atoms import Atom, atom_to_spos, spos_to_atom
 from .core.structure_alignment import align_supercell
 from .core.orbits import Orbit, OrientationFamily
-from .core.tensors import rotation_to_cart_coord, rotate_tensor
+from .core.tensors import (rotation_to_cart_coord,
+                           rotate_tensor_precalc, rotation_tensor_as_matrix)
 from .core.utilities import Progress, BiMap
 from .force_constants import SortedForceConstants
 from .io.logging import logger
@@ -90,20 +91,27 @@ class ForceConstantModel:
             return new_cluster
         logger.info('Populating orbits')
         bar = Progress(len(cs.orbits))
+        scR_tensormatrix_lookup = dict()
+        R_inv_tensormatrix_lookup = dict()
         for orbit_index, orbit in enumerate(cs.orbits):
 
             new_orbit = Orbit()
             new_orbit.order = orbit.order
 
+            scR_tensormatrix = scR_tensormatrix_lookup.get(orbit.order, None)
+            if scR_tensormatrix is None:
+                scR_tensormatrix = rotation_tensor_as_matrix(scR, orbit.order)
+                scR_tensormatrix_lookup[orbit.order] = scR_tensormatrix
+
             if len(orbit.eigentensors) > 0:
                 ets = []
                 for et in orbit.eigentensors:
-                    ets.append(rotate_tensor(et, scR))
+                    ets.append(rotate_tensor_precalc(et, scR_tensormatrix))
                 new_orbit.eigentensors = ets
                 new_orbit.force_constant = np.zeros(ets[0].shape)
             else:
-                new_orbit.force_constant = rotate_tensor(orbit.force_constant,
-                                                         scR)
+                new_orbit.force_constant = rotate_tensor_precalc(
+                        orbit.force_constant, scR_tensormatrix)
             cluster = cs.cluster_list[orbit.prototype_index]
             _, pos, counts = np.unique(np.array(cluster),
                                        return_index=True, return_counts=True)
@@ -115,16 +123,26 @@ class ForceConstantModel:
 
                 new_of = OrientationFamily()
                 if len(orbit.eigentensors) > 0:
+                    R_inv_tensormatrix_index = (of.symmetry_index, orbit.order)
+                    R_inv_tensormatrix = \
+                        R_inv_tensormatrix_lookup.get(R_inv_tensormatrix_index,
+                                                      None)
+                    if R_inv_tensormatrix is None:
+                        R_inv = rotations[of.symmetry_index].T
+                        R_inv_tensormatrix = rotation_tensor_as_matrix(
+                                R_inv, orbit.order)
+                        R_inv_tensormatrix_lookup[R_inv_tensormatrix_index] = \
+                            R_inv_tensormatrix
                     ets = []
-                    R_inv = rotations[of.symmetry_index].T
                     for et in orbit.eigentensors:
-                        et_of = rotate_tensor(et, R_inv)
-                        ets.append(rotate_tensor(et_of, scR))
+                        et_of = rotate_tensor_precalc(et, R_inv_tensormatrix)
+                        ets.append(rotate_tensor_precalc(
+                            et_of, scR_tensormatrix))
                     new_of.eigentensors = ets
                     new_of.force_constant = np.zeros(ets[0].shape)
                 else:
-                    new_of.force_constant = rotate_tensor(of.force_constant,
-                                                          scR)
+                    new_of.force_constant = rotate_tensor_precalc(
+                            of.force_constant, scR_tensormatrix)
 
                 cluster = cs.cluster_list[of.cluster_indices[0]]
                 if isinstance(cs, ClusterSpace):

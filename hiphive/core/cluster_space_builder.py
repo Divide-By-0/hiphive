@@ -9,8 +9,8 @@ from .clusters import get_clusters
 from .orbits import get_orbits
 from ..io.logging import logger
 from .eigentensors import create_eigentensors as _create_eigentensors
+from .tensors import rotate_tensor_precalc, rotation_tensor_as_matrix
 from .translational_constraints import create_constraint_map as _create_constraint_map  # noqa
-from .tensors import rotate_tensor
 from .utilities import BiMap
 
 
@@ -349,27 +349,36 @@ def _drop_orbits(cs):
 
 def _populate_ofs_with_ets(cs):
 
+    R_inv_lookup = dict()
     for orbit_index, orbit in enumerate(cs.orbits):
         for of in orbit.orientation_families:
-            R = cs.rotation_matrices[of.symmetry_index]
-            R_inv_tmp = np.linalg.inv(R)
-            R_inv = R_inv_tmp.astype(np.int64)
-            assert np.allclose(R_inv, R_inv_tmp), (R_inv, R_inv_tmp)
+            R_inv_lookup_index = (of.symmetry_index, orbit.order)
+            R_inv = R_inv_lookup.get(R_inv_lookup_index, None)
+            if R_inv is None:
+                R = cs.rotation_matrices[of.symmetry_index]
+                R_inv_tmp = np.linalg.inv(R)
+                R_inv = R_inv_tmp.astype(np.int64)
+                assert np.allclose(R_inv, R_inv_tmp), (R_inv, R_inv_tmp)
+                R_inv = rotation_tensor_as_matrix(R_inv, orbit.order)
+                R_inv_lookup[R_inv_lookup_index] = R_inv
             of.eigentensors = []
             for et in orbit.eigentensors:
-                rotated_et = rotate_tensor(et, R_inv)
+                rotated_et = rotate_tensor_precalc(et, R_inv)
                 assert rotated_et.dtype == np.int64
                 of.eigentensors.append(rotated_et)
 
 
 def _rotate_eigentensors(cs):
     V_invT = np.linalg.inv(cs._prim.cell.T)
+    lookup = dict()
     for orb in cs.orbits:
-        orb.eigentensors = \
-            [rotate_tensor(et, V_invT) for et in orb.eigentensors]
+        V_invT_tensormatrix = lookup.get(orb.order, None)
+        if V_invT_tensormatrix is None:
+            V_invT_tensormatrix = rotation_tensor_as_matrix(V_invT, orb.order)
+            lookup[orb.order] = V_invT_tensormatrix
+        orb.eigentensors = [rotate_tensor_precalc(et, V_invT_tensormatrix) for et in orb.eigentensors]  # noqa
         for of in orb.orientation_families:
-            of.eigentensors = \
-                [rotate_tensor(et, V_invT) for et in of.eigentensors]
+            of.eigentensors = [rotate_tensor_precalc(et, V_invT_tensormatrix) for et in of.eigentensors]  # noqa
 
 
 def _normalize_constraint_vectors(cs):
