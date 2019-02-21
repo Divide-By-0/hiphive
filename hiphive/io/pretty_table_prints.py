@@ -82,7 +82,6 @@ def _generate_table_str(table_array):
     widths = []
     for i in range(n_cols):
         widths.append(max(len(val) for val in table_array[:, i])+2)
-    print(widths)
 
     # formatting str for each row
     row_format = '|'.join('{:^'+str(width)+'}' for width in widths)
@@ -90,7 +89,6 @@ def _generate_table_str(table_array):
     # finalize
     for i in range(n_rows):
         if i == 1:
-            print((sum(widths)+n_rows-1))
             table_str.append('-' * (sum(widths)+n_cols-1))
         table_str.append(row_format.format(*table_array[i, :]))
     table_str = '\n'.join(table_str)
