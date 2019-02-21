@@ -9,11 +9,10 @@ from hiphive.cutoffs import CutoffMaximumBody
 prim = bulk('Ti')
 cutoffs = CutoffMaximumBody([8, 8, 8], max_nbody=3)
 
-cs_no_filter = ClusterSpace(prim, cutoffs=cutoffs, sum_rules=True)
+cs_no_filter = ClusterSpace(prim, cutoffs=cutoffs)
 
 cluster_filter = MaxTripletDistance(4)
-cs_filter = ClusterSpace(prim, cutoffs=cutoffs, cluster_filter=cluster_filter,
-                         sum_rules=True)
+cs_filter = ClusterSpace(prim, cutoffs=cutoffs, cluster_filter=cluster_filter)
 
 print('Clusterspace without filter:')
 print('Number of orbits: {}'.format(len(cs_no_filter.orbits)))

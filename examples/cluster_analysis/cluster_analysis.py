@@ -14,7 +14,7 @@ tol = 1e-4
 # setup
 max_cutoffs = [10, 10, 7]
 atoms = bulk('Al', 'fcc', a=4.05)
-cs = ClusterSpace(atoms, max_cutoffs, sum_rules=False)
+cs = ClusterSpace(atoms, max_cutoffs, acoustic_sum_rules=False)
 
 # get data
 df = pd.DataFrame(cs.orbit_data)

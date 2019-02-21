@@ -14,7 +14,7 @@ set_config(level=40)
 
 def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
                                    n_iterations, n_structures,
-                                   parameters_start=None):
+                                   parameters_start=None, fit_kwargs={}):
     """
     Constructs a set of self-consistent second-order force constants
     that provides the closest match to the potential energy surface at
@@ -40,6 +40,8 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
         number of structures to use when fitting
     parameters_start : numpy.ndarray
         parameters from which to start the optimization
+    fit_kwargs : dict
+        kwargs to be used in the fitting process (via Optimizer)
 
     Returns
     -------
@@ -66,7 +68,7 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
         prepare_structures(rattled_structures, atoms_ideal, calc)
         for structure in rattled_structures:
             sc.add_structure(structure)
-        opt = Optimizer(sc.get_fit_data(), train_size=1.0)
+        opt = Optimizer(sc.get_fit_data(), train_size=1.0, **fit_kwargs)
         opt.train()
         parameters_start = opt.parameters
         sc.delete_all_structures()
@@ -87,15 +89,16 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
         # fit new model
         for structure in phonon_rattled_structures:
             sc.add_structure(structure)
-        opt = Optimizer(sc.get_fit_data(), train_size=1.0)
+        opt = Optimizer(sc.get_fit_data(), train_size=1.0, **fit_kwargs)
         opt.train()
         sc.delete_all_structures()
 
         # update parameters
         parameters_new = alpha * opt.parameters + (1-alpha) * parameters_old
-        print('    |x_new| = {:.5f}, |delta x| = {:.8f}'.format(
-            np.linalg.norm(parameters_new),
-            np.linalg.norm(parameters_old-parameters_new)))
+        x_new_norm = np.linalg.norm(parameters_new)
+        delta_x_norm = np.linalg.norm(parameters_old-parameters_new)
+        print('    |x_new| = {:.5f}, |delta x| = {:.8f}, rmse = {:.5f}'.format(
+            x_new_norm, delta_x_norm, opt.rmse_train))
         parameters_traj.append(parameters_new)
         parameters_old = parameters_new
 
