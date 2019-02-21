@@ -4,7 +4,7 @@ from ase.build import fcc100
 from ase.calculators.emt import EMT
 from ase.optimize import BFGS
 
-from hiphive.filters import BaseClusterFilter
+from hiphive.cutoffs import BaseClusterFilter
 from hiphive import ClusterSpace, StructureContainer
 from hiphive.fitting import CrossValidationEstimator
 from hiphive.structure_generation import generate_rattled_structures
