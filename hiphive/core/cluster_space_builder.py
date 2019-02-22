@@ -88,8 +88,12 @@ def build_cluster_space(cluster_space, prototype_structure):
     logger.debug('Constructing constraint map')
     _create_constraint_map(cluster_space)
     logger.info('Constraints:')
-    logger.info('   Acoustic: {}'.format(cluster_space.acoustic_sum_rules))
-    logger.info('   Total number of degrees of freedom: {}'
+    logger.info('    Acoustic: {}'.format(cluster_space.acoustic_sum_rules))
+    ndofs_by_order = {o: cluster_space.get_n_dofs_by_order(o) for o in
+                      cluster_space.cutoffs.orders}
+    logger.info('    Number of degrees of freedom: {}'
+                .format(ndofs_by_order))
+    logger.info('    Total number of degrees of freedom: {}'
                 .format(cluster_space.n_dofs))
 
     """  The eigentensors are rescaled depending on order to create a more well

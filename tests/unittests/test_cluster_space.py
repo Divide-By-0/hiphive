@@ -135,6 +135,22 @@ class TestClusterSpace(unittest.TestCase):
         self.assertSequenceEqual(inds2+inds3, range(cs3.n_dofs))
         self.assertSequenceEqual(inds2+inds3+inds4, range(cs4.n_dofs))
 
+    def test_get_n_dofs_by_order(self):
+        """
+        Test the get_n_dofs_by_order function.
+        """
+        cs2 = ClusterSpace(self.prim, [5.0])
+        cs3 = ClusterSpace(self.prim, [5.0, 4.0])
+        cs4 = ClusterSpace(self.prim, [5.0, 4.0, 4.0])
+
+        n_dofs2 = cs2.n_dofs
+        n_dofs3 = cs3.n_dofs - n_dofs2
+        n_dofs4 = cs4.n_dofs - n_dofs3 - n_dofs2
+
+        self.assertEqual(cs4.get_n_dofs_by_order(order=2), n_dofs2)
+        self.assertEqual(cs4.get_n_dofs_by_order(order=3), n_dofs3)
+        self.assertEqual(cs4.get_n_dofs_by_order(order=4), n_dofs4)
+
 
 if __name__ == '__main__':
     unittest.main()
