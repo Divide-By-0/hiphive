@@ -196,6 +196,40 @@ class ClusterSpace:
         """ list(Orbit) : orbits associated with the lattice structure. """
         return self._orbits
 
+    @property
+    def orbit_data(self):
+        """ list(dict) : detailed information for each orbit, e.g., cluster
+        radius and atom types.
+        """
+        data = []
+        p = 0
+        for orbit_index, orbit in enumerate(self.orbits):
+            d = {}
+            d['index'] = orbit_index
+            d['order'] = orbit.order
+            d['radius'] = orbit.radius
+            d['maximum_distance'] = orbit.maximum_distance
+            d['n_clusters'] = len(orbit.orientation_families)
+            d['eigentensors'] = orbit.eigentensors
+            d['n_parameters'] = len(d['eigentensors'])
+
+            types, wyckoff_sites = [], []
+            for atom_index in self.cluster_list[orbit.prototype_index]:
+                atom = self.atom_list[atom_index]
+                types.append(self.primitive_structure.numbers[atom.site])
+                wyckoff_sites.append(self.wyckoff_sites[atom.site])
+            d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
+            d['prototype_atom_types'] = tuple(types)
+            d['prototype_wyckoff_sites'] = tuple(wyckoff_sites)
+
+            d['geometrical_order'] = len(set(d['prototype_cluster']))
+            d['parameter_indices'] = np.arange(p, p + len(orbit.eigentensors))
+
+            p += len(orbit.eigentensors)
+            data.append(d)
+
+        return data
+
     def get_parameter_indices(self, order):
         """
         Returns a list of the parameter indices associated with the requested
@@ -240,39 +274,33 @@ class ClusterSpace:
 
         return sorted(parameters)
 
-    @property
-    def orbit_data(self):
-        """ list(dict) : detailed information for each orbit, e.g., cluster
-        radius and atom types.
+    def get_n_dofs_by_order(self, order):
+        """ Returns number of degrees of freedom for the given order.
+
+        Parameters
+        ----------
+        order : int
+            order for which to return the number of dofs
+
+        Returns
+        -------
+        int
+            number of degrees of freedom
         """
-        data = []
-        p = 0
-        for orbit_index, orbit in enumerate(self.orbits):
-            d = {}
-            d['index'] = orbit_index
-            d['order'] = orbit.order
-            d['radius'] = orbit.radius
-            d['maximum_distance'] = orbit.maximum_distance
-            d['n_clusters'] = len(orbit.orientation_families)
-            d['eigentensors'] = orbit.eigentensors
-            d['n_parameters'] = len(d['eigentensors'])
+        return len(self.get_parameter_indices(order=order))
 
-            types, wyckoff_sites = [], []
-            for atom_index in self.cluster_list[orbit.prototype_index]:
-                atom = self.atom_list[atom_index]
-                types.append(self.primitive_structure.numbers[atom.site])
-                wyckoff_sites.append(self.wyckoff_sites[atom.site])
-            d['prototype_cluster'] = self.cluster_list[orbit.prototype_index]
-            d['prototype_atom_types'] = tuple(types)
-            d['prototype_wyckoff_sites'] = tuple(wyckoff_sites)
+    def _get_n_dofs(self):
+        """ Returns the number of degrees of freedom. """
+        return self._cvs.shape[1]
 
-            d['geometrical_order'] = len(set(d['prototype_cluster']))
-            d['parameter_indices'] = np.arange(p, p + len(orbit.eigentensors))
-
-            p += len(orbit.eigentensors)
-            data.append(d)
-
-        return data
+    def _map_parameters(self, parameters):
+        """ Maps irreducible parameters to the real parameters associated with
+        the eigentensors.
+        """
+        if len(parameters) != self.n_dofs:
+            raise ValueError('Invalid number of parameters, please provide {} '
+                             'parameters'.format(self.n_dofs))
+        return self._cvs.dot(parameters)
 
     def print_tables(self):
         """ Prints table data, i.e. information as a function of order and
@@ -346,10 +374,6 @@ class ClusterSpace:
             print(str_orbit(i, orbit))
         print(''.center(width, '='))
 
-    def _get_n_dofs(self):
-        """ Returns the number of degrees of freedom. """
-        return self._cvs.shape[1]
-
     def __str__(self):
 
         def str_order(order, header=False):
@@ -414,15 +438,6 @@ class ClusterSpace:
     def __repr__(self):
         s = 'ClusterSpace({!r}, {!r}, {!r})'
         return s.format(self.primitive_structure, self.cutoffs, self._config)
-
-    def _map_parameters(self, parameters):
-        """ Maps irreducible parameters to the real parameters associated with
-        the eigentensors.
-        """
-        if len(parameters) != self.n_dofs:
-            raise ValueError('Invalid number of parameters, please provide {} '
-                             'parameters'.format(self.n_dofs))
-        return self._cvs.dot(parameters)
 
     def copy(self):
         return deepcopy(self)
