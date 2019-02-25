@@ -64,7 +64,7 @@ class StructureContainer:
         return len(self._structure_list)
 
     def __getitem__(self, ind):
-            return self._structure_list[ind]
+        return self._structure_list[ind]
 
     @property
     def data_shape(self):

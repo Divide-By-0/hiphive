@@ -419,8 +419,8 @@ class TestForceConstantsHelpers(unittest.TestCase):
         fc2 = np.array([[1, 2, 3], [0, 0, 0], [-1, -2, -3]])
         fc2_sym = symbolize_force_constant(fc2)
         for i in range(3):
-                self.assertEqual('-' + fc2_sym[0][i], fc2_sym[2][i])
-                self.assertEqual(0, fc2_sym[1][i])
+            self.assertEqual('-' + fc2_sym[0][i], fc2_sym[2][i])
+            self.assertEqual(0, fc2_sym[1][i])
 
 
 if __name__ == '__main__':
