@@ -30,7 +30,7 @@ def run_cve(fit_kwargs):
 # parameters
 n_splits = 5
 train_size = 600
-fit_methods = ['lasso', 'ardr', 'rfe-l2']
+fit_methods = ['lasso', 'ardr', 'rfe']
 
 # load SC
 sc = StructureContainer.read('structure_container')
