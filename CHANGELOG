@@ -1,3 +1,12 @@
+0.4
+---
+* added cluster filter functionality
+* fixed and improved IO functions for force constants parsing from phonopy, phono3py, and ShengBTE
+* improved interface for optimization with recursive feature elimination
+* ForceConstants API
+* extended additional topics (including interfacing DFT codes with hiphive)
+* bug fixes (related to numerical tolerance and others)
+
 0.3
 ---
 * large speed up of sensing matrix calculation

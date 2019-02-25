@@ -59,7 +59,7 @@ example as follows::
 at the
 `Department of Physics <https://www.chalmers.se/en/departments/physics/Pages/default.aspx>`_
 of `Chalmers University of Technology <https://www.chalmers.se/>`_ in
-Gothenburg, Sweden. Please consult the :ref`credits page <credits>` for
+Gothenburg, Sweden. Please consult the :ref:`credits page <credits>` for
 information on how to cite :program:`hiphive`.
 
 :program:`hiPhive` and its development are hosted on `gitlab
