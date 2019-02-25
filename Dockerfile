@@ -8,7 +8,6 @@ RUN \
   apt-get install -qy \
     python3-dev \
     python3-pip \
-    python3-flake8 \
     graphviz
 
 # Set up Python3 packages via pip
@@ -16,9 +15,14 @@ RUN pip3 install --upgrade \
   pip \
   setuptools
 
-# Tool for code coverage
+# Install entrypoints "manually" to ensure a sufficiently recent version is
+# available for flake8 since the version from python3-dev/pip is too old.
+RUN pip3 install --upgrade --user \
+  entrypoints
+
 RUN pip3 install --upgrade \
-  coverage
+  coverage \
+  flake8
 
 # Packages needed for hiphive
 RUN pip3 install --upgrade \
