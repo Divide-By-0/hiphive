@@ -6,8 +6,8 @@ files in shengBTE format.
 import numpy as np
 from itertools import product
 from collections import namedtuple
-from hiphive.core.structures import Supercell
-from hiphive.force_constants import ForceConstants
+from ..core.structures import Supercell
+import hiphive
 
 
 def read_shengBTE_fc3(filename, prim, supercell, symprec=1e-5):
@@ -250,5 +250,6 @@ def _sheng_to_fcs(sheng, prim, supercell, symprec):
             fc_array[ijk] = entry.fc
             mapped_clusters[ijk] = True
 
-    fcs = ForceConstants.from_arrays(supercell, fc3_array=fc_array)
+    fcs = hiphive.force_constants.ForceConstants.from_arrays(
+        supercell, fc3_array=fc_array)
     return fcs

@@ -9,6 +9,13 @@ The low-level functions and classes described here are part of the
 :program:`hiPhive` core components and not intended to be used *directly*
 during normal operation.
 
+`config`
+--------
+.. automodule:: hiphive.core.config
+   :members:
+   :undoc-members:
+   :noindex:
+
 `cluster_space_builder`
 -----------------------
 .. automodule:: hiphive.core.cluster_space_builder
@@ -16,51 +23,30 @@ during normal operation.
    :undoc-members:
    :noindex:
 
-`constraints`
--------------
-.. automodule:: hiphive.core.constraints
+`clusters`
+----------
+.. automodule:: hiphive.core.clusters
    :members:
    :undoc-members:
    :noindex:
 
-`get_clusters`
---------------
-.. automodule:: hiphive.core.get_clusters
+`orbits`
+--------
+.. automodule:: hiphive.core.orbits
    :members:
    :undoc-members:
    :noindex:
 
-`get_orbits`
-------------
-.. automodule:: hiphive.core.get_orbits
+`rotational_constraints`
+------------------------
+.. automodule:: hiphive.core.rotational_constraints
    :members:
    :undoc-members:
    :noindex:
 
-`orbit`
--------
-.. automodule:: hiphive.core.orbit
-   :members:
-   :undoc-members:
-   :noindex:
-
-`orientation_family`
---------------------
-.. automodule:: hiphive.core.orientation_family
-   :members:
-   :undoc-members:
-   :noindex:
-
-`eigentensors`
---------------
-.. automodule:: hiphive.core.eigentensors
-   :members:
-   :undoc-members:
-   :noindex:
-
-`tensors`
----------
-.. automodule:: hiphive.core.tensors
+`translational_constraints`
+---------------------------
+.. automodule:: hiphive.core.translational_constraints
    :members:
    :undoc-members:
    :noindex:
@@ -72,9 +58,23 @@ during normal operation.
    :undoc-members:
    :noindex:
 
-`relate_structures`
--------------------
-.. automodule:: hiphive.core.relate_structures
+`structures`
+------------
+.. automodule:: hiphive.core.structures
+   :members:
+   :undoc-members:
+   :noindex:
+
+`structure_alignment`
+---------------------
+.. automodule:: hiphive.core.structure_alignment
+   :members:
+   :undoc-members:
+   :noindex:
+
+`tensors`
+---------
+.. automodule:: hiphive.core.tensors
    :members:
    :undoc-members:
    :noindex:
@@ -82,13 +82,6 @@ during normal operation.
 `utilities`
 -----------
 .. automodule:: hiphive.core.utilities
-   :members:
-   :undoc-members:
-   :noindex:
-
-`core_config`
--------------
-.. automodule:: hiphive.core.core_config
    :members:
    :undoc-members:
    :noindex:

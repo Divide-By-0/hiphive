@@ -22,11 +22,13 @@ instructions.
    reference_calculations
    cutoffs_and_cluster_filters
    cluster_analysis
-   effective_harmonic_models
-   compare_fcs
+   force_constants_io
    learning_curve
    feature_selection
    interface_with_sklearn
+   compare_fcs
+   effective_harmonic_models
+   self_consistent_phonons
    anharmonic_energy_surface
    rotational_sum_rules
-   self_consistent_phonons
+   

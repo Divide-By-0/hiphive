@@ -7,7 +7,7 @@ import warnings
 import os
 import numpy as np
 from itertools import product
-from ..force_constants import ForceConstants
+import hiphive
 from ..io.logging import logger
 
 with warnings.catch_warnings():
@@ -79,7 +79,7 @@ def write_phonopy_fc2(filename, fc2, format=None):
     }
 
     # get fc2_array
-    if isinstance(fc2, ForceConstants):
+    if isinstance(fc2, hiphive.force_constants.ForceConstants):
         fc2_array = fc2.get_fc_array(order=2)
     elif isinstance(fc2, np.ndarray):
         fc2_array = fc2
@@ -131,7 +131,7 @@ def write_phonopy_fc3(filename, fc3):
         third order force constant matrix
     """
 
-    if isinstance(fc3, ForceConstants):
+    if isinstance(fc3, hiphive.force_constants.ForceConstants):
         fc3_array = fc3.get_fc_array(order=3)
     elif isinstance(fc3, np.ndarray):
         fc3_array = fc3

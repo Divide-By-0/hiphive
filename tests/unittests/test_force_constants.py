@@ -4,7 +4,6 @@ import numpy as np
 
 from itertools import product, combinations_with_replacement
 from ase.build import bulk
-from ase.io import write
 from hiphive import ClusterSpace, ForceConstantPotential, ForceConstants
 from hiphive.force_constants import SortedForceConstants, RawForceConstants
 from hiphive.force_constants import symbolize_force_constant,\
@@ -162,15 +161,16 @@ class TestForceConstants(unittest.TestCase):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.supercell = bulk('Al', 'fcc').repeat(4)
+        self.prim = bulk('Al', 'fcc')
+        self.supercell = self.prim.repeat(4)
         self.n_atoms = len(self.supercell)
 
         cs2 = ClusterSpace(self.supercell, [5.0])
         cs3 = ClusterSpace(self.supercell, [5.0, 4.0])
         fcp2 = ForceConstantPotential(cs2, np.random.random(cs2.n_dofs))
         fcp3 = ForceConstantPotential(cs3, np.random.random(cs3.n_dofs))
-        self.fcs3 = fcp3.get_force_constants(self.supercell)
         self.fcs2 = fcp2.get_force_constants(self.supercell)
+        self.fcs3 = fcp3.get_force_constants(self.supercell)
 
     def shortDescription(self):
         """ Prevents unittest from printing docstring in test cases."""
@@ -303,24 +303,40 @@ class TestForceConstants(unittest.TestCase):
         # or for order 2 with large tol
         fcs.assert_acoustic_sum_rules(order=2, tol=0.1)
 
-    def test_read_phonopy(self):
-        """ Test read_phonopy """
+    def test_read_write_phonopy(self):
+        """ Test read and write phonopy/phono3py """
 
+        supercell = self.fcs3.supercell
         fc2_file = tempfile.NamedTemporaryFile()
         fc3_file = tempfile.NamedTemporaryFile()
-        sposcar_file = tempfile.NamedTemporaryFile(prefix='SPOSCAR')
 
         self.fcs3.write_to_phonopy(fc2_file.name, format='hdf5')
         self.fcs3.write_to_phono3py(fc3_file.name)
-        write(sposcar_file.name, self.fcs3.supercell, format='vasp')
 
-        fcs_read = ForceConstants.read_phonopy(
-            sposcar_file.name, fc2_file.name, fc3_file.name, fc2_format='hdf5')
+        fc2 = ForceConstants.read_phonopy(supercell, fc2_file.name, format='hdf5')
+        fc3 = ForceConstants.read_phono3py(supercell, fc3_file.name)
+        fcs_read = fc2 + fc3
 
         # check supercell
         self.assertEqual(self.fcs3.supercell, fcs_read.supercell)
         self.assertEqual(len(self.fcs3), len(fcs_read))
         for c in self.fcs3.clusters:
+            np.testing.assert_almost_equal(self.fcs3[c], fcs_read[c])
+
+    def test_read_write_shengBTE(self):
+        """ Test read and write shengBTE """
+
+        supercell = self.fcs3.supercell
+        fc3_file = tempfile.NamedTemporaryFile()
+
+        self.fcs3.write_to_shengBTE(fc3_file.name, self.prim)
+        fcs_read = ForceConstants.read_shengBTE(
+            supercell, fc3_file.name, self.prim)
+
+        # check supercell
+        self.assertEqual(self.fcs3.supercell, fcs_read.supercell)
+        self.assertEqual(len(self.fcs3.get_fc_dict(order=3)), len(fcs_read))
+        for c in self.fcs3.get_fc_dict(order=3).keys():
             np.testing.assert_almost_equal(self.fcs3[c], fcs_read[c])
 
 

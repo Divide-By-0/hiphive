@@ -14,6 +14,7 @@ build_linux:
       - opt/
     expire_in: 14 days
 
+
 run_tests:
   stage: test
   dependencies:
@@ -36,6 +37,35 @@ run_tests:
       - htmlcov
     expire_in: 14 days
 
+
+test_benchmarks_tutorial:
+  stage: test
+  only:
+    - schedules
+  tags:
+    - linux
+  dependencies:
+    - build_linux
+  script:
+    - export PATH=${PATH}:${HOME}/.local/bin
+    - INSTDIR=$PWD/opt/lib/python
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    - pwd=`pwd`
+    - |
+      for dir in `find examples/ -name '*.py' | xargs dirname | sort -uk1 | grep -v compare_fcs_phono3py` ; do
+        echo "dir= $dir"
+        cd $pwd
+        cd $dir
+        for file in `ls *.py | sort -gk1` ; do
+          echo "file= $file"
+          python3 $file
+          echo
+        done
+        echo
+      done |
+  allow_failure: true
+
+
 run_flake8:
   stage: test
   tags:
@@ -45,6 +75,7 @@ run_flake8:
     - cd tests
     - python3 check_flake8__.py
   allow_failure: true
+
 
 pages:
   stage: deploy
