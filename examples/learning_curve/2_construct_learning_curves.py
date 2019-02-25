@@ -83,4 +83,3 @@ ax.text(0.35, 0.93, 'over-determined', transform=ax.transAxes, fontsize=fs)
 
 fig.tight_layout()
 plt.savefig('learning_curves.svg')
-plt.show()

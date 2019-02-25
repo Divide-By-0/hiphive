@@ -30,7 +30,6 @@ def run_cve(fit_kwargs):
 # parameters
 n_splits = 5
 train_size = 600
-fit_methods = ['lasso', 'ardr', 'rfe-l2']
 
 # load SC
 sc = StructureContainer.read('structure_container')
@@ -68,7 +67,7 @@ df_ardr = pd.DataFrame(summary_list)
 summary_list = []
 for n_features in n_feature_vals:
     print('RFE', n_features, flush=True)
-    kwargs = dict(fit_method='rfe-l2', n_features=n_features)
+    kwargs = dict(fit_method='rfe', n_features=n_features)
     summary_list.append(run_cve(kwargs))
 df_rfe = pd.DataFrame(summary_list)
 
