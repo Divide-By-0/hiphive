@@ -18,7 +18,7 @@ twine upload --repository-url https://test.pypi.org/legacy/ dist/*
 python3 -m pip install \
     --index-url https://test.pypi.org/simple/ \
     --extra-index-url https://pypi.org/simple \
-    icet
+    hiphive
 
 # AFTER TESTING
 # upload to actual index
