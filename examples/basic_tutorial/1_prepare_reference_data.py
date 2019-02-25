@@ -5,7 +5,6 @@ Monte Carlo rattle approach for generating displacements.
 Runs in approximately 10 seconds on an Intel Core i5-4670K CPU.
 """
 
-import os
 from ase.io import write
 from ase.build import bulk
 from ase.calculators.emt import EMT
@@ -38,6 +37,4 @@ for structure in structures:
     structure.calc = None
 
 # save structures
-if not os.path.isdir(os.path.dirname(structures_fname)):
-    os.mkdir(os.path.dirname(structures_fname))
 write(structures_fname, structures)

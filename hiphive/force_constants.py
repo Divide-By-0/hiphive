@@ -8,7 +8,7 @@ from itertools import product
 from string import ascii_lowercase, ascii_uppercase
 from scipy.linalg import eig
 from ase import units
-from ase.io import read
+from .io import shengBTE as shengBTEIO
 from .io import phonopy as phonopyIO
 
 
@@ -300,38 +300,53 @@ class ForceConstants(ABC):
             return RawForceConstants(fc_dict, supercell=supercell)
 
     @classmethod
-    def read_phonopy(cls, sposcar_fname, fc2_fname=None, fc3_fname=None,
-                     fc2_format=None):
-        """ Reads force constants from a phonopy/phono3py calculation.
+    def read_phonopy(cls, supercell, fname, format=None):
+        """ Reads force constants from a phonopy calculation.
 
         Parameters
         ----------
-        sposcar_fname : str
-            name of file with supercell structure (`SPOSCAR`)
-        fc2_fname : str
+        supercell : ase.Atoms
+            supercell structure (`SPOSCAR`)
+        fname : str
             name of second-order force constant file
-        fc3_fname : str
-            name of third-order force constant file
-        fc2_format : str
+        format : str
             format for second-order force constants
         """
+        fc2_array = phonopyIO.read_phonopy_fc2(fname, format=format)
+        return cls.from_arrays(supercell, fc2_array)
 
-        if fc2_fname is None and fc3_fname is None:
-            raise ValueError('please specify a force constant file')
+    @classmethod
+    def read_phono3py(cls, supercell, fname):
+        """ Reads force constants from a phono3py calculation.
 
-        if fc2_fname is None:
-            fc2_array = None
-        else:
-            fc2_array = phonopyIO.read_phonopy_fc2(fc2_fname,
-                                                   format=fc2_format)
+        Parameters
+        ----------
+        supercell : ase.Atoms
+            supercell structure (`SPOSCAR`)
+        fname : str
+            name of third-order force constant file
+        """
+        fc3_array = phonopyIO.read_phonopy_fc3(fname)
+        return cls.from_arrays(supercell, fc3_array=fc3_array)
 
-        if fc3_fname is None:
-            fc3_array = None
-        else:
-            fc3_array = phonopyIO.read_phonopy_fc3(fc3_fname)
+    @classmethod
+    def read_shengBTE(cls, supercell, fname, prim):
+        """ Reads third order force constants from a shengBTE calculation.
 
-        supercell = read(sposcar_fname)
-        return cls.from_arrays(supercell, fc2_array, fc3_array)
+        shengBTE force constants will be mapped onto a supercell.
+
+        Parameters
+        ----------
+        supercell : str
+            supercell structure
+        fname : str
+            name of third-order force constant file
+        prim : ase.Atoms
+            primitive configuration (must be equivalent to structure used in
+            the shengBTE calculation)
+        """
+        fcs = shengBTEIO.read_shengBTE_fc3(fname, prim, supercell)
+        return fcs
 
     def write_to_phonopy(self, fname, format=None):
         """
@@ -356,6 +371,20 @@ class ForceConstants(ABC):
             name of file to which to write third-order force constant
         """
         phonopyIO.write_phonopy_fc3(fname, self)
+
+    def write_to_shengBTE(self, fname, prim, **kwargs):
+        """
+        Writes third order force constants in shengBTE format.
+
+        Parameters
+        ----------
+        fname : str
+            name of file to which to write third-order force constant
+        prim : ase.Atoms
+            primitive configuration (must be equivalent to structure used in
+            the shengBTE calculation)
+        """
+        shengBTEIO.write_shengBTE_fc3(fname, self, prim, **kwargs)
 
 
 class SortedForceConstants(ForceConstants):
