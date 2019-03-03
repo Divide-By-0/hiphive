@@ -179,7 +179,7 @@ def _assert_structures_match(ref, prim):
     if len(ref) != len(prim):
         raise ValueError(
             'Number of atoms in reference primitive cell {} does not match '
-            'target primtive {}'.format(len(ref), len(prim)))
+            'target primitive {}'.format(len(ref), len(prim)))
 
     if sorted(ref.numbers) != sorted(prim.numbers):
         raise ValueError('Atomic numbers do not match\nReference: {}\nTarget:'
