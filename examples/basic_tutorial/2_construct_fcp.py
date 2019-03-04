@@ -21,9 +21,6 @@ cs.print_orbits()
 # ... and structure container
 sc = StructureContainer(cs)
 for structure in structures:
-    displ = structure.get_array('displacements')
-    displ += np.random.normal(0, 0.01, (len(structure), 3))
-    structure.set_array('displacements', displ)
     sc.add_structure(structure)
 print(sc)
 
