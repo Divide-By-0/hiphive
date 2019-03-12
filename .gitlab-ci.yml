@@ -62,7 +62,7 @@ test_benchmarks_tutorial:
           echo
         done
         echo
-      done |
+      done
   allow_failure: true
 
 
