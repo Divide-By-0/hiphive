@@ -1,7 +1,9 @@
 import unittest
 import tempfile
 import numpy as np
+import sys
 
+from io import StringIO
 from itertools import product, combinations_with_replacement
 from ase.build import bulk
 from hiphive import ClusterSpace, ForceConstantPotential, ForceConstants
@@ -261,11 +263,13 @@ class TestForceConstants(unittest.TestCase):
 
     def test_print_force_constant(self):
         """ Test print_force_constant """
-        self.fcs2.print_force_constant(self.fcs2.clusters[0])
-        self.fcs2.print_force_constant(self.fcs2.clusters[-1])
-
-        self.fcs3.print_force_constant(self.fcs3.clusters[0])
-        self.fcs3.print_force_constant(self.fcs3.clusters[-1])
+        with StringIO() as captured_output:
+            sys.stdout = captured_output
+            self.fcs2.print_force_constant(self.fcs2.clusters[0])
+            self.fcs2.print_force_constant(self.fcs2.clusters[-1])
+            self.fcs3.print_force_constant(self.fcs3.clusters[0])
+            self.fcs3.print_force_constant(self.fcs3.clusters[-1])
+            sys.stdout = sys.__stdout__        
 
     def test_str_repr(self):
         """ Test dunder str and dunder repr """

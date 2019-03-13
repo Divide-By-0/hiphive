@@ -79,20 +79,27 @@ class TestClusterSpace(unittest.TestCase):
         Test that print tables works
         """
         cs = ClusterSpace(self.prim, [5.0, 5.0])
-        cs.print_tables()
+        with StringIO() as captured_output:
+            sys.stdout = captured_output
+            cs.print_tables()
+            sys.stdout = sys.__stdout__
+            self.assertIn('Cutoff Matrix', captured_output.getvalue())
+            self.assertIn('Cluster counts', captured_output.getvalue())
+            self.assertIn('Orbit counts', captured_output.getvalue())
+            self.assertIn('Eigentensor counts', captured_output.getvalue())
 
     def test_print_orbits(self):
         """
         Test that print orbits works
         """
         cs = ClusterSpace(self.prim, self.cutoffs)
-        with StringIO() as capturedOutput:
-            sys.stdout = capturedOutput
+        with StringIO() as captured_output:
+            sys.stdout = captured_output
             cs.print_orbits()
             sys.stdout = sys.__stdout__
-            self.assertIn('List of Orbits', capturedOutput.getvalue())
+            self.assertIn('List of Orbits', captured_output.getvalue())
             self.assertIn('Al Al        |  2.4801  |       (0, 2)',
-                          capturedOutput.getvalue())
+                          captured_output.getvalue())
 
     def test_write_and_read(self):
         """
