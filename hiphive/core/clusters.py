@@ -113,8 +113,9 @@ def create_neighbor_matrices(atoms, cutoff):
     distance_matrix = np.zeros((n_atoms, n_atoms))
     for i in range(n_atoms):
         indices, _ = nl.get_neighbors(i)
-        neighbor_matrix[i, indices] = True
-        distance_matrix[i, indices] = atoms.get_distances(i, indices)
+        if len(indices) > 0:
+            neighbor_matrix[i, indices] = True
+            distance_matrix[i, indices] = atoms.get_distances(i, indices)
     return neighbor_matrix, distance_matrix
 
 
