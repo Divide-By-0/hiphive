@@ -26,7 +26,7 @@ class Cutoffs:
 
         self._cutoff_matrix = np.array(cutoff_matrix, dtype=np.float)
         for i, row in enumerate(self._cutoff_matrix):
-            self._cutoff_matrix[:i] = np.NaN
+            row[:i] = np.NaN
 
     @property
     def cutoff_matrix(self):

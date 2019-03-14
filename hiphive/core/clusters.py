@@ -107,7 +107,7 @@ def create_neighbor_matrices(atoms, cutoff):
     atoms = atoms.copy()
     atoms.pbc = False
     n_atoms = len(atoms)
-    nl = NeighborList([cutoff / 2] * nAtoms, skin=0, bothways=True)
+    nl = NeighborList([cutoff / 2] * n_atoms, skin=0, bothways=True)
     nl.update(atoms)
     neighbor_matrix = np.eye(n_atoms, dtype=bool)
     distance_matrix = np.zeros((n_atoms, n_atoms))
