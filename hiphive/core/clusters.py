@@ -55,7 +55,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
         for order in cutoffs.orders:
             cluster = (i,) * order
             cluster_dict[order].append(cluster)
-    
+
     # Generate all 2-body clusters and above in order
     for nbody in cutoffs.nbodies:
         cutoff = cutoffs.max_nbody_cutoff(nbody)
