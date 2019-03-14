@@ -4,7 +4,6 @@ Construct a ForceConstantPotential from training data generated previously.
 Runs in approximately 100 seconds on an Intel Core i5-4670K CPU.
 """
 
-import numpy as np
 from ase.io import read
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 from hiphive.fitting import Optimizer

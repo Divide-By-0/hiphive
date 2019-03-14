@@ -72,8 +72,7 @@ run_flake8:
     - linux
   script:
     - export PATH=${PATH}:${HOME}/.local/bin
-    - cd tests
-    - python3 check_flake8__.py
+    - flake8
   allow_failure: true
 
 

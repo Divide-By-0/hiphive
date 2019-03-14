@@ -269,7 +269,7 @@ class TestForceConstants(unittest.TestCase):
             self.fcs2.print_force_constant(self.fcs2.clusters[-1])
             self.fcs3.print_force_constant(self.fcs3.clusters[0])
             self.fcs3.print_force_constant(self.fcs3.clusters[-1])
-            sys.stdout = sys.__stdout__        
+            sys.stdout = sys.__stdout__
 
     def test_str_repr(self):
         """ Test dunder str and dunder repr """
