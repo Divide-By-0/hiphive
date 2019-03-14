@@ -1,5 +1,5 @@
 # Base image
-FROM ubuntu:18.10
+FROM python:3.5
 
 # Base packages
 RUN \
@@ -50,3 +50,5 @@ RUN pip3 install --upgrade \
   pandas \
   phonopy==1.13.2 \
   phono3py==1.13.3.27
+
+CMD /bin/bash
