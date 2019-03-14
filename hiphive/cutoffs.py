@@ -18,18 +18,15 @@ class Cutoffs:
     Parameters
     ----------
     cutoff_matrix : numpy.ndarray
-        the matrix element `ij` provides to the cutoff for order `i+2`
-        and nbody `j+2`; elements with `j>i` will be ignored
+        the matrix element `ij` provides to the cutoff for order `j+2`
+        and nbody `i+2`; elements with `i>j` will be ignored
     """
 
     def __init__(self, cutoff_matrix):
 
-        self._cutoff_matrix = np.array(cutoff_matrix)
-
-        for i in range(len(self._cutoff_matrix) - 1):
-            assert max(self._cutoff_matrix[i, :]) >= \
-                   max(self._cutoff_matrix[i+1, :]),\
-                   'Make sure cutoffs are in decreasing order'
+        self._cutoff_matrix = np.array(cutoff_matrix, dtype=np.float)
+        for i, row in enumerate(self._cutoff_matrix):
+            self._cutoff_matrix[:i] = np.NaN
 
     @property
     def cutoff_matrix(self):

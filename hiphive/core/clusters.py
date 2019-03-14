@@ -2,7 +2,7 @@
 
 from ase.neighborlist import NeighborList
 import numpy as np
-import itertools as it
+import itertools
 from collections import defaultdict
 
 from .utilities import BiMap
@@ -50,55 +50,68 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
 
     logger.debug('Generating clusters...')
     cluster_dict = defaultdict(list)
+    # Generate all on-site clusters of all orders (1-body)
     for i in range(nPrim):
         for order in cutoffs.orders:
             cluster = (i,) * order
             cluster_dict[order].append(cluster)
-    for nbody in range(2, cutoffs.max_nbody + 1):
+    
+    # Generate all 2-body clusters and above in order
+    for nbody in cutoffs.nbodies:
         cutoff = cutoffs.max_nbody_cutoff(nbody)
-        nbody_clusters, nbody_cutoffs = \
-            generate_geometrical_clusters(atoms, nPrim, cutoff, nbody)
+        # Generate all n-body, order n clusters compatible with the cutoff
+        nbody_clusters, nbody_cutoffs = generate_geometrical_clusters(atoms, nPrim, cutoff, nbody)
         for order in range(nbody, cutoffs.max_nbody_order(nbody) + 1):
             for cluster, cutoff in zip(nbody_clusters, nbody_cutoffs):
+                # If the cutoff of the n-body cluster is compatible with order (order > n) then
+                # extend the n-body cluster to higher order (e.g. nbody=3, order=6: ijk -> iijkkk)
                 if cutoff < cutoffs.get_cutoff(nbody=nbody, order=order):
-                    clusters = extend_cluster(cluster, order)
-                    for cluster in clusters:
-                        cluster_dict[order].append(cluster)
+                    cluster_dict[order].extend(extend_cluster(cluster, order))
+
+    # The clusters are saved in a BiMap structure which allows for fast lookups
     cluster_list = BiMap()
     for key in sorted(cluster_dict):
+        # For each order the clusters are saved in lexicographical order
         for cluster in sorted(cluster_dict[key]):
             cluster_list.append(cluster)
     return cluster_list
 
 
-def generate_geometrical_clusters(atoms, nPrim, cutoff, order):
-    nm, dm = create_neighbor_matrices(atoms, cutoff)
-    clusters = []
-    cutoffs = []
+def generate_geometrical_clusters(atoms, n_prim, cutoff, order):
+    neighbor_matrix, distance_matrix = create_neighbor_matrices(atoms, cutoff)
+    clusters, cutoffs = [], []
     i, j = 0, 0
-    for tup in it.combinations(range(len(atoms)), r=order):
-        if tup[0] >= nPrim:
+    # The clusters are generated in lexicographical order
+    for cluster in itertools.combinations(range(len(atoms)), r=order):
+        # If the first atom in the cluster has an index higher or equal to the number of atoms in
+        # the primitive cell then no upcoming cluster will have an atom in the primitive cell, thus
+        # we can break
+        if cluster[0] >= n_prim:
             break
-        if not nm[tup[i], tup[j]]:
+        # if the last cluster failed on index i, j we start by checking this index again to speed
+        # things up
+        if not neighbor_matrix[cluster[i], cluster[j]]:
             continue
-        for i, j in it.combinations(range(order), r=2):
-            if not nm[tup[i], tup[j]]:
+        # loop through all pairs in the cluster and check so that they are neighbors
+        for i, j in itertools.combinations(range(order), r=2):
+            if not neighbor_matrix[cluster[i], cluster[j]]:
                 break
         else:
-            clusters.append(tup)
-            cutoffs.append(np.max(dm[tup, :][:, tup]))
+            clusters.append(cluster)
+            # We also note the cutoff each cluster is compatible with
+            cutoffs.append(np.max(distance_matrix[cluster, :][:, cluster]))
     return clusters, cutoffs
 
 
 def create_neighbor_matrices(atoms, cutoff):
     atoms = atoms.copy()
     atoms.pbc = False
-    nAtoms = len(atoms)
+    n_atoms = len(atoms)
     nl = NeighborList([cutoff / 2] * nAtoms, skin=0, bothways=True)
     nl.update(atoms)
-    neighbor_matrix = np.eye(nAtoms, dtype=bool)
-    distance_matrix = np.zeros((nAtoms, nAtoms))
-    for i in range(nAtoms):
+    neighbor_matrix = np.eye(n_atoms, dtype=bool)
+    distance_matrix = np.zeros((n_atoms, n_atoms))
+    for i in range(n_atoms):
         indices, _ = nl.get_neighbors(i)
         neighbor_matrix[i, indices] = True
         distance_matrix[i, indices] = atoms.get_distances(i, indices)
@@ -110,7 +123,7 @@ def extend_cluster(cluster, order):
     cluster = tuple(cluster)
     nbody = len(cluster)
     r = order - nbody
-    for tup in it.combinations_with_replacement(cluster, r):
+    for tup in itertools.combinations_with_replacement(cluster, r):
         new_cluster = sorted(cluster + tup)
         clusters.append(tuple(new_cluster))
     return clusters
