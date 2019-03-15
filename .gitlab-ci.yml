@@ -57,9 +57,9 @@ test_benchmarks_tutorial:
         cd $pwd
         cd $dir
         for file in `ls *.py | sort -gk1` ; do
-          echo "file= $file"
+          echo "Running $file -- `date`"
           python3 $file
-          echo
+          echo "Finished running $file -- `date`"
         done
         echo
       done
