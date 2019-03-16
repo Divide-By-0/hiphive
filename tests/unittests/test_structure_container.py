@@ -166,14 +166,16 @@ class TestStructureContainer(unittest.TestCase):
         # ignore if no displacements
         structure = self.rattled_structures[0].copy()
         structure.set_array('displacements', None)
-        self.sc.add_structure(structure)
-        self.assertEqual(len(self.sc._structure_list), 0)
+        with self.assertRaises(ValueError) as cm:
+            self.sc.add_structure(structure)
+        self.assertIn('Atoms must have displacements array', str(cm.exception))
 
         # ignore if no forces
         structure = self.rattled_structures[0].copy()
         structure.set_array('forces', None)
-        self.sc.add_structure(structure)
-        self.assertEqual(len(self.sc._structure_list), 0)
+        with self.assertRaises(ValueError) as cm:
+            self.sc.add_structure(structure)
+        self.assertIn('Atoms must have forces', str(cm.exception))
 
         # Adding with SinglePointCalculator
         structure = self.rattled_structures[0].copy()
@@ -186,8 +188,9 @@ class TestStructureContainer(unittest.TestCase):
 
         # ignore duplicates
         structure = self.rattled_structures[0].copy()
-        self.sc.add_structure(structure)
-        self.assertEqual(len(self.sc._structure_list), 1)
+        with self.assertRaises(ValueError) as cm:
+            self.sc.add_structure(structure)
+        self.assertIn('Atoms is identical to structure', str(cm.exception))
 
         # add structures with different E_pot (meta data)
         self.sc.delete_all_structures()

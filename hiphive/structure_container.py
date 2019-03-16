@@ -187,21 +187,19 @@ class StructureContainer:
 
         # atoms object must contain displacements and forces
         if 'displacements' not in atoms_copy.arrays.keys():
-            logger.warning('Skipping structure; no displacements found')
-            return
+            raise ValueError('Atoms must have displacements array')
+
+        # atoms object must contain forces
         if 'forces' not in atoms_copy.arrays.keys():
             if isinstance(atoms.calc, SinglePointCalculator):
                 atoms_copy.new_array('forces', atoms.get_forces())
             else:
-                logger.warning('Skipping structure; no forces found')
-                return
+                raise ValueError('Atoms must have forces')
 
         # check if an identical atoms object already exists in the container
         for i, structure in enumerate(self._structure_list):
             if are_configurations_equal(atoms_copy, structure.atoms):
-                logger.warning('Skipping structure; is equal to structure'
-                               ' {}'.format(i))
-                return
+                raise ValueError('Atoms is identical to structure {}'.format(i))
 
         logger.info('Adding structure')
         M = self._compute_fit_matrix(atoms)
