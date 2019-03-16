@@ -177,15 +177,13 @@ class StructureContainer:
             supplementary per-atom arrays with displacements and forces
         user_tag : str
             custom user tag to identify structure
-        compute_fit_matrix : bool
-            if True the fit matrix of the structure is computed
         meta_data : dict
             dict with meta_data about the atoms
         """
 
         atoms_copy = atoms.copy()
 
-        # atoms object must contain displacements and forces
+        # atoms object must contain displacements
         if 'displacements' not in atoms_copy.arrays.keys():
             raise ValueError('Atoms must have displacements array')
 
