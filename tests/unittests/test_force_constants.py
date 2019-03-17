@@ -38,8 +38,8 @@ class TestSortedForceConstants(unittest.TestCase):
         self.n_atoms = len(self.supercell)
 
         # setup dummy fc_dict
-        self.pairs = list(combinations_with_replacement(range(self.n_atoms), r=2))  # noqa
-        self.triplets = list(combinations_with_replacement(range(self.n_atoms), r=3))  # noqa
+        self.pairs = list(combinations_with_replacement(range(self.n_atoms), r=2))
+        self.triplets = list(combinations_with_replacement(range(self.n_atoms), r=3))
         fc_dict = dict()
         for cluster in self.pairs + self.triplets:
             fc_dict[cluster] = generate_random_force_constant(cluster, True)
@@ -105,6 +105,14 @@ class TestSortedForceConstants(unittest.TestCase):
         """ Test orders property. """
         self.assertEqual(self.fcs.orders, [2, 3])
 
+    def test_read_write(self):
+        """ Test read and write """
+        fcs_file = tempfile.NamedTemporaryFile()
+        self.fcs.write(fcs_file.name)
+
+        fcs_read = SortedForceConstants.read(fcs_file.name)
+        self.assertTrue(self.fcs == fcs_read)
+
 
 class TestRawForceConstants(unittest.TestCase):
     """
@@ -167,12 +175,12 @@ class TestForceConstants(unittest.TestCase):
         self.supercell = self.prim.repeat(4)
         self.n_atoms = len(self.supercell)
 
-        cs2 = ClusterSpace(self.supercell, [5.0])
-        cs3 = ClusterSpace(self.supercell, [5.0, 4.0])
-        fcp2 = ForceConstantPotential(cs2, np.random.random(cs2.n_dofs))
-        fcp3 = ForceConstantPotential(cs3, np.random.random(cs3.n_dofs))
-        self.fcs2 = fcp2.get_force_constants(self.supercell)
-        self.fcs3 = fcp3.get_force_constants(self.supercell)
+        cs2 = ClusterSpace(self.prim, [5.0])
+        cs3 = ClusterSpace(self.prim, [5.0, 4.0])
+        self.fcp2 = ForceConstantPotential(cs2, np.random.random(cs2.n_dofs))
+        self.fcp3 = ForceConstantPotential(cs3, np.random.random(cs3.n_dofs))
+        self.fcs2 = self.fcp2.get_force_constants(self.supercell)
+        self.fcs3 = self.fcp3.get_force_constants(self.supercell)
 
     def shortDescription(self):
         """ Prevents unittest from printing docstring in test cases."""
@@ -270,6 +278,27 @@ class TestForceConstants(unittest.TestCase):
             self.fcs3.print_force_constant(self.fcs3.clusters[0])
             self.fcs3.print_force_constant(self.fcs3.clusters[-1])
             sys.stdout = sys.__stdout__
+
+    def test_eq(self):
+        """ Test dunder eq """
+
+        # True for identical fcs
+        fcs3_other = self.fcp3.get_force_constants(self.supercell)
+        self.assertTrue(self.fcs3 == fcs3_other)
+
+        # different orders
+        self.assertFalse(self.fcs2 == self.fcs3)
+
+        # small change in force constants
+        fcs3_other._fc_dict[(0, 0)][0, 0] += 0.001
+        self.assertFalse(self.fcs3 == fcs3_other)
+        fcs3_other._fc_dict[(0, 0)][0, 0] -= 0.001
+        self.assertTrue(self.fcs3 == fcs3_other)
+
+        # larger supercell
+        supercell_large = self.prim.repeat(5)
+        fcs3_other = self.fcp3.get_force_constants(supercell_large)
+        self.assertFalse(self.fcs3 == fcs3_other)
 
     def test_str_repr(self):
         """ Test dunder str and dunder repr """

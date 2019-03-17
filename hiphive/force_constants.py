@@ -3,13 +3,19 @@ This module provides functionality for storing and handling of force constants.
 """
 
 import numpy as np
+import tarfile
+import tempfile
+
 from abc import ABC, abstractmethod
 from itertools import product
 from string import ascii_lowercase, ascii_uppercase
 from scipy.linalg import eig
 from ase import units
+
 from .io import shengBTE as shengBTEIO
 from .io import phonopy as phonopyIO
+from .io.read_write_files import add_items_to_tarfile_pickle, read_items_pickle,\
+    add_ase_atoms_to_tarfile, read_ase_atoms_from_tarfile
 
 
 class ForceConstants(ABC):
@@ -184,6 +190,20 @@ class ForceConstants(ABC):
         """
         print(self._repr_fc(cluster))
 
+    def __eq__(self, other):
+        if self.supercell != other.supercell:
+            return False
+        if self.orders != other.orders:
+            return False
+        if self.clusters != other.clusters:
+            return False
+
+        # compare force constants
+        for c in self.clusters:
+            if not np.allclose(self[c], other[c]):
+                return False
+        return True
+
     def __str__(self):
         s = []
         s.append(' ForceConstants '.center(54, '='))
@@ -244,9 +264,9 @@ class ForceConstants(ABC):
         supercell : ase.Atoms
             supercell structure
         fc2_array : np.ndarray
-            second-order force constant in phonopy format
+            second-order force constant in phonopy format, i.e. must have shape (N, N, 3, 3)
         fc3_array : np.ndarray
-            third-order force constant in phonopy format
+            third-order force constant in phonopy format, i.e. must have shape (N, N, N, 3, 3, 3)
         """
         if fc2_array is None and fc3_array is None:
             raise ValueError('please provide force constant arrays')
@@ -347,6 +367,42 @@ class ForceConstants(ABC):
         """
         fcs = shengBTEIO.read_shengBTE_fc3(fname, prim, supercell)
         return fcs
+
+    @classmethod
+    def read(cls, fname):
+        """ Read ForceConstants from file
+
+        Parameters
+        ----------
+        fname : str
+            name of file to which to read
+        """
+        tar_file = tarfile.open(mode='r', name=fname)
+        items = read_items_pickle(tar_file, 'fc_dict')
+        fc_dict = items['fc_dict']
+        fcs_type = items['fcs_type']
+        supercell = read_ase_atoms_from_tarfile(tar_file, 'supercell')
+        tar_file.close()
+        if fcs_type == 'SortedForceConstants':
+            return SortedForceConstants(fc_dict, supercell)
+        elif fcs_type == 'RawForceConstants':
+            return RawForceConstants(fc_dict, supercell)
+        else:
+            raise ValueError('FCS type not recongnized')
+
+    def write(self, fname):
+        """ Writes entire ForceConstants object to file
+
+        Parameters
+        ----------
+        fname : str
+            name of file to which to write
+        """
+        tar_file = tarfile.open(name=fname, mode='w')
+        items_pickle = dict(fc_dict=self._fc_dict, fcs_type=self.__class__.__name__)
+        add_items_to_tarfile_pickle(tar_file, items_pickle, 'fc_dict')
+        add_ase_atoms_to_tarfile(tar_file, self.supercell, 'supercell')
+        tar_file.close()
 
     def write_to_phonopy(self, fname, format=None):
         """
