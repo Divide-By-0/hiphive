@@ -4,7 +4,6 @@ This module provides functionality for storing and handling of force constants.
 
 import numpy as np
 import tarfile
-import tempfile
 
 from abc import ABC, abstractmethod
 from itertools import product
