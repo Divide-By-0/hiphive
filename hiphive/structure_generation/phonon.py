@@ -129,7 +129,7 @@ class _PhononRattler:
         self.masses = masses
 
     def __call__(self, atoms, T):
-        """ rattle atoms by adding displacements and setting velocities
+        """ rattle atoms by adding displacements
 
         Parameters
         ----------
