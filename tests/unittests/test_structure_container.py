@@ -268,6 +268,8 @@ class TestFitStructure(unittest.TestCase):
 
     def setUp(self):
         self.atoms = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
+        self.atoms.set_array('displacements', np.random.random((len(self.atoms), 3)))
+        self.atoms.set_array('forces', np.random.random((len(self.atoms), 3)))
         self.fit_matrix = np.random.random((len(self.atoms)*3, 50))
         self.meta_data = dict(tag='123')
         self.fs = FitStructure(self.atoms, self.fit_matrix, **self.meta_data)
