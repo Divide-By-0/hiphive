@@ -49,7 +49,6 @@ class StructureContainer:
             or not, which often enables a considerable speed-up
         """
         self._cs = cs.copy()
-
         self._previous_fcm = None
 
         # Add atoms from atoms_list
@@ -81,23 +80,6 @@ class StructureContainer:
         """ ClusterSpace : copy of the cluster space the structure
         container is based on"""
         return self._cs.copy()
-
-    def get_structure_indices(self, user_tag):
-        """ Get structure indices via user tag.
-
-        Parameters
-        ----------
-        user_tag : str, list
-            user tag or list of user tags used for selecting structures
-
-        Returns
-        -------
-        list
-            list of structures with specified user tag
-        """
-        if isinstance(user_tag, str):
-            user_tag = [user_tag]
-        return [i for i, s in enumerate(self) if s.user_tag in user_tag]
 
     @staticmethod
     def read(fileobj, read_structures=True):
@@ -158,12 +140,11 @@ class StructureContainer:
         add_items_to_tarfile_custom(tar_file, custom_items)
 
         # save fit structures
-        add_list_to_tarfile_custom(tar_file, self._structure_list,
-                                   'fit_structure')
+        add_list_to_tarfile_custom(tar_file, self._structure_list, 'fit_structure')
 
         tar_file.close()
 
-    def add_structure(self, atoms, user_tag=None, **meta_data):
+    def add_structure(self, atoms, **meta_data):
         """Add a structure to the container.
 
         Note that custom information about the atoms object may not be
@@ -175,8 +156,6 @@ class StructureContainer:
         atoms : ase.Atoms
             the structure to be added; the Atoms object must contain
             supplementary per-atom arrays with displacements and forces
-        user_tag : str
-            custom user tag to identify structure
         meta_data : dict
             dict with meta_data about the atoms
         """
@@ -201,7 +180,7 @@ class StructureContainer:
 
         logger.info('Adding structure')
         M = self._compute_fit_matrix(atoms)
-        structure = FitStructure(atoms_copy, M, user_tag, **meta_data)
+        structure = FitStructure(atoms_copy, M, **meta_data)
         self._structure_list.append(structure)
 
     def delete_all_structures(self):
@@ -224,32 +203,16 @@ class StructureContainer:
             stacked fit matrices, stacked target forces for the structures
         """
         if structures is None:
-            M_list = [s.fit_matrix for s in self._structure_list]
-            f_list = [s.forces.flatten() for s in self._structure_list]
-        else:
-            M_list, f_list = [], []
-            for i in structures:
-                M_list.append(self._structure_list[i].fit_matrix)
-                f_list.append(self._structure_list[i].forces.flatten())
+            structures = range(len(self))
+
+        M_list, f_list = [], []
+        for i in structures:
+            M_list.append(self._structure_list[i].fit_matrix)
+            f_list.append(self._structure_list[i].forces.flatten())
 
         if len(M_list) == 0:
-            logger.warning('No available fit data for {}'.format(structures))
             return None
         return np.vstack(M_list), np.hstack(f_list)
-
-    def print_cluster_space(self, include_orbits=False):
-        """Print information concerning the cluster space this structure
-        container is based on.
-
-        Parameters
-        ----------
-        include_orbits : bool
-            if True also print the list of orbits associated with the
-            cluster space
-        """
-        print(self._cs)
-        if include_orbits:
-            self._cs.print_orbits()
 
     def __str__(self):
         if len(self._structure_list) > 0:
@@ -266,7 +229,6 @@ class StructureContainer:
         def str_structure(index, structure):
             fields = OrderedDict([
                 ('index',     '{:^4}'.format(index)),
-                ('user-tag',  '{:^16}'.format(structure.user_tag)),
                 ('num-atoms', '{:^5}'.format(len(structure))),
                 ('avg-disp',  '{:7.4f}'
                  .format(np.mean([np.linalg.norm(d) for d in
@@ -312,8 +274,7 @@ class StructureContainer:
             self._previous_fcm = ForceConstantModel(atoms, self._cs)
         else:
             logger.info('  Reusing old FCM object')
-        return self._previous_fcm.get_fit_matrix(
-                                     atoms.get_array('displacements'))
+        return self._previous_fcm.get_fit_matrix(atoms.get_array('displacements'))
 
 
 class FitStructure:
@@ -324,20 +285,17 @@ class FitStructure:
     ----------
     atoms : ase.Atoms
         supercell structure
-    user_tag : str
-        custom user tag
     fit_matrix : numpy.ndarray
         fit matrix, `N, M` array with `N = 3 * len(atoms)`
     meta_data : dict
         any meta data that needs to be stored in the FitStructure
     """
 
-    def __init__(self, atoms, fit_matrix, user_tag=None, **meta_data):
+    def __init__(self, atoms, fit_matrix, **meta_data):
         if 3 * len(atoms) != fit_matrix.shape[0]:
             raise ValueError('fit matrix not compatible with atoms')
         self._atoms = atoms
         self._fit_matrix = fit_matrix
-        self._user_tag = user_tag
         self.meta_data = meta_data
 
     @property
@@ -360,11 +318,6 @@ class FitStructure:
         """ numpy.ndarray : atomic displacements """
         return self._atoms.get_array('displacements')
 
-    @property
-    def user_tag(self):
-        """ str : custom user tag """
-        return str(self._user_tag)
-
     def __getattr__(self, key):
         """ Accesses meta_data if possible and returns value. """
         if key not in self.meta_data.keys():
@@ -376,12 +329,22 @@ class FitStructure:
 
     def __str__(self):
         s = []
-        s.append('atoms: {}'.format(self.atoms))
-        s.append('user_tag: {}'.format(self.user_tag))
+        s.append(' FitStructure '.center(65, '='))
+        s.append('Formula: {}'.format(self.atoms.get_chemical_formula()))
+        s.append(('Cell:' + '\n   [{:9.5f} {:9.5f} {:9.5f}]'*3).format(
+            *self.atoms.cell[0], *self.atoms.cell[1], *self.atoms.cell[2]))
+        s.append('Atoms (positions, displacements, forces):')
+        for atom, disp, force in zip(self.atoms, self.displacements, self.forces):
+            array_fmt = '[ {:9.5f} {:9.5f} {:9.5f} ]'
+            row_str = '{:3d} {}'.format(atom.index, atom.symbol)
+            row_str += array_fmt.format(*atom.position)
+            row_str += array_fmt.format(*disp)
+            row_str += array_fmt.format(*force)
+            s.append(row_str)
         return '\n'.join(s)
 
     def __repr__(self):
-        return 'FitStructure({!r}, {!r})'.format(self.atoms, self.user_tag)
+        return 'FitStructure({!r}, ..., {!r})'.format(self.atoms, self.meta_data)
 
     def write(self, fileobj):
         """ Write the instance to file.
@@ -396,8 +359,7 @@ class FitStructure:
         else:
             tar_file = tarfile.open(fileobj=fileobj, mode='w')
 
-        items_pickle = dict(atoms=self._atoms, user_tag=self.user_tag,
-                            meta_data=self.meta_data)
+        items_pickle = dict(atoms=self._atoms, meta_data=self.meta_data)
         items_hdf5 = dict(fit_matrix=self.fit_matrix)
 
         add_items_to_tarfile_pickle(tar_file, items_pickle, 'items.pickle')
@@ -427,8 +389,7 @@ class FitStructure:
         items = read_items_pickle(tar_file, 'items.pickle')
         fit_matrix = read_items_hdf5(tar_file, 'fit_matrix.hdf5')['fit_matrix']
 
-        return FitStructure(items['atoms'], fit_matrix,
-                            user_tag=items['user_tag'], **items['meta_data'])
+        return FitStructure(items['atoms'], fit_matrix, **items['meta_data'])
 
 
 def are_configurations_equal(atoms1, atoms2, tol=1e-10):

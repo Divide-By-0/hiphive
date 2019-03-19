@@ -95,30 +95,6 @@ class TestStructureContainer(unittest.TestCase):
         """
         self.assertEqual(str(self.sc.cluster_space), str(self.cs))
 
-    def test_get_structure_indices(self):
-        """
-        Test get structure indices via user tag.
-        """
-
-        # test get structure indices via single user_tag
-        tags = ['group-1', 'group-2', 'group-3']
-        groups = [[0, 1, 2], [3, 4], [5, 6]]
-        for group, tag in zip(groups, tags):
-            for i in group:
-                structure = self.rattled_structures[i]
-                self.sc.add_structure(structure, user_tag=tag)
-
-        for target_group, tag in zip(groups, tags):
-            group = self.sc.get_structure_indices(tag)
-            self.assertEqual(target_group, group)
-
-        # test get structure indices with multiple user tags
-        target_indices = self.sc.get_structure_indices([tags[0], tags[1]])
-        self.assertEqual(target_indices, groups[0] + groups[1])
-
-        target_indices = self.sc.get_structure_indices([tags[1], tags[2]])
-        self.assertEqual(target_indices, groups[1] + groups[2])
-
     def test_write_and_read(self):
         """
         Test the write and read functionality.
@@ -136,7 +112,7 @@ class TestStructureContainer(unittest.TestCase):
         # save with structures
         temp_file = tempfile.TemporaryFile()
         for i, structure in enumerate(self.rattled_structures):
-            self.sc.add_structure(structure, user_tag='tag-{}'.format(i))
+            self.sc.add_structure(structure)
         self.sc.write(temp_file)
 
         # read with fit matrices
@@ -248,20 +224,6 @@ class TestStructureContainer(unittest.TestCase):
         """
         self.assertIsInstance(repr(self.sc), str)
 
-    def test_print_cluster_space(self):
-        """
-        Test print_cluster_space
-        """
-        with StringIO() as capturedOutput:
-            sys.stdout = capturedOutput
-            self.sc.print_cluster_space()
-            sys.stdout = sys.__stdout__
-            self.assertIn('Cluster Space', capturedOutput.getvalue())
-            self.assertIn('Total number of orbits     : 4',
-                          capturedOutput.getvalue())
-            self.assertIn('Total number of clusters   : 22',
-                          capturedOutput.getvalue())
-
     def test_are_configurations_equal(self):
         """
         Test the helper function are_configurations_equal
@@ -307,7 +269,8 @@ class TestFitStructure(unittest.TestCase):
     def setUp(self):
         self.atoms = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
         self.fit_matrix = np.random.random((len(self.atoms)*3, 50))
-        self.fs = FitStructure(self.atoms, self.fit_matrix, user_tag='mytest')
+        self.meta_data = dict(tag='123')
+        self.fs = FitStructure(self.atoms, self.fit_matrix, **self.meta_data)
 
     def test_str(self):
         """
@@ -326,8 +289,7 @@ class TestFitStructure(unittest.TestCase):
         Test custom getattr function.
         """
         meta_data = dict(E_pot=2.123, dft_code='vasp', c=[0.5, 0.5])
-        fs = FitStructure(self.atoms, self.fit_matrix, user_tag='mytest',
-                          **meta_data)
+        fs = FitStructure(self.atoms, self.fit_matrix, **meta_data)
 
         # test the function call
         for key, val in meta_data.items():
@@ -339,7 +301,6 @@ class TestFitStructure(unittest.TestCase):
         self.assertEqual(fs.c, meta_data['c'])
 
         # test regular attribute call
-        fs._user_tag
         fs._atoms
         with self.assertRaises(AttributeError):
             fs.hello_world
