@@ -1,5 +1,4 @@
 import numpy as np
-import sys
 import tempfile
 import unittest
 
@@ -9,7 +8,6 @@ from ase.calculators.emt import EMT
 from hiphive import ClusterSpace, StructureContainer
 from hiphive.force_constant_model import ForceConstantModel
 from hiphive.structure_container import FitStructure, are_configurations_equal
-from io import StringIO
 
 
 class TestStructureContainer(unittest.TestCase):
