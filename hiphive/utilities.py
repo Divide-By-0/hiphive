@@ -11,9 +11,8 @@ logger = logger.getChild('utilities')
 
 
 def get_displacements(atoms, atoms_ideal):
-    """
-    Computes the smallest possible displacements from positions and
-    ideal positions given a cell metric.
+    """ Computes the smallest possible displacements from displaced
+    atoms relative to ideal atoms.
 
     Notes
     -----
@@ -30,7 +29,7 @@ def get_displacements(atoms, atoms_ideal):
     Returns
     -------
     numpy.ndarray
-        wrapped displacements
+        displacements
     """
     if not np.array_equal(atoms.numbers, atoms_ideal.numbers):
         raise ValueError('Atomic numbers do not match.')
