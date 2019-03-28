@@ -24,9 +24,9 @@ First we generate the structures (primitive cell and training structures)
 
     .. container:: header
 
-       ``examples/compare_fcs_phono3py/prepare_structures.py``
+       ``examples/compare_fcs_phono3py/1_prepare_structures.py``
 
-    .. literalinclude:: ../../../examples/compare_fcs_phono3py/prepare_structures.py
+    .. literalinclude:: ../../../examples/compare_fcs_phono3py/1_prepare_structures.py
 
 Secondly we compute the reference force constants using :program:`phono3py`
 
@@ -34,9 +34,9 @@ Secondly we compute the reference force constants using :program:`phono3py`
 
     .. container:: header
 
-       ``examples/compare_fcs_phono3py/compute_phono3py_fcs.py``
+       ``examples/compare_fcs_phono3py/3_compute_phono3py_fcs.py``
 
-    .. literalinclude:: ../../../examples/compare_fcs_phono3py/compute_phono3py_fcs.py
+    .. literalinclude:: ../../../examples/compare_fcs_phono3py/3_compute_phono3py_fcs.py
 
 
 Training of force constant potentials
@@ -49,9 +49,9 @@ generated training structures and compiled into a structure container.
 
     .. container:: header
 
-       ``examples/compare_fcs_phono3py/setup_containers.py``
+       ``examples/compare_fcs_phono3py/3_setup_containers.py``
 
-    .. literalinclude:: ../../../examples/compare_fcs_phono3py/setup_containers.py
+    .. literalinclude:: ../../../examples/compare_fcs_phono3py/3_setup_containers.py
 
 Afterwards force constant potentials are trained and used to set up force
 constant matrices.
@@ -60,9 +60,9 @@ constant matrices.
 
     .. container:: header
 
-       ``examples/compare_fcs_phono3py/compute_hiphive_fcs.py``
+       ``examples/compare_fcs_phono3py/4_compute_hiphive_fcs.py``
 
-    .. literalinclude:: ../../../examples/compare_fcs_phono3py/compute_hiphive_fcs.py
+    .. literalinclude:: ../../../examples/compare_fcs_phono3py/4_compute_hiphive_fcs.py
 
 
 Comparison of force constant matrices
@@ -81,9 +81,9 @@ We also compute the relative error for the (easily computed), :math:`\Gamma` fre
 
     .. container:: header
 
-       ``examples/compare_fcs_phono3py/compare_fcs.py``
+       ``examples/compare_fcs_phono3py/5_compare_fcs.py``
 
-    .. literalinclude:: ../../../examples/compare_fcs_phono3py/compare_fcs.py
+    .. literalinclude:: ../../../examples/compare_fcs_phono3py/5_compare_fcs.py
 
 The results are compiled in the following table, which illustrates that it is
 crucial to include higher-order terms in the expansion in order to recover the
