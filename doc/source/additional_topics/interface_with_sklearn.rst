@@ -63,9 +63,9 @@ Source code
     .. container:: header
 
         Structure preparation |br|
-        ``examples/interface_with_sklearn/prepare_structures.py``
+        ``examples/interface_with_sklearn/1_prepare_structures.py``
 
-    .. literalinclude:: ../../../examples/interface_with_sklearn/prepare_structures.py
+    .. literalinclude:: ../../../examples/interface_with_sklearn/1_prepare_structures.py
 
 
 .. container:: toggle
@@ -73,9 +73,9 @@ Source code
     .. container:: header
 
         t-SNE analysis |br|
-        ``examples/interface_with_sklearn/tsne_analysis.py``
+        ``examples/interface_with_sklearn/2_tsne_analysis.py``
 
-    .. literalinclude:: ../../../examples/interface_with_sklearn/tsne_analysis.py
+    .. literalinclude:: ../../../examples/interface_with_sklearn/2_tsne_analysis.py
 
 
 .. container:: toggle

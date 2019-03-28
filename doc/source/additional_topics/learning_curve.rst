@@ -52,15 +52,15 @@ Source code
     .. container:: header
 
        The structure container is built in |br|
-       ``examples/learning_curve/setup_structure_container.py``
+       ``examples/learning_curve/1_setup_structure_container.py``
 
-    .. literalinclude:: ../../../examples/learning_curve/setup_structure_container.py
+    .. literalinclude:: ../../../examples/learning_curve/1_setup_structure_container.py
 
 .. container:: toggle
 
     .. container:: header
 
        The learning curves are constructed and plotted in |br|
-       ``examples/learning_curve/construct_learning_curves.py``
+       ``examples/learning_curve/2_construct_learning_curves.py``
 
-    .. literalinclude:: ../../../examples/learning_curve/construct_learning_curves.py
+    .. literalinclude:: ../../../examples/learning_curve/2_construct_learning_curves.py

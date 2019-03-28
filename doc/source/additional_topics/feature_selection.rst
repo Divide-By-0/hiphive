@@ -138,24 +138,24 @@ Source code
     .. container:: header
 
         Structure preparation |br|
-        ``examples/feature_selection/prepare_structures.py``
+        ``examples/feature_selection/1_prepare_structures.py``
 
-    .. literalinclude:: ../../../examples/feature_selection/prepare_structures.py
+    .. literalinclude:: ../../../examples/feature_selection/1_prepare_structures.py
 
 .. container:: toggle
 
     .. container:: header
 
         Setup of structure container |br|
-        ``examples/feature_selection/setup_structure_container.py``
+        ``examples/feature_selection/2_setup_structure_container.py``
 
-    .. literalinclude:: ../../../examples/feature_selection/setup_structure_container.py
+    .. literalinclude:: ../../../examples/feature_selection/2_setup_structure_container.py
 
 .. container:: toggle
 
     .. container:: header
 
         Feature selection |br|
-        ``examples/feature_selection/feature_selection.py``
+        ``examples/feature_selection/3_feature_selection.py``
 
-    .. literalinclude:: ../../../examples/feature_selection/feature_selection.py
+    .. literalinclude:: ../../../examples/feature_selection/3_feature_selection.py

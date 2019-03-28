@@ -49,9 +49,9 @@ generated training structures and compiled into a structure container.
 
     .. container:: header
 
-       ``examples/compare_fcs_phono3py/3_setup_containers.py``
+       ``examples/compare_fcs_phono3py/2_setup_containers.py``
 
-    .. literalinclude:: ../../../examples/compare_fcs_phono3py/3_setup_containers.py
+    .. literalinclude:: ../../../examples/compare_fcs_phono3py/2_setup_containers.py
 
 Afterwards force constant potentials are trained and used to set up force
 constant matrices.

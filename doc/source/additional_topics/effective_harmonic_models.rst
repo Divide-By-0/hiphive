@@ -66,15 +66,15 @@ Source code
     .. container:: header
 
        MD structures are generated in |br|
-       ``examples/effective_harmonic_models/run_md_simulations.py``
+       ``examples/effective_harmonic_models/1_run_md_simulations.py``
 
-    .. literalinclude:: ../../../examples/effective_harmonic_models/run_md_simulations.py
+    .. literalinclude:: ../../../examples/effective_harmonic_models/1_run_md_simulations.py
 
 .. container:: toggle
 
     .. container:: header
 
        Effective harmonic models are constructed and their phonon dispersions plotted in |br|
-       ``examples/effective_harmonic_models/generate_ehm_dispersions.py``
+       ``examples/effective_harmonic_models/2_generate_ehm_dispersions.py``
 
-    .. literalinclude:: ../../../examples/effective_harmonic_models/generate_ehm_dispersions.py
+    .. literalinclude:: ../../../examples/effective_harmonic_models/2_generate_ehm_dispersions.py

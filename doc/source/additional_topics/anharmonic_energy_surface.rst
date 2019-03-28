@@ -49,36 +49,36 @@ Source code
     .. container:: header
 
        Prepare data |br|
-       ``examples/anharmonic_energy_surface/prepare_data.py``
+       ``examples/anharmonic_energy_surface/1_prepare_data.py``
 
-    .. literalinclude:: ../../../examples/anharmonic_energy_surface/prepare_data.py
+    .. literalinclude:: ../../../examples/anharmonic_energy_surface/1_prepare_data.py
 
 .. container:: toggle
 
     .. container:: header
 
        Setup structure continaer |br|
-       ``examples/anharmonic_energy_surface/setup_containers.py``
+       ``examples/anharmonic_energy_surface/2_setup_containers.py``
 
-    .. literalinclude:: ../../../examples/anharmonic_energy_surface/setup_containers.py
+    .. literalinclude:: ../../../examples/anharmonic_energy_surface/2_setup_containers.py
 
 .. container:: toggle
 
     .. container:: header
 
        Energy surface |br|
-       ``examples/anharmonic_energy_surface/energy_surface.py``
+       ``examples/anharmonic_energy_surface/3_energy_surface.py``
 
-    .. literalinclude:: ../../../examples/anharmonic_energy_surface/energy_surface.py
+    .. literalinclude:: ../../../examples/anharmonic_energy_surface/3_energy_surface.py
 
 .. container:: toggle
 
     .. container:: header
 
        Ensemble energy surface |br|
-       ``examples/anharmonic_energy_surface/ensemble_energy_surface.py``
+       ``examples/anharmonic_energy_surface/4_ensemble_energy_surface.py``
 
-    .. literalinclude:: ../../../examples/anharmonic_energy_surface/ensemble_energy_surface.py
+    .. literalinclude:: ../../../examples/anharmonic_energy_surface/4_ensemble_energy_surface.py
 
 .. container:: toggle
 
