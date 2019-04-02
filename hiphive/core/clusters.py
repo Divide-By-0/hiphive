@@ -1,6 +1,5 @@
 # Contains the get_clusters function which generates clusters
 
-from ase.neighborlist import NeighborList
 import numpy as np
 import itertools
 from collections import defaultdict
