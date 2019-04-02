@@ -1,14 +1,11 @@
 # Base image
-FROM ubuntu:18.10
+FROM python:3.5
 
 # Base packages
 RUN \
   apt-get update -qy && \
   apt-get upgrade -qy && \
-  apt-get install -qy \
-    python3-dev \
-    python3-pip \
-    graphviz
+  apt-get install -qy graphviz
 
 # Set up Python3 packages via pip
 RUN pip3 install --upgrade \
@@ -26,13 +23,14 @@ RUN pip3 install --upgrade \
 
 # Packages needed for hiphive
 RUN pip3 install --upgrade \
-  ase \
   h5py \
   numba \
   numpy \
+  sympy
+RUN pip3 install --upgrade \
+  ase \
   scikit-learn \
   scipy \
-  sympy \
   spglib
 
 # Packages for building documentation
@@ -50,3 +48,5 @@ RUN pip3 install --upgrade \
   pandas \
   phonopy==1.13.2 \
   phono3py==1.13.3.27
+
+CMD /bin/bash

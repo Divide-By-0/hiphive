@@ -92,24 +92,24 @@ Source code
     .. container:: header
 
        Rattled structures are generated in |br|
-       ``examples/structure_generation/generate_rattle_structures.py``
+       ``examples/structure_generation/1_generate_rattle_structures.py``
 
-    .. literalinclude:: ../../../examples/structure_generation/generate_rattle_structures.py
+    .. literalinclude:: ../../../examples/structure_generation/1_generate_rattle_structures.py
 
 .. container:: toggle
 
     .. container:: header
 
        Structures from molecular dynamics (MD) simulations are generated in |br|
-       ``examples/structure_generation/generate_md_structures.py``
+       ``examples/structure_generation/2_generate_md_structures.py``
 
-    .. literalinclude:: ../../../examples/structure_generation/generate_rattle_structures.py
+    .. literalinclude:: ../../../examples/structure_generation/2_generate_rattle_structures.py
 
 .. container:: toggle
 
     .. container:: header
 
        The force distributions are analyzed in |br|
-       ``examples/structure_generation/analyze_force_distribution.py``
+       ``examples/structure_generation/3_analyze_force_distribution.py``
 
-    .. literalinclude:: ../../../examples/structure_generation/analyze_force_distribution.py
+    .. literalinclude:: ../../../examples/structure_generation/3_analyze_force_distribution.py
