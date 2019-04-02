@@ -104,18 +104,8 @@ def generate_geometrical_clusters(atoms, n_prim, cutoff, order):
 
 
 def create_neighbor_matrices(atoms, cutoff):
-    atoms = atoms.copy()
-    atoms.pbc = False
-    n_atoms = len(atoms)
-    nl = NeighborList([cutoff / 2] * n_atoms, skin=0, bothways=True)
-    nl.update(atoms)
-    neighbor_matrix = np.eye(n_atoms, dtype=bool)
-    distance_matrix = np.zeros((n_atoms, n_atoms))
-    for i in range(n_atoms):
-        indices, _ = nl.get_neighbors(i)
-        if len(indices) > 0:
-            neighbor_matrix[i, indices] = True
-            distance_matrix[i, indices] = atoms.get_distances(i, indices)
+    distance_matrix = atoms.get_all_distances(mic=False)  # or True?
+    neighbor_matrix = distance_matrix < cutoff
     return neighbor_matrix, distance_matrix
 
 
