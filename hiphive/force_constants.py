@@ -191,6 +191,8 @@ class ForceConstants(ABC):
     def __eq__(self, other):
 
         # check supercells are the same
+        if not len(self.supercell) == len(other.supercell):
+            return False
         if not np.allclose(self.supercell.positions, other.supercell.positions):
             return False
         if not np.allclose(self.supercell.cell, other.supercell.cell):
