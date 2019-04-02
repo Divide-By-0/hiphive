@@ -22,8 +22,7 @@ class ForceConstants(ABC):
 
     def __init__(self, supercell):
         if not all(supercell.pbc):
-            raise ValueError(
-                'configuration must have periodic boundary conditions')
+            raise ValueError('configuration must have periodic boundary conditions')
         self._supercell = supercell.copy()
 
     @abstractmethod
@@ -190,14 +189,22 @@ class ForceConstants(ABC):
         print(self._repr_fc(cluster))
 
     def __eq__(self, other):
-        if self.supercell != other.supercell:
+
+        # check supercells are the same
+        if not np.allclose(self.supercell.positions, other.supercell.positions):
             return False
+        if not np.allclose(self.supercell.cell, other.supercell.cell):
+            return False
+        if not all(self.supercell.numbers == other.supercell.numbers):
+            return False
+
+        # check orders and clusters are the same
         if self.orders != other.orders:
             return False
         if self.clusters != other.clusters:
             return False
 
-        # compare force constants
+        # check force constants
         for c in self.clusters:
             if not np.allclose(self[c], other[c]):
                 return False
@@ -268,7 +275,7 @@ class ForceConstants(ABC):
             third-order force constant in phonopy format, i.e. must have shape (N, N, N, 3, 3, 3)
         """
         if fc2_array is None and fc3_array is None:
-            raise ValueError('please provide force constant arrays')
+            raise ValueError('Please provide force constant arrays.')
 
         n_atoms = len(supercell)
         if fc2_array is None:
@@ -369,12 +376,12 @@ class ForceConstants(ABC):
 
     @classmethod
     def read(cls, fname):
-        """ Read ForceConstants from file
+        """ Reads ForceConstants from file.
 
         Parameters
         ----------
         fname : str
-            name of file to which to read
+            name of file from which to read
         """
         tar_file = tarfile.open(mode='r', name=fname)
         items = read_items_pickle(tar_file, 'fc_dict')
@@ -390,7 +397,7 @@ class ForceConstants(ABC):
             raise ValueError('FCS type not recongnized')
 
     def write(self, fname):
-        """ Writes entire ForceConstants object to file
+        """ Writes entire ForceConstants object to file.
 
         Parameters
         ----------
