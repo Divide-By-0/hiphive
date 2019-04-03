@@ -1,7 +1,7 @@
 from ase.io import read
 from hiphive import StructureContainer, ForceConstantPotential
 from hiphive.fitting import Optimizer
-from hiphive.io.phonopy import write_phonopy_fc2, write_phonopy_fc3
+
 
 supercell = read('phono3py_calculation/SPOSCAR')
 # Read structure containers and cluster spaces
@@ -31,12 +31,10 @@ fcp4 = ForceConstantPotential(cs4, opt.parameters)
 # Write force constants
 # this would look smoother if we had our own hdf5 format for the full fcs!
 fcs2 = fcp2.get_force_constants(supercell)
-write_phonopy_fc2('fc2_model2.hdf5', fcs2)
+fcs2.write('model2.fcs')
 
 fcs3 = fcp3.get_force_constants(supercell)
-write_phonopy_fc2('fc2_model3.hdf5', fcs3)
-write_phonopy_fc3('fc3_model3.hdf5', fcs3)
+fcs3.write('model3.fcs')
 
 fcs4 = fcp4.get_force_constants(supercell)
-write_phonopy_fc2('fc2_model4.hdf5', fcs4)
-write_phonopy_fc3('fc3_model4.hdf5', fcs4)
+fcs4.write('model4.fcs')

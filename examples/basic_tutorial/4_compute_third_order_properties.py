@@ -12,7 +12,6 @@ from ase import Atoms
 from ase.io import write
 from ase.build import bulk
 from hiphive import ForceConstantPotential
-from hiphive.io.phonopy import write_phonopy_fc2, write_phonopy_fc3
 from phonopy import Phonopy
 from phonopy.structure.atoms import PhonopyAtoms
 
@@ -37,8 +36,8 @@ supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
 fcs = fcp.get_force_constants(supercell)
 
 # write force constants and POSCAR
-write_phonopy_fc2('fc2.hdf5', fcs)
-write_phonopy_fc3('fc3.hdf5', fcs)
+fcs.write_to_phonopy('fc2.hdf5')
+fcs.write_phono3py('fc3.hdf5')
 write('POSCAR', prim)
 
 # call phono3py
