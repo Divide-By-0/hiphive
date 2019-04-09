@@ -306,7 +306,7 @@ class FitStructure:
     @property
     def atoms(self):
         """ ase.Atoms : supercell structure """
-        return self._atoms
+        return self._atoms.copy()
 
     @property
     def forces(self):
