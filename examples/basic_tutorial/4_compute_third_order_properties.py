@@ -37,7 +37,7 @@ fcs = fcp.get_force_constants(supercell)
 
 # write force constants and POSCAR
 fcs.write_to_phonopy('fc2.hdf5')
-fcs.write_phono3py('fc3.hdf5')
+fcs.write_to_phono3py('fc3.hdf5')
 write('POSCAR', prim)
 
 # call phono3py
