@@ -79,6 +79,7 @@ team can also be reached by email via hiphive@materialsmodeling.org.
    basic_tutorial/index
    additional_topics/index
    moduleref/index
+   faq
    credits
 
    bibliography
