@@ -31,10 +31,10 @@ where :math:`r_j^\beta` is the position vector of atom
 
 
 
-MoS:sub:`2` monolayer
----------------------
+MoS2 monolayer
+--------------
 
-We will use a MoS:sub:`2` monolayer to showcase the importance of
+We will use a MoS2 monolayer to showcase the importance of
 correctly imposing rotational sum rules, which are necessary in order
 to correctly obtain a quadratic dispersion for the lowermost
 transverse acoustic mode in the vicinity of the :math:`\Gamma`-point.
