@@ -23,9 +23,6 @@ dynamics (MD) simulations or analyzed using e.g., `phonopy
 <https://atztogo.github.io/phono3py/>`_, or `shengBTE
 <http://www.shengbte.org/>`_::
 
-    from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
-    from hiphive.fitting import Optimizer
-
     cs = ClusterSpace(ideal_cell, cutoffs=[6.0, 4.5])
     sc = StructureContainer(cs)
     for atoms in list_of_training_structures:
@@ -33,24 +30,6 @@ dynamics (MD) simulations or analyzed using e.g., `phonopy
     opt = Optimizer(sc.get_fit_data())
     opt.train()
     fcp = ForceConstantPotential(cs, opt.parameters)
-
-The list of training structures employed in the code above can be prepared for
-example as follows::
-
-    from ase.build import bulk
-    from ase.calculators.emt import EMT
-
-    ideal_cell = bulk('Al', cubic=True)
-    ideal_supercell = ideal_cell.repeat(3)
-    list_of_training_structures = []
-    for k in range(5):
-        atoms = ideal_supercell.copy()
-        atoms.rattle(0.02, seed=k)
-        atoms.set_calculator(EMT())
-        atoms.new_array('displacements', atoms.positions - ideal_supercell.positions)
-        atoms.new_array('forces', atoms.get_forces())
-        atoms.positions = ideal_supercell.get_positions()
-        list_of_training_structures.append(atoms)
 
 :program:`hiphive` has been developed by
 `Fredrik Eriksson <https://materialsmodeling.org/people/fredrik-eriksson/>`_,
@@ -65,8 +44,9 @@ information on how to cite :program:`hiphive`.
 :program:`hiPhive` and its development are hosted on `gitlab
 <https://gitlab.com/materials-modeling/hiphive>`_. Bugs and feature
 requests are ideally submitted via the `gitlab issue tracker
-<https://gitlab.com/materials-modeling/hiphive/issues>`_. The development
-team can also be reached by email via hiphive@materialsmodeling.org.
+<https://gitlab.com/materials-modeling/hiphive/issues>`_. If you do
+not have a gitlab account you also send questions by email to
+hiphive@materialsmodeling.org.
 
 .. toctree::
    :maxdepth: 2
