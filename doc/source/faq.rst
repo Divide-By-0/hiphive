@@ -1,9 +1,10 @@
 .. index:: FAQ
 
-Freqeuently asked questions
+Frequently asked questions
 ***************************
 
-# Optimizer fails with memory error
+Optimizer fails with memory error
+---------------------------------
 
 When running on multi-core systems you might encounter errors such as
 'RFE fails with "OSError: [Errno 12] Cannot allocate memory'. This can
