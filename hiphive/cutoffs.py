@@ -34,6 +34,7 @@ class Cutoffs:
             raise TypeError('Please specify cutoff matrix as a 2D array')
         for i, row in enumerate(self._cutoff_matrix):
             row[:i] = np.NaN
+        self._cutoff_matrix = self._cutoff_matrix[:(self.max_nbody-1), :(self.max_order-1)]
 
     @property
     def cutoff_matrix(self):
