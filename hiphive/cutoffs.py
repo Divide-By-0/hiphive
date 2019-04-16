@@ -91,12 +91,20 @@ class Cutoffs:
     @property
     def max_nbody(self):
         """ int : maximum body """
-        return self._cutoff_matrix.shape[0] + 1
+        nbody = 1
+        for i, row in enumerate(self._cutoff_matrix):
+            if np.any(row[i:]):
+                nbody = i + 2
+        return nbody
 
     @property
     def max_order(self):
         """ int : maximum order """
-        return self._cutoff_matrix.shape[1] + 1
+        order = None
+        for col in range(self._cutoff_matrix.shape[1]):
+            if np.any(self._cutoff_matrix[:col + 1, col]):
+                order = col + 2
+        return order
 
     def max_nbody_cutoff(self, nbody):
         """ Return maximum cutoff for a given body. """
@@ -108,8 +116,12 @@ class Cutoffs:
         """ Returns maximum order for a given body """
         if nbody not in self.nbodies:
             raise ValueError('nbody not in nbodies')
-        arr = self._cutoff_matrix[nbody - 2, max(0, nbody - 2):]
-        return np.count_nonzero(arr) + (nbody - 1)
+        row = self._cutoff_matrix[nbody - 2]
+        max_order = None
+        for order, cutoff in enumerate(row[nbody-2:], start=nbody):
+            if cutoff:
+                max_order = order
+        return max_order
 
     def write(self, fileobj):
         """ Writes instance to file.
