@@ -7,7 +7,7 @@ from hiphive import StructureContainer
 def get_partial_fit_matrix(sc, tags, n_rows):
     M_list, tag_list = [], []
     for tag in tags:
-        structure_inds = sc.get_structure_indices(tag)
+        structure_inds = [i for i, fs in enumerate(sc) if fs.user_tag == tag]
         M, _ = sc.get_fit_data(structure_inds)
         M_list.append(M[:n_rows, :])
         tag_list.extend([tag] * n_rows)

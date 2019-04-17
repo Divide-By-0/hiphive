@@ -51,7 +51,7 @@ band_structures = []
 for temperature in temperatures:
 
     # Construct ForceConstantPotential
-    structure_indices = sc.get_structure_indices(user_tag.format(temperature))
+    structure_indices = [i for i, fs in enumerate(sc) if fs.user_tag == user_tag.format(temperature)]
     opt = Optimizer(sc.get_fit_data(structure_indices), train_size=1.0)
     opt.train()
     print(opt)
