@@ -85,9 +85,14 @@ def _phonon_rattle(m_a, T, w2_s, e_sai):
     argsort = np.argsort(np.abs(w2_s))
     w2_s = w2_s[argsort][3:]
     e_sai = e_sai[argsort][3:]
+
+    w_gamma = np.sqrt(w2_s[argsort][:3])
+    if np.any(np.abs(w_gamma) > 1e-6):
+        logger.warning('Translational sum rules not enforced, gamma freqs: {}'.format(w_gamma))
+    # treat imaginary modes
     if np.any(w2_s < 0):
         logger.warning('Imaginary modes present')
-    w_s = np.sqrt(np.abs(w2_s))  # imaginary modes are treated as real
+    w_s = np.sqrt(np.abs(w2_s))
 
     phases_s = np.random.uniform(0, 2 * np.pi, size=n_modes - 3)
     amplitudes_s = np.sqrt(-np.log(1 - np.random.random(n_modes - 3)))
