@@ -81,21 +81,23 @@ def _phonon_rattle(m_a, T, w2_s, e_sai):
     n_modes = 3 * len(m_a)
     prefactor_a = np.sqrt(2 * kB * T / m_a)
 
-    # The three first modes are assumed to be zero, i.e. acoustic sum rules are assumed
+    # The three modes closest to zero are assumed to be zero, i.e. acoustic sum rules are assumed
     argsort = np.argsort(np.abs(w2_s))
-    w2_s = w2_s[argsort][3:]
+    w2_gamma = w2_s[argsort][:3]
     e_sai = e_sai[argsort][3:]
+    w2_s = w2_s[argsort][3:]
+    print(w2_gamma)
+    if np.any(np.abs(w2_gamma) > 1e-6):
+        logger.warning('Acoustic sum rules not enforced, squared frequencies: {}'.format(w2_gamma))
 
-    w_gamma = np.sqrt(w2_s[argsort][:3])
-    if np.any(np.abs(w_gamma) > 1e-6):
-        logger.warning('Translational sum rules not enforced, gamma freqs: {}'.format(w_gamma))
-    # treat imaginary modes
+    # treat imaginary modes as real
     if np.any(w2_s < 0):
         logger.warning('Imaginary modes present')
     w_s = np.sqrt(np.abs(w2_s))
 
     phases_s = np.random.uniform(0, 2 * np.pi, size=n_modes - 3)
     amplitudes_s = np.sqrt(-np.log(1 - np.random.random(n_modes - 3)))
+
     # prefactors are reshaped in order for numpy broadcast to work
     prefactor_a = prefactor_a.reshape(-1, 1)
     u_ai = prefactor_a * np.tensordot(amplitudes_s * np.cos(phases_s) / w_s, e_sai, (0, 0))
