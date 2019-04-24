@@ -9,6 +9,7 @@ from ase.io import write
 from ase.build import bulk
 from ase.calculators.emt import EMT
 from hiphive.structure_generation import generate_mc_rattled_structures
+from hiphive.utilities import get_displacements
 
 
 # parameters
@@ -29,7 +30,7 @@ for structure in structures:
     structure.set_calculator(calc)
     forces = structure.get_forces()
 
-    displacements = structure.positions - atoms_ideal.get_positions()
+    displacements = get_displacements(structure, atoms_ideal)
     structure.new_array('displacements', displacements)
     structure.new_array('forces', forces)
 
