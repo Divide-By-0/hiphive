@@ -20,7 +20,7 @@ fulfilled, i.e.
 The first rotational sum rule we consider is the Born-Huang condition
 
 .. math::
-    \Phi_{ij}^{\alpha\beta}r_j^\gamma = \Phi_{ij}^{\alpha\gamma}r_j^\beta,
+    \sum_j\Phi_{ij}^{\alpha\beta}r_j^\gamma = \sum_j\Phi_{ij}^{\alpha\gamma}r_j^\beta,
 
 where :math:`r_j^\beta` is the position vector of atom
 :math:`j`. Furthermore we consider the Huang invariances
