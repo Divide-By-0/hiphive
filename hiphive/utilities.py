@@ -4,6 +4,7 @@ This module contains various support/utility functions.
 
 import numpy as np
 from ase.geometry import find_mic
+from ase.geometry import get_distances
 from .io.logging import logger
 
 
@@ -55,6 +56,30 @@ def prepare_structures(structures, atoms_ideal, calc):
         atoms.positions = atoms_ideal.get_positions()
         atoms.new_array('forces', forces)
         atoms.new_array('displacements', displacements)
+
+
+def find_permutation(atoms, atoms_ref):
+    """ Finds the best permutation for mapping atoms to atoms_ref.
+
+    E.g.
+    p = find_permuation(atoms1, atoms2)
+    atoms1[p] == atoms2
+
+    """
+    assert np.linalg.norm(atoms.cell - atoms_ref.cell) < 1e-10
+    dist_matrix = get_distances(
+        atoms.positions, atoms_ref.positions, cell=atoms_ref.cell, pbc=True)[1]
+    permutation = []
+    for i in range(len(atoms_ref)):
+        dist_row = dist_matrix[:, i]
+        permutation.append(np.argmin(dist_row))
+
+    if len(set(permutation)) != len(permutation):
+        raise Exception('Duplicates in permutation')
+    for i, p in enumerate(permutation):
+        if atoms[p].symbol != atoms_ref[i].symbol:
+            raise Exception('Matching lattice sites have different occupation')
+    return permutation
 
 
 def get_neighbor_shells(atoms, cutoff, dist_tol=1e-5):
