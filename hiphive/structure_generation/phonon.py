@@ -86,7 +86,6 @@ def _phonon_rattle(m_a, T, w2_s, e_sai):
     w2_gamma = w2_s[argsort][:3]
     e_sai = e_sai[argsort][3:]
     w2_s = w2_s[argsort][3:]
-    print(w2_gamma)
     if np.any(np.abs(w2_gamma) > 1e-6):
         logger.warning('Acoustic sum rules not enforced, squared frequencies: {}'.format(w2_gamma))
 
