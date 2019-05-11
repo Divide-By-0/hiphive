@@ -7,6 +7,8 @@ from ase.geometry import find_mic
 from ase.geometry import get_distances
 from .io.logging import logger
 
+from hiphive.force_constant_model import ForceConstantModel
+
 
 logger = logger.getChild('utilities')
 
@@ -172,3 +174,18 @@ class Shell:
         return s
 
     __repr__ = __str__
+
+
+def extract_parameters(fcs, cs):
+    """ Extracts parameters from force constants
+
+    This function can be used to extract parameters to create a
+    ForceConstantPotential from a known set of force constants.
+
+    Parameters
+    ----------
+    fcs : ForceConstants
+    cs : ClusterSpace
+    """
+    fcm = ForceConstantModel(fcs.supercell, cs)
+    return np.linalg.lstsq(*fcm.get_fcs_sensing(fcs), rcond=None)[0]

@@ -31,4 +31,5 @@ instructions.
    self_consistent_phonons
    anharmonic_energy_surface
    rotational_sum_rules
+   fcs_sensing
    
