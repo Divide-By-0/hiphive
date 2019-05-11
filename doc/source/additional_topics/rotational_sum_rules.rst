@@ -54,7 +54,7 @@ dispersion.
 
 
 Source code
------------
+~~~~~~~~~~~
 
 .. |br| raw:: html
 
@@ -86,3 +86,31 @@ Source code
        ``examples/rotational_sum_rules/3_plot_dispersions.py``
 
     .. literalinclude:: ../../../examples/rotational_sum_rules/3_plot_dispersions.py
+
+
+Graphene
+--------
+Graphene is another 2D-material where the rotational sum rules can make a huge difference in the dispersion near the gamma point. Functionality exists in hiphive to extract parameters from already calculated force constants. Together with the functionality to enforce the rotational sum rules this opens up for the possibility to correct force constants calculated with e.g. phonopoy.
+
+Forces from density functional theory (DFT) calculations are supplied
+in the `graphene_supercell.extxyz` file.
+
+
+.. figure:: _static/graphene_phonon_dispersion.svg
+
+    Phonon dispersion for graphene close to the gamma point.
+
+The dispersion calcualted using the extrated parameters closely match the phonopy dispersion except at the gamma point where both dispersions have a non-quadratic imaginary pocket. After the parameters have been symmetrized with the rotational sum rules the quadratic mode emerges.
+
+As a bonus, the same procedure is performed but instead the parameters are fitted directly to the single displaced supercell given by phonopy.
+
+Source code
+~~~~~~~~~~~
+.. container:: toggle
+
+    .. container:: header
+
+       graphene example
+       ``examples/rotational_sum_rules/graphene.py``
+
+    .. literalinclude:: ../../../examples/rotational_sum_rules/graphene.py

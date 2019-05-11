@@ -17,6 +17,7 @@ from .force_constants import SortedForceConstants
 from .io.logging import logger
 from .calculators.numba_calc import (clusters_force_contribution,
                                      cluster_force_contribution)
+from scipy.sparse import coo_matrix, vstack
 
 logger = logger.getChild('fcm')
 
@@ -286,6 +287,52 @@ class ForceConstantModel:
         M = M.dot(self.cs._cvs.toarray())
         bar.close()
         return M
+
+    def get_fcs_sensing(self, fcs):
+        """ Creates a fit matrix from force constants directly.
+
+        If the underlying cluster space can completely span the force constants
+        the correct parameters should be recovered. The method assumes that the
+        force constants obey crystal, lattice and label symmetries and will
+        naively incorporate only one force constant per orbit into the sensing
+        matrix.
+
+        The parameters can be extracted using e.g. least squares from numpy
+
+        >>> parameters = np.linalg.lstsq(*fcm.get_fcs_sensing(fcs))[0]
+
+        Parameters
+        ----------
+        fcs: ForceConstants
+            Must be compatible with the ideal structure of the model
+
+        Returns
+        -------
+        M : np.array
+            The sensing matrix
+        F : np.array
+            The flattened, irreducible force constants
+        """
+        M, F = [], []
+        et_index = 0
+        n_parameters = self.cs._cvs.shape[0]
+        for oi, orbit in enumerate(self.orbits):
+            cluster = self.cluster_list[orbit.prototype_index]
+            fc = fcs[cluster].ravel()
+            row, col, data = [], [], []
+            for i, et in enumerate(orbit.eigentensors):
+                for r, d in enumerate(et.flat):
+                    row.append(r)
+                    col.append(et_index + i)
+                    data.append(d)
+            F.append(fc)
+            m = coo_matrix((data, (row, col)), shape=(3**orbit.order, n_parameters))
+            M.append(m)
+            et_index += len(orbit.eigentensors)
+        M = vstack(M)
+        M = M.dot(self.cs._cvs).toarray()
+        F = np.concatenate(F)
+        return M, F
 
     @staticmethod
     def read(f):
