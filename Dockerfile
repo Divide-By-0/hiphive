@@ -5,7 +5,7 @@ FROM python:3.5
 RUN \
   apt-get update -qy && \
   apt-get upgrade -qy && \
-  apt-get install -qy graphviz
+  apt-get install -qy graphviz zip
 
 # Set up Python3 packages via pip
 RUN pip3 install --upgrade \

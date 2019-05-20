@@ -106,7 +106,7 @@ pages:
     - find tests/ -print | zip public/dev/tests.zip tests/structure_databases/*.db -@
     # --------------------------
     # STABLE VERSION
-    - tag=$(git describe --tags)
+    - tag=$(git tag | tail -1)
     - git checkout $tag
     # code coverage report
     - cp -dr htmlcov/ public/coverage/
