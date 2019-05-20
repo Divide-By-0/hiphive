@@ -38,7 +38,8 @@ RUN pip3 install --upgrade \
   sphinx_autodoc_typehints \
   sphinx-rtd-theme \
   sphinx_sitemap \
-  sphinxcontrib-bibtex
+  sphinxcontrib-bibtex \
+  cloud_sptheme
 
 # Packages needed for phono3py compilation
 RUN apt-get install -qy liblapack-dev liblapacke-dev libopenblas-dev

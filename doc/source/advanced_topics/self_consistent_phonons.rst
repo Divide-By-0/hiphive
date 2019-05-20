@@ -9,7 +9,7 @@ Self-consistent phonons
 
 In this section the usage of the basic self-consistent phonons module in
 :program:`hiphive` is demonstrated. We use the same example as in the
-:ref:`effective harmonic models tutorial <additional_topics_effective_harmonic_models>`
+:ref:`effective harmonic models tutorial <advanced_topics_effective_harmonic_models>`
 i.e. FCC nickel with an EMT calculator as reference potential.
 
 The :ref:`basic algorithm for self-consistent phonons
@@ -39,7 +39,7 @@ where :math:`H` denotes the reference potential.
 In this example, self-consistent phonons are obtained for 200, 500, 800, 1100
 and 1400 K. The phonon dispersion is constructed for each temperature and a
 clear yet small temperature dependency can be observed. This can be compared to
-the :ref:`effective harmonic models <additional_topics_effective_harmonic_models>`.
+the :ref:`effective harmonic models <advanced_topics_effective_harmonic_models>`.
 
 .. figure:: _static/self_consistent_phonons.svg
 
@@ -63,6 +63,6 @@ Source code
     .. container:: header
 
        Run self-consistent phonons |br|
-       ``examples/self_consistent_phonons/run_self_consistent_phonons.py``
+       ``examples/advanced_topics/self_consistent_phonons/run_self_consistent_phonons.py``
 
-    .. literalinclude:: ../../../examples/self_consistent_phonons/run_self_consistent_phonons.py
+    .. literalinclude:: ../../../examples/advanced_topics/self_consistent_phonons/run_self_consistent_phonons.py

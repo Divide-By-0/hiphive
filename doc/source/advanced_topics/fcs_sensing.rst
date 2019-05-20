@@ -3,6 +3,10 @@
 .. index::
    single: Force constant sensing
 
+.. |br| raw:: html
+
+  <br/>
+
 
 Fitting an fcp to force constants
 =================================

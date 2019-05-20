@@ -86,7 +86,7 @@ that at most one pair distance in a 3-body cluster is above a certain
 cutoff. This is similar to the cutoff used in many-body interatomic
 potentials of Stillinger-Weber or Tersoff form.
 
-In ``examples/cluster_filters`` an example is provided that
+In ``examples/advanced_topics/cluster_filters`` an example is provided that
 demonstrates how to generate a higher-order model for atoms on the
 surface while "bulk" atoms are treated harmonically.
 
@@ -106,15 +106,15 @@ Source code
     .. container:: header
 
        Usage of max triplet distance filter |br|
-       ``examples/cluster_filters/max_triplet_distance.py``
+       ``examples/advanced_topics/cluster_filters/max_triplet_distance.py``
 
-    .. literalinclude:: ../../../examples/cluster_filters/max_triplet_distance.py
+    .. literalinclude:: ../../../examples/advanced_topics/cluster_filters/max_triplet_distance.py
 
 .. container:: toggle
 
     .. container:: header
 
        Usage of max triplet distance filter |br|
-       ``examples/cluster_filters/surface_filter.py``
+       ``examples/advanced_topics/cluster_filters/surface_filter.py``
 
-    .. literalinclude:: ../../../examples/cluster_filters/surface_filter.py
+    .. literalinclude:: ../../../examples/advanced_topics/cluster_filters/surface_filter.py

@@ -21,7 +21,7 @@ Preparations
 First a number of parameters are defined that influence the subsequent
 analysis. They have been moved to the top for clarity and convenience.
 
-.. literalinclude:: ../../../examples/basic_tutorial/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../examples/tutorial/3_compute_harmonic_thermal_properties.py
    :end-before: # set up phonopy
 
 Next we define the primitive structure (``prim``) along with a
@@ -29,7 +29,7 @@ corresponding :class:`PhonopyAtoms` object (``atoms_phonopy``), and
 initialize a :class:`Phonopy` object (``phonopy``) that represents the
 chosen supercell size.
 
-.. literalinclude:: ../../../examples/basic_tutorial/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../examples/tutorial/3_compute_harmonic_thermal_properties.py
    :start-after: # set up phonopy
    :end-before: # get force constants
 		
@@ -43,7 +43,7 @@ then generated using the
 :func:`ForceConstantPotential.get_force_constants
 <hiphive.ForceConstantPotential.get_force_constants>` method.
 
-.. literalinclude:: ../../../examples/basic_tutorial/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../examples/tutorial/3_compute_harmonic_thermal_properties.py
    :start-after: # get force constants
    :end-before: # get mean square displacements
 
@@ -99,7 +99,7 @@ Mean-square displacements
 Now we can conduct an analysis of the mean-square displacement (and
 potentially other thermal properties) at several temperatures.
 
-.. literalinclude:: ../../../examples/basic_tutorial/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../examples/tutorial/3_compute_harmonic_thermal_properties.py
    :start-after: # get mean square displacements
    :end-before: # FCC q-point paths
 
@@ -123,14 +123,14 @@ It is equally straightforward to extract the phonon dispersion. After one has
 defined a path through the Brillouin zone (BZ) this only requires two lines of
 code thanks to `phonopy <https://atztogo.github.io/phonopy/>`_.
 
-.. literalinclude:: ../../../examples/basic_tutorial/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../examples/tutorial/3_compute_harmonic_thermal_properties.py
    :start-after: # FCC q-point paths
    :end-before: # plot dispersion
 
 Finally, we can plot the phonon dispersion using `matplotlib
 <https://matplotlib.org/>`_.
 
-.. literalinclude:: ../../../examples/basic_tutorial/3_compute_harmonic_thermal_properties.py
+.. literalinclude:: ../../../examples/tutorial/3_compute_harmonic_thermal_properties.py
    :start-after: # plot dispersion
 
 This yields the following dispersion, which is virtually indistinguishable from
@@ -150,6 +150,6 @@ Source code
     .. container:: header
 
        The complete source code is available in
-       ``examples/basic_tutorial/3_compute_harmonic_thermal_properties.py``
+       ``examples/tutorial/3_compute_harmonic_thermal_properties.py``
 
-    .. literalinclude:: ../../../examples/basic_tutorial/3_compute_harmonic_thermal_properties.py
+    .. literalinclude:: ../../../examples/tutorial/3_compute_harmonic_thermal_properties.py

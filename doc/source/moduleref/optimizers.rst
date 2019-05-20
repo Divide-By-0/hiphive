@@ -24,16 +24,16 @@ including slight adjustments to scikit-learn default values.
 
 If you need more flexibility, extended functionality or the ability to
 fine-tune parameters that are not included in this interface, it is possible to
-use scikit-learn directly as demonstrated by :ref:`an example in the additional
-topics section <additional_topics_interface_sklearn>`.
+use scikit-learn directly as demonstrated by :ref:`an example in the advanced
+topics section <advanced_topics_interface_sklearn>`.
 
 The most commonly used fit methods in the present context are :term:`LASSO`,
 :term:`automatic relevance determination regression (ARDR) <ARDR>`,
 :term:`recursive feature elimination <RFE>` with :math:`\ell_2`-fitting
 (RFE-L2) as well as ordinary least-squares optimization (OLS). Their usage and
 performance is illustrated by the :ref:`feature selection <feature_selection>`
-and :ref:`learning curve <additional_topics_learning_curve>` examples in the
-:ref:`additional topics section <additional_topics>`. Below follows a
+and :ref:`learning curve <advanced_topics_learning_curve>` examples in the
+:ref:`advanced topics section <advanced_topics>`. Below follows a
 short summary of the main algorithms. More information about the available
 linear models can be found in the `scikit-learn documentation
 <http://scikit-learn.org/stable/modules/linear_model.html>`_.

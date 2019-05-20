@@ -1,4 +1,4 @@
-.. _additional_topics_structure_generation:
+.. _advanced_topics_structure_generation:
 .. highlight:: python
 .. index::
    single: Structure generation
@@ -11,7 +11,7 @@ on the availability of suitable training and validation data. Once
 configurations are available the atomic forces can be readily
 computed, typically using methods such as density functional theory
 (DFT). The latter is demonstrated in the :ref:`tutorial on reference
-calculations <additional_topics_reference_calculations>`.
+calculations <advanced_topics_reference_calculations>`.
 
 It is, however, essential that the configurations in the training and
 validation sets represent a distribution of displacements (and ultimately
@@ -92,24 +92,24 @@ Source code
     .. container:: header
 
        Rattled structures are generated in |br|
-       ``examples/structure_generation/1_generate_rattle_structures.py``
+       ``examples/advanced_topics/structure_generation/1_generate_rattle_structures.py``
 
-    .. literalinclude:: ../../../examples/structure_generation/1_generate_rattle_structures.py
+    .. literalinclude:: ../../../examples/advanced_topics/structure_generation/1_generate_rattle_structures.py
 
 .. container:: toggle
 
     .. container:: header
 
        Structures from molecular dynamics (MD) simulations are generated in |br|
-       ``examples/structure_generation/2_generate_md_structures.py``
+       ``examples/advanced_topics/structure_generation/2_generate_md_structures.py``
 
-    .. literalinclude:: ../../../examples/structure_generation/2_generate_rattle_structures.py
+    .. literalinclude:: ../../../examples/advanced_topics/structure_generation/2_generate_md_structures.py
 
 .. container:: toggle
 
     .. container:: header
 
        The force distributions are analyzed in |br|
-       ``examples/structure_generation/3_analyze_force_distribution.py``
+       ``examples/advanced_topics/structure_generation/3_analyze_force_distribution.py``
 
-    .. literalinclude:: ../../../examples/structure_generation/3_analyze_force_distribution.py
+    .. literalinclude:: ../../../examples/advanced_topics/structure_generation/3_analyze_force_distribution.py

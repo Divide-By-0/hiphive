@@ -1,4 +1,4 @@
-.. _additional_topics_reference_calculations:
+.. _advanced_topics_reference_calculations:
 .. highlight:: python
 .. index::
    single: Reference calculations
@@ -8,7 +8,7 @@ Reference calculations
 
 For training a force constant potential one requires reference data in
 the form of forces (and displacements).  To this end, one must first
-:ref:`generate configurations <additional_topics_structure_generation>` and
+:ref:`generate configurations <advanced_topics_structure_generation>` and
 then carry out calculations at a higher level of theory, typically
 density functional theory (DFT). The latter can be conveniently
 handled via the `atomic simulation environment (ASE)
@@ -39,7 +39,7 @@ forces using `VASP <https://www.vasp.at/>`__. The remaining sections
 are code-independent again.
 
 Assuming a set of configurations :ref:`has been generated
-<additional_topics_structure_generation>`, one has to compute the reference
+<advanced_topics_structure_generation>`, one has to compute the reference
 forces. The numerical quality of the latter is very important whence
 the calculations should be converged rather tightly.  In the case of
 silicon a typical ``INCAR`` file would be:
@@ -86,7 +86,7 @@ accomplished using code such as the following::
     from ase.db import connect
     from ase.io import read
     from glob import glob
-  
+
     path_to_database = '<update accordingly>'
     path_to_output_files = '<accordingly>'
     db = connect(path_to_database)
@@ -117,7 +117,7 @@ These data can then be easily prepared for further processing::
       # Sanity check, displacements should not be abnormally large
       # (here taken as 1.0 A)
       assert np.linalg.norm(displacements, axis=1).max() < 1.0
-    
+
       # Finalize.
       # The structure container should see the ideal structure in
       # order to be able to process the symmetry.
