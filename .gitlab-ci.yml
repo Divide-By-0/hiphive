@@ -83,19 +83,41 @@ pages:
     - run_tests
   script:
     # prepare homepage
-    - mkdir public
+    - mkdir -p public/dev
     - mv doc/google*.html public/
     # letsencrypt setup
     - fname=`awk '{split($0, s, "."); print s[1]}' doc/letsencrypt-setup.html`
     - mkdir -p public/.well-known/acme-challenge/
     - mv doc/letsencrypt-setup.html public/.well-known/acme-challenge/$fname
+    # prepare
+    - INSTDIR=$PWD/opt/lib/python
+    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+    # --------------------------
+    # DEVELOPMENT VERSION
+    # code coverage report
+    - cp -dr htmlcov/ public/dev/coverage/
+    # build user guide
+    - sphinx-build doc/source/ public/dev/
+    # make tests and examples downloadable
+    - cd examples
+    - find tutorial/ -print | zip ../public/dev/tutorial.zip -@
+    - find advanced_topics/ -print | zip ../public/dev/advanced_topics.zip -@
+    - cd ..
+    - find tests/ -print | zip public/dev/tests.zip tests/structure_databases/*.db -@
+    # --------------------------
+    # STABLE VERSION
+    - tag=$(git describe --tags)
+    - git checkout $tag
     # code coverage report
     - cp -dr htmlcov/ public/coverage/
     # build user guide
-    - INSTDIR=$PWD/opt/lib/python
-    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
-    - python3 -m pip install cloud_sptheme
     - sphinx-build doc/source/ public/
+    # make tests and examples downloadable
+    - cd examples
+    - find tutorial/ -print | zip ../public/tutorial.zip -@
+    - find advanced_topics/ -print | zip ../public/advanced_topics.zip -@
+    - cd ..
+    - find tests/ -print | zip public/tests.zip tests/structure_databases/*.db -@
     # clean up
     - ls -l public/.well-known/acme-challenge/
     - ls -l public/

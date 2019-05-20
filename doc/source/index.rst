@@ -56,8 +56,8 @@ hiphive@materialsmodeling.org.
    installation
    background
    workflow
-   basic_tutorial/index
-   additional_topics/index
+   tutorial/index
+   advanced_topics/index
    moduleref/index
    faq
    credits

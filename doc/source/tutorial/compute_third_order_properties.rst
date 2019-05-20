@@ -21,7 +21,7 @@ Preparations
 First a number of parameters are defined that influence the subsequent
 analysis. They have been moved to the top for clarity and convenience.
 
-.. literalinclude:: ../../../examples/basic_tutorial/4_compute_third_order_properties.py
+.. literalinclude:: ../../../examples/tutorial/4_compute_third_order_properties.py
    :end-before: # get phono3py supercell
 
 Next we define the primitive structure (``prim``) along with a
@@ -29,7 +29,7 @@ corresponding :class:`PhonopyAtoms` object (``atoms_phonopy``), and
 initialize a :class:`Phonopy` object (``phonopy``) that represents the
 chosen supercell size.
 
-.. literalinclude:: ../../../examples/basic_tutorial/4_compute_third_order_properties.py
+.. literalinclude:: ../../../examples/tutorial/4_compute_third_order_properties.py
    :start-after: # get phono3py supercell
    :end-before: # get force constants
 
@@ -43,7 +43,7 @@ are then generated using the
 :func:`ForceConstantPotential.get_force_constants
 <hiphive.ForceConstantPotential.get_force_constants>` method.
 
-.. literalinclude:: ../../../examples/basic_tutorial/4_compute_third_order_properties.py
+.. literalinclude:: ../../../examples/tutorial/4_compute_third_order_properties.py
    :start-after: # get force constants
    :end-before: # write force constants and POSCAR
 
@@ -51,7 +51,7 @@ Since `phono3py <https://atztogo.github.io/phono3py/>`_ is controlled
 via a command line interface the force constant matrices have to be
 written to file.
 
-.. literalinclude:: ../../../examples/basic_tutorial/4_compute_third_order_properties.py
+.. literalinclude:: ../../../examples/tutorial/4_compute_third_order_properties.py
    :start-after: # write force constants and POSCAR
    :end-before: # call phono3py
 
@@ -65,14 +65,14 @@ To obtain the phonon lifetimes `phono3py
 <https://atztogo.github.io/phono3py/>`_ is called after which the
 results are read from file.
 
-.. literalinclude:: ../../../examples/basic_tutorial/4_compute_third_order_properties.py
+.. literalinclude:: ../../../examples/tutorial/4_compute_third_order_properties.py
    :start-after: # call phono3py
    :end-before: # generate plot of lifetimes
 
 Finally, we can plot the phonon lifetimes versus the respective
 frequencies using `matplotlib <https://matplotlib.org/>`_.
 
-.. literalinclude:: ../../../examples/basic_tutorial/4_compute_third_order_properties.py
+.. literalinclude:: ../../../examples/tutorial/4_compute_third_order_properties.py
    :start-after: # generate plot of lifetimes
 
 .. figure:: _static/phonon_frequencies_gamma_nickel.svg
@@ -86,6 +86,6 @@ Source code
     .. container:: header
 
        The complete source code is available in
-       ``examples/basic_tutorial/4_compute_third_order_properties.py``
+       ``examples/tutorial/4_compute_third_order_properties.py``
 
-    .. literalinclude:: ../../../examples/basic_tutorial/4_compute_third_order_properties.py
+    .. literalinclude:: ../../../examples/tutorial/4_compute_third_order_properties.py

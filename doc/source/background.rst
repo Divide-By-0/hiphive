@@ -70,7 +70,7 @@ to higher order differences, the number of calculations needed quickly
 increases even if the crystal symmetry and intrinsic symmetries of the force
 constant tensors are taken into account.
 
-.. figure:: additional_topics/_static/clusters.svg
+.. figure:: advanced_topics/_static/clusters.svg
 
   Number of orbits, clusters, and parameters as a function of cutoff radius
   for FCC Al.

@@ -50,31 +50,14 @@ html_favicon = "_static/logo.ico"
 html_theme = 'sphinx_rtd_theme'
 html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
 html_static_path = ['_static']
-html_theme_options = {'display_version': False}
+html_theme_options = {'display_version': True}
 html_context = {
-    'software':
-        [('atomicrex',
-          'https://atomicrex.org/',
-          'interatomic potential construction'),
-         ('dynasor',
-          'https://dynasor.materialsmodeling.org/',
-          'dynamical structure factors from MD'),
-         ('hiPhive',
-          'https://hiphive.materialsmodeling.org/',
-          'anharmonic force constant potentials'),
-         ('icet',
-          'https://icet.materialsmodeling.org/',
-          'cluster expansions'),
-         ('libvdwxc',
-          'https://libvdwxc.org/',
-          'library for van-der-Waals functionals'),
-         ('storq',
-          'https://storq.materialsmodeling.org/',
-          'high-throughput submission system'),
-         ('vcsgc-lammps',
-          'https://vcsgc-lammps.materialsmodeling.org/',
-          'Monte Carlo simulations with lammps'),
-         ]}
+    'current_version': version,
+    'versions':
+        [('{} (latest stable release)'.format(version),
+          './index.html'),
+         ('development version',
+          './dev/index.html'.format(site_url))]}
 htmlhelp_basename = 'hiPhivedoc'
 intersphinx_mapping = \
     {'ase':     ('https://wiki.fysik.dtu.dk/ase', None),

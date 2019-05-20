@@ -1,4 +1,4 @@
-.. _additional_topics_learning_curve:
+.. _advanced_topics_learning_curve:
 .. highlight:: python
 .. index::
    single: Learning curve
@@ -52,15 +52,15 @@ Source code
     .. container:: header
 
        The structure container is built in |br|
-       ``examples/learning_curve/1_setup_structure_container.py``
+       ``examples/advanced_topics/learning_curve/1_setup_structure_container.py``
 
-    .. literalinclude:: ../../../examples/learning_curve/1_setup_structure_container.py
+    .. literalinclude:: ../../../examples/advanced_topics/learning_curve/1_setup_structure_container.py
 
 .. container:: toggle
 
     .. container:: header
 
        The learning curves are constructed and plotted in |br|
-       ``examples/learning_curve/2_construct_learning_curves.py``
+       ``examples/advanced_topics/learning_curve/2_construct_learning_curves.py``
 
-    .. literalinclude:: ../../../examples/learning_curve/2_construct_learning_curves.py
+    .. literalinclude:: ../../../examples/advanced_topics/learning_curve/2_construct_learning_curves.py

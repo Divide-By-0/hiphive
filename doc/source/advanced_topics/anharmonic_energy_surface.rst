@@ -1,4 +1,4 @@
-.. _additional_topics_anharmonic_pes:
+.. _advanced_topics_anharmonic_pes:
 .. highlight:: python
 .. index::
    single: Anharmonic potential energy surfaces
@@ -49,42 +49,42 @@ Source code
     .. container:: header
 
        Prepare data |br|
-       ``examples/anharmonic_energy_surface/1_prepare_data.py``
+       ``examples/advanced_topics/anharmonic_energy_surface/1_prepare_data.py``
 
-    .. literalinclude:: ../../../examples/anharmonic_energy_surface/1_prepare_data.py
+    .. literalinclude:: ../../../examples/advanced_topics/anharmonic_energy_surface/1_prepare_data.py
 
 .. container:: toggle
 
     .. container:: header
 
        Setup structure continaer |br|
-       ``examples/anharmonic_energy_surface/2_setup_containers.py``
+       ``examples/advanced_topics/anharmonic_energy_surface/2_setup_containers.py``
 
-    .. literalinclude:: ../../../examples/anharmonic_energy_surface/2_setup_containers.py
+    .. literalinclude:: ../../../examples/advanced_topics/anharmonic_energy_surface/2_setup_containers.py
 
 .. container:: toggle
 
     .. container:: header
 
        Energy surface |br|
-       ``examples/anharmonic_energy_surface/3_energy_surface.py``
+       ``examples/advanced_topics/anharmonic_energy_surface/3_energy_surface.py``
 
-    .. literalinclude:: ../../../examples/anharmonic_energy_surface/3_energy_surface.py
+    .. literalinclude:: ../../../examples/advanced_topics/anharmonic_energy_surface/3_energy_surface.py
 
 .. container:: toggle
 
     .. container:: header
 
        Ensemble energy surface |br|
-       ``examples/anharmonic_energy_surface/4_ensemble_energy_surface.py``
+       ``examples/advanced_topics/anharmonic_energy_surface/4_ensemble_energy_surface.py``
 
-    .. literalinclude:: ../../../examples/anharmonic_energy_surface/4_ensemble_energy_surface.py
+    .. literalinclude:: ../../../examples/advanced_topics/anharmonic_energy_surface/4_ensemble_energy_surface.py
 
 .. container:: toggle
 
     .. container:: header
 
        Utility functions |br|
-       ``examples/anharmonic_energy_surface/tools.py``
+       ``examples/advanced_topics/anharmonic_energy_surface/tools.py``
 
-    .. literalinclude:: ../../../examples/anharmonic_energy_surface/tools.py
+    .. literalinclude:: ../../../examples/advanced_topics/anharmonic_energy_surface/tools.py

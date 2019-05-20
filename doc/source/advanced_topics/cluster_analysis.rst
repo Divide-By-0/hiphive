@@ -1,4 +1,4 @@
-.. _additional_topics_cluster_analysis:
+.. _advanced_topics_cluster_analysis:
 .. highlight:: python
 .. index::
    single: Cluster analysis
@@ -28,6 +28,6 @@ Source code
     .. container:: header
 
         The complete source code is available in |br|
-        ``examples/cluster_analysis/cluster_analysis.py``
+        ``examples/advanced_topics/cluster_analysis/cluster_analysis.py``
 
-    .. literalinclude:: ../../../examples/cluster_analysis/cluster_analysis.py
+    .. literalinclude:: ../../../examples/advanced_topics/cluster_analysis/cluster_analysis.py

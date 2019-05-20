@@ -40,7 +40,7 @@ to correctly obtain a quadratic dispersion for the lowermost
 transverse acoustic mode in the vicinity of the :math:`\Gamma`-point.
 
 Forces from density functional theory (DFT) calculations are supplied
-in the `MoS2_rattled_structures.extxyz` file.
+in the ``MoS2_rattled_structures.extxyz`` file.
 
 
 .. figure:: _static/MoS2_phonon_dispersion.svg
@@ -65,27 +65,27 @@ Source code
     .. container:: header
 
        setup structure container |br|
-       ``examples/rotational_sum_rules/1_setup_structure_container.py``
+       ``examples/advanced_topics/rotational_sum_rules/1_setup_structure_container.py``
 
-    .. literalinclude:: ../../../examples/rotational_sum_rules/1_setup_structure_container.py
+    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/1_setup_structure_container.py
 
 .. container:: toggle
 
     .. container:: header
 
        construct fcps with different sum rules imposed |br|
-       ``examples/rotational_sum_rules/2_construct_fcps.py``
+       ``examples/advanced_topics/rotational_sum_rules/2_construct_fcps.py``
 
-    .. literalinclude:: ../../../examples/rotational_sum_rules/2_construct_fcps.py
+    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/2_construct_fcps.py
 
 .. container:: toggle
 
     .. container:: header
 
        plot the phonon dispersion for each fcp |br|
-       ``examples/rotational_sum_rules/3_plot_dispersions.py``
+       ``examples/advanced_topics/rotational_sum_rules/3_plot_dispersions.py``
 
-    .. literalinclude:: ../../../examples/rotational_sum_rules/3_plot_dispersions.py
+    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/3_plot_dispersions.py
 
 
 Graphene
@@ -93,7 +93,7 @@ Graphene
 Graphene is another 2D-material where the rotational sum rules can make a huge difference in the dispersion near the gamma point. Functionality exists in hiphive to extract parameters from already calculated force constants. Together with the functionality to enforce the rotational sum rules this opens up for the possibility to correct force constants calculated with e.g. phonopoy.
 
 Forces from density functional theory (DFT) calculations are supplied
-in the `graphene_supercell.extxyz` file.
+in the ``graphene_supercell.extxyz`` file.
 
 
 .. figure:: _static/graphene_phonon_dispersion.svg
@@ -111,6 +111,6 @@ Source code
     .. container:: header
 
        graphene example
-       ``examples/rotational_sum_rules/graphene.py``
+       ``examples/advanced_topics/rotational_sum_rules/graphene.py``
 
-    .. literalinclude:: ../../../examples/rotational_sum_rules/graphene.py
+    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/graphene.py
