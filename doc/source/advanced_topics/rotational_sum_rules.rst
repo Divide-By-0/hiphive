@@ -48,7 +48,7 @@ in the ``MoS2_rattled_structures.extxyz`` file.
     Phonon dispersion for MoS2 close to the gamma point with translational (T)
     sum rules as well as Born-Huang (BH) and Huang (H) invariances enforced.
 
-It is evident from the figure that it is important to enfore both of
+It is evident from the figure that it is important to enforce both of
 the aforementioned rotational sum rules in order to obtain a correct
 dispersion.
 
@@ -64,7 +64,7 @@ Source code
 
     .. container:: header
 
-       setup structure container |br|
+       Set up structure container |br|
        ``examples/advanced_topics/rotational_sum_rules/1_setup_structure_container.py``
 
     .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/1_setup_structure_container.py
@@ -73,7 +73,7 @@ Source code
 
     .. container:: header
 
-       construct fcps with different sum rules imposed |br|
+       Construct force constant potentials while imposing different sum rules |br|
        ``examples/advanced_topics/rotational_sum_rules/2_construct_fcps.py``
 
     .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/2_construct_fcps.py
@@ -82,7 +82,7 @@ Source code
 
     .. container:: header
 
-       plot the phonon dispersion for each fcp |br|
+       Plot the phonon dispersion for each force constant potential |br|
        ``examples/advanced_topics/rotational_sum_rules/3_plot_dispersions.py``
 
     .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/3_plot_dispersions.py
