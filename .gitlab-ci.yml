@@ -113,7 +113,7 @@ pages:
     # code coverage report
     - cp -dr htmlcov/ public/dev/coverage/
     # build user guide
-    - sed "s/_VERSION_OVERRIDE_/$tag (dev)/" doc/source/conf.py
+    - sed -i "s/version = ''/version = '$tag (dev)'/" doc/source/conf.py
     - sphinx-build doc/source/ public/dev/
     # make tests and examples downloadable
     - cd examples

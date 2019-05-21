@@ -38,8 +38,8 @@ todo_include_todos = True
 # Collect basic information from main module
 with open('../../hiphive/__init__.py') as fd:
     lines = '\n'.join(fd.readlines())
-version = '_VERSION_OVERRIDE_'
-if version == '_VERSION_OVERRIDE_':
+version = ''
+if len(version) == 0:
     version = re.search("__version__ = '(.*)'", lines).group(1)
 release = ''
 copyright = re.search("__copyright__ = '(.*)'", lines).group(1)
