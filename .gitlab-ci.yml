@@ -95,6 +95,7 @@ pages:
     # --------------------------
     # STABLE VERSION
     - tag=$(git tag | tail -1)
+    - echo "tag= $tag"
     - git checkout $tag
     # code coverage report
     - cp -dr htmlcov/ public/coverage/
@@ -108,12 +109,14 @@ pages:
     - find tests/ -print | zip public/tests.zip tests/structure_databases/*.db -@
     # --------------------------
     # DEVELOPMENT VERSION
+    - git checkout master
     - tag=$(git describe | tail -1)
-    - git checkout HEAD
+    - echo "tag= $tag"
     # code coverage report
     - cp -dr htmlcov/ public/dev/coverage/
     # build user guide
     - sed -i "s/version = ''/version = '$tag (dev)'/" doc/source/conf.py
+    - cat doc/source/conf.py
     - sphinx-build doc/source/ public/dev/
     # make tests and examples downloadable
     - cd examples
