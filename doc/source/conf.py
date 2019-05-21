@@ -38,13 +38,15 @@ todo_include_todos = True
 # Collect basic information from main module
 with open('../../hiphive/__init__.py') as fd:
     lines = '\n'.join(fd.readlines())
-version = re.search("__version__ = '(.*)'", lines).group(1)
+version = '_VERSION_OVERRIDE_'
+if version == '_VERSION_OVERRIDE_':
+    version = re.search("__version__ = '(.*)'", lines).group(1)
 release = ''
 copyright = re.search("__copyright__ = '(.*)'", lines).group(1)
 project = re.search("__project__ = '(.*)'", lines).group(1)
 author = re.search("__maintainer__ = '(.*)'", lines).group(1)
 
-site_url = 'https://hiphive.materialsmodeling.org/'
+site_url = 'https://hiphive.materialsmodeling.org'
 html_logo = "_static/logo.png"
 html_favicon = "_static/logo.ico"
 html_theme = 'sphinx_rtd_theme'
@@ -55,9 +57,9 @@ html_context = {
     'current_version': version,
     'versions':
         [('{} (latest stable release)'.format(version),
-          '{}/'.format(site_url)),
+          '{}'.format(site_url)),
          ('development version',
-          '{}/dev/'.format(site_url))]}
+          '{}/dev'.format(site_url))]}
 htmlhelp_basename = 'hiPhivedoc'
 intersphinx_mapping = \
     {'ase':     ('https://wiki.fysik.dtu.dk/ase', None),

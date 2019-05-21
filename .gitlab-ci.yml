@@ -93,18 +93,6 @@ pages:
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     # --------------------------
-    # DEVELOPMENT VERSION
-    # code coverage report
-    - cp -dr htmlcov/ public/dev/coverage/
-    # build user guide
-    - sphinx-build doc/source/ public/dev/
-    # make tests and examples downloadable
-    - cd examples
-    - find tutorial/ -print | zip ../public/dev/tutorial.zip -@
-    - find advanced_topics/ -print | zip ../public/dev/advanced_topics.zip -@
-    - cd ..
-    - find tests/ -print | zip public/dev/tests.zip tests/structure_databases/*.db -@
-    # --------------------------
     # STABLE VERSION
     - tag=$(git tag | tail -1)
     - git checkout $tag
@@ -118,6 +106,22 @@ pages:
     - find advanced_topics/ -print | zip ../public/advanced_topics.zip -@
     - cd ..
     - find tests/ -print | zip public/tests.zip tests/structure_databases/*.db -@
+    # --------------------------
+    # DEVELOPMENT VERSION
+    - tag=$(git describe | tail -1)
+    - git checkout HEAD
+    # code coverage report
+    - cp -dr htmlcov/ public/dev/coverage/
+    # build user guide
+    - sed "s/_VERSION_OVERRIDE_/$tag (dev)/" doc/source/conf.py
+    - sphinx-build doc/source/ public/dev/
+    # make tests and examples downloadable
+    - cd examples
+    - find tutorial/ -print | zip ../public/dev/tutorial.zip -@
+    - find advanced_topics/ -print | zip ../public/dev/advanced_topics.zip -@
+    - cd ..
+    - find tests/ -print | zip public/dev/tests.zip tests/structure_databases/*.db -@
+    # --------------------------
     # clean up
     - ls -l public/.well-known/acme-challenge/
     - ls -l public/
