@@ -70,12 +70,10 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
     lookup = {}
     for orbit_index, orbit in enumerate(cs.orbits):
         for of in orbit.orientation_families:
-            for cluster_index, perm_index in zip(of.cluster_indices,
-                                                 of.permutation_indices):
+            for cluster_index, perm_index in zip(of.cluster_indices, of.permutation_indices):
                 cluster = cs._cluster_list[cluster_index]
                 perm = cs._permutations[perm_index]
-                lookup[tuple(cluster)] = [et.transpose(perm) for et in
-                                          of.eigentensors], orbit_index
+                lookup[tuple(cluster)] = [et.transpose(perm) for et in of.eigentensors], orbit_index
 
     # append the sum rule matrices
     Ms = []
@@ -86,8 +84,7 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
         elif sum_rule == 'Born-Huang':
             Ms.append(_create_Born_Huang_constraint(*args))
         else:
-            raise ValueError('At least one unknown sum rule: {}'
-                             .format(sum_rule))
+            raise ValueError('At least one unknown sum rule: {}'.format(sum_rule))
 
     cvs_trans = cs._cvs
 
