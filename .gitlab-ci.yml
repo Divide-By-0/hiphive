@@ -115,7 +115,7 @@ pages:
     # code coverage report
     - cp -dr htmlcov/ public/dev/coverage/
     # build user guide
-    - sed -i "s/version = ''/version = '$tag (dev)'/" doc/source/conf.py
+    - sed -i "s/version = ''/version = '$tag'/" doc/source/conf.py
     - cat doc/source/conf.py
     - sphinx-build doc/source/ public/dev/
     # make tests and examples downloadable

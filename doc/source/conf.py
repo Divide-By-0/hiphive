@@ -56,7 +56,7 @@ html_theme_options = {'display_version': True}
 html_context = {
     'current_version': version,
     'versions':
-        [('{} (latest stable release)'.format(version),
+        [('latest stable release'.format(version),
           '{}'.format(site_url)),
          ('development version',
           '{}/dev'.format(site_url))]}
