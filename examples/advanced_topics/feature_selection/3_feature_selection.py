@@ -50,7 +50,6 @@ n_features_inds = [2, 10]
 # LASSO
 summary_list = []
 for alpha in alphas:
-    print('lasso', alpha, flush=True)
     kwargs = dict(fit_method='lasso', alpha=alpha, max_iter=100000)
     summary_list.append(run_cve(kwargs))
 df_lasso = pd.DataFrame(summary_list)
@@ -58,7 +57,6 @@ df_lasso = pd.DataFrame(summary_list)
 # ARDR
 summary_list = []
 for threshold_lambda in lambdas:
-    print('ardr', threshold_lambda, flush=True)
     kwargs = dict(fit_method='ardr', threshold_lambda=threshold_lambda)
     summary_list.append(run_cve(kwargs))
 df_ardr = pd.DataFrame(summary_list)
@@ -66,7 +64,6 @@ df_ardr = pd.DataFrame(summary_list)
 # RFE
 summary_list = []
 for n_features in n_feature_vals:
-    print('RFE', n_features, flush=True)
     kwargs = dict(fit_method='rfe', n_features=n_features)
     summary_list.append(run_cve(kwargs))
 df_rfe = pd.DataFrame(summary_list)
