@@ -45,7 +45,6 @@ for fit_method in fit_methods:
         row = dict(train_size=train_size,
                    rmse_ave=cve.rmse_validation,
                    rmse_std=cve.rmse_validation_splits.std())
-        print(fit_method, row)
         df = df.append(row, ignore_index=True)
     learning_curves[fit_method] = df
 
