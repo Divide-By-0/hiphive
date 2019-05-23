@@ -180,10 +180,8 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, n_iter=10,
                 disp_i = atoms_rattle.positions[i] - reference_positions[i]
                 if np.linalg.norm(disp_i) > max_disp:
                     continue
-                min_distance = np.min(atoms_rattle.get_distances(i, i_nbrs,
-                                                                 mic=True))
-                if _probability_mc_rattle(min_distance, d_min, width) > \
-                        rs.rand():  # accept disp_i
+                min_distance = np.min(atoms_rattle.get_distances(i, i_nbrs, mic=True))
+                if _probability_mc_rattle(min_distance, d_min, width) > rs.rand():  # accept disp_i
                     break
                 else:  # revert disp_i
                     atoms_rattle[i].position -= delta_disp
