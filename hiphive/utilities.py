@@ -95,7 +95,7 @@ def find_permutation(atoms: Atoms, atoms_ref: Atoms) -> List[int]:
     the reordered structure ``atoms1[p]`` will give the closest match
     to ``atoms2``.
     """
-    assert np.linalg.norm(atoms.cell - atoms_ref.cell) < 1e-10
+    assert np.linalg.norm(atoms.cell - atoms_ref.cell) < 1e-6
     dist_matrix = get_distances(
         atoms.positions, atoms_ref.positions, cell=atoms_ref.cell, pbc=True)[1]
     permutation = []
