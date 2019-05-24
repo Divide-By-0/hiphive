@@ -131,8 +131,7 @@ class Shell:
         self.count = count
 
     def __str__(self):
-        s = '{}-{}   distance: {:10.6f}    count: {}'.format(
-            *self.types, self.distance, self.count)
+        s = '{}-{}   distance: {:10.6f}    count: {}'.format(*self.types, self.distance, self.count)
         return s
 
     __repr__ = __str__

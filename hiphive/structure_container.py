@@ -105,8 +105,7 @@ class StructureContainer:
         # Read fitstructures
         fit_structure_list = None
         if read_structures:
-            fit_structure_list = read_list_custom(
-                tar_file, 'fit_structure', FitStructure.read)
+            fit_structure_list = read_list_custom(tar_file, 'fit_structure', FitStructure.read)
 
         # setup StructureContainer
         sc = StructureContainer(cs, fit_structure_list)
