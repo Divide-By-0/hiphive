@@ -63,7 +63,6 @@ test_benchmarks_tutorial:
         done
         echo
       done
-  allow_failure: true
 
 
 run_flake8:
