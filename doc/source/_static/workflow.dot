@@ -27,7 +27,7 @@ digraph g {
   Structures [ color="#ffca9c",
                label="Input structures\nwith reference forces",
 	       shape=box,
-               href="../advanced/structure_generation.html",
+               href="../advanced_topics/structure_generation.html",
                target="_top"];
 
   ClusterSpace [ label="Cluster space",
@@ -38,7 +38,7 @@ digraph g {
                        href="../moduleref/structures.html#hiphive.StructureContainer",
                        target="_top" ];
   Optimizer [ label="Optimizer",
-              href="../moduleref/fitting.html",
+              href="../moduleref/optimizers.html",
               target="_top"];
   ForceConstantPotential [ label="Force constant potential",
                            href="../moduleref/force_constants.html#hiphive.ForceConstantPotential",
@@ -58,14 +58,14 @@ digraph g {
        color="#a2daa2",
        label="Molecular dynamics (via ASE)",
        fontcolor=black,
-       href="../basic/run_fourth_order_MD.html",
+       href="../tutorial/run_fourth_order_MD.html",
        target="_top"];
 
   phonons [ shape=rectangle,
             color="#a2daa2",
             label="Derived properties\n(via phono3py, \nphonopy, shengBTE)",
             fontcolor=black,
-            href="../basic/compute_harmonic_thermal_properties.html",
+            href="../tutorial/compute_harmonic_thermal_properties.html",
             target="_top"];
 
   Prototype -> ClusterSpace;
