@@ -50,17 +50,24 @@ hiphive@materialsmodeling.org.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents
+   :caption: Main
 
-   overview
+   background/index
    installation
-   background
-   workflow
    tutorial/index
    advanced_topics/index
-   moduleref/index
    faq
    credits
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Function reference
+
+   moduleref/index
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Backmatter
 
    bibliography
    glossary

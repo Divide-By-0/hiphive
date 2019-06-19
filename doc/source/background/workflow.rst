@@ -45,9 +45,9 @@ The typical workflow involves the following steps:
    and validation
 
 #. fit the parameters using an :ref:`optimizer <overview_optimizers>` (e.g.,
-   :class:`Optimizer <hiphive.fitting.Optimizer>`,
-   :class:`EnsembleOptimizer <hiphive.fitting.EnsembleOptimizer>`, or
-   :class:`CrossValidationEstimator <hiphive.fitting.CrossValidationEstimator>`)
+   :class:`Optimizer <Optimizer>`,
+   :class:`EnsembleOptimizer <EnsembleOptimizer>`, or
+   :class:`CrossValidationEstimator <CrossValidationEstimator>`)
 
 #. construct a :ref:`force constant potential <force_constant_potential>`
    (via :class:`ForceConstantPotential <hiphive.ForceConstantPotential>`)
@@ -57,7 +57,7 @@ The typical workflow involves the following steps:
 The final FCP can be used in a number of ways. For example one can
 
 * create :ref:`force constant matrices <force_constant_matrices>`
-  (via :class:`ForceConstants <hiphive.ForceConstants>`) for a specific
+  (via :class:`ForceConstants <hiphive.force_constants.ForceConstants>`) for a specific
   :orange:`supercell structure` and analyze :green:`properties related to
   phonons` using
   `phonopy <https://atztogo.github.io/phonopy/>`_,
@@ -144,14 +144,15 @@ Force constant matrices
 -----------------------
 
 Force constant matrices (represented by the :class:`ForceConstants
-<hiphive.ForceConstants>` class) are obtained by applying an FCP to a specific
-supercell structure. This allows one to conduct further analyses e.g., via
-`phonopy <https://atztogo.github.io/phonopy/>`_, `phono3py
+<hiphive.force_constants.ForceConstants>` class) are obtained by
+applying an FCP to a specific supercell structure. This allows one to
+conduct further analyses e.g., via `phonopy
+<https://atztogo.github.io/phonopy/>`_, `phono3py
 <https://atztogo.github.io/phono3py/>`_ or `shengBTE
-<http://www.shengbte.org/>`_. This functionality is demonstrated in the
-tutorials on :ref:`thermal properties in the harmonic approximations
-<tutorial_harmonic_thermal_properties>` and :ref:`phonon lifetimes
-<tutorial_phonon_lifetimes>`.
+<http://www.shengbte.org/>`_. This functionality is demonstrated in
+the tutorials on :ref:`thermal properties in the harmonic
+approximations <tutorial_harmonic_thermal_properties>` and
+:ref:`phonon lifetimes <tutorial_phonon_lifetimes>`.
 
 .. _force_constant_calculator:
 

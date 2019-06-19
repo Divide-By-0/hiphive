@@ -1,14 +1,14 @@
 .. _background:
-.. index:: Background
-
-Background
-**********
+.. index:: Force constants
 
 .. _force_constants:
 .. _displacement_vector:
 
 Force constants
 ===============
+
+Energy expansion
+----------------
 
 Commonly descriptions of the vibrational dynamics of a crystal start with a
 Taylor expansion of the potential energy of the system in terms of the ionic
@@ -48,8 +48,8 @@ can be found for example in the classic text books by Ziman [Zim60]_, Wallace
 applications has been provided by Fultz [Ful10]_.
 
 
-Calculating force constants
-===========================
+Extracting force constants
+--------------------------
 
 The calculation of the force constants commonly represents the computationally
 most demanding task in a theoretical analysis of the lattice dynamics of a
@@ -70,7 +70,7 @@ to higher order differences, the number of calculations needed quickly
 increases even if the crystal symmetry and intrinsic symmetries of the force
 constant tensors are taken into account.
 
-.. figure:: advanced_topics/_static/clusters.svg
+.. figure:: ../advanced_topics/_static/clusters.svg
 
   Number of orbits, clusters, and parameters as a function of cutoff radius
   for FCC Al.
@@ -118,9 +118,10 @@ and libraries for carrying out further analysis, including
   (e.g., for molecular dynamics simulations)
 * `dynasor <https://dynasor.materialsmodeling.org>`_ (e.g., for
   obtaining temperature dependent phonon frequencies and life times)
-* `phonopy <https://atztogo.github.io/phonopy/>`_ (for analyzing harmonic
-  phonons and properties derived thereof)
-* `phono3py <https://atztogo.github.io/phono3py/>`_ (for phonon lifetimes in
-  the perturbative limit and Boltzmann transport theory)
-* `shengBTE <http://www.shengbte.org/>`_ (for phonon lifetimes in the
-  perturbative limit and Boltzmann transport theory)
+* `phonopy <https://atztogo.github.io/phonopy/>`_ [TogTan15]_ (for
+  analyzing harmonic phonons and properties derived thereof)
+* `phono3py <https://atztogo.github.io/phono3py/>`_ [TogChaTan15]_
+  (for phonon lifetimes in the perturbative limit and Boltzmann
+  transport theory)
+* `shengBTE <http://www.shengbte.org/>`_ [LiCarKat14]_ (for phonon
+  lifetimes in the perturbative limit and Boltzmann transport theory)
