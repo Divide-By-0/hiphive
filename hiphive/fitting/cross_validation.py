@@ -156,6 +156,7 @@ class CrossValidationEstimator(BaseOptimizer):
         self._split_kwargs = {}
 
         if self.validation_method == 'k-fold':
+            self._split_kwargs['shuffle'] = True  # default True
             for key, val in kwargs.items():
                 if key in ['shuffle']:
                     self._split_kwargs[key] = val
