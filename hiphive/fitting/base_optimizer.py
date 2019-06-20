@@ -147,7 +147,7 @@ class BaseOptimizer(ABC):
         s.append(' {} '.format(self.__class__.__name__).center(width, '='))
         for key in sorted(self.summary.keys()):
             value = self.summary[key]
-            if isinstance(value, (str, int)):
+            if isinstance(value, (str, int, np.integer)):
                 s.append('{:30} : {}'.format(key, value))
             elif isinstance(value, (float)):
                 s.append('{:30} : {:.7g}'.format(key, value))
