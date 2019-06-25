@@ -137,8 +137,8 @@ class BaseOptimizer(ABC):
         info['standardize'] = self.standardize
         info['n_target_values'] = self.n_target_values
         info['n_parameters'] = self.n_parameters
-        info['n_nonzero_parameters'] = \
-            self.n_nonzero_parameters
+        info['n_nonzero_parameters'] = self.n_nonzero_parameters
+        info['parameters_norm'] = np.linalg.norm(self.parameters)
         return {**info, **self._fit_results}
 
     def __str__(self) -> str:

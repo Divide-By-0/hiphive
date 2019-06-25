@@ -195,7 +195,7 @@ def _fit_ridge(X, y, alpha=None, fit_intercept=False, **kwargs):
     results = dict()
     if alpha is None:
         if 'alphas' not in kwargs:
-            kwargs['alphas'] = np.logspace(-4, 2, 21)
+            kwargs['alphas'] = np.logspace(-6, 3, 100)
         ridge = RidgeCV(fit_intercept=fit_intercept, **kwargs)
         ridge.fit(X, y)
         results['alpha_optimal'] = ridge.alpha_
