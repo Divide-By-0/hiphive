@@ -138,7 +138,7 @@ class BaseOptimizer(ABC):
         info['n_target_values'] = self.n_target_values
         info['n_parameters'] = self.n_parameters
         info['n_nonzero_parameters'] = self.n_nonzero_parameters
-        info['parameters_norm'] = np.linalg.norm(self.parameters)
+        info['parameters_norm'] = self.parameters_norm
         return {**info, **self._fit_results}
 
     def __str__(self) -> str:
@@ -170,6 +170,13 @@ class BaseOptimizer(ABC):
             return None
         else:
             return self._fit_results['parameters'].copy()
+
+    def parameters_norm(self) -> float:
+        """ the norm of the parameters """
+        if self.parameters is None:
+            return None
+        else:
+            return np.linalg.norm(self.parameters)
 
     @property
     def n_nonzero_parameters(self) -> int:
