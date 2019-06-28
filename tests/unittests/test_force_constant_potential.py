@@ -94,5 +94,6 @@ class TestForceConstantPotential(unittest.TestCase):
         self.assertIn('hostname', metadata.keys())
         self.assertIn('hiphive_version', metadata.keys())
 
+
 if __name__ == '__main__':
     unittest.main()
