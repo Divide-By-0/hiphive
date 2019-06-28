@@ -5,6 +5,7 @@ finalized force constant model.
 
 import pickle
 import numpy as np
+
 from collections import Counter
 
 from .force_constant_model import ForceConstantModel
@@ -26,15 +27,20 @@ class ForceConstantPotential:
         The fitted paramteres
     """
 
-    def __init__(self, cs, parameters):
+    def __init__(self, cs, parameters, metadata=None):
 
-        self._parameters = parameters.copy()
         self._prim = cs.primitive_structure.copy()
         self.cluster_list = cs.cluster_list.copy()
         self.atom_list = cs.atom_list.copy()
         self.orbits = []
         self.spacegroup = cs.spacegroup
         self._config = cs._config
+
+        # add metadata
+        if metadata is None:
+            metadata = dict()
+        self._metadata = metadata
+        self._add_default_metadata()
 
         # Extract the eigentensors from the cluster space and use the paramters
         # to construct the finalized force constants
@@ -61,10 +67,6 @@ class ForceConstantPotential:
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
             p += len(orb.eigentensors)
-
-    @property
-    def parameters(self):
-        return self._parameters.copy()
 
     @property
     def symprec(self):
@@ -183,3 +185,15 @@ class ForceConstantPotential:
     def __repr__(self):
         return 'ForceConstantPotential(ClusterSpace({!r}, ...), [...])'.format(
             self.primitive_structure)
+
+    def _add_default_metadata(self):
+        """Adds default metadata to metadata dict."""
+        import getpass
+        import socket
+        from datetime import datetime
+        from . import __version__ as hiphive_version
+
+        self._metadata['date_created'] = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+        self._metadata['username'] = getpass.getuser()
+        self._metadata['hostname'] = socket.gethostname()
+        self._metadata['hiphive_version'] = hiphive_version
