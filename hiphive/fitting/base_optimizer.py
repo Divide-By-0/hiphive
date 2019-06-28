@@ -171,6 +171,7 @@ class BaseOptimizer(ABC):
         else:
             return self._fit_results['parameters'].copy()
 
+    @property
     def parameters_norm(self) -> float:
         """ the norm of the parameters """
         if self.parameters is None:
