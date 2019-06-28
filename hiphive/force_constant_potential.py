@@ -113,6 +113,11 @@ class ForceConstantPotential:
                 raise Exception('Failed writing to file.')
 
     @property
+    def metadata(self):
+        """ dict : metadata associated with force constant potential """
+        return self._metadata
+
+    @property
     def primitive_structure(self):
         """ ase.Atoms : atomic structure """
         return self._prim.copy()
