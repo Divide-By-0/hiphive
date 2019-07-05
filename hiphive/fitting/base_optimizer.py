@@ -6,6 +6,7 @@ import numpy as np
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Tuple, Union
 from .fit_methods import available_fit_methods
+from .io import _write_pickle
 
 
 class BaseOptimizer(ABC):
@@ -140,6 +141,10 @@ class BaseOptimizer(ABC):
         info['n_nonzero_parameters'] = self.n_nonzero_parameters
         info['parameters_norm'] = self.parameters_norm
         return {**info, **self._fit_results}
+
+    def write_summary(self, fname: str):
+        """ Writes summary dict to file """
+        _write_pickle(fname, self.summary)
 
     def __str__(self) -> str:
         width = 54
