@@ -77,9 +77,22 @@ class TestForceConstantPotential(unittest.TestCase):
         """ Test dunder repr. """
         self.assertIsInstance(repr(self.fcp), str)
 
-    def test_parameters_property(self):
-        """ Test parameters property """
-        np.testing.assert_almost_equal(self.fcp.parameters, self.parameters)
+    def test_property_metadata(self):
+        """ Test get metadata method. """
+
+        user_metadata = dict(parameters=[1, 2, 3], fit_method='ardr')
+        fcp = ForceConstantPotential(self.cs, self.parameters, metadata=user_metadata)
+        metadata = fcp.metadata
+
+        # check for user metadata
+        self.assertIn('parameters', metadata.keys())
+        self.assertIn('fit_method', metadata.keys())
+
+        # check for default metadata
+        self.assertIn('date_created', metadata.keys())
+        self.assertIn('username', metadata.keys())
+        self.assertIn('hostname', metadata.keys())
+        self.assertIn('hiphive_version', metadata.keys())
 
 
 if __name__ == '__main__':
