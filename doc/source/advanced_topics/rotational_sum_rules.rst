@@ -1,4 +1,4 @@
-.. _sum_rules:
+.. _rotational_sum_rules:
 .. highlight:: python
 .. index::
    single: Rotational sum rules
@@ -65,44 +65,56 @@ Source code
     .. container:: header
 
        Set up structure container |br|
-       ``examples/advanced_topics/rotational_sum_rules/1_setup_structure_container.py``
+       ``examples/advanced_topics/rotational_sum_rules/MoS2_monolayer/1_setup_structure_container.py``
 
-    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/1_setup_structure_container.py
+    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/MoS2_monolayer/1_setup_structure_container.py
 
 .. container:: toggle
 
     .. container:: header
 
        Construct force constant potentials while imposing different sum rules |br|
-       ``examples/advanced_topics/rotational_sum_rules/2_construct_fcps.py``
+       ``examples/advanced_topics/rotational_sum_rules/MoS2_monolayer/2_construct_fcps.py``
 
-    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/2_construct_fcps.py
+    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/MoS2_monolayer/2_construct_fcps.py
 
 .. container:: toggle
 
     .. container:: header
 
        Plot the phonon dispersion for each force constant potential |br|
-       ``examples/advanced_topics/rotational_sum_rules/3_plot_dispersions.py``
+       ``examples/advanced_topics/rotational_sum_rules/MoS2_monolayer/3_plot_dispersions.py``
 
-    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/3_plot_dispersions.py
+    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/MoS2_monolayer/3_plot_dispersions.py
 
 
 Graphene
 --------
-Graphene is another 2D-material where the rotational sum rules can make a huge difference in the dispersion near the gamma point. Functionality exists in hiphive to extract parameters from already calculated force constants. Together with the functionality to enforce the rotational sum rules this opens up for the possibility to correct force constants calculated with e.g. phonopoy.
 
-Forces from density functional theory (DFT) calculations are supplied
-in the ``graphene_supercell.extxyz`` file.
+Graphene is another 2D-material where the rotational sum rules can
+make a huge difference in the dispersion near the gamma point.
 
+Functionality exists in hiphive to project existing force constants
+onto a :class:`ClusterSpace <hiphive.ClusterSpace>`, as described
+:ref:`here <fcs_sensing>`. Together with the functionality to enforce
+the rotational sum rules this opens up for the possibility to correct
+force constants calculated with external tools such as e.g., phonopoy.
+
+Extracting the harmonic force constants with phonopy for graphene only
+requires one supercell calculation. This structure together with
+forces from density functional theory (DFT) calculations are supplied
+here in the ``graphene_phonopy_supercell.extxyz`` file.
 
 .. figure:: _static/graphene_phonon_dispersion.svg
 
     Phonon dispersion for graphene close to the gamma point.
 
-The dispersion calcualted using the extrated parameters closely match the phonopy dispersion except at the gamma point where both dispersions have a non-quadratic imaginary pocket. After the parameters have been symmetrized with the rotational sum rules the quadratic mode emerges.
+The dispersions from phonopy and the one parametrized using the
+extracted parameters closely match either other. Both dispersions
+exhibit, however, a non-quadratic imaginary pocket in the vicinity of
+the Gamma point. This pocket vanishes and the correct quadratic
+dispersion is obtained by enforcing the rotational sum rules.
 
-As a bonus, the same procedure is performed but instead the parameters are fitted directly to the single displaced supercell given by phonopy.
 
 Source code
 ~~~~~~~~~~~
@@ -111,6 +123,6 @@ Source code
     .. container:: header
 
        graphene example
-       ``examples/advanced_topics/rotational_sum_rules/graphene.py``
+       ``examples/advanced_topics/rotational_sum_rules/graphene/graphene.py``
 
-    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/graphene.py
+    .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/graphene/1_graphene.py

@@ -17,7 +17,7 @@ There exist several codes that allow one to compute force constants and
 :program:`thirdorder.py` (ShengBTE). It can be convenient to represent these
 force constants as :class:`ForceConstantPotential
 <hiphive.ForceConstantPotential>` objects, for example in order :ref:`to
-enforce acoustic and rotational sum rules <sum_rules>`.
+enforce rotational sum rules <rotational_sum_rules>`.
 
 Firstly these force constants :ref:`have to be imported <force_constants_io>`
 as a :class:`ForceConstants <hiphive.force_constants.ForceConstants>` object.
@@ -34,12 +34,12 @@ parameters in the usual manner::
 
     fcp = ForceConstantPotential(cs, parameters)
 
+
 .. container:: toggle
 
     .. container:: header
 
-       A worked out example can be found in |br|
+       A minimal example can be found in |br|
        ``tests/integration/fcs_sensing.py``
 
     .. literalinclude:: ../../../tests/integration/fcs_sensing.py
-
