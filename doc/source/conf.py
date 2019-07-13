@@ -59,7 +59,7 @@ html_context = {
         [('latest stable release',
           '{}'.format(site_url)),
          ('development version',
-          '{}/dev'.format(site_url).replace('//', ''))]}
+          '{}/dev'.format(site_url))]}
 htmlhelp_basename = 'hiPhivedoc'
 intersphinx_mapping = \
     {'ase':     ('https://wiki.fysik.dtu.dk/ase', None),

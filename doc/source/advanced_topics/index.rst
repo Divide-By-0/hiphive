@@ -14,16 +14,14 @@ Some of the following examples employ `phonopy
 :program:`hiPhive`. Please consult the respective websites for installation
 instructions.
 
-The scripts and database that are required for the advanced topics can be
-downloaded as a single zip archive. To this end, run the following command from
-the command line::
-
-    curl -O https://hiphive.materialsmodeling.org/advanced_topics.zip
-    unzip advanced_topics.zip
-
-(Note that the tutorial scripts will be compatible with the latest stable
-release. If you want to download the scripst from the development version you
-need to insert ``dev/`` before the filename.)
+The scripts and database that are required for the advanced topics can
+be `downloaded as a single zip archive
+<https://hiphive.materialsmodeling.org/advanced_topics.zip>`_. These
+scripts will be compatible with the latest stable release. If you want
+to download the scripst from the development version `download this
+archive
+<https://hiphive.materialsmodeling.org/dev/advanced_topics.zip>`_
+instead.
 
 .. toctree::
    :maxdepth: 2
