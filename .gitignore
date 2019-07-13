@@ -6,7 +6,6 @@ html/
 public/
 
 # data files that should not be included
-*.*xyz
 log.*
 *.traj
 reference-data/
