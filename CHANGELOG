@@ -1,3 +1,21 @@
+0.5
+---
+* IO functions for Optimizer
+* updated rotational sum rules example
+* metadata added to ForceConstantsPotential
+* various small fixes to documentation
+
+0.4.1
+-----
+* functionality for reconstructing force constants obtained from e.g., phonopy
+* native rattle module
+* ForceConstants object now supports read and write
+* improved documentation
+* improved Cutoffs object
+* improved support for recursive feature elimination (RFE)
+* code clean up
+* overnight builds
+
 0.4
 ---
 * added cluster filter functionality
