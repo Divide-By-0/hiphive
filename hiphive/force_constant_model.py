@@ -56,8 +56,8 @@ class ForceConstantModel:
         aligned_super_cell, scR, _ = align_supercell(
             atoms, cs.primitive_structure, cs.symprec)
         sc = aligned_super_cell.copy()
-        sc.pbc = False
         sc.cell = cs.primitive_structure.cell
+        sc.pbc = False
         atom_list = BiMap()
         # TODO: fix this. see also 334d8572
         for spos in sc.get_scaled_positions():
