@@ -134,8 +134,6 @@ class ForceConstantCalculator(Calculator):
         return float(E), forces
 
     def __repr__(self):
-        fc_dict_str = '{{{}: {}, ...}}'.format(
-            self.clusters[0], self.force_constants[0])
-        fcs_str = 'ForceConstants(fc_dict={}, atoms={!r})'.format(
-            fc_dict_str, self.atoms_ideal)
+        fc_dict_str = '{{{}: {}, ...}}'.format(self.clusters[0], self.force_constants[0])
+        fcs_str = 'ForceConstants(fc_dict={}, atoms={!r})'.format(fc_dict_str, self.atoms_ideal)
         return 'ForceConstantCalculator({})'.format(fcs_str)
