@@ -23,11 +23,13 @@ class ForceConstantCalculator(Calculator):
     -----------
     fcs: ForceConstants
         the force constants instance must include the atomic configuration
+    max_disp: float
+        maximum allowed displacement before calculator raises ValueError
     """
 
     implemented_properties = ['energy', 'forces']
 
-    def __init__(self, fcs):
+    def __init__(self, fcs, max_disp=3.0):
         Calculator.__init__(self)
 
         if not isinstance(fcs, SortedForceConstants):
@@ -36,8 +38,7 @@ class ForceConstantCalculator(Calculator):
 
         # Nearest neighbor distance used as maximum displacement allowed,
         # stops exploding MD simulations.
-        self.max_allowed_disp = 2 * np.min(sorted(np.unique(
-            self.atoms_ideal.get_all_distances(mic=True).round(4)))[1])
+        self.max_allowed_disp = max_disp
 
         self.clusters = dd(list)
         self.force_constants = dd(list)
@@ -97,19 +98,16 @@ class ForceConstantCalculator(Calculator):
         """Evaluate the atomic displacements between the current and the ideal
         (reference) configuration."""
         displacements = []
-        for pos, ideal_pos in zip(self.atoms.positions,
-                                  self.atoms_ideal.positions):
+        for pos, ideal_pos in zip(self.atoms.positions, self.atoms_ideal.positions):
             v_ij = np.array([pos - ideal_pos])
-            displacements.append(find_mic(v_ij, self.atoms.cell,
-                                          pbc=True)[0][0])
+            displacements.append(find_mic(v_ij, self.atoms.cell, pbc=True)[0][0])
         self.displacements = np.array(displacements)
 
         # sanity check that displacements are not too large
         max_disp = np.max(np.linalg.norm(self.displacements, axis=1))
         if max_disp > self.max_allowed_disp:
-            raise ValueError(
-                'Displacement {:.5f} larger than maximum allowed displacement'
-                ' {:.5f}'.format(max_disp, self.max_allowed_disp))
+            msg = 'Displacement {:.5f} larger than maximum allowed displacement {:.5f}'
+            raise ValueError(msg.format(max_disp, self.max_allowed_disp))
 
     def compute_energy_and_forces(self):
         """Compute energy and forces.
