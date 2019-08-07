@@ -61,8 +61,7 @@ class ForceConstantCalculator(Calculator):
             self.atom_indices[key].append(unique[0])
             self.atom_positions[key].append(unique[1])
             self.atom_counts[key].append(unique[2])
-            prefac = [-count/np.prod(list(map(math.factorial, unique[2])))
-                      for count in unique[2]]
+            prefac = [-count/np.prod(list(map(math.factorial, unique[2]))) for count in unique[2]]
             self.prefactors[key].append(prefac)
         for d in [self.clusters,
                   self.force_constants,
@@ -74,8 +73,7 @@ class ForceConstantCalculator(Calculator):
             for k, v in d.items():
                 d[k] = np.array(v)
 
-    def calculate(self, atoms=None, properties=['energy'],
-                  system_changes=all_changes):
+    def calculate(self, atoms=None, properties=['energy'], system_changes=all_changes):
         Calculator.calculate(self, atoms, properties, system_changes)
         self._check_atoms()
         self._compute_displacements()
