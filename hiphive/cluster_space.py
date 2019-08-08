@@ -347,8 +347,7 @@ class ClusterSpace:
                 ('order',        '{:^3}'.format(orbit['order'])),
                 ('elements',     '{:^18}'.format(elements)),
                 ('radius',       '{:^8.4f}'.format(orbit['radius'])),
-                ('prototype',    '{:^18}'
-                 .format(str(orbit['prototype_cluster']))),
+                ('prototype',    '{:^18}'.format(str(orbit['prototype_cluster']))),
                 ('clusters',     '{:^4}'.format(orbit['n_clusters'])),
                 ('parameters',   '{:^3}'.format(len(orbit['eigentensors']))),
                 ])
@@ -363,8 +362,7 @@ class ClusterSpace:
             return ' | '.join(s)
 
         # table header
-        width = max(len(str_orbit(-1, orbits[-1])),
-                    len(str_orbit(0, orbits[-1])))
+        width = max(len(str_orbit(-1, orbits[-1])), len(str_orbit(0, orbits[-1])))
         print(' List of Orbits '.center(width, '='))
         print(str_orbit(-1, orbits[0]))
         print(''.center(width, '-'))
@@ -378,9 +376,8 @@ class ClusterSpace:
 
         def str_order(order, header=False):
             formats = {'order':        '{:2}',
-                       'num_orbits':   '{:5}',
-                       'num_params':   '{:5}',
-                       'num_clusters': '{:5}'}
+                       'n_orbits':   '{:5}',
+                       'n_clusters': '{:5}'}
             s = []
             for name, value in order.items():
                 str_repr = formats[name].format(value)
@@ -393,17 +390,20 @@ class ClusterSpace:
 
         # collect data
         orbits = self.orbit_data
-        orders = OrderedDict(
-            (order, OrderedDict(order=order)) for order in self.cutoffs.orders)
+        orders = self.cutoffs.orders
+
+        order_data = {o: dict(order=o, n_orbits=0, n_clusters=0) for o in orders}
         for orbit in orbits:
-            k = orbit['order']
-            orders[k]['num_orbits'] = orders[k].get('num_orbits', 0) + 1
-            orders[k]['num_clusters'] = orders[k].get('num_clusters', 0) + \
-                orbit['n_clusters']
+            o = orbit['order']
+            order_data[o]['n_orbits'] += 1
+            order_data[o]['n_clusters'] += orbit['n_clusters']
+
+        # prototype with max order to find column width
+        max_order = max(orders)
+        prototype = order_data[max_order]
+        n = max(len(str_order(prototype)), 54)
 
         # basic information
-        prototype = orders[list(orders.keys())[-1]]
-        n = max(len(str_order(prototype)), 54)
         s = []
         s.append(' Cluster Space '.center(n, '='))
         data = [('Spacegroup',               self.spacegroup),
@@ -416,9 +416,8 @@ class ClusterSpace:
                 ('Numbers',                  self.primitive_structure.numbers),
                 ('Total number of orbits',   len(orbits)),
                 ('Total number of clusters',
-                 sum([order['num_clusters'] for order in orders.values()])),
-                ('Total number of parameters',
-                 self._get_n_dofs()
+                 sum([order_data[order]['n_clusters'] for order in orders])),
+                ('Total number of parameters', self._get_n_dofs()
                  )]
         for field, value in data:
             if str(value).count('\n') > 1:
@@ -430,8 +429,8 @@ class ClusterSpace:
         s.append(''.center(n, '-'))
         s.append(str_order(prototype, header=True))
         s.append(''.center(n, '-'))
-        for order in orders.values():
-            s.append(str_order(order).rstrip())
+        for order in orders:
+            s.append(str_order(order_data[order]).rstrip())
         s.append(''.center(n, '='))
         return '\n'.join(s)
 

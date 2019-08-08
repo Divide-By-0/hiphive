@@ -19,10 +19,12 @@ class TestClusterSpace(unittest.TestCase):
         self.prim = bulk('Al', 'fcc', a=4.05)
         self.cutoffs = [5.0]
 
+    def shortDescription(self):
+        """Prevents unittest from printing docstring in test cases."""
+        return None
+
     def test_init_with_nonpbc(self):
-        """
-        Tests that initializing ClusterSpace with non pbc structure fails.
-        """
+        """ Tests that initializing ClusterSpace with non pbc structure fails. """
 
         # run with pbc
         ClusterSpace(self.prim, self.cutoffs)
@@ -40,8 +42,7 @@ class TestClusterSpace(unittest.TestCase):
             ClusterSpace(prim_tmp, self.cutoffs)
 
     def test_init_with_distance_close_to_cutoff(self):
-        """
-        Test that initializing ClusterSpace with a cutoff that is close or
+        """ Test that initializing ClusterSpace with a cutoff that is close or
         identical to an interatomic distance raises.
         """
 
@@ -60,24 +61,18 @@ class TestClusterSpace(unittest.TestCase):
             ClusterSpace(prim, [5.0, cutoff])
 
     def test_init_with_cutoffs(self):
-        """
-        Test that initializing ClusterSpace with Cutoffs object works
-        """
+        """ Test that initializing ClusterSpace with Cutoffs object works. """
         cutoffs_obj = Cutoffs(np.array([[5.0, 5.0, 5.0], [4.0, 4.0, 4.0]]))
         ClusterSpace(self.prim, cutoffs_obj)
 
     def test_init_with_different_settings(self):
-        """
-        Test that initializing ClusterSpace with different settings works
-        """
+        """ Test that initializing ClusterSpace with different settings works. """
 
         # without sum rules
         ClusterSpace(self.prim, [5.0, 5.0], acoustic_sum_rules=False)
 
     def test_print_tables(self):
-        """
-        Test that print tables works
-        """
+        """ Test that print tables works. """
         cs = ClusterSpace(self.prim, [5.0, 5.0])
         with StringIO() as captured_output:
             sys.stdout = captured_output
@@ -89,9 +84,7 @@ class TestClusterSpace(unittest.TestCase):
             self.assertIn('Eigentensor counts', captured_output.getvalue())
 
     def test_print_orbits(self):
-        """
-        Test that print orbits works
-        """
+        """ Test that print orbits works. """
         cs = ClusterSpace(self.prim, self.cutoffs)
         with StringIO() as captured_output:
             sys.stdout = captured_output
@@ -102,9 +95,7 @@ class TestClusterSpace(unittest.TestCase):
                           captured_output.getvalue())
 
     def test_write_and_read(self):
-        """
-        Test the write and read functionality.
-        """
+        """ Test the write and read functionality. """
         cs = ClusterSpace(self.prim, self.cutoffs)
 
         # test with file object
@@ -121,9 +112,7 @@ class TestClusterSpace(unittest.TestCase):
             self.assertEqual(str(cs), str(cs_read))
 
     def test_get_parameter_indices(self):
-        """
-        Test the get_parameter_indices function.
-        """
+        """ Test the get_parameter_indices function. """
         cs2 = ClusterSpace(self.prim, [5.0])
         cs3 = ClusterSpace(self.prim, [5.0, 4.0])
         cs4 = ClusterSpace(self.prim, [5.0, 4.0, 4.0])
@@ -143,9 +132,7 @@ class TestClusterSpace(unittest.TestCase):
         self.assertSequenceEqual(inds2+inds3+inds4, range(cs4.n_dofs))
 
     def test_get_n_dofs_by_order(self):
-        """
-        Test the get_n_dofs_by_order function.
-        """
+        """ Test the get_n_dofs_by_order function. """
         cs2 = ClusterSpace(self.prim, [5.0])
         cs3 = ClusterSpace(self.prim, [5.0, 4.0])
         cs4 = ClusterSpace(self.prim, [5.0, 4.0, 4.0])
@@ -157,6 +144,12 @@ class TestClusterSpace(unittest.TestCase):
         self.assertEqual(cs4.get_n_dofs_by_order(order=2), n_dofs2)
         self.assertEqual(cs4.get_n_dofs_by_order(order=3), n_dofs3)
         self.assertEqual(cs4.get_n_dofs_by_order(order=4), n_dofs4)
+
+    def test_str(self):
+        """ Test dunder str function. """
+        cs = ClusterSpace(self.prim, [4.0, 2.0])
+        s = str(cs)
+        self.assertIsInstance(s, str)
 
 
 if __name__ == '__main__':
