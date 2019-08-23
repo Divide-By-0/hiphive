@@ -60,3 +60,12 @@ Authors
 Gothenburg, Sweden, in the
 `Materials and Surface Theory division <http://www.materialsmodeling.org>`_
 at the Department of Physics.
+
+
+When using :program:`hiphive` in your research please cite the following paper:
+
+* *The Hiphive Package for the Extraction of High‐Order Force Constants by Machine Learning* |br|
+  Fredrik Eriksson, Erik Fransson, and Paul Erhart |br|
+  Advanced Theory and Simulations, DOI:`10.1002/adts.201800184 <https://doi.org/10.1002/adts.201800184>`_ (2019)
+
+Also consult the `Credits` page of the documentation for additional references.
