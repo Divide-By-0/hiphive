@@ -25,6 +25,8 @@ class ForceConstantPotential:
         The cluster space the model is based upon
     parameters : numpy.ndarray
         The fitted paramteres
+    metadata : dict
+        metadata dictionary, will be pickled when object is written to file
     """
 
     def __init__(self, cs, parameters, metadata=None):
