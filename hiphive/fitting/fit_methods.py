@@ -198,7 +198,6 @@ def _fit_lassoCV(X: np.ndarray,
     results = dict()
     results['parameters'] = lassoCV.coef_
     results['alpha_optimal'] = lassoCV.alpha_
-    results['alpha_path'] = lassoCV.alphas_
     return results
 
 
@@ -326,15 +325,14 @@ def _fit_elasticnetCV(X: np.ndarray,
     results = dict()
     results['parameters'] = elasticnetCV.coef_
     results['alpha_optimal'] = elasticnetCV.alpha_
-    results['alpha_path'] = elasticnetCV.alphas_
-    results['l1_ratio_path'] = elasticnetCV.l1_ratio
     results['l1_ratio_optimal'] = elasticnetCV.l1_ratio_
     return results
 
 
 def _fit_ardr(X: np.ndarray,
               y: np.ndarray,
-              threshold_lambda: float = 1e6,
+              threshold_lambda: float = None,
+              line_scan: bool = False,
               fit_intercept: bool = False,
               **kwargs) -> Dict[str, Any]:
     """
@@ -351,17 +349,78 @@ def _fit_ardr(X: np.ndarray,
         target array
     threshold_lambda
         threshold lambda parameter forwarded to sklearn
+    line_scan
+        whether or not to perform line-scan in order to find optimal
+        threshold-lambda
     fit_intercept
         center data or not, forwarded to sklearn
     """
-    ardr = ARDRegression(threshold_lambda=threshold_lambda, fit_intercept=fit_intercept, **kwargs)
-    ardr.fit(X, y)
-    results = dict()
-    results['parameters'] = ardr.coef_
+
+    if threshold_lambda is not None and line_scan:
+        raise ValueError('Make up your mind')
+
+    if threshold_lambda is None:
+        threshold_lambda = 1e4
+
+    if line_scan:
+        return _fit_ardr_line_scan(X, y, fit_intercept=fit_intercept, **kwargs)
+    else:
+        ardr = ARDRegression(threshold_lambda=threshold_lambda, fit_intercept=fit_intercept, **kwargs)
+        ardr.fit(X, y)
+        results = dict()
+        results['parameters'] = ardr.coef_
+        return results
+
+
+def _fit_ardr_line_scan(X: np.ndarray,
+                        y: np.ndarray,
+                        cv_splits: int = 1,
+                        threshold_lambdas: List[float] = None,
+                        **kwargs) -> Dict[str, Any]:
+    """ ARDR with line-scan for optimal threshold-lambda.
+
+    Parameters
+    -----------
+    X
+        fit matrix
+    y
+        target array
+    threshold_lambdas
+        list of threshold-lambda values to be evaluated. The optimal
+        lambda-value found will be used in the final fit.
+    cv_splits
+        how many CV splits to carry out when evaluating each lambda value.
+    """
+
+    from .cross_validation import CrossValidationEstimator
+    
+    # default lambda values to scan
+    if threshold_lambdas is None:
+        threshold_lambdas = np.logspace(3, 6, 15)
+    
+    # run lin-scan of lambda values
+    cv_data = []
+    for lam in threshold_lambdas:
+        cve = CrossValidationEstimator((X, y), fit_method='ardr', validation_method='shuffle-split',
+                                       threshold_lambda=lam, test_size=0.1, train_size=0.9,
+                                       n_splits=cv_splits, **kwargs)
+        cve.validate()
+        cv_data.append([lam, cve.rmse_validation])
+    
+    # select best lambda
+    cv_data = np.array(cv_data)
+    optimal_ind = cv_data[:, 1].argmin()
+    lambda_optimal = cv_data[optimal_ind, 0]
+
+    # final fit with optimal lambda
+    results = _fit_ardr(X, y, threshold_lambda=lambda_optimal, **kwargs)
+    results['threshold_lambda_optimal'] = lambda_optimal
     return results
 
 
 class _Estimator:
+    """ Estimator class making it possible to use all fit methods
+    as estimators in RFE """
 
     def __init__(self, fit_method, **kwargs):
         if fit_method == 'rfe':
