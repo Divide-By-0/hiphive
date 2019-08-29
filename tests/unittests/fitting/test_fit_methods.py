@@ -37,7 +37,6 @@ class TestFitMethods(unittest.TestCase):
             res = fit(self.A, self.y, fit_method=fit_method, standardize=True)
             self.assertLess(np.linalg.norm(self.x - res['parameters']), 0.2)
 
-
     def test_with_large_condition_number(self):
         """Test fit with very large condition number"""
 
@@ -77,7 +76,6 @@ class TestFitMethods(unittest.TestCase):
         for fit_method in bad_fit_methods:
             with self.assertRaises(ValueError):
                 fit(self.A, self.y, fit_method=fit_method)
-
 
     def test_ardr_line_scan(self):
         """Tests all available fit_methods."""

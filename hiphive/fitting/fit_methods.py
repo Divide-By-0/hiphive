@@ -319,8 +319,8 @@ def _fit_elasticnetCV(X: np.ndarray,
         l1_ratio = [1.0, 0.995, 0.99, 0.98, 0.97, 0.95, 0.925, 0.9, 0.85,
                     0.8, 0.75, 0.65, 0.5, 0.4, 0.25, 0.1]
 
-    elasticnetCV = ElasticNetCV(alphas=alphas, l1_ratio=l1_ratio, cv=cv, fit_intercept=fit_intercept,
-        n_jobs=n_jobs, **kwargs)
+    elasticnetCV = ElasticNetCV(alphas=alphas, l1_ratio=l1_ratio, cv=cv,
+                                fit_intercept=fit_intercept, n_jobs=n_jobs, **kwargs)
     elasticnetCV.fit(X, y)
     results = dict()
     results['parameters'] = elasticnetCV.coef_
@@ -365,7 +365,8 @@ def _fit_ardr(X: np.ndarray,
     if line_scan:
         return _fit_ardr_line_scan(X, y, fit_intercept=fit_intercept, **kwargs)
     else:
-        ardr = ARDRegression(threshold_lambda=threshold_lambda, fit_intercept=fit_intercept, **kwargs)
+        ardr = ARDRegression(threshold_lambda=threshold_lambda, fit_intercept=fit_intercept,
+                             **kwargs)
         ardr.fit(X, y)
         results = dict()
         results['parameters'] = ardr.coef_
@@ -393,11 +394,11 @@ def _fit_ardr_line_scan(X: np.ndarray,
     """
 
     from .cross_validation import CrossValidationEstimator
-    
+
     # default lambda values to scan
     if threshold_lambdas is None:
         threshold_lambdas = np.logspace(3, 6, 15)
-    
+
     # run lin-scan of lambda values
     cv_data = []
     for lam in threshold_lambdas:
@@ -406,7 +407,7 @@ def _fit_ardr_line_scan(X: np.ndarray,
                                        n_splits=cv_splits, **kwargs)
         cve.validate()
         cv_data.append([lam, cve.rmse_validation])
-    
+
     # select best lambda
     cv_data = np.array(cv_data)
     optimal_ind = cv_data[:, 1].argmin()

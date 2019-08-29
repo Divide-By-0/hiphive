@@ -192,7 +192,6 @@ class TestOptimizer(unittest.TestCase):
         self.assertEqual(opt.test_size, len(test_set))
         self.assertAlmostEqual(opt.test_fraction, len(test_set) / self.n_rows)
 
-
     def test_zero_error_with_least_square_fit(self):
         """ Test that the error is zero if training without noise and with
         least-squares. """
@@ -207,6 +206,7 @@ class TestOptimizer(unittest.TestCase):
             self.assertAlmostEqual(opt.rmse_test, 0.0)
 
             self.assertAlmostEqual(np.abs(self.x - opt.parameters).max(), 0)
+
 
 if __name__ == '__main__':
     unittest.main()
