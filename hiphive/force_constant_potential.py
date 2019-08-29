@@ -90,7 +90,16 @@ class ForceConstantPotential:
         """
         if isinstance(f, str):
             with open(f, 'rb') as fobj:
-                return pickle.load(fobj)
+
+                # TODO: Remove this once better read/write functions in place
+                # This allows for reading FCPs with ASE-3.17 and 3.18
+                from .core.atoms import Atoms
+                fcp = pickle.load(fobj)
+                _prim = fcp._prim
+                new_prim = Atoms(symbols=_prim.symbols, positions=_prim.positions,
+                                 cell=_prim._cell, pbc=_prim._pbc)
+                fcp._prim = new_prim
+                return fcp
         else:
             try:
                 return pickle.load(f)
