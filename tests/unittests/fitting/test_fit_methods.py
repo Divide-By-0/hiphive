@@ -89,6 +89,12 @@ class TestFitMethods(unittest.TestCase):
         res = fit(self.A, self.y, fit_method='ardr', line_scan=True, cv_splits=5)
         self.assertLess(np.linalg.norm(self.x - res['parameters']), 0.2)
 
+    def test_standardize(self):
+        """ Tests that standardize kwarg works """
+        res1 = fit(self.A, self.y, fit_method='least-squares', standardize=True)
+        res2 = fit(self.A, self.y, fit_method='least-squares', standardize=False)
+        np.testing.assert_almost_equal(res1['parameters'], res2['parameters'])
+
 
 if __name__ == '__main__':
     unittest.main()
