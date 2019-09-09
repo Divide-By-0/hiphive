@@ -96,8 +96,16 @@ class ForceConstantPotential:
                 from .core.atoms import Atoms
                 fcp = pickle.load(fobj)
                 _prim = fcp._prim
-                new_prim = Atoms(symbols=_prim.symbols, positions=_prim.positions,
-                                 cell=_prim._cell, pbc=_prim._pbc)
+
+                if hasattr(_prim, '_cell'): # 3.17
+                    cell = _prim._cell
+                    pbc = _prim._pbc
+                else:                       # 3.18
+                    cell = _prim.cell[:]
+                    pbc = _prim.pbc
+
+                new_prim = Atoms(
+                    symbols=_prim.symbols, positions=_prim.positions, cell=cell, pbc=pbc)
                 fcp._prim = new_prim
                 return fcp
         else:
