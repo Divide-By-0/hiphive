@@ -357,7 +357,7 @@ def _fit_ardr(X: np.ndarray,
     """
 
     if threshold_lambda is not None and line_scan:
-        raise ValueError('Make up your mind')
+        raise ValueError('Specify threshold_lambda or set line_scan=True, not both')
 
     if threshold_lambda is None:
         threshold_lambda = 1e4
