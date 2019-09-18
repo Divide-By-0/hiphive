@@ -20,8 +20,8 @@ How should I select cutoffs for the ClusterSpace?
 
 When selecting cutoffs for your model is often a good idea to try out
 a few different choices and see if you can achieve convergence. The
-easiet way to do this is to study the :term:`cross validation` score
-as a function of the cutoffs. This well help you choose optimal
+easiest way to do this is to study the :term:`cross validation` score
+as a function of the cutoffs. This will help you choose optimal
 cutoffs and allow you to detect potential overfitting.
 
 Often it is also possible (and advisable) to study directly the
@@ -35,8 +35,8 @@ How many training structures are required?
 
 The number of training structures needed to train an accurate force
 constant potential strongly depends on the number of free paramreters
-(and hence crystal symmetry), the order of the expansion and desired
-the accuracy.
+(and hence crystal symmetry), the order of the expansion and desired 
+accuracy.
 
 The :class:`ClusterSpace <hiphive.ClusterSpace>` you are working with
 contains the number of degrees of freedom of the force constant
