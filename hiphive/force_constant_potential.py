@@ -97,7 +97,7 @@ class ForceConstantPotential:
                 fcp = pickle.load(fobj)
                 _prim = fcp._prim
 
-                if hasattr(_prim, '_cell'): # 3.17
+                if hasattr(_prim, '_cell'):  # 3.17
                     cell = _prim._cell
                     pbc = _prim._pbc
                 else:                       # 3.18
