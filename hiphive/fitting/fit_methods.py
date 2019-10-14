@@ -71,7 +71,7 @@ def fit(X: np.ndarray,
             msg += [' * ' + key]
         raise ValueError('\n'.join(msg))
 
-    if check_condition:
+    if check_condition and X.shape[0] >= X.shape[1]:
         cond = np.linalg.cond(X)
         if cond > 1e10:
             logger.warning('Condition number is large, {}'.format(cond))
