@@ -9,8 +9,6 @@ from ase import Atoms
 from ase.calculators.calculator import Calculator
 from ase.geometry import find_mic
 from ase.geometry import get_distances
-from hiphive import ClusterSpace, ForceConstants
-from hiphive.force_constant_model import ForceConstantModel
 from .io.logging import logger
 
 
@@ -201,7 +199,7 @@ def get_neighbor_shells(atoms: Atoms, cutoff: float, dist_tol: float = 1e-5) -> 
     return shells
 
 
-def extract_parameters(fcs: ForceConstants, cs: ClusterSpace):
+def extract_parameters(fcs, cs):
     """ Extracts parameters from force constants.
 
     This function can be used to extract parameters to create a

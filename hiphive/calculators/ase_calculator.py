@@ -8,7 +8,6 @@ from collections import defaultdict as dd
 
 from hiphive.force_constants import SortedForceConstants
 from ase.calculators.calculator import Calculator, all_changes
-from ase.geometry import find_mic
 from .numba_calc import _get_forces
 from hiphive.utilities import get_displacements
 
