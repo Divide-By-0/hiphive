@@ -41,11 +41,9 @@ def get_displacements(atoms: Atoms, atoms_ideal: Atoms, cell_tol=1e-4) -> np.nda
     if np.linalg.norm(atoms.cell - atoms_ideal.cell) > cell_tol:
         raise ValueError('Cells do not match.')
 
-    displacements = []
-    for pos, ideal_pos in zip(atoms.positions, atoms_ideal.positions):
-        v_ij = np.array([pos - ideal_pos])
-        displacements.append(find_mic(v_ij, atoms_ideal.cell, pbc=True)[0][0])
-    return np.array(displacements)
+    raw_position_diff = atoms.positions - atoms_ideal.positions
+    wrapped_mic_displacements = find_mic(raw_position_diff, atoms_ideal.cell, pbc=True)[0]
+    return wrapped_mic_displacements
 
 
 def prepare_structures(structures: List[Atoms], atoms_ideal: Atoms,
