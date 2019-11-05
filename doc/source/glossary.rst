@@ -62,6 +62,12 @@ Optimization and machine learning
         regression <https://en.wikipedia.org/wiki/Tikhonov_regularization>`_
         with the `kernel trick <https://en.wikipedia.org/wiki/Kernel_method>`_.
 
+   Regularization
+        `Regularization
+        <https://en.wikipedia.org/wiki/Regularization_(mathematics)>`_,
+        is commonly used in machine learning to combat overfitting and
+        for solving underdetermined systems.
+
    RFE
         In machine learning `recursive feature elimination (RFE)
         <https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.RFE.html>`_
@@ -69,11 +75,11 @@ Optimization and machine learning
         <https://en.wikipedia.org/wiki/Feature_selection>`_ process in model
         construction.
 
-   Regularization
-        `Regularization
-        <https://en.wikipedia.org/wiki/Regularization_(mathematics)>`_,
-        is commonly used in machine learning to combat overfitting and
-        for solving underdetermined systems.
+   RMSE
+        `Root mean square error
+        <https://en.wikipedia.org/wiki/Root-mean-square_deviation>`_,
+        is a frequently measure for the deviation between a reference
+        data set and a predicted data set.
 
 
 Crystal symmetry and clusters
