@@ -5,7 +5,7 @@ import numpy as np
 from tempfile import NamedTemporaryFile
 from ase.build import bulk
 from hiphive import ClusterSpace, ForceConstantPotential
-from hiphive.io.shengBTE import write_shengBTE_fc3, read_shengBTE_fc3
+from hiphive.input_output.shengBTE import write_shengBTE_fc3, read_shengBTE_fc3
 
 
 prim = bulk('Al', a=4.05)
