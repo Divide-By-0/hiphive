@@ -36,12 +36,12 @@ def get_displacements(atoms: Atoms, atoms_ideal: Atoms) -> np.ndarray:
     """
     if not np.array_equal(atoms.numbers, atoms_ideal.numbers):
         raise ValueError('Atomic numbers do not match.')
+    if not np.allclose(atoms.cell, atoms_ideal.cell):  # TODO: add tolerance?
+        raise ValueError('Atom cell metrics do not match.')
 
-    displacements = []
-    for pos, ideal_pos in zip(atoms.positions, atoms_ideal.positions):
-        v_ij = np.array([pos - ideal_pos])
-        displacements.append(find_mic(v_ij, atoms_ideal.cell, pbc=True)[0][0])
-    return np.array(displacements)
+    raw_position_diff = atoms.positions - atoms_ideal.positions
+    wrapped_mic_displacements = find_mic(raw_position_diff, atoms_ideal.cell, pbc=True)[0]
+    return wrapped_mic_displacements
 
 
 def prepare_structures(structures: List[Atoms], atoms_ideal: Atoms,
