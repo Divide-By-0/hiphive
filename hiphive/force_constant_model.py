@@ -14,7 +14,7 @@ from .core.tensors import (rotation_to_cart_coord,
                            rotate_tensor_precalc, rotation_tensor_as_matrix)
 from .core.utilities import Progress, BiMap
 from .force_constants import SortedForceConstants
-from .io.logging import logger
+from .input_output.logging_tools import logger
 from .calculators.numba_calc import (clusters_force_contribution,
                                      cluster_force_contribution)
 from scipy.sparse import coo_matrix, vstack

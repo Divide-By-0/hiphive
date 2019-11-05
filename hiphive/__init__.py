@@ -41,8 +41,7 @@ __all__ = ['ClusterSpace',
            'ForceConstantPotential',
            'ForceConstants',
            'config',
-           'enforce_rotational_sum_rules',
-           'io']
+           'enforce_rotational_sum_rules']
 __maintainer__ = 'The hiPhive developers team'
 __maintainer_email__ = 'hiphive@materialsmodeling.org'
 __status__ = 'beta-version'

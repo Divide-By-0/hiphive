@@ -5,7 +5,7 @@ import itertools
 from collections import defaultdict
 
 from .utilities import BiMap
-from ..io.logging import logger
+from ..input_output.logging_tools import logger
 
 logger = logger.getChild('get_clusters')
 

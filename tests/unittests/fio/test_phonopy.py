@@ -5,9 +5,9 @@ import unittest
 from ase.build import bulk
 from hiphive import ClusterSpace
 from hiphive.force_constant_model import ForceConstantModel
-from hiphive.io.phonopy import read_phonopy_fc2, write_phonopy_fc2, \
-                               read_phonopy_fc3, write_phonopy_fc3, \
-                               _filename_to_format
+from hiphive.input_output.phonopy import read_phonopy_fc2, write_phonopy_fc2, \
+                                         read_phonopy_fc3, write_phonopy_fc3, \
+                                         _filename_to_format
 
 
 class TestPhonopyIO(unittest.TestCase):

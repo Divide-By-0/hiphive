@@ -1,7 +1,7 @@
 import pickle
 import numpy as np
 from ase.neighborlist import NeighborList
-from hiphive.io.pretty_table_prints import table_array_to_string
+from hiphive.input_output.pretty_table_prints import table_array_to_string
 
 
 # TODO: Use another base class to hide internals from user

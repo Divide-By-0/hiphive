@@ -8,7 +8,7 @@ import os
 import numpy as np
 from itertools import product
 import hiphive
-from ..io.logging import logger
+from .logging_tools import logger
 
 with warnings.catch_warnings():
     warnings.filterwarnings('ignore', category=FutureWarning)

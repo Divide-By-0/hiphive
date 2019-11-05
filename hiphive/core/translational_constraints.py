@@ -6,7 +6,7 @@ import sympy
 from scipy.sparse import coo_matrix
 import numpy as np
 
-from ..io.logging import logger
+from ..input_output.logging_tools import logger
 from .utilities import SparseMatrix, BiMap
 from .orbits import get_orbits
 

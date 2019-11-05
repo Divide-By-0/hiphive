@@ -7,13 +7,13 @@ import tarfile
 
 from .utilities import BiMap
 from .atoms import Atom
-from ..io.logging import logger
-from ..io.read_write_files import (add_items_to_tarfile_hdf5,
-                                   add_items_to_tarfile_pickle,
-                                   add_list_to_tarfile_custom,
-                                   read_items_hdf5,
-                                   read_items_pickle,
-                                   read_list_custom)
+from ..input_output.logging_tools import logger
+from ..input_output.read_write_files import (add_items_to_tarfile_hdf5,
+                                             add_items_to_tarfile_pickle,
+                                             add_list_to_tarfile_custom,
+                                             read_items_hdf5,
+                                             read_items_pickle,
+                                             read_list_custom)
 logger = logger.getChild('orbits')
 
 

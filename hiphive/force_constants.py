@@ -11,9 +11,9 @@ from string import ascii_lowercase, ascii_uppercase
 from scipy.linalg import eig
 from ase import units
 
-from .io import shengBTE as shengBTEIO
-from .io import phonopy as phonopyIO
-from .io.read_write_files import add_items_to_tarfile_pickle, read_items_pickle,\
+from .input_output import shengBTE as shengBTEIO
+from .input_output import phonopy as phonopyIO
+from .input_output.read_write_files import add_items_to_tarfile_pickle, read_items_pickle,\
     add_ase_atoms_to_tarfile, read_ase_atoms_from_tarfile
 
 

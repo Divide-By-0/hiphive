@@ -12,13 +12,13 @@ from copy import deepcopy
 from .core.cluster_space_builder import build_cluster_space
 from .core.atoms import Atoms
 from .core.orbits import Orbit
-from .io.logging import logger
-from .io.pretty_table_prints import print_table
-from .io.read_write_files import (add_items_to_tarfile_pickle,
-                                  add_items_to_tarfile_custom,
-                                  add_list_to_tarfile_custom,
-                                  read_items_pickle,
-                                  read_list_custom)
+from .input_output.logging_tools import logger
+from .input_output.pretty_table_prints import print_table
+from .input_output.read_write_files import (add_items_to_tarfile_pickle,
+                                            add_items_to_tarfile_custom,
+                                            add_list_to_tarfile_custom,
+                                            read_items_pickle,
+                                            read_list_custom)
 from .cutoffs import Cutoffs, CutoffMaximumBody, BaseClusterFilter
 
 from .config import Config
