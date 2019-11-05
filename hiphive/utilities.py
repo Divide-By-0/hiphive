@@ -214,5 +214,6 @@ def extract_parameters(fcs, cs):
     cs
         cluster space
     """
+    from .force_constant_model import ForceConstantModel
     fcm = ForceConstantModel(fcs.supercell, cs)
     return np.linalg.lstsq(*fcm.get_fcs_sensing(fcs), rcond=None)[0]
