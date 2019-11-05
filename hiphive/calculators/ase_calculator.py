@@ -10,6 +10,7 @@ from hiphive.force_constants import SortedForceConstants
 from ase.calculators.calculator import Calculator, all_changes
 from ase.geometry import find_mic
 from .numba_calc import _get_forces
+from hiphive.utilities import get_displacements
 
 
 class ForceConstantCalculator(Calculator):
@@ -95,11 +96,7 @@ class ForceConstantCalculator(Calculator):
     def _compute_displacements(self):
         """Evaluate the atomic displacements between the current and the ideal
         (reference) configuration."""
-        displacements = []
-        for pos, ideal_pos in zip(self.atoms.positions, self.atoms_ideal.positions):
-            v_ij = np.array([pos - ideal_pos])
-            displacements.append(find_mic(v_ij, self.atoms.cell, pbc=True)[0][0])
-        self.displacements = np.array(displacements)
+        self.displacements = get_displacements(self.atoms, self.atoms_ideal)
 
         # sanity check that displacements are not too large
         max_disp = np.max(np.linalg.norm(self.displacements, axis=1))
