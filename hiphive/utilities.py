@@ -17,7 +17,7 @@ from .io.logging import logger
 logger = logger.getChild('utilities')
 
 
-def get_displacements(atoms: Atoms, atoms_ideal: Atoms) -> np.ndarray:
+def get_displacements(atoms: Atoms, atoms_ideal: Atoms, cell_tol=1e-4) -> np.ndarray:
     """Returns the the smallest possible displacements between a
     displaced configuration relative to an ideal (reference)
     configuration.
@@ -33,11 +33,13 @@ def get_displacements(atoms: Atoms, atoms_ideal: Atoms) -> np.ndarray:
         configuration with displaced atoms
     atoms_ideal
         ideal configuration relative to which displacements are computed
+    cell_tol
+        cell tolerance, if cell missmatch more than tol value error is raised
     """
     if not np.array_equal(atoms.numbers, atoms_ideal.numbers):
         raise ValueError('Atomic numbers do not match.')
-    if not np.allclose(atoms.cell, atoms_ideal.cell):  # TODO: add tolerance?
-        raise ValueError('Atom cell metrics do not match.')
+    if np.linalg.norm(atoms.cell - atoms_ideal.cell) > cell_tol:
+        raise ValueError('Cells do not match.')
 
     raw_position_diff = atoms.positions - atoms_ideal.positions
     wrapped_mic_displacements = find_mic(raw_position_diff, atoms_ideal.cell, pbc=True)[0]
