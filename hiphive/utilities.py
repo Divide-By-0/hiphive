@@ -90,7 +90,7 @@ def prepare_structures(structures: List[Atoms], atoms_ideal: Atoms,
         # positions and displacements are consistent
         computed_displacements = get_displacements(atoms, atoms_ideal)
         
-        if displacements_from_array:  # Make sure displacements are consistent
+        if displacements_from_array is not None:  # Make sure displacements are consistent
             # If the computed displacements are zero then the structure appears
             # to be already in the correct format
             computed_displacements_is_zero = np.allclose(computed_displacements, 0)
