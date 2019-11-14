@@ -47,6 +47,33 @@ def get_displacements(atoms: Atoms, atoms_ideal: Atoms, cell_tol=1e-4) -> np.nda
     return wrapped_mic_displacements
 
 
+def prepare_structure(structure, ideal, calc=None):
+
+    perm = find_permutation(structure, ideal)
+
+    if 'forces' in structure.arrays:
+        forces = structure.get_array('forces')
+    elif calc is not None:
+        atoms_tmp = atoms.copy()
+        atoms_tmp.calc = calc
+        forces = atoms_tmp.get_forces()
+    elif isinstance(atoms.calc, SinglePointCalculator):
+        forces = atoms.get_forces()
+
+    atoms_new = structure.copy()
+
+    atoms_new = atoms_new[perm]
+    atoms_new.arrays['forces'] = forces[perm]
+
+    disps = get_displacements(atoms_new, ideal)
+
+    atoms_new.arrays['displacements'] = disps
+
+    atoms_new.positions = ideal.positions
+
+    return atoms_new
+
+
 def prepare_structures(structures: List[Atoms], atoms_ideal: Atoms,
                        calc: Calculator=None) -> None:
     """Prepares a set of structures in the format suitable for a
@@ -69,70 +96,7 @@ def prepare_structures(structures: List[Atoms], atoms_ideal: Atoms,
     calc
         ASE calculator used for computing forces
     """
-    for atoms_index, atoms in enumerate(structures):
-
-        perm = find_permutation(atoms, atoms_ideal)
-
-        if sorted(perm) != list(perm):
-            logger.warning('Detected permuted structure at index {}'.format(atoms_index))
-
-        forces_from_array = atoms.arrays['forces'][perm] if 'forces' in atoms.arrays else None
-
-        # this must be done before position reset
-        forces_from_single_point_calculator = atoms.get_forces()[perm] if atoms.calc else None
-        
-        displacements_from_array = atoms.arrays['displacements'][perm] if 'displacements' in atoms.arrays else None
-
-        atoms = atoms[perm]
-        structures[atoms_index] = atoms
-
-        # if the atoms object already has a displacement array check that the
-        # positions and displacements are consistent
-        computed_displacements = get_displacements(atoms, atoms_ideal)
-        
-        if displacements_from_array is not None:  # Make sure displacements are consistent
-            # If the computed displacements are zero then the structure appears
-            # to be already in the correct format
-            computed_displacements_is_zero = np.allclose(computed_displacements, 0)
-            displacements_is_same = np.allclose(computed_displacements, displacements_from_array)
-            if not computed_displacements_is_zero and not displacements_is_same:
-                raise ValueError('Structure {} has inconsistent displacement array'.format(atoms_index))
-        
-        # set the positions and displacements as the displacement passed the
-        # consistent check
-        atoms.arrays['displacements'] = computed_displacements
-        atoms.positions = atoms_ideal.positions
-        
-        if np.allclose(computed_displacements, 0):
-            logger.warning('Structure {} has displacements close to zero'.format(atoms_index))
-
-        if calc:
-            atoms.positions += atoms.arrays['displacements']
-            atoms.calc = calc
-            forces_from_supplied_calculator = atoms.get_forces()
-            atoms.positions = atoms_ideal.positions
-        else:
-            forces_from_supplied_calculator = None
-
-        atoms.calc = None
-
-        # check force consistency
-        forces = [forces_from_array,
-                  forces_from_single_point_calculator,
-                  forces_from_supplied_calculator]
-
-        for f1, f2 in itertools.combinations(forces, r=2):
-            if f1 is None or f2 is None:
-                continue
-            if not np.allclose(f1, f2):
-                raise ValueError('Forces for structure {} not consistent'.format(atoms_index))
-
-        for f in forces:
-            if f is not None:
-                atoms.arrays['forces'] = f
-                break
-        else:
-            raise ValueError('No means to calculate forces for structure {}'.format(atoms_index))
+    return [prepare_structure(structure, ideal, calc) for structure in structures]
 
 
 def find_permutation(atoms: Atoms, atoms_ref: Atoms) -> List[int]:
