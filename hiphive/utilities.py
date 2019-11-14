@@ -4,10 +4,9 @@ This module contains various support/utility functions.
 
 from typing import List
 import numpy as np
-import itertools
 
 from ase import Atoms
-from ase.calculators.calculator import Calculator
+from ase.calculators.singlepoint import SinglePointCalculator
 from ase.geometry import find_mic
 from ase.geometry import get_distances
 from hiphive import ClusterSpace, ForceConstants
@@ -53,7 +52,7 @@ def prepare_structure(atoms, atoms_ideal, calc=None):
 
     Parameters
     ----------
-    structures
+    atoms
         ASE atoms object
     atoms_ideal
         reference configuration relative to which displacements
@@ -66,7 +65,7 @@ def prepare_structure(atoms, atoms_ideal, calc=None):
     ASE atoms object
         prepared ASE atoms object with forces and displacements as arrays
     """
-    
+
     # get forces
     if 'forces' in atoms.arrays:
         forces = atoms.get_array('forces')
@@ -77,8 +76,7 @@ def prepare_structure(atoms, atoms_ideal, calc=None):
     elif isinstance(atoms.calc, SinglePointCalculator):
         forces = atoms.get_forces()
 
-
-    # setup new atoms 
+    # setup new atoms
     perm = find_permutation(atoms, atoms_ideal)
     atoms_new = atoms.copy()
     atoms_new = atoms_new[perm]
@@ -90,13 +88,12 @@ def prepare_structure(atoms, atoms_ideal, calc=None):
     return atoms_new
 
 
-def prepare_structures(structures, atoms_ideal, calc):
+def prepare_structures(structures, atoms_ideal, calc=None):
     """Prepares a set of structures in the format suitable for a
     :class:`StructureContainer <hiphive.StructureContainer>`.  This
     includes retrieving the forces using the provided calculator,
     resetting the positions to the ideal configuration, and adding
     arrays with forces and displacements.
-
 
     Parameters
     ----------
