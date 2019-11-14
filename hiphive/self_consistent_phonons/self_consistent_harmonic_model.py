@@ -63,9 +63,8 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
     # generate initial model
     if parameters_start is None:
         print('Creating initial model')
-        rattled_structures = generate_rattled_structures(
-            atoms_ideal, n_structures, 0.03)
-        prepare_structures(rattled_structures, atoms_ideal, calc)
+        rattled_structures = generate_rattled_structures(atoms_ideal, n_structures, 0.03)
+        rattled_structures = prepare_structures(rattled_structures, atoms_ideal, calc)
         for structure in rattled_structures:
             sc.add_structure(structure)
         opt = Optimizer(sc.get_fit_data(), train_size=1.0, **fit_kwargs)
@@ -84,7 +83,7 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
         fc2 = fcm.get_force_constants().get_fc_array(order=2, format='ase')
         phonon_rattled_structures = generate_phonon_rattled_structures(
             atoms_ideal, fc2, n_structures, T)
-        prepare_structures(phonon_rattled_structures, atoms_ideal, calc)
+        phonon_rattled_structures = prepare_structures(phonon_rattled_structures, atoms_ideal, calc)
 
         # fit new model
         for structure in phonon_rattled_structures:

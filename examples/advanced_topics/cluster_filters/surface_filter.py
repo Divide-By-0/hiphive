@@ -68,7 +68,7 @@ print('Degrees of freedom fourth order with filter    :', cs2_sf.n_dofs)
 
 # testing
 structures = generate_rattled_structures(atoms, n_structures=25, rattle_std=0.03)
-prepare_structures(structures, atoms, calc)
+structures = prepare_structures(structures, atoms, calc)
 
 # second order only
 cve1 = evaluate_cs(cs1, structures)

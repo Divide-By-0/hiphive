@@ -22,7 +22,7 @@ calc = EMT()
 # generate structures
 structures = generate_mc_rattled_structures(
     atoms_ideal, number_of_structures, rattle_std, minimum_distance)
-prepare_structures(structures, atoms_ideal, calc)
+structures = prepare_structures(structures, atoms_ideal, calc)
 
 # set up cluster space and structure container
 cs = ClusterSpace(structures[0], cutoffs)

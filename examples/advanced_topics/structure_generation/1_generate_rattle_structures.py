@@ -59,7 +59,7 @@ write('structures_mc_rattle.extxyz', structures_mc_rattle)
 cs = ClusterSpace(supercell, [5.0])
 sc = StructureContainer(cs)
 rattled_structures = generate_rattled_structures(supercell, 1, 0.05)
-prepare_structures(rattled_structures, supercell, calc)
+rattled_structures = prepare_structures(rattled_structures, supercell, calc)
 
 for structure in rattled_structures:
     sc.add_structure(structure)
