@@ -9,8 +9,6 @@ from ase import Atoms
 from ase.calculators.calculator import Calculator
 from ase.geometry import find_mic
 from ase.geometry import get_distances
-from hiphive import ClusterSpace, ForceConstants
-from hiphive.force_constant_model import ForceConstantModel
 from .input_output.logging_tools import logger
 
 
@@ -41,11 +39,9 @@ def get_displacements(atoms: Atoms, atoms_ideal: Atoms, cell_tol=1e-4) -> np.nda
     if np.linalg.norm(atoms.cell - atoms_ideal.cell) > cell_tol:
         raise ValueError('Cells do not match.')
 
-    displacements = []
-    for pos, ideal_pos in zip(atoms.positions, atoms_ideal.positions):
-        v_ij = np.array([pos - ideal_pos])
-        displacements.append(find_mic(v_ij, atoms_ideal.cell, pbc=True)[0][0])
-    return np.array(displacements)
+    raw_position_diff = atoms.positions - atoms_ideal.positions
+    wrapped_mic_displacements = find_mic(raw_position_diff, atoms_ideal.cell, pbc=True)[0]
+    return wrapped_mic_displacements
 
 
 def prepare_structures(structures: List[Atoms], atoms_ideal: Atoms,
@@ -201,7 +197,7 @@ def get_neighbor_shells(atoms: Atoms, cutoff: float, dist_tol: float = 1e-5) -> 
     return shells
 
 
-def extract_parameters(fcs: ForceConstants, cs: ClusterSpace):
+def extract_parameters(fcs, cs):
     """ Extracts parameters from force constants.
 
     This function can be used to extract parameters to create a
@@ -216,5 +212,6 @@ def extract_parameters(fcs: ForceConstants, cs: ClusterSpace):
     cs
         cluster space
     """
+    from .force_constant_model import ForceConstantModel
     fcm = ForceConstantModel(fcs.supercell, cs)
     return np.linalg.lstsq(*fcm.get_fcs_sensing(fcs), rcond=None)[0]
