@@ -124,8 +124,6 @@ def _create_permutations(cs):
 
 # TODO: tolerances must be fixed in a coherent way. Prefarably via a config
 # object
-# TODO: Add kw prim to CS init. To use the supplied primitive cell instead of
-# having spglib return a funky rotated cell
 # TODO: Does the basis check need to be done? There might not be a problem that
 # it is close to 1 instead of 0 anymore. If thats the case it is better to keep
 # it as spglib returns it
@@ -147,24 +145,18 @@ def _create_primitive_cell(cs, prototype_structure):
     spg_cell_volume = np.abs(np.linalg.det(spgPrim[0].T))
     prototype_cell_volume = np.abs(np.linalg.det(prototype_structure.cell.T))
     # TODO: is symprec the best tolerance to use for volume check?
-    cell_volume_match = np.isclose(spg_cell_volume, prototype_cell_volume,
-                                   atol=cs.symprec, rtol=0)
+    cell_volume_match = np.isclose(spg_cell_volume, prototype_cell_volume,atol=cs.symprec, rtol=0)
 
     if numbers_match and cell_volume_match:
         prim = Atoms(prototype_structure)
         prim.wrap()
     else:
         basis = spgPrim[1]
-        if np.any(spgPrim[1] > (1 - cs.symprec)):
-            logger.debug('Found basis close to 1:\n' +
-                         ' {}'.format(str(spgPrim[1])))
-            basis = spgPrim[1].round(8) % 1  # TODO
-            logger.debug('Wrapping to:\n' +
-                         ' {}'.format(str(basis)))
-
-        prim = Atoms(cell=spgPrim[0],
-                     scaled_positions=basis,
-                     numbers=spgPrim[2], pbc=True)
+        if np.any(basis > (1 - cs.symprec)):
+            logger.debug('Found basis close to 1:\n {}'.format(str(basis)))
+            basis = basis.round(8) % 1  # TODO
+            logger.debug('Wrapping to:\n {}'.format(str(basis)))
+        prim = Atoms(cell=spgPrim[0], scaled_positions=basis, numbers=spgPrim[2], pbc=True)
 
     # log primitive cell information
     logger.info('Primitive cell:')
@@ -174,12 +166,10 @@ def _create_primitive_cell(cs, prototype_structure):
     logger.info('    Basis:')
     if len(prim) < 5:
         for symbol, spos in zip(prim.get_chemical_symbols(), prim.basis):
-            logger.info('        {:2}  [{:9.5f} {:9.5f} {:9.5f}]'.format(
-                symbol, *spos))
+            logger.info('        {:2}  [{:9.5f} {:9.5f} {:9.5f}]'.format(symbol, *spos))
     else:
         for sym, spos in zip(prim[:3].get_chemical_symbols(), prim[:3].basis):
-            logger.info('        {:2}  [{:9.5f} {:9.5f} {:9.5f}]'.format(
-                sym, *spos))
+            logger.info('        {:2}  [{:9.5f} {:9.5f} {:9.5f}]'.format(sym, *spos))
         logger.info('        ...')
     logger.info('')
     cs._prim = prim
