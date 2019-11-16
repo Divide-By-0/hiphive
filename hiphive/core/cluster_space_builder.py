@@ -143,7 +143,7 @@ def _create_primitive_cell(cs, prototype_structure):
     spg_cell_volume = np.abs(np.linalg.det(spgPrim[0].T))
     prototype_cell_volume = np.abs(np.linalg.det(prototype_structure.cell.T))
     # TODO: is symprec the best tolerance to use for volume check?
-    cell_volume_match = np.isclose(spg_cell_volume, prototype_cell_volume,atol=cs.symprec, rtol=0)
+    cell_volume_match = np.isclose(spg_cell_volume, prototype_cell_volume, atol=cs.symprec, rtol=0)
 
     if numbers_match and cell_volume_match:
         prim = Atoms(prototype_structure)
