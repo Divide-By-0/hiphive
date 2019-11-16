@@ -113,12 +113,10 @@ def build_cluster_space(cluster_space, prototype_structure):
 # TODO: No side effects, returns only the permutation BiMap
 def _create_permutations(cs):
     orders = cs.cutoffs.orders
-
     permutations = BiMap()
     for order in orders:
         for permutation in itertools.permutations(range(order)):
             permutations.append(permutation)
-
     cs._permutations = permutations
 
 
@@ -182,17 +180,13 @@ def _create_primitive_cell(cs, prototype_structure):
 def _create_symmetry_dataset(cs):
 
     prim = cs._prim
-
     symmetry_dataset = spg.get_symmetry_dataset(prim, symprec=cs.symprec)
-
     cs._symmetry_dataset = symmetry_dataset
 
     logger.info('Crystal symmetry:')
     logger.info('    Spacegroup:          {}'.format(cs.spacegroup))
-    logger.info('    Unique atoms:        {}'.format(
-        len(set(cs.wyckoff_sites))))
-    logger.info('    Symmetry operations: {}'.format(
-        len(cs.rotation_matrices)))
+    logger.info('    Unique atoms:        {}'.format(len(set(cs.wyckoff_sites))))
+    logger.info('    Symmetry operations: {}'.format(len(cs.rotation_matrices)))
     logger.info('    symprec:             {:.2e}'.format(cs.symprec))
     logger.info('')
 
@@ -205,7 +199,6 @@ def _create_symmetry_dataset(cs):
 def _create_atom_list(cs):
 
     tol = cs.symprec
-
     atom_list = BiMap()
 
     # Populating the atom list with the center atoms
@@ -214,11 +207,11 @@ def _create_atom_list(cs):
 
     logger.info('Cutoffs:')
     logger.info('    Maximum cutoff: {}'.format(cs.cutoffs.max_cutoff))
+
     # Find all the atoms which is neighbors to the atoms in the center cell
     # The pair cutoff should be larger or equal than the others
     cutoffs = [(cs.cutoffs.max_cutoff - tol) / 2] * len(cs._prim)
-    nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True,
-                      bothways=True)
+    nl = NeighborList(cutoffs=cutoffs, skin=0, self_interaction=True, bothways=True)
     nl.update(cs._prim)
     for i in range(len(cs._prim)):
         for index, offset in zip(*nl.get_neighbors(i)):
@@ -227,9 +220,8 @@ def _create_atom_list(cs):
                 atom_list.append(atom)
 
     nl = NeighborList(
-        cutoffs=[(cs.cutoffs.max_cutoff + tol) / 2] *
-        len(cs._prim), skin=0, self_interaction=True,
-        bothways=True)
+        cutoffs=[(cs.cutoffs.max_cutoff + tol) / 2] * len(cs._prim),
+        skin=0, self_interaction=True, bothways=True)
     nl.update(cs._prim)
     distance_from_cutoff = tol
     for i in range(len(cs._prim)):
@@ -243,8 +235,7 @@ def _create_atom_list(cs):
                 distance_from_cutoff = min(distance, distance_from_cutoff)
 
     if distance_from_cutoff != tol:
-        msg = 'Maximum cutoff close to neighbor shell, change cutoff'
-        raise Exception(msg)
+        raise Exception('Maximum cutoff close to neighbor shell, change cutoff')
 
     msg = '    Found {} center atom{} with {} images totaling {} atoms'.format(
         len(cs._prim), 's' if len(cs._prim) > 1 else '',
@@ -262,21 +253,17 @@ def _create_cluster_list(cs):
     # Convert the atom list from site/offset to scaled positions
     spos = [a.spos(cs._prim.basis) for a in cs._atom_list]
     numbers = [cs._prim.numbers[a.site] for a in cs._atom_list]
+
     # Make an atoms object out of the scaled positions
-    atoms = Atoms(cell=cs._prim.cell,
-                  scaled_positions=spos,
-                  numbers=numbers,
-                  pbc=False)
+    atoms = Atoms(cell=cs._prim.cell, scaled_positions=spos, numbers=numbers, pbc=False)
 
     cs._cluster_filter.setup(atoms)
-
     cs._cluster_list = get_clusters(atoms, cs.cutoffs, len(cs._prim))
 
     logger.info('Clusters:')
     counter = Counter(len(c) for c in cs._cluster_list)
     logger.info('    Clusters: {}'.format(dict(counter)))
-    logger.info('    Total number of clusters: {}\n'
-                .format(sum(counter.values())))
+    logger.info('    Total number of clusters: {}\n'.format(sum(counter.values())))
 
 
 def _create_orbits(cs):
@@ -295,7 +282,6 @@ def _create_orbits(cs):
 
     reduced_orbits = []
     cs._dropped_orbits = []
-
     for i in range(len(cs.orbits)):
         if i in orbits_to_drop:
             cs._dropped_orbits.append(cs.orbits[i])
@@ -306,8 +292,7 @@ def _create_orbits(cs):
     counter = Counter(orb.order for orb in cs._orbits)
     logger.info('Orbits:')
     logger.info('    Orbits: {}'.format(dict(counter)))
-    logger.info('    Total number of orbits: {}\n'
-                .format(sum(counter.values())))
+    logger.info('    Total number of orbits: {}\n'.format(sum(counter.values())))
 
 
 def _drop_orbits(cs):
@@ -328,16 +313,13 @@ def _drop_orbits(cs):
     logger.info('Eigentensors:')
     n_ets = dict()
     for order in cs.cutoffs.orders:
-        n_ets[order] = sum(len(orb.eigentensors) for orb in cs.orbits
-                           if orb.order == order)
+        n_ets[order] = sum(len(orb.eigentensors) for orb in cs.orbits if orb.order == order)
     logger.info('    Eigentensors: {}'.format(n_ets))
-    logger.info('    Total number of parameters: {}'
-                .format(sum(n_ets.values())))
+    logger.info('    Total number of parameters: {}'.format(sum(n_ets.values())))
     if len(cs._dropped_orbits) > 0:
         logger.info('    Discarded orbits:')
         for orb in cs._dropped_orbits:
-            logger.info('        {}'
-                        .format(cs.cluster_list[orb.prototype_index]))
+            logger.info('        {}'.format(cs.cluster_list[orb.prototype_index]))
     logger.info('')
 
 
