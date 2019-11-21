@@ -3,7 +3,7 @@
 local/
 tmp*
 html/
-public/
+public*/
 
 # data files that should not be included
 log.*

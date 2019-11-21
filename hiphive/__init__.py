@@ -30,12 +30,12 @@ __description__ = 'High-order force constants for the masses'
 __authors__ = ['Fredrik Eriksson',
                'Erik Fransson',
                'Paul Erhart']
-__copyright__ = '2018-2019'
+__copyright__ = '2019'
 __license__ = 'MIT'
 __credits__ = ['Fredrik Eriksson',
                'Erik Fransson',
                'Paul Erhart']
-__version__ = '0.5'
+__version__ = '0.6'
 __all__ = ['ClusterSpace',
            'StructureContainer',
            'ForceConstantPotential',

@@ -1,8 +1,6 @@
 .. raw:: html
 
   <p>
-  <a href="https://gitlab.com/materials-modeling/hiphive/commits/master"><img alt="pipeline status" src="https://gitlab.com/materials-modeling/hiphive/badges/master/pipeline.svg" /></a>
-  <a href="https://hiphive.materialsmodeling.org/coverage"><img alt="coverage report" src="https://gitlab.com/materials-modeling/hiphive/badges/master/coverage.svg" /></a>
   <a href="https://badge.fury.io/py/hiphive"><img src="https://badge.fury.io/py/hiphive.svg" alt="PyPI version" height="18"></a>
   </p>
 

@@ -5,7 +5,7 @@ hiPhive
 from atomistic simulations, most commonly density functional theory
 calculations. A detailed description of the functionality provided as well as an
 extensive tutorial can be found in the
-`user guide <https://hiphive.materialsmodeling.org/>`_
+`user guide <https://hiphive.materialsmodeling.org/>`_.
 
 **hiPhive** is written in Python, which allows
 easy integration with countless first-principles codes and analysis tools
@@ -27,11 +27,13 @@ simulations.
 
 Installation
 ------------
+
 **hiPhive** can be installed via `pip`::
 
     pip3 install hiphive
 
-If you want to get the absolutely latest (development) version you can clone the repo and then install **hiPhive** via::
+If you want to get the absolutely latest (development) version you can clone
+the repo and then install **hiPhive** via::
 
   git clone git@gitlab.com:materials-modeling/hiphive.git
   cd hiphive
@@ -50,8 +52,9 @@ Please consult the
 for details.
 
 
-Authors
+Credits
 -------
+
 * Fredrik Eriksson
 * Erik Fransson
 * Paul Erhart
@@ -61,11 +64,19 @@ Gothenburg, Sweden, in the
 `Materials and Surface Theory division <http://www.materialsmodeling.org>`_
 at the Department of Physics.
 
+When using **hiphive** in your research please cite the following paper:
 
-When using :program:`hiphive` in your research please cite the following paper:
+| Fredrik Eriksson, Erik Fransson, and Paul Erhart
+| *The Hiphive Package for the Extraction of High‐Order Force Constants by Machine Learning*
+| Adv. Theory. Sim., 1800184 (2019)
+| `doi: 10.1002/adts.201800184 <https://doi.org/10.1002/adts.201800184>`_
 
-* *The Hiphive Package for the Extraction of High‐Order Force Constants by Machine Learning* |br|
-  Fredrik Eriksson, Erik Fransson, and Paul Erhart |br|
-  Advanced Theory and Simulations, DOI:`10.1002/adts.201800184 <https://doi.org/10.1002/adts.201800184>`_ (2019)
+Also consult the `Credits <https://hiphive.materialsmodeling.org/credits>`_
+page of the documentation for additional references.
 
-Also consult the `Credits` page of the documentation for additional references.
+**hiphive** and its development are hosted on
+`gitlab <https://gitlab.com/materials-modeling/hiphive>`_.
+Bugs and feature requests are ideally submitted via the
+`gitlab issue tracker <https://gitlab.com/materials-modeling/hiphive/issues>`_.
+The development team can also be reached by email via
+hiphive@materialsmodeling.org.
