@@ -6,7 +6,7 @@ from typing import List
 import numpy as np
 
 from ase import Atoms
-from ase.calculators.calculator import Calculator
+from ase.calculators.singlepoint import SinglePointCalculator
 from ase.geometry import find_mic
 from ase.geometry import get_distances
 from .io.logging import logger
@@ -44,17 +44,54 @@ def get_displacements(atoms: Atoms, atoms_ideal: Atoms, cell_tol=1e-4) -> np.nda
     return wrapped_mic_displacements
 
 
-def prepare_structures(structures: List[Atoms], atoms_ideal: Atoms,
-                       calc: Calculator) -> None:
+def prepare_structure(atoms, atoms_ideal, calc=None):
+    """Prepare a structure in the format suitable for a
+    :class:`StructureContainer <hiphive.StructureContainer>`.
+
+    Parameters
+    ----------
+    atoms
+        ASE atoms object
+    atoms_ideal
+        reference configuration relative to which displacements
+        are computed
+    calc
+        ASE calculator used for computing forces
+
+    Returns
+    -------
+    ASE atoms object
+        prepared ASE atoms object with forces and displacements as arrays
+    """
+
+    # get forces
+    if 'forces' in atoms.arrays:
+        forces = atoms.get_array('forces')
+    elif calc is not None:
+        atoms_tmp = atoms.copy()
+        atoms_tmp.calc = calc
+        forces = atoms_tmp.get_forces()
+    elif isinstance(atoms.calc, SinglePointCalculator):
+        forces = atoms.get_forces()
+
+    # setup new atoms
+    perm = find_permutation(atoms, atoms_ideal)
+    atoms_new = atoms.copy()
+    atoms_new = atoms_new[perm]
+    atoms_new.arrays['forces'] = forces[perm]
+    disps = get_displacements(atoms_new, atoms_ideal)
+    atoms_new.arrays['displacements'] = disps
+    atoms_new.positions = atoms_ideal.positions
+
+    return atoms_new
+
+
+def prepare_structures(structures, atoms_ideal, calc=None):
     """Prepares a set of structures in the format suitable for a
     :class:`StructureContainer <hiphive.StructureContainer>`.  This
     includes retrieving the forces using the provided calculator,
     resetting the positions to the ideal configuration, and adding
     arrays with forces and displacements.
-
-    Notes
-    -----
-    Changes the structures in place.
 
     Parameters
     ----------
@@ -65,14 +102,14 @@ def prepare_structures(structures: List[Atoms], atoms_ideal: Atoms,
         are computed
     calc
         ASE calculator used for computing forces
+
+    Returns
+    -------
+    list
+        list of prepared ASE atoms object with forces and displacements
+        as arrays.
     """
-    for atoms in structures:
-        atoms.set_calculator(calc)
-        forces = atoms.get_forces()
-        displacements = get_displacements(atoms, atoms_ideal)
-        atoms.positions = atoms_ideal.get_positions()
-        atoms.new_array('forces', forces)
-        atoms.new_array('displacements', displacements)
+    return [prepare_structure(s, atoms_ideal, calc) for s in structures]
 
 
 def find_permutation(atoms: Atoms, atoms_ref: Atoms) -> List[int]:
@@ -199,6 +236,8 @@ def get_neighbor_shells(atoms: Atoms, cutoff: float, dist_tol: float = 1e-5) -> 
 
 def extract_parameters(fcs, cs):
     """ Extracts parameters from force constants.
+
+    TODO: Rename this function with more explanatory name?
 
     This function can be used to extract parameters to create a
     ForceConstantPotential from a known set of force constants.
