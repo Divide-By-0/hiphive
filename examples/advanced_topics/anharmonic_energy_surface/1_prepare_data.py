@@ -3,6 +3,7 @@ from ase.build import fcc110
 from ase.io import write
 from ase.calculators.emt import EMT
 from ase.optimize import BFGS
+from hiphive.utilities import prepare_structures
 
 # parameters
 number_of_structures = 5
@@ -24,18 +25,8 @@ converged = dyn.run(fmax=0.0001, steps=1000)
 
 
 # generate rattled structures
-structures = generate_rattled_structures(
-    atoms_ideal, number_of_structures, rattle_std)
-for structure in structures:
-    structure.set_calculator(calc)
-    forces = structure.get_forces()
-
-    displacements = structure.positions - atoms_ideal.get_positions()
-    structure.new_array('displacements', displacements)
-    structure.new_array('forces', forces)
-
-    structure.positions = atoms_ideal.get_positions()
-    structure.calc = None
+structures = generate_rattled_structures(atoms_ideal, number_of_structures, rattle_std)
+structures = prepare_structures(structures, atoms_ideal, calc)
 
 # save structures
 write(structures_fname, structures)
