@@ -9,7 +9,7 @@ from ase import Atoms
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.geometry import find_mic
 from ase.geometry import get_distances
-from .io.logging import logger
+from .input_output.logging_tools import logger
 
 
 logger = logger.getChild('utilities')

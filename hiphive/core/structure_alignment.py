@@ -2,7 +2,7 @@ import itertools
 import numpy as np
 import spglib as spg
 from . import atoms as atoms_module
-from ..io.logging import logger
+from ..input_output.logging_tools import logger
 
 logger = logger.getChild('relate_structures')
 

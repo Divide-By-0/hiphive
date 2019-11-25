@@ -5,7 +5,7 @@ from hiphive.fitting import Optimizer
 from hiphive.utilities import prepare_structures
 from hiphive.structure_generation import generate_rattled_structures, \
                                          generate_phonon_rattled_structures
-from hiphive.io.logging import set_config
+from hiphive.input_output.logging_tools import set_config
 
 
 # Make poor man shut up

@@ -7,7 +7,7 @@ from ase.neighborlist import NeighborList
 from .atoms import Atom, Atoms
 from .clusters import get_clusters
 from .orbits import get_orbits
-from ..io.logging import logger
+from ..input_output.logging_tools import logger
 from .eigentensors import create_eigentensors as _create_eigentensors
 from .tensors import rotate_tensor_precalc, rotation_tensor_as_matrix
 from .translational_constraints import create_constraint_map as _create_constraint_map  # noqa

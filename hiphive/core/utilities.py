@@ -2,7 +2,7 @@
 The ``utilities`` module contains various support functions and classes.
 """
 from collections import defaultdict
-from ..io.logging import Progress
+from ..input_output.logging_tools import Progress
 from sympy.core import S
 import sympy
 __all__ = ['Progress']

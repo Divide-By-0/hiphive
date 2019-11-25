@@ -2,7 +2,7 @@ import os
 import sys
 import unittest
 
-from hiphive.io.logging import set_config
+from hiphive.input_output.logging_tools import set_config
 
 
 class ScriptTestCase(unittest.TestCase):

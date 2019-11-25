@@ -6,7 +6,7 @@ import time
 import logging
 import tempfile
 from io import StringIO
-from hiphive.io.logging import set_config, Progress, logger
+from hiphive.input_output.logging_tools import set_config, Progress, logger
 from ase.build import bulk
 from hiphive import ClusterSpace
 

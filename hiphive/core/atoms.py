@@ -7,7 +7,7 @@ supercells that are derived thereof.
 import pickle
 from ase import Atoms as aseAtoms
 import numpy as np
-from ..io.logging import logger
+from ..input_output.logging_tools import logger
 
 # TODO: Rename logger
 logger = logger.getChild('atoms')

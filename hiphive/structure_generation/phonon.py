@@ -1,6 +1,6 @@
 import numpy as np
 from ase.units import kB
-from hiphive.io.logging import logger
+from hiphive.input_output.logging_tools import logger
 
 logger = logger.getChild(__name__)
 
