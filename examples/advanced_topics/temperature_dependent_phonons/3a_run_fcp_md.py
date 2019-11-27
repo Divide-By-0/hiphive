@@ -1,35 +1,41 @@
 """
 This script carries a series of molecular dynamics simulations at different
 temperatures and stores snapshots to file.
-
-This scripts runs in approximately 6 minutes on an Intel Core i7-6700K CPU.
 """
 
 import os
 from ase.io import write, read
-from ase.build import bulk
-from ase.calculators.emt import EMT
 from ase.io.trajectory import Trajectory
+
+from hiphive import ForceConstantPotential
+from hiphive.calculators import ForceConstantCalculator
 
 from ase import units
 from ase.md.velocitydistribution import MaxwellBoltzmannDistribution
 from ase.md.langevin import Langevin
 from ase.md import MDLogger
 
+
 if not os.path.exists('md_runs'):
     os.makedirs('md_runs')
 
 
 # parameters
-temperatures = [200, 800, 1400]
-number_of_equilibration_steps = 500
-number_of_production_steps = 500
-time_step = 5
-dump_interval = 20
+size = 6
+temperatures = [2500, 1500, 500]
+number_of_equilibration_steps = 2500
+number_of_production_steps = 2500
+time_step = 1
+dump_interval = 100
 
-# setup system
-atoms_ideal = bulk('Ni').repeat(5)
-calc = EMT()
+# read FCP
+fcp = ForceConstantPotential.read('fcps/fcp_sixth_order.fcp')
+prim = fcp.primitive_structure
+
+# setup scph
+atoms_ideal = prim.repeat(size)
+fcs = fcp.get_force_constants(atoms_ideal)
+calc = ForceConstantCalculator(fcs)
 
 for temperature in temperatures:
 
@@ -65,5 +71,4 @@ for temperature in temperatures:
         atoms.new_array('forces', forces)
         frames.append(atoms.copy())
     print(' Number of snapshots: {}'.format(len(frames)))
-    write('md_runs/snapshots_T{:}.xyz'.format(temperature),
-          frames, format='extxyz')
+    write('md_runs/snapshots_T{:}.xyz'.format(temperature), frames, format='extxyz')
