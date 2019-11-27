@@ -9,7 +9,8 @@ This tutorial serves as a hands-on introduction to :program:`hiPhive`
 and provides an overview of its key features. Various topics topics
 are described in the `advanced topics section <advanced_topics>`_.
 
-Additional fully fleshed out examples can be found at `hiphive examples <https://gitlab.com/materials-modeling/hiphive-examples/>`_.
+Additional fully fleshed out examples can be found in the `hiphive-examples
+repository <https://gitlab.com/materials-modeling/hiphive-examples/>`_.
 
 The scripts and database that are required for this tutorial can
 be `downloaded as a single zip archive
