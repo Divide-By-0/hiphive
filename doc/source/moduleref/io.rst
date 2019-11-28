@@ -9,7 +9,7 @@ matrices in different formats.
 .. index::
    single: Function reference; Input/output
 
-.. automodule:: hiphive.io
+.. automodule:: hiphive.input_output
    :members:
    :undoc-members:
    :noindex:
@@ -17,5 +17,5 @@ matrices in different formats.
 .. index::
    single: Function reference; Logging
 
-.. autofunction:: hiphive.io.logging.set_config
+.. autofunction:: hiphive.input_output.logging_tools.set_config
    :noindex:

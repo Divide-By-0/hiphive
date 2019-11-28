@@ -5,7 +5,8 @@ hiPhive
 from atomistic simulations, most commonly density functional theory
 calculations. A detailed description of the functionality provided as well as an
 extensive tutorial can be found in the
-`user guide <https://hiphive.materialsmodeling.org/>`_.
+`user guide <https://hiphive.materialsmodeling.org/>`_. Complete examples of
+using hiphive for force constants extaction can be found at `hiphive examples <https://gitlab.com/materials-modeling/hiphive-examples/>`_.
 
 **hiPhive** is written in Python, which allows
 easy integration with countless first-principles codes and analysis tools
