@@ -38,8 +38,8 @@ n_rows, n_cols = sc.data_shape
 test_size = n_rows - train_size
 
 # feature selection parameters
-alphas = np.logspace(-5, -3.5, 20)          # LASSO
-lambdas = np.logspace(4.3, 6, 20)           # ARDR
+alphas = np.logspace(-5, -2, 20)          # LASSO
+lambdas = np.logspace(3, 5, 20)           # ARDR
 n_feature_vals = np.arange(50, n_cols, 20)  # RFE
 
 # indices for which fcs will be plotted
