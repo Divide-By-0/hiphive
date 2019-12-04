@@ -9,9 +9,9 @@ from hiphive.input_output.shengBTE import write_shengBTE_fc3, read_shengBTE_fc3
 
 
 prim = bulk('Al', a=4.05)
-supercell = prim.repeat(5)
+supercell = prim.repeat(4)
 
-cs = ClusterSpace(prim, [6.0, 6.0])
+cs = ClusterSpace(prim, [5.0, 5.0])
 params = np.random.random(cs.n_dofs)
 fcp = ForceConstantPotential(cs, params)
 fcs = fcp.get_force_constants(supercell)
@@ -22,8 +22,8 @@ with NamedTemporaryFile('w') as f:
     write_shengBTE_fc3(f.name, fcs, prim, 1e-5)
 
     # read
-    fcs_2 = read_shengBTE_fc3(f.name, prim, supercell, 1e-5)
+    fcs_chk = read_shengBTE_fc3(f.name, prim, supercell, 1e-5)
 
     assert np.allclose(fcs.get_fc_array(order=3),
-                       fcs_2.get_fc_array(order=3),
+                       fcs_chk.get_fc_array(order=3),
                        atol=1e-5, rtol=0)
