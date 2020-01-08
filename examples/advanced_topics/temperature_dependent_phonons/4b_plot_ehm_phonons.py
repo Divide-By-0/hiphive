@@ -5,7 +5,7 @@ from helpers import get_dispersion
 
 
 # parameters
-temperatures = [500, 1500, 2500]
+temperatures = [2000, 1000, 300]
 dim = 6
 
 # read fcps

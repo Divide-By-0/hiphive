@@ -17,7 +17,7 @@ for x in structures:
 print(sc)
 
 # train
-opt = Optimizer(sc.get_fit_data(), fit_method='ridge', alpha=10, train_size=0.9)
+opt = Optimizer(sc.get_fit_data(), fit_method='ridge', alpha=25, train_size=0.9)
 opt.train()
 print(opt)
 
