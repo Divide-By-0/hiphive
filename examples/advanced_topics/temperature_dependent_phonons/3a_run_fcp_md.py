@@ -4,6 +4,7 @@ temperatures and stores snapshots to file.
 """
 
 import os
+import numpy as np
 from ase.io import write, read
 from ase.io.trajectory import Trajectory
 
@@ -22,17 +23,17 @@ if not os.path.exists('md_runs'):
 
 # parameters
 size = 6
-temperatures = [2500, 1500, 500]
-number_of_equilibration_steps = 2500
-number_of_production_steps = 2500
-time_step = 1
+temperatures = [2000, 1000, 300]
+number_of_equilibration_steps = 3000
+number_of_production_steps = 3000
+time_step = 1.0
 dump_interval = 100
 
 # read FCP
 fcp = ForceConstantPotential.read('fcps/fcp_sixth_order.fcp')
 prim = fcp.primitive_structure
 
-# setup scph
+# setup calculator
 atoms_ideal = prim.repeat(size)
 fcs = fcp.get_force_constants(atoms_ideal)
 calc = ForceConstantCalculator(fcs)
@@ -47,7 +48,8 @@ for temperature in temperatures:
     dyn = Langevin(atoms, time_step * units.fs, temperature * units.kB, 0.02)
 
     # equilibration run
-    MaxwellBoltzmannDistribution(atoms, temperature * units.kB)
+    rs = np.random.RandomState(2020)
+    MaxwellBoltzmannDistribution(atoms, temperature * units.kB, rng=rs)
     dyn.run(number_of_equilibration_steps)
 
     # production run

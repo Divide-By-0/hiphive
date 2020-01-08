@@ -3,7 +3,7 @@ from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 from hiphive.fitting import Optimizer
 
 
-temperatures = [500, 1500, 2500]
+temperatures = [2000, 1000, 300]
 cutoffs = [6.0]
 
 for T in temperatures:

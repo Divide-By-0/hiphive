@@ -7,7 +7,7 @@ from hiphive.calculators import ForceConstantCalculator
 
 # parameters
 cutoffs = [6.0]
-temperatures = [500, 1500, 2500]
+temperatures = [2000, 1000, 300]
 size = 6
 
 

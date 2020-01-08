@@ -5,7 +5,7 @@ from helpers import get_dispersion
 
 
 # parameters
-temperatures = [500, 1500, 2500]
+temperatures = [2000, 1000, 300]
 dim = 6
 
 
@@ -20,7 +20,7 @@ for T, fcp in fcps.items():
     dispersions[T] = get_dispersion(fcp, dim)
 
 # read parameter trajs
-parameter_trajs = np.loadtxt('scph_trajs/scph_parameters_T2500')
+parameter_trajs = np.loadtxt('scph_trajs/scph_parameters_T2000')
 delta_parameters = [np.linalg.norm(p-p2) for p, p2 in zip(parameter_trajs, parameter_trajs[1:])]
 
 
