@@ -61,6 +61,11 @@ class TestFitMethods(unittest.TestCase):
         res = fit(self.A, self.y, fit_method='elasticnet', alpha=1e-5)
         self.assertIsNotNone(res['parameters'])
 
+        # OMP with n_nonzero_coefs
+        N = int(self.A.shape[1] * 0.5)
+        res = fit(self.A, self.y, fit_method='omp', n_nonzero_coefs=N)
+        self.assertIsNotNone(res['parameters'])
+
         # rfe with n_features
         kwargs = dict(n_features=int(0.5*self.n_cols),
                       step=0.12, estimator='split-bregman',

@@ -19,6 +19,8 @@ from collections import OrderedDict
 from sklearn.linear_model import (Lasso,
                                   LassoCV,
                                   Ridge,
+                                  OrthogonalMatchingPursuit,
+                                  OrthogonalMatchingPursuitCV,
                                   RidgeCV,
                                   ElasticNet,
                                   ElasticNetCV,
@@ -521,10 +523,54 @@ def _fit_rfe(X: np.ndarray,
     return results
 
 
+def _fit_omp(X: np.ndarray, y: np.ndarray,
+             n_nonzero_coefs: int = None, fit_intercept: bool = False,
+             cv_splits: int = 5,
+             n_jobs: int = -1,
+             **kwargs) -> Dict[str, Any]:
+    """
+    Fitting using Orthogonal Matching Pursuit (OMP) see
+    https://scikit-learn.org/stable/modules/linear_model.html#omp
+
+    Parameters
+    -----------
+    X
+        fit matrix
+    y
+        target array
+    n_nonzero_coefs
+        number of non-zero parameters to obtain, if None will find the
+        optimal number via CV
+    cv_splits
+        number of cv-splits to carry out if finding optimal n_features
+    n_jobs
+        number of cores to use during the cross validation.
+        -1 means using all processors.
+    """
+
+    if n_nonzero_coefs is None:
+        n_cols = X.shape[1]
+        cv = ShuffleSplit(train_size=0.9, test_size=0.1, n_splits=cv_splits)
+        ompcv = OrthogonalMatchingPursuitCV(
+            fit_intercept=fit_intercept, max_iter=n_cols, cv=cv, n_jobs=n_jobs, **kwargs)
+        ompcv.fit(X, y)
+        parameters = ompcv.coef_
+    else:
+        omp = OrthogonalMatchingPursuit(
+            n_nonzero_coefs=n_nonzero_coefs, fit_intercept=fit_intercept, **kwargs)
+        omp.fit(X, y)
+        parameters = omp.coef_
+
+    results = dict()
+    results['parameters'] = parameters
+    return results
+
+
 fit_methods = OrderedDict([
     ('least-squares', _fit_least_squares),
     ('lasso', _fit_lasso),
     ('ridge', _fit_ridge),
+    ('omp', _fit_omp),
     ('bayesian-ridge', _fit_bayesian_ridge),
     ('elasticnet', _fit_elasticnet),
     ('split-bregman', fit_split_bregman),

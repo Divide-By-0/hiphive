@@ -27,6 +27,17 @@ fine-tune parameters that are not included in this interface, it is possible to
 use scikit-learn directly as demonstrated by :ref:`an example in the advanced
 topics section <advanced_topics_interface_sklearn>`.
 
+The list of available linear regression method through the hiphive interface is
+
+* Ordinary Least Squares (OLS)
+* Least Absolute Shrinkage and Selection Operator (LASSO)
+* Ridge and Bayesian-ridge
+* Elasticnet
+* Recursive Feature Elimination (RFE)
+* Automatic Relevance Determination Regression (ARDR)
+* Fitting using Orthogonal Matching Pursuit (OMP)
+* L1-regularization with split-Bregman
+
 The most commonly used fit methods in the present context are :term:`LASSO`,
 :term:`automatic relevance determination regression (ARDR) <ARDR>`,
 :term:`recursive feature elimination <RFE>` with :math:`\ell_2`-fitting
