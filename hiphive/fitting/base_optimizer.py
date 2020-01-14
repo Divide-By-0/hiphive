@@ -25,8 +25,8 @@ class BaseOptimizer(ABC):
         `M` (=columns of `A`) equals the number of parameters
     fit_method : str
         method to be used for training; possible choice are
-        "least-squares", "lasso", "elasticnet", "bayesian-ridge", "ardr",
-        "rfe", "split-bregman"
+        "ardr", "bayesian-ridge", "elasticnet", "lasso", "least-squares",
+        "omp", "rfe", "ridge", "split-bregman"
     standardize : bool
         if True the fit matrix and target values are standardized before fitting,
         meaning columns in the fit matrix and th target values are rescaled to
