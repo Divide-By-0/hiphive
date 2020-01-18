@@ -1,7 +1,7 @@
 import numpy as np
 import unittest
 
-from hiphive.fitting.tools import compute_correlation_matrix
+from hiphive.fitting.tools import compute_correlation_matrix, estimate_loocv
 
 
 class TestFittingTools(unittest.TestCase):
@@ -40,6 +40,14 @@ class TestFittingTools(unittest.TestCase):
 
         # check v0-v2 correlation is minus one
         self.assertAlmostEqual(C[0][2], -1)
+
+    def test_estimate_loocv(self):
+        A = np.arange(5000).reshape(100, 50) % 101
+        y_target = np.arange(100, 200)
+        y_predicted = np.arange(100, 200) + np.arange(-50, 50)/100
+        loocv = estimate_loocv(A, y_target, y_predicted)
+        loocv_target = 472.45040152319416
+        self.assertAlmostEqual(loocv, loocv_target)
 
 
 if __name__ == '__main__':

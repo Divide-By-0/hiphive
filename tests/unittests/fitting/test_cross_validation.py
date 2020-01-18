@@ -113,6 +113,17 @@ class TestCrossValidationEstimator(unittest.TestCase):
         cve.train()
         self.assertIsNotNone(cve.rmse_train_splits)
 
+    def test_split_properties(self):
+        """Tests the splits properties."""
+        cve = CrossValidationEstimator((self.A, self.y))
+        self.assertIsNone(cve.parameters_splits)
+        self.assertIsNone(cve.n_nonzero_parameters_splits)
+
+        cve.validate()
+        for p, n in zip(cve.parameters_splits, cve.n_nonzero_parameters_splits):
+            self.assertEqual(len(p), self.n_cols)
+            self.assertEqual(n, np.count_nonzero(p))
+
 
 if __name__ == '__main__':
     unittest.main()
