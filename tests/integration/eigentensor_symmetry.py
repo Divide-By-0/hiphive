@@ -15,7 +15,7 @@ size = 3
 primitive_structures = []
 for crystal in ['sc', 'bcc', 'fcc', 'hcp', 'diamond']:
     primitive_structures.append(bulk('Ta', crystal, a=a0))
-for crystal in ['rocksalt', 'zincblende', 'cesiumchloride', 'wurtzite']:
+for crystal in ['rocksalt', 'wurtzite']:
     primitive_structures.append(bulk('NaCl', crystal, a=a0))
 
 
