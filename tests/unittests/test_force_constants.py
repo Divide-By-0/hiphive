@@ -219,18 +219,32 @@ class TestForceConstants(unittest.TestCase):
     def test_from_arrays(self):
         """ Test initalization via arrays. """
 
-        # Unsorted arrays
-        fc2_array = np.random.random((self.n_atoms, self.n_atoms, 3, 3))
-        fc3_array = np.random.random((self.n_atoms, self.n_atoms, self.n_atoms, 3, 3, 3))   # noqa
+        supercell = self.prim.repeat(3)
+        n_atoms = len(supercell)
 
-        fcs = ForceConstants.from_arrays(self.supercell, fc2_array, fc3_array)
+        # Unsorted arrays
+        fc2_array = np.random.random((n_atoms, n_atoms, 3, 3))
+        fc3_array = np.random.random((n_atoms, n_atoms, n_atoms, 3, 3, 3))
+
+        fcs = ForceConstants.from_arrays(supercell, fc2_array, fc3_array)
         self.assertEqual(fcs.orders, [2, 3])
 
-        fcs = ForceConstants.from_arrays(self.supercell, fc2_array)
-        self.assertEqual(fcs.orders, [2])
+        pairs = [(0, 1), (5, 5), (2, 3), (4, 11)]
+        triplets = [(0, 0, 0), (1, 2, 3), (11, 1, 18)]
+        for pair in pairs:
+            np.testing.assert_almost_equal(fc2_array[pair], fcs[pair])
+        for triplet in triplets:
+            np.testing.assert_almost_equal(fc3_array[triplet], fcs[triplet])
 
-        fcs = ForceConstants.from_arrays(self.supercell, fc3_array=fc3_array)
+        fcs = ForceConstants.from_arrays(supercell, fc2_array)
+        self.assertEqual(fcs.orders, [2])
+        for pair in pairs:
+            np.testing.assert_almost_equal(fc2_array[pair], fcs[pair])
+
+        fcs = ForceConstants.from_arrays(supercell, fc3_array=fc3_array)
         self.assertEqual(fcs.orders, [3])
+        for triplet in triplets:
+            np.testing.assert_almost_equal(fc3_array[triplet], fcs[triplet])
 
         # Sorted arrays
         # TODO : Added sorted fc3_array
@@ -295,8 +309,8 @@ class TestForceConstants(unittest.TestCase):
         fcs3_other._fc_dict[(0, 0)][0, 0] -= 0.001
         self.assertTrue(self.fcs3 == fcs3_other)
 
-        # larger supercell
-        supercell_large = self.prim.repeat(5)
+        # different supercell
+        supercell_large = self.prim.repeat((5, 4, 4))
         fcs3_other = self.fcp3.get_force_constants(supercell_large)
         self.assertFalse(self.fcs3 == fcs3_other)
 

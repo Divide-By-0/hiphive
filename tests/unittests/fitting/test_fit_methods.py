@@ -13,7 +13,7 @@ class TestFitMethods(unittest.TestCase):
         np.random.seed(42)
 
         # set up dummy linear problem data
-        N, M = 200, 50
+        N, M = 100, 30
         self.n_rows, self.n_cols = N, M
         self.A = np.random.normal(0, 1.0, (N, M))
         self.x = np.random.normal(0.0, 1.0, M)
