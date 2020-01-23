@@ -26,7 +26,7 @@ def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature):
         \\sum_i \\frac{1}{\\omega_i} \\boldsymbol{X}_{ai}
         \\sqrt{-2 \\ln Q_i} \\cos(\\pi \\omega_i U_i)
 
-    See: West and Estreicher PRL 96, 115504 (2006)
+    See: West and Estreicher, Physical Review Letters **96**, 115504 (2006)
 
     Parameters
     ----------
@@ -56,7 +56,7 @@ def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature):
 
 def _phonon_rattle(m_a, T, w2_s, e_sai):
     """ Thermal excitation of phonon modes as described by West and
-    Estreicher PRL 96, 115504 (2006).
+    Estreicher, Physical Review Letters  **96**, 115504 (2006).
 
     _s is a mode index
     _i is a Carteesian index

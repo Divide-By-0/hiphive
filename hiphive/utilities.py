@@ -2,20 +2,25 @@
 This module contains various support/utility functions.
 """
 
-from typing import List
+from typing import List, Tuple
 import numpy as np
 
 from ase import Atoms
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.geometry import find_mic
 from ase.geometry import get_distances
+from ase.neighborlist import neighbor_list
+from .cluster_space import ClusterSpace
+from .force_constants import ForceConstants
 from .input_output.logging_tools import logger
 
 
 logger = logger.getChild('utilities')
 
 
-def get_displacements(atoms: Atoms, atoms_ideal: Atoms, cell_tol=1e-4) -> np.ndarray:
+def get_displacements(atoms: Atoms,
+                      atoms_ideal: Atoms,
+                      cell_tol: float = 1e-4) -> np.ndarray:
     """Returns the the smallest possible displacements between a
     displaced configuration relative to an ideal (reference)
     configuration.
@@ -32,7 +37,7 @@ def get_displacements(atoms: Atoms, atoms_ideal: Atoms, cell_tol=1e-4) -> np.nda
     atoms_ideal
         ideal configuration relative to which displacements are computed
     cell_tol
-        cell tolerance, if cell missmatch more than tol value error is raised
+        cell tolerance; if cell missmatch more than tol value error is raised
     """
     if not np.array_equal(atoms.numbers, atoms_ideal.numbers):
         raise ValueError('Atomic numbers do not match.')
@@ -44,17 +49,18 @@ def get_displacements(atoms: Atoms, atoms_ideal: Atoms, cell_tol=1e-4) -> np.nda
     return wrapped_mic_displacements
 
 
-def prepare_structure(atoms, atoms_ideal, calc=None):
+def prepare_structure(atoms: Atoms,
+                      atoms_ideal: Atoms,
+                      calc: SinglePointCalculator = None) -> Atoms:
     """Prepare a structure in the format suitable for a
     :class:`StructureContainer <hiphive.StructureContainer>`.
 
     Parameters
     ----------
     atoms
-        ASE atoms object
+        input structure
     atoms_ideal
-        reference configuration relative to which displacements
-        are computed
+        reference structure relative to which displacements are computed
     calc
         ASE calculator used for computing forces
 
@@ -86,33 +92,54 @@ def prepare_structure(atoms, atoms_ideal, calc=None):
     return atoms_new
 
 
-def prepare_structures(structures, atoms_ideal, calc=None):
-    """Prepares a set of structures in the format suitable for a
-    :class:`StructureContainer <hiphive.StructureContainer>`.  This
-    includes retrieving the forces using the provided calculator,
-    resetting the positions to the ideal configuration, and adding
-    arrays with forces and displacements.
+def prepare_structures(structures: List[Atoms],
+                       atoms_ideal: Atoms,
+                       calc: SinglePointCalculator = None) -> List[Atoms]:
+    """Prepares a set of structures in the format suitable for adding them to
+    a :class:`StructureContainer <hiphive.StructureContainer>`.
+
+    `structures` should represent a list of supercells with displacements
+    while `atoms_ideal` should provide the ideal reference structure (without
+    displacements) for the given structures.
+
+    The structures that are returned will have their positions reset to the
+    ideal structures. Displacements and forces will be added as arrays to the
+    atoms objects.
+
+    If no calculator is provided, then there must be an ASE
+    `SinglePointCalculator <ase.calculators.singlepoint>` object attached to
+    the structures or the forces should already be attached as
+    arrays to the structures.
+
+    If a calculator is provided then it will be used to compute the forces for
+    all structures.
+
+    Example
+    -------
+    >>> db = connect('dft_training_structures.db')
+    >>> training_structures = [row.toatoms() for row in db.select()]
+    >>> training_structures = prepare_structures(training_structures, atoms_ideal)
+    >>> for s in training_structures:
+    >>>     sc.add_structure(s)
 
     Parameters
     ----------
     structures
-        list of input configurations
+        list of input displaced structures
     atoms_ideal
-        reference configuration relative to which displacements
-        are computed
+        reference structure relative to which displacements are computed
     calc
         ASE calculator used for computing forces
 
     Returns
     -------
-    list
-        list of prepared ASE atoms object with forces and displacements
-        as arrays.
+    list of prepared structures with forces and displacements as arrays
     """
     return [prepare_structure(s, atoms_ideal, calc) for s in structures]
 
 
-def find_permutation(atoms: Atoms, atoms_ref: Atoms) -> List[int]:
+def find_permutation(atoms: Atoms,
+                     atoms_ref: Atoms) -> List[int]:
     """ Returns the best permutation of atoms for mapping one
     configuration onto another.
 
@@ -162,7 +189,10 @@ class Shell:
         number of pairs in the neighbor shell
     """
 
-    def __init__(self, types, distance, count=0):
+    def __init__(self,
+                 types: List[str],
+                 distance: float,
+                 count: int = 0):
         self.types = types
         self.distance = distance
         self.count = count
@@ -174,7 +204,9 @@ class Shell:
     __repr__ = __str__
 
 
-def get_neighbor_shells(atoms: Atoms, cutoff: float, dist_tol: float = 1e-5) -> List[Shell]:
+def get_neighbor_shells(atoms: Atoms,
+                        cutoff: float,
+                        dist_tol: float = 1e-5) -> List[Shell]:
     """ Returns a list of neighbor shells.
 
     Distances are grouped into shells via the following algorithm:
@@ -196,13 +228,6 @@ def get_neighbor_shells(atoms: Atoms, cutoff: float, dist_tol: float = 1e-5) -> 
     dist_tol
         distance tolerance
     """
-
-    # TODO: Remove this once this feature have been in ASE long enough
-    try:
-        from ase.neighborlist import neighbor_list
-    except ImportError:
-        raise ImportError('get_neighbor_shells uses new functionality from ASE'
-                          ', please update ASE in order to use this function.')
 
     # get distances
     ijd = neighbor_list('ijd', atoms, cutoff)
@@ -234,7 +259,8 @@ def get_neighbor_shells(atoms: Atoms, cutoff: float, dist_tol: float = 1e-5) -> 
     return shells
 
 
-def extract_parameters(fcs, cs):
+def extract_parameters(fcs: ForceConstants,
+                       cs: ClusterSpace) -> Tuple[np.ndarray, np.ndarray, int, np.ndarray]:
     """ Extracts parameters from force constants.
 
     TODO: Rename this function with more explanatory name?
@@ -250,6 +276,22 @@ def extract_parameters(fcs, cs):
         force constants
     cs
         cluster space
+
+    Returns
+    -------
+    x : {(N,), (N, K)} ndarray
+        Least-squares solution. If `b` is two-dimensional,
+        the solutions are in the `K` columns of `x`.
+    residuals : {(1,), (K,), (0,)} ndarray
+        Sums of residuals; squared Euclidean 2-norm for each column in
+        ``b - a*x``.
+        If the rank of `a` is < N or M <= N, this is an empty array.
+        If `b` is 1-dimensional, this is a (1,) shape array.
+        Otherwise the shape is (K,).
+    rank : int
+        Rank of matrix `a`.
+    s : (min(M, N),) ndarray
+        Singular values of `a`.
     """
     from .force_constant_model import ForceConstantModel
     fcm = ForceConstantModel(fcs.supercell, cs)

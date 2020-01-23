@@ -1,6 +1,3 @@
-.. module:: hiphive
-
-
 Other functions
 ===============
 
