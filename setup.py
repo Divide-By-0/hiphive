@@ -37,7 +37,7 @@ setup(name=name,
                         'numpy>=1.12',
                         'scikit-learn',
                         'spglib',
-                        'sympy'],
+                        'sympy>=1.1'],
       packages=find_packages(),
       classifiers=[
           'Development Status :: 4 - Beta',
