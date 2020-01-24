@@ -255,6 +255,8 @@ class StructureContainer:
         s = []
         s.append(' Structure Container '.center(n, '='))
         s += ['{:22} : {}'.format('Total number of structures', len(self))]
+        _, target_forces = self.get_fit_data()
+        s += ['{:22} : {}'.format('Number of force components', len(target_forces))]
         s.append(''.center(n, '-'))
         s.append(str_structure(-1, dummy))
         s.append(''.center(n, '-'))

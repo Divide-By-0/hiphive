@@ -4,10 +4,9 @@ finalized force constant model.
 """
 
 import pickle
-import numpy as np
-
 from collections import Counter
 
+import numpy as np
 from .force_constant_model import ForceConstantModel
 from .core.orbits import Orbit
 from .core.orbits import OrientationFamily
@@ -143,8 +142,8 @@ class ForceConstantPotential:
 
     @property
     def orbit_data(self):
-        """ list : list of dictionaries containing detailed information for
-                   each orbit, e.g. cluster radius and force constant
+        """ List[dict] : list of dictionaries containing detailed information for
+                         each orbit, e.g. cluster radius and force constant
         """
         data = []
         for orbit_index, orbit in enumerate(self.orbits):

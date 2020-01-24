@@ -2,14 +2,16 @@
 associated force constants can calculate the energy and forces of a displaced
 system
 """
-import numpy as np
 import math
 from collections import defaultdict as dd
+from typing import List, Tuple
 
-from hiphive.force_constants import SortedForceConstants
+import numpy as np
+from ase import Atoms
 from ase.calculators.calculator import Calculator, all_changes
-from .numba_calc import _get_forces
+from hiphive.force_constants import SortedForceConstants
 from hiphive.utilities import get_displacements
+from .numba_calc import _get_forces
 
 
 class ForceConstantCalculator(Calculator):
@@ -21,15 +23,15 @@ class ForceConstantCalculator(Calculator):
 
     Parameters
     -----------
-    fcs: ForceConstants
+    fcs : ForceConstants
         the force constants instance must include the atomic configuration
-    max_disp: float
+    max_disp : float
         maximum allowed displacement before calculator raises ValueError
     """
 
     implemented_properties = ['energy', 'forces']
 
-    def __init__(self, fcs, max_disp=3.0):
+    def __init__(self, fcs: SortedForceConstants, max_disp: float = 3.0):
         Calculator.__init__(self)
 
         if not isinstance(fcs, SortedForceConstants):
@@ -73,7 +75,9 @@ class ForceConstantCalculator(Calculator):
             for k, v in d.items():
                 d[k] = np.array(v)
 
-    def calculate(self, atoms=None, properties=['energy'], system_changes=all_changes):
+    def calculate(self, atoms: Atoms = None,
+                  properties: List[str] = ['energy'],
+                  system_changes: List[str] = all_changes) -> None:
         Calculator.calculate(self, atoms, properties, system_changes)
         self._check_atoms()
         self._compute_displacements()
@@ -83,17 +87,17 @@ class ForceConstantCalculator(Calculator):
             self.results['forces'] = forces
             self.results['energy'] = E
 
-    def _check_atoms(self):
-        """Check that the atomic configuration, with which the calculator is
+    def _check_atoms(self) -> None:
+        """Checks that the atomic configuration, with which the calculator is
         associated, is compatible with the ideal configuration provided during
         initialization."""
         if len(self.atoms) != len(self.atoms_ideal):
-            raise ValueError('Length of atoms does not match reference atoms')
+            raise ValueError('Length of atoms does not match reference structure')
         if not all(self.atoms.numbers == self.atoms_ideal.numbers):
-            raise ValueError('Atomic numbers does not match reference atoms')
+            raise ValueError('Atomic numbers do not match reference structure')
 
-    def _compute_displacements(self):
-        """Evaluate the atomic displacements between the current and the ideal
+    def _compute_displacements(self) -> None:
+        """Evaluates the atomic displacements between the current and the ideal
         (reference) configuration."""
         self.displacements = get_displacements(self.atoms, self.atoms_ideal)
 
@@ -103,8 +107,8 @@ class ForceConstantCalculator(Calculator):
             msg = 'Displacement {:.5f} larger than maximum allowed displacement {:.5f}'
             raise ValueError(msg.format(max_disp, self.max_allowed_disp))
 
-    def compute_energy_and_forces(self):
-        """Compute energy and forces.
+    def compute_energy_and_forces(self) -> Tuple[float, list]:
+        """Computes energy and forces.
 
         Returns
         -------
@@ -127,7 +131,7 @@ class ForceConstantCalculator(Calculator):
                         forces, E, self.displacements)
         return float(E), forces
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         fc_dict_str = '{{{}: {}, ...}}'.format(self.clusters[0], self.force_constants[0])
         fcs_str = 'ForceConstants(fc_dict={}, atoms={!r})'.format(fc_dict_str, self.atoms_ideal)
         return 'ForceConstantCalculator({})'.format(fcs_str)

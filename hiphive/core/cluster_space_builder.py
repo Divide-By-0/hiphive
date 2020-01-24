@@ -185,7 +185,7 @@ def _create_symmetry_dataset(cs):
 
     logger.info('Crystal symmetry:')
     logger.info('    Spacegroup:          {}'.format(cs.spacegroup))
-    logger.info('    Unique atoms:        {}'.format(len(set(cs.wyckoff_sites))))
+    logger.info('    Unique site:         {}'.format(len(set(cs.wyckoff_sites))))
     logger.info('    Symmetry operations: {}'.format(len(cs.rotation_matrices)))
     logger.info('    symprec:             {:.2e}'.format(cs.symprec))
     logger.info('')
