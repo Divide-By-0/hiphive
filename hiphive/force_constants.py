@@ -15,10 +15,9 @@ from ase import Atoms, units
 
 from .input_output import shengBTE as shengBTEIO
 from .input_output import phonopy as phonopyIO
-from .input_output.read_write_files import (add_items_to_tarfile_pickle,
-                                            read_items_pickle,
-                                            add_ase_atoms_to_tarfile,
-                                            read_ase_atoms_from_tarfile)
+from .input_output.read_write_files import add_items_to_tarfile_pickle, read_items_pickle,\
+    add_ase_atoms_to_tarfile, read_ase_atoms_from_tarfile
+from .input_output import gpumd as gpumdIO
 
 
 class ForceConstants(ABC):
@@ -171,8 +170,7 @@ class ForceConstants(ABC):
                 for l in atomic_indices:
                     cluster = ijk + (l, )
                     fc_sum_ijk += self[cluster]
-                assert np.linalg.norm(fc_sum_ijk) < tol, \
-                    assert_msg.format(order, *ijk)
+                assert np.linalg.norm(fc_sum_ijk) < tol, assert_msg.format(order, *ijk)
 
     def print_force_constant(self, cluster: Tuple[int]) -> None:
         """
@@ -494,6 +492,24 @@ class SortedForceConstants(ForceConstants):
         for cluster in fc_dict.keys():
             if cluster != tuple(sorted(cluster)):
                 raise ValueError('Found unsorted cluster {}'.format(cluster))
+
+    def write_to_GPUMD(self, fname_fc, fname_clusters, order, tol=1e-10):
+        """
+        Writes force constants of the specified order in GPUMD format.
+
+        Parameters
+        ----------
+        fname_fc : str
+            name of file which contains the lookup force constants
+        fname_clusters : str
+            name of file which contains the clusters and the fc lookup index
+        order : int
+            force constants for this order will be written to file
+        tol : float
+            if the norm of a force constant is less than tol then it is not written.
+            if two force-constants are within tol; they are considered equal.
+        """
+        gpumdIO.write_fcs_gpumd(fname_fc, fname_clusters, self, order, tol)
 
 
 class RawForceConstants(ForceConstants):
