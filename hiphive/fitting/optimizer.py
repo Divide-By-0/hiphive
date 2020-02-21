@@ -72,7 +72,7 @@ class Optimizer(BaseOptimizer):
                  fit_data: Tuple[np.ndarray, np.ndarray],
                  fit_method: str = 'least-squares',
                  standardize: bool = True,
-                 train_size: Union[int, float] = 0.75,
+                 train_size: Union[int, float] = 0.9,
                  test_size: Union[int, float] = None,
                  train_set: Union[Tuple[int], List[int]] = None,
                  test_set: Union[Tuple[int], List[int]] = None,
