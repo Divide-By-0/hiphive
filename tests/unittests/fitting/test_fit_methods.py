@@ -57,6 +57,10 @@ class TestFitMethods(unittest.TestCase):
         res = fit(self.A, self.y, fit_method='lasso', alpha=1e-5)
         self.assertIsNotNone(res['parameters'])
 
+        # ridge with alpha
+        res = fit(self.A, self.y, fit_method='lasso', alpha=1e-5)
+        self.assertIsNotNone(res['parameters'])
+
         # elasticnet with alpha
         res = fit(self.A, self.y, fit_method='elasticnet', alpha=1e-5)
         self.assertIsNotNone(res['parameters'])
@@ -93,6 +97,9 @@ class TestFitMethods(unittest.TestCase):
 
         res = fit(self.A, self.y, fit_method='ardr', line_scan=True, cv_splits=5)
         self.assertLess(np.linalg.norm(self.x - res['parameters']), 0.2)
+
+        with self.assertRaises(ValueError):
+            fit(self.A, self.y, fit_method='ardr', line_scan=True, threshold_lambda=1e4)
 
     def test_standardize(self):
         """ Tests that standardize kwarg works """

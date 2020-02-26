@@ -90,7 +90,7 @@ class ForceConstantModel:
                 index = get_atom_index(translated_atom)
                 new_cluster.append(index)
             return new_cluster
-        logger.info('Populating orbits')
+        logger.debug('Populating orbits')
         bar = Progress(len(cs.orbits))
         scR_tensormatrix_lookup = dict()
         R_inv_tensormatrix_lookup = dict()

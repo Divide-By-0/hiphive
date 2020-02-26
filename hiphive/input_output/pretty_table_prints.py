@@ -110,25 +110,6 @@ def _build_table_frame(order, nbody, sum_=False):
     return A
 
 
-def _print_table(table):
-    """ Prints 2D array with str elements. """
-    n_rows, n_cols = table.shape
-
-    # find maximum widths for each column
-    widths = []
-    for i in range(n_cols):
-        widths.append(max(len(val) for val in table[:, i])+2)
-
-    # formatting str for each row
-    row_format = '|'.join('{:^'+str(width)+'}' for width in widths)
-
-    # print
-    for i in range(n_rows):
-        if i == 1:
-            print('-'*(sum(widths)+n_rows-1))
-        print(row_format.format(*table[i, :]))
-
-
 if __name__ == "__main__":
     # input dummy cutoff table
     # insert row for nbody=1

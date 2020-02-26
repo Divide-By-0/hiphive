@@ -2,21 +2,25 @@ import unittest
 import numpy as np
 
 from ase.build import bulk
-from hiphive.utilities import get_displacements, get_neighbor_shells
+from hiphive.utilities import get_displacements, get_neighbor_shells, prepare_structure,\
+    find_permutation
+from ase.calculators.emt import EMT
+from ase.calculators.singlepoint import SinglePointCalculator
 
 
 class TestUtilities(unittest.TestCase):
-    """
-    Unittest class for utility functions.
-    """
+    """ Unittest class for utility functions. """
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+    def shortDescription(self):
+        """Prevents unittest from printing docstring in test cases."""
+        return None
+
     def test_get_displacements(self):
-        """
-        Test get_displacements function
-        """
+        """ Test get_displacements function. """
+
         for symbol in ['Al', 'Ti', 'Si']:
             atoms_ideal = bulk(symbol).repeat(4)
 
@@ -28,7 +32,20 @@ class TestUtilities(unittest.TestCase):
             disps = get_displacements(atoms, atoms_ideal)
             np.testing.assert_almost_equal(ref_disps, disps)
 
+        # raise ValueError if structures dont match
+        atoms_ideal = bulk('Al').repeat(4)
+        atoms = atoms_ideal.copy()
+        atoms.numbers[0] = 27
+        with self.assertRaises(ValueError):
+            get_displacements(atoms, atoms_ideal)
+
+        atoms = atoms_ideal.copy()
+        atoms.cell = atoms.cell * 1.01
+        with self.assertRaises(ValueError):
+            get_displacements(atoms, atoms_ideal)
+
     def test_get_shells(self):
+        """ Test get_shells function. """
 
         # FCC
         atoms = bulk('Al', a=1.0)
@@ -38,6 +55,7 @@ class TestUtilities(unittest.TestCase):
         for shell, dist in zip(shells, expected_fcc_dists):
             self.assertEqual(shell.types, ('Al', 'Al'))
             self.assertAlmostEqual(shell.distance, dist)
+            self.assertIsInstance(str(shell), str)
 
         # HCP
         atoms = bulk('Al', 'hcp', a=1.0)
@@ -67,6 +85,68 @@ class TestUtilities(unittest.TestCase):
         atoms = bulk('Al', a=1.0).repeat(3)
         atoms[0].x += 1.5 * dist_tol
         shells = get_neighbor_shells(atoms, cutoff=1.05, dist_tol=dist_tol)
+
+    def test_prepare_structure(self):
+        """ Test prepare_structure function. """
+
+        atoms_ideal = bulk('Al').repeat(4)
+        N = len(atoms_ideal)
+
+        # with forces as arrays
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        forces_ref = np.random.random((N, 3))
+        atoms.new_array('forces', forces_ref)
+        atoms = prepare_structure(atoms, atoms_ideal)
+        self.assertIn('displacements', atoms.arrays)
+        np.testing.assert_almost_equal(atoms.arrays['forces'], forces_ref)
+        np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
+
+        # with SinglePointCalculator
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        forces_ref = np.random.random((N, 3))
+        spc = SinglePointCalculator(atoms, forces=forces_ref)
+        atoms.calc = spc
+        atoms = prepare_structure(atoms, atoms_ideal)
+        self.assertIn('displacements', atoms.arrays)
+        np.testing.assert_almost_equal(atoms.arrays['forces'], forces_ref)
+        np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
+
+        # with calculator
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        calc = EMT()
+        atoms = prepare_structure(atoms, atoms_ideal, calc=calc)
+        self.assertIn('displacements', atoms.arrays)
+        self.assertIn('forces', atoms.arrays)
+        np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
+
+    def test_find_permutation(self):
+        """ Test find_permutation function. """
+        atoms_ideal = bulk('NaCl', 'rocksalt', a=5).repeat(2)
+
+        # find permutation when atoms are wrapped through pbc
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.3, seed=42)
+        atoms.wrap()
+        p = find_permutation(atoms, atoms_ideal)
+        self.assertEqual(p, sorted(p))
+
+        # ValueError when two atoms are mapped to the same site
+        atoms = atoms_ideal.copy()
+        atoms[0].position = atoms[1].position.copy()
+        atoms.rattle(0.3, seed=42)
+        with self.assertRaises(Exception):
+            find_permutation(atoms, atoms_ideal)
+
+        # ValueError when atoms mapped to different species
+        atoms = atoms_ideal.copy()
+        atoms.wrap()
+        atoms[0].position, atoms[1].position = atoms[1].position.copy(), atoms[0].position.copy()
+        atoms.rattle(0.3, seed=42)
+        with self.assertRaises(Exception):
+            find_permutation(atoms, atoms_ideal)
 
 
 if __name__ == '__main__':

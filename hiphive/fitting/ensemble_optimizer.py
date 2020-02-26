@@ -69,8 +69,7 @@ class EnsembleOptimizer(BaseOptimizer):
                  seed: int = 42,
                  **kwargs) -> None:
 
-        super().__init__(fit_data, fit_method, standardize, check_condition,
-                         seed)
+        super().__init__(fit_data, fit_method, standardize, check_condition, seed)
 
         # set training size
         if isinstance(train_size, float):
@@ -85,7 +84,7 @@ class EnsembleOptimizer(BaseOptimizer):
         self._kwargs = kwargs
         self._train_set_list = None
         self._test_set_list = None
-        self._parameter_vectors = None
+        self._parameters_splits = None
         self._parameters_std = None
         self._rmse_train_ensemble = None
         self._rmse_test_ensemble = None
@@ -107,8 +106,7 @@ class EnsembleOptimizer(BaseOptimizer):
             # construct training and test sets
             train_set = rs.choice(np.arange(self.n_target_values),
                                   self.train_size, replace=self.bootstrap)
-            test_set = np.setdiff1d(
-                range(self.n_target_values), train_set)
+            test_set = np.setdiff1d(range(self.n_target_values), train_set)
 
             # train
             opt = Optimizer((self._A, self._y), self.fit_method,
@@ -120,27 +118,20 @@ class EnsembleOptimizer(BaseOptimizer):
             optimizers.append(opt)
 
         # collect data from each fit
-
-        self._parameter_vectors = np.array(
-            [opt.parameters for opt in optimizers])
+        self._parameters_splits = np.array([opt.parameters for opt in optimizers])
         self._train_set_list = [opt.train_set for opt in optimizers]
         self._test_set_list = [opt.test_set for opt in optimizers]
-        self._rmse_train_ensemble = np.array(
-            [opt.rmse_train for opt in optimizers])
-        self._rmse_test_ensemble = np.array(
-            [opt.rmse_test for opt in optimizers])
+        self._rmse_train_ensemble = np.array([opt.rmse_train for opt in optimizers])
+        self._rmse_test_ensemble = np.array([opt.rmse_test for opt in optimizers])
 
     def _construct_final_model(self) -> None:
         """
         Constructs final model by averaging over all models in the ensemble.
         """
-        self._fit_results['parameters'] = np.mean(
-            self.parameter_vectors, axis=0)
-        self._parameters_std = np.std(self.parameter_vectors, axis=0)
+        self._fit_results['parameters'] = np.mean(self.parameters_splits, axis=0)
+        self._parameters_std = np.std(self.parameters_splits, axis=0)
 
-    def predict(self,
-                A: np.ndarray,
-                return_std: bool = False) \
+    def predict(self, A: np.ndarray, return_std: bool = False) \
             -> Union[np.ndarray, Tuple[np.ndarray, np.ndarray]]:
         """
         Predicts data given an input matrix :math:`\boldsymbol{A}`,
@@ -163,7 +154,7 @@ class EnsembleOptimizer(BaseOptimizer):
         """
         prediction = np.dot(A, self.parameters)
         if return_std:
-            predictions = np.dot(A, self.parameter_vectors.T)
+            predictions = np.dot(A, self.parameters_splits.T)
             if len(predictions.shape) == 1:  # shape is (N, )
                 std = np.std(predictions)
             else:  # shape is (N, M)
@@ -178,10 +169,10 @@ class EnsembleOptimizer(BaseOptimizer):
         matrix of fit errors where `N` is the number of target values and
         `M` is the number of fits (i.e., the size of the ensemble)
         """
-        if self.parameter_vectors is None:
+        if self.parameters_splits is None:
             return None
         error_matrix = np.zeros((self._n_rows, self.ensemble_size))
-        for i, parameters in enumerate(self.parameter_vectors):
+        for i, parameters in enumerate(self.parameters_splits):
             error_matrix[:, i] = np.dot(self._A, parameters) - self._y
         return error_matrix
 
@@ -221,9 +212,9 @@ class EnsembleOptimizer(BaseOptimizer):
         return self._parameters_std
 
     @property
-    def parameter_vectors(self) -> List[np.ndarray]:
-        """ all parameter vectors in the ensemble """
-        return self._parameter_vectors
+    def parameters_splits(self) -> List[np.ndarray]:
+        """ all parameters vectors in the ensemble """
+        return self._parameters_splits
 
     @property
     def ensemble_size(self) -> int:
