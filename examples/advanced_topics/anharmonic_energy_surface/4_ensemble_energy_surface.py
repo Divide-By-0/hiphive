@@ -19,8 +19,7 @@ sc = StructureContainer.read('structure_container3')
 cs = sc.cluster_space
 
 # training
-eopt = EnsembleOptimizer(
-    sc.get_fit_data(), train_size=0.5, ensemble_size=ensemble_size)
+eopt = EnsembleOptimizer(sc.get_fit_data(), train_size=0.5, ensemble_size=ensemble_size)
 eopt.train()
 
 # average model
@@ -31,7 +30,7 @@ pes_ave = compute_energy_landscape(atoms_ideal, calc_ave, dz_vals)
 
 # ensemble models
 ensemble_pes = []
-for parameters in eopt.parameter_vectors:
+for parameters in eopt.parameters_splits:
     fcm.parameters = parameters
     calc = ForceConstantCalculator(fcm.get_force_constants())
     pes = compute_energy_landscape(atoms_ideal, calc, dz_vals)

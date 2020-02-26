@@ -177,7 +177,7 @@ class StructureContainer:
             if are_configurations_equal(atoms_copy, structure.atoms):
                 raise ValueError('Atoms is identical to structure {}'.format(i))
 
-        logger.info('Adding structure')
+        logger.debug('Adding structure')
         M = self._compute_fit_matrix(atoms)
         structure = FitStructure(atoms_copy, M, **meta_data)
         self._structure_list.append(structure)
@@ -269,12 +269,12 @@ class StructureContainer:
 
     def _compute_fit_matrix(self, atoms):
         """ Compute fit matrix for a single atoms object """
-        logger.info('Computing fit matrix')
+        logger.debug('Computing fit matrix')
         if atoms != getattr(self._previous_fcm, 'atoms', None):
-            logger.info('  Building new FCM object')
+            logger.debug('  Building new FCM object')
             self._previous_fcm = ForceConstantModel(atoms, self._cs)
         else:
-            logger.info('  Reusing old FCM object')
+            logger.debug('  Reusing old FCM object')
         return self._previous_fcm.get_fit_matrix(atoms.get_array('displacements'))
 
 

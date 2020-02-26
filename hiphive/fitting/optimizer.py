@@ -91,8 +91,6 @@ class Optimizer(BaseOptimizer):
         # will be populate once running train
         self._rmse_train = None
         self._rmse_test = None
-        self._contributions_train = None
-        self._contributions_test = None
         self.train_scatter_data = None
         self.test_scatter_data = None
 
@@ -233,18 +231,6 @@ class Optimizer(BaseOptimizer):
     def rmse_test(self) -> float:
         """ root mean squared error for test set """
         return self._rmse_test
-
-    @property
-    def contributions_train(self) -> np.ndarray:
-        """ average contribution to the predicted values for
-        the train set from each parameter """
-        return self._contributions_train
-
-    @property
-    def contributions_test(self) -> np.ndarray:
-        """ average contribution to the predicted values for
-        the test set from each parameter """
-        return self._contributions_test
 
     @property
     def train_set(self) -> List[int]:

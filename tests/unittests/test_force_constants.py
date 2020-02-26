@@ -159,9 +159,20 @@ class TestRawForceConstants(unittest.TestCase):
             fc_target = self.fc_dict[cluster]
             np.testing.assert_almost_equal(self.fcs[cluster], fc_target)
 
+        self.fcs._fc_dict.pop((0, 0))
+        np.testing.assert_almost_equal(self.fcs[(0, 0)], np.zeros((3, 3)))
+
     def test_orders_property(self):
         """ Test orders property. """
         self.assertEqual(self.fcs.orders, [2, 3])
+
+    def test_read_write(self):
+        """ Test read and write """
+        fcs_file = tempfile.NamedTemporaryFile()
+        self.fcs.write(fcs_file.name)
+
+        fcs_read = ForceConstants.read(fcs_file.name)
+        self.assertTrue(self.fcs == fcs_read)
 
 
 class TestForceConstants(unittest.TestCase):
@@ -201,6 +212,19 @@ class TestForceConstants(unittest.TestCase):
             target_shape = (self.n_atoms,) * order + (3,) * order
             self.assertSequenceEqual(fc_array.shape, target_shape)
 
+        # different formats
+        fc2 = self.fcs2.get_fc_array(order=2, format='phonopy')
+        self.assertEqual(fc2.shape, (self.n_atoms, self.n_atoms, 3, 3))
+
+        fc2 = self.fcs2.get_fc_array(order=2, format='ase')
+        self.assertEqual(fc2.shape, (3 * self.n_atoms, 3 * self.n_atoms))
+
+        with self.assertRaises(ValueError):
+            self.fcs2.get_fc_array(order=3, format='ase')
+
+        with self.assertRaises(ValueError):
+            self.fcs2.get_fc_array(order=2, format='qwerty')
+
     def test_gc_fc_dict(self):
         """ Test get_fc_dict """
 
@@ -221,6 +245,18 @@ class TestForceConstants(unittest.TestCase):
 
         supercell = self.prim.repeat(3)
         n_atoms = len(supercell)
+
+        # raise if no arrays available
+        with self.assertRaises(ValueError):
+            ForceConstants.from_arrays(supercell)
+
+        # raise if bad shape
+        fc2_array = np.random.random((n_atoms, n_atoms+1, 3, 3))
+        fc3_array = np.random.random((n_atoms, n_atoms, n_atoms, 3, 4, 3))
+        with self.assertRaises(ValueError):
+            ForceConstants.from_arrays(supercell, fc2_array=fc2_array)
+        with self.assertRaises(ValueError):
+            ForceConstants.from_arrays(supercell, fc3_array=fc3_array)
 
         # Unsorted arrays
         fc2_array = np.random.random((n_atoms, n_atoms, 3, 3))
@@ -271,7 +307,7 @@ class TestForceConstants(unittest.TestCase):
         fc3_dict = self.fcs3.get_fc_dict(order=3)
         fcs3 = ForceConstants.from_sparse_dict(fc3_dict, self.supercell)
 
-        # adding, yeeha
+        # adding
         fcs2 = self.fcs2
         fcs23 = fcs2 + fcs3
         self.assertEqual(len(fcs23), len(fcs2)+len(fcs3))
@@ -282,6 +318,19 @@ class TestForceConstants(unittest.TestCase):
             np.testing.assert_almost_equal(fcs2[pair], fcs23[pair])
         for triplet in fcs3.clusters:
             np.testing.assert_almost_equal(fcs3[triplet], fcs23[triplet])
+
+        # test for ValueError when two fcs are not compatible
+        with self.assertRaises(ValueError):
+            fcs2 + fc3_dict
+
+        # overlapping orders
+        with self.assertRaises(ValueError):
+            fcs2 + fcs2
+
+        # incompatible supercells
+        fcs2._supercell.positions[0] += 0.1
+        with self.assertRaises(ValueError):
+            fcs2 + fcs3
 
     def test_print_force_constant(self):
         """ Test print_force_constant """
@@ -311,8 +360,20 @@ class TestForceConstants(unittest.TestCase):
 
         # different supercell
         supercell_large = self.prim.repeat((5, 4, 4))
-        fcs3_other = self.fcp3.get_force_constants(supercell_large)
-        self.assertFalse(self.fcs3 == fcs3_other)
+        fcs2_other = self.fcp2.get_force_constants(supercell_large)
+        self.assertFalse(self.fcs2 == fcs2_other)
+
+        fcs2_other = self.fcp2.get_force_constants(self.fcs2.supercell)
+        fcs2_other._supercell.positions[2] += 0.1
+        self.assertFalse(self.fcs2 == fcs2_other)
+
+        fcs2_other = self.fcp2.get_force_constants(self.fcs2.supercell)
+        fcs2_other._supercell.cell[1, 1] += 0.01
+        self.assertFalse(self.fcs2 == fcs2_other)
+
+        fcs2_other = self.fcp2.get_force_constants(self.fcs2.supercell)
+        fcs2_other._supercell.numbers[0] = 27
+        self.assertFalse(self.fcs2 == fcs2_other)
 
     def test_str_repr(self):
         """ Test dunder str and dunder repr """
@@ -327,9 +388,7 @@ class TestForceConstants(unittest.TestCase):
         self.assertEqual(len(freqs), 3 * self.n_atoms)
 
     def test_assert_acoustic_sum_rules(self):
-        """
-        Test assert_acoustic_sum_rules.
-        """
+        """ Test assert_acoustic_sum_rules. """
 
         # check that assert sum rules passes
         self.fcs2.assert_acoustic_sum_rules()
@@ -349,6 +408,10 @@ class TestForceConstants(unittest.TestCase):
 
         # or for order 2 with large tol
         fcs.assert_acoustic_sum_rules(order=2, tol=0.1)
+
+        # ValueError when order not available
+        with self.assertRaises(ValueError):
+            fcs.assert_acoustic_sum_rules(order=4)
 
     def test_read_write_phonopy(self):
         """ Test read and write phonopy/phono3py """

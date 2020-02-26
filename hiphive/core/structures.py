@@ -1,5 +1,4 @@
 import numpy as np
-from ase import Atoms
 
 
 def site_offset_to_spos(site, offset, basis_spos):
@@ -110,10 +109,6 @@ class Structure:
         self._cell = atoms.cell
         self._numbers = atoms.numbers
 
-    def to_atoms(self):
-        return Atoms(cell=self.cell, positions=self.pos,
-                     numbers=self.numbers, pbc=True)
-
     def __len__(self):
         return len(self._spos)
 
@@ -124,14 +119,6 @@ class Structure:
     @property
     def cell(self):
         return self._cell
-
-    @property
-    def pos(self):
-        return np.dot(self._spos, self._cell)
-
-    @property
-    def numbers(self):
-        return self._numbers
 
     def __getitem__(self, index):
         if index >= len(self):
@@ -182,7 +169,3 @@ class Supercell:
 
     def __len__(self):
         return len(self._supercell)
-
-    @property
-    def cell(self):
-        return self._supercell.cell

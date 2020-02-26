@@ -5,7 +5,7 @@ import sys
 
 from ase.build import bulk
 from hiphive import ClusterSpace
-from hiphive.cutoffs import Cutoffs
+from hiphive.cutoffs import Cutoffs, BaseClusterFilter
 from io import StringIO
 
 
@@ -41,6 +41,23 @@ class TestClusterSpace(unittest.TestCase):
             prim_tmp.pbc = [1, 0, 1]
             ClusterSpace(prim_tmp, self.cutoffs)
 
+    def test_init_with_with_cluster_filter(self):
+        """ Test that initializing ClusterSpace with a primitive cell with
+        positions close to edge of cell. """
+
+        class MyFilter(BaseClusterFilter):
+            def __call__(self, cluster):
+                symbols = [self._atoms.get_chemical_symbols()[i] for i in cluster]
+                return symbols.count('Na') != 2
+
+        prim = bulk('NaCl', 'rocksalt', a=4.0)
+        cf = MyFilter()
+        cs = ClusterSpace(prim, [5.0], cluster_filter=cf)
+        for orbit in cs.orbit_data:
+            types = tuple(sorted(orbit['prototype_atom_types']))
+            self.assertFalse(types == (11, 11))  # no (11, 11) Na-Na
+            self.assertIn(types, [(11, 17), (17, 17)])
+
     def test_init_with_distance_close_to_cutoff(self):
         """ Test that initializing ClusterSpace with a cutoff that is close or
         identical to an interatomic distance raises.
@@ -68,8 +85,17 @@ class TestClusterSpace(unittest.TestCase):
     def test_init_with_different_settings(self):
         """ Test that initializing ClusterSpace with different settings works. """
 
+        # with sum rules
+        ClusterSpace(self.prim, [4.0], sum_rules=True)
+
         # without sum rules
         ClusterSpace(self.prim, [5.0, 5.0], acoustic_sum_rules=False)
+
+        # check that ValueErrors are raised with bad kwargs
+        with self.assertRaises(ValueError):
+            ClusterSpace(self.prim, [5.0], rot=True)
+        with self.assertRaises(TypeError):
+            ClusterSpace(self.prim, [5.0], acoustic_sum_rules=[1, 2, 3])
 
     def test_print_tables(self):
         """ Test that print tables works. """

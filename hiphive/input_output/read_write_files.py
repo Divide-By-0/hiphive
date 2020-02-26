@@ -32,7 +32,7 @@ def read_ase_atoms_from_tarfile(tar_file, arcname, format='json'):
 def add_items_to_tarfile_hdf5(tar_file, items, arcname):
     """ Add items to one hdf5 file """
     temp_file = tempfile.NamedTemporaryFile()
-    hf = h5py.File(temp_file.name)
+    hf = h5py.File(temp_file.name, 'w')
     for key, value in items.items():
         hf.create_dataset(key, data=value, compression='gzip')
     hf.close()

@@ -283,35 +283,3 @@ class BaseClusterFilter:
             atoms object
         """
         return True
-
-
-class MaxTripletDistance(BaseClusterFilter):
-    """Rejects large three-body clusters.
-
-    If two or all pairs within the cluster are further away from each
-    other than the specified distance the cluster is
-    rejected. Alternatively, only one pair distance can exceed the
-    specified cutoff.
-
-    The filter only rejects for three-body clusters. All other
-    clusters are accepted.
-
-    Parameters
-    ----------
-    max_dist : float
-        maximum distance allowed for the two closest pairs
-
-    """
-    def __init__(self, max_dist):
-        self._max_dist = max_dist
-
-    def __call__(self, cluster):
-        cluster = tuple(set(cluster))
-        if len(cluster) != 3:
-            return True
-        i, j, k = cluster
-        ij = self._atoms.get_distance(i, j) < self._max_dist
-        ik = self._atoms.get_distance(i, k) < self._max_dist
-        jk = self._atoms.get_distance(j, k) < self._max_dist
-
-        return (ij and (ik or jk)) or (ik and jk)
