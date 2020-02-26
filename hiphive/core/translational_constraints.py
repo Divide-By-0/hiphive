@@ -16,8 +16,6 @@ logger = logger.getChild('sum_rules')
 
 def create_constraint_map(cs):
 
-    logger.debug('Starting constructing constraint matrices')
-
     # First we need to know the global index of a eigentensor given which
     # orbit it belongs to.
     params = []
@@ -34,6 +32,37 @@ def create_constraint_map(cs):
         data = [1.0]*n
         cs._cvs = coo_matrix((data, (row, col)), shape=(n, n))
         return None
+
+    M = get_translational_constraint_matrix(cs)
+
+    nullspace = M.nullspace()
+    logger.debug('Assembling solutions...')
+    row = []
+    col = []
+    data = []
+    for c, vec in enumerate(nullspace):
+        for r, _, v in vec.row_list():
+            row.append(r)
+            col.append(c)
+            data.append(np.float64(v))
+    # This is the final product, the constraint map (or constraint vectors)
+    cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
+
+    logger.debug('{} degrees of freedom'.format(cs._cvs.shape[1]))
+    logger.debug('Finished constructing constraint vectors')
+
+
+def get_translational_constraint_matrix(cs):
+    logger.debug('Starting constructing constraint matrices')
+
+    # First we need to know the global index of a eigentensor given which
+    # orbit it belongs to.
+    params = []
+    n = 0
+    for orbit_index, orbit in enumerate(cs.orbits):
+        nParams_in_orbit = len(orbit.eigentensors)
+        params.append(list(range(n, n + nParams_in_orbit)))
+        n += nParams_in_orbit
 
     # The lookup is a fast way to get the eigentensors given a cluster Also the
     # orbit index is bundled to quickly find the correct parameter indices
@@ -101,20 +130,5 @@ def create_constraint_map(cs):
                 M = SparseMatrix.rref(M)[0]
 
     logger.debug('Finished constructing constraint matrices')
-
     logger.debug('Starting constructing constraint vectors')
-    nullspace = M.nullspace()
-    logger.debug('Assembling solutions...')
-    row = []
-    col = []
-    data = []
-    for c, vec in enumerate(nullspace):
-        for r, _, v in vec.row_list():
-            row.append(r)
-            col.append(c)
-            data.append(np.float64(v))
-    # This is the final product, the constraint map (or constraint vectors)
-    cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
-
-    logger.debug('{} degrees of freedom'.format(cs._cvs.shape[1]))
-    logger.debug('Finished constructing constraint vectors')
+    return M

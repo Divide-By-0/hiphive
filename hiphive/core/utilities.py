@@ -1,10 +1,14 @@
 """
 The ``utilities`` module contains various support functions and classes.
 """
-from collections import defaultdict
-from ..input_output.logging_tools import Progress
-from sympy.core import S
 import sympy
+import numpy as np
+from scipy.sparse import coo_matrix
+from collections import defaultdict
+from sympy.core import S
+from ..input_output.logging_tools import Progress
+
+
 __all__ = ['Progress']
 
 
@@ -109,6 +113,16 @@ class SparseMatrix(sympy.SparseMatrix):
                 vec[piv_col] -= reduced[piv_row, free_var]
             basis.append(vec)
         return [self._new(self.cols, 1, b) for b in basis]
+
+    def to_array(self):
+        """ Cast SparseMatrix instance to numpy array """
+        row, col, data = [], [], []
+        for r, c, v in self.row_list():
+            row.append(r)
+            col.append(c)
+            data.append(np.float64(v))
+        M = coo_matrix((data, (row, col)), shape=self.shape)
+        return M.toarray()
 
 
 class BiMap:
