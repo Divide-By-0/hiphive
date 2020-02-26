@@ -7,7 +7,7 @@ from scipy.sparse import coo_matrix
 from .utilities import SparseMatrix
 
 
-def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
+def enforce_rotational_sum_rules(cs, parameters, sum_rules=None, alpha=1e-6):
     """ Enforces rotational sum rules by projecting parameters.
 
     Note
@@ -26,10 +26,6 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
         hyperparameter to the ridge regression algorithm; keyword argument
         passed to the optimizer; larger values specify stronger regularization,
         i.e. less correction but higher stability [default: 1e-6]
-    iterations : int
-        number of iterations to run the projection since each step projects
-        the solution down to each nullspace in serial; keyword argument
-        passed to the optimizer [default: 10]
 
     Returns
     -------
@@ -50,30 +46,53 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
         new_params = enforce_rotational_sum_rules(cs, opt.parameters,
             sum_rules=['Huang', 'Born-Huang'])
         fcp = ForceConstantPotential(cs, new_params)
+
     """
+
+    all_sum_rules = ['Huang', 'Born-Huang']
+
+    # setup
     parameters = parameters.copy()
-    # handle optional kwargs input
-    iterations = kwargs.pop('iterations', 10)
-    ridge_alpha = kwargs.pop('ridge_alpha', 1e-6)
-    if len(kwargs) != 0:
-        raise ValueError('Unrecognised kwargs: {}'.format(kwargs))
+    if sum_rules is None:
+        sum_rules = all_sum_rules
+
+    # get constraint-matrix
+    M = get_rotational_constraint_matrix(cs, sum_rules)
+
+    # before fit
+    d = M.dot(parameters)
+    delta = np.linalg.norm(d)
+    print('Rotational sum-rules before, ||Ax|| = {:20.15f}'.format(delta))
+
+    # fitting
+    ridge = Ridge(alpha=alpha, fit_intercept=False, solver='sparse_cg')
+    ridge.fit(M, d)
+    parameters -= ridge.coef_
+
+    # after fit
+    d = M.dot(parameters)
+    delta = np.linalg.norm(d)
+    print('Rotational sum-rules after,  ||Ax|| = {:20.15f}'.format(delta))
+
+    return parameters
+
+
+def get_rotational_constraint_matrix(cs, sum_rules=None):
+
+    all_sum_rules = ['Huang', 'Born-Huang']
+
+    if sum_rules is None:
+        sum_rules = all_sum_rules
+
+    # setup
+    assert len(sum_rules) > 0
+    for s in sum_rules:
+        if s not in all_sum_rules:
+            raise ValueError('Sum rule {} not allowed, select from {}'.format(s, all_sum_rules))
 
     # make orbit-parameter index map
-    params = []
-    n = 0
-    for orbit_index, orbit in enumerate(cs.orbits):
-        number_params_in_orbit = len(orbit.eigentensors)
-        params.append(list(range(n, n + number_params_in_orbit)))
-        n += number_params_in_orbit
-
-    # create lookuptable for force constants
-    lookup = {}
-    for orbit_index, orbit in enumerate(cs.orbits):
-        for of in orbit.orientation_families:
-            for cluster_index, perm_index in zip(of.cluster_indices, of.permutation_indices):
-                cluster = cs._cluster_list[cluster_index]
-                perm = cs._permutations[perm_index]
-                lookup[tuple(cluster)] = [et.transpose(perm) for et in of.eigentensors], orbit_index
+    params = _get_orbit_parameter_map(cs)
+    lookup = _get_fc_lookup(cs)
 
     # append the sum rule matrices
     Ms = []
@@ -83,11 +102,9 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
             Ms.append(_create_Huang_constraint(*args))
         elif sum_rule == 'Born-Huang':
             Ms.append(_create_Born_Huang_constraint(*args))
-        else:
-            raise ValueError('At least one unknown sum rule: {}'.format(sum_rule))
 
+    # transform and stack matrices
     cvs_trans = cs._cvs
-
     for i, M in enumerate(Ms):
         row, col, data = [], [], []
         for r, c, v in M.row_list():
@@ -95,16 +112,34 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules, **kwargs):
             col.append(c)
             data.append(np.float64(v))
         M = coo_matrix((data, (row, col)), shape=M.shape)
-        Ms[i] = M.dot(cvs_trans)
+        M = M.dot(cvs_trans)
+        M = M.toarray()
+        Ms[i] = M
 
-    for _ in range(iterations):
-        for M in Ms:
-            clf = Ridge(alpha=ridge_alpha)
-            d = M.dot(parameters)
-            clf.fit(M, d)
-            parameters -= clf.coef_  # subtract the correction
+    return np.vstack(Ms)
 
-    return parameters
+
+def _get_orbit_parameter_map(cs):
+    # make orbit-parameter index map
+    params = []
+    n = 0
+    for orbit_index, orbit in enumerate(cs.orbits):
+        n_params_in_orbit = len(orbit.eigentensors)
+        params.append(list(range(n, n + n_params_in_orbit)))
+        n += n_params_in_orbit
+    return params
+
+
+def _get_fc_lookup(cs):
+    # create lookuptable for force constants
+    lookup = {}
+    for orbit_index, orbit in enumerate(cs.orbits):
+        for of in orbit.orientation_families:
+            for cluster_index, perm_index in zip(of.cluster_indices, of.permutation_indices):
+                cluster = cs._cluster_list[cluster_index]
+                perm = cs._permutations[perm_index]
+                lookup[tuple(cluster)] = [et.transpose(perm) for et in of.eigentensors], orbit_index
+    return lookup
 
 
 def _create_Huang_constraint(lookup, parameter_map, atom_list, prim):
