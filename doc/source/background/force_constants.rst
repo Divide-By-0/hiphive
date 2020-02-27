@@ -78,32 +78,28 @@ constant tensors are taken into account.
 To circumvent this problem :program:`hiPhive` takes a somewhat different
 approach. Instead of *systematically* computing all terms (equivalent to an
 enumeration of the terms) it treats the elements of the force constant tensors
-as fit parameters and uses machine learning algorithms to obtain sparse
+as fit parameters and uses advanced regression algorithms to obtain sparse
 solutions.
 Specifically, the task of finding the fit parameters :math:`\vec{a}`
 is cast in the form of a linear equation
 :math:`\vec{f}=\matrix{M}\vec{a}`, where :math:`\vec{f}` is a vector
-of target forces and :math:`\matrix{M}` is the fit matrix.
+of target forces and :math:`\matrix{M}` is the fit matrix [EsfSto08]_.
+Different regression techniques can be applied to solving this linear problem
+[EsfSto08]_, [HelAbrSim11]_, [TadGohTsu14]_, [ZhoNieXia14]_, [SanAndAsp15]_.
 
-This is in the spirit of the :term:`compressive sensing` approach
-[CanWak08]_ previously advocated for lattice dynamics [AndSanAsp12]_,
-[ZhoNieXia14]_, [SanAndAsp15]_. The present approach is, however, not
-restricted to a specific optimization strategy. Rather
-:program:`hiPhive` is interfaced with `scitkit-learn
-<http://scikit-learn.org/>`_ [PedVarGra11]_ and provides a simple
-interface to several powerful optimization algorithms, including but
-not limited to the `least absolute shrinkage and selection operator
-(LASSO)
+:program:`hiPhive` is not restricted to a specific optimization strategy but
+uses `scitkit-learn <http://scikit-learn.org/>`_ [PedVarGra11]_ to provides a
+simple interface to several powerful optimization algorithms, including but not
+limited to the `least absolute shrinkage and selection operator (LASSO)
 <scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html>`_,
 `Bayesian ridge regression
 <http://scikit-learn.org/stable/auto_examples/linear_model/plot_bayesian_ridge.html>`_,
 `automatic relevance determination regression (ARDR)
 <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_
-and conventional :math:`\ell_2`-norm based local minimization
-techniques. Furthermore, it is straightforward to include other
-optimization algorithms available via Python libraries such as e.g.,
-`scipy <https://www.scipy.org/>`_ or `TensorFlow
-<https://www.tensorflow.org/>`_.
+and conventional :math:`\ell_2`-norm based local minimization techniques.
+Furthermore, it is straightforward to include other optimization algorithms
+available via Python libraries such as e.g., `scipy <https://www.scipy.org/>`_
+or `TensorFlow <https://www.tensorflow.org/>`_.
 
 :program:`hiPhive` exploits crystal symmetries (via `Spglib
 <https://atztogo.github.io/spglib/>`_) and sum rules to minimize the
