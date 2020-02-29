@@ -13,6 +13,14 @@ formats. Currently the following formats are supported.
 * `phono3py <https://atztogo.github.io/phono3py/>`_
 * `ShengBTE <http://www.shengbte.org/>`_
 
+GPUMD
+-----
+
+We also support functionality for writing force constants and other
+relevant files to `GPUMD <https://gpumd.zheyongfan.org/>`_
+format. GPUMD is a packages that allows one to calculate for example
+thermal conductivities using molecular dynamics (MD) simulations both
+via the Green-Kubo and the homogenenous non-equilibrium MD approach.
 
 Conversion betweeen ShengBTE and phono3py
 -----------------------------------------
