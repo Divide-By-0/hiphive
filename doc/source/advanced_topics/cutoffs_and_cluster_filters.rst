@@ -81,11 +81,6 @@ order clusters if they contain at least one oxygen atom.::
     cs = ClusterSpace(prim, [6.0, 6.0, 6.0], cluster_filter=cf)
 
 
-A common filter to use is the ``MaxTripletDistance``, which enforces
-that at most one pair distance in a 3-body cluster is above a certain
-cutoff. This is similar to the cutoff used in many-body interatomic
-potentials of Stillinger-Weber or Tersoff form.
-
 In ``examples/advanced_topics/cluster_filters`` an example is provided that
 demonstrates how to generate a higher-order model for atoms on the
 surface while "bulk" atoms are treated harmonically.
@@ -100,15 +95,6 @@ Source code
 .. |br| raw:: html
 
    <br />
-
-.. container:: toggle
-
-    .. container:: header
-
-       Usage of max triplet distance filter |br|
-       ``examples/advanced_topics/cluster_filters/max_triplet_distance.py``
-
-    .. literalinclude:: ../../../examples/advanced_topics/cluster_filters/max_triplet_distance.py
 
 .. container:: toggle
 
