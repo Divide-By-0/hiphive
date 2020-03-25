@@ -31,6 +31,7 @@ The list of available linear regression method through the hiphive interface is
 
 * Ordinary Least Squares (OLS)
 * Least Absolute Shrinkage and Selection Operator (LASSO)
+* Adaptive-LASSO
 * Ridge and Bayesian-ridge
 * Elasticnet
 * Recursive Feature Elimination (RFE)

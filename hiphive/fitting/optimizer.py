@@ -3,6 +3,8 @@ Optimizer
 """
 import numpy as np
 from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score
+from .model_selection import get_model_metrics
 from typing import Any, Dict, List, Tuple, Union
 from .base_optimizer import BaseOptimizer
 from .fit_methods import fit
@@ -89,10 +91,9 @@ class Optimizer(BaseOptimizer):
         self._setup_rows(train_size, test_size, train_set, test_set)
 
         # will be populate once running train
-        self._rmse_train = None
-        self._rmse_test = None
         self.train_scatter_data = None
         self.test_scatter_data = None
+        self.model_metrics = {}
 
     def train(self) -> None:
         """ Carries out training. """
@@ -105,18 +106,32 @@ class Optimizer(BaseOptimizer):
         self._fit_results = fit(A_train, y_train, self.fit_method,
                                 self.standardize, self._check_condition,
                                 **self._kwargs)
-        self._rmse_train = self.compute_rmse(A_train, y_train)
-        self.train_scatter_data = ScatterData(y_train, self.predict(A_train))
+        y_train_predicted = self.predict(A_train)
+        self.train_scatter_data = ScatterData(y_train, y_train_predicted)
+
+        # get training metrics
+        metrics = get_model_metrics(A_train, self.parameters, y_train, y_train_predicted)
 
         # perform testing
         if self.test_set is not None:
             A_test = self._A[self.test_set, :]
             y_test = self._y[self.test_set]
-            self._rmse_test = self.compute_rmse(A_test, y_test)
-            self.test_scatter_data = ScatterData(y_test, self.predict(A_test))
+            y_test_predicted = self.predict(A_test)
+            rmse_test = self.compute_rmse(A_test, y_test)
+            r2_test = r2_score(y_test, y_test_predicted)
+            self.test_scatter_data = ScatterData(y_test, y_test_predicted)
         else:
-            self._rmse_test = None
+            rmse_test = None
+            r2_test = None
             self.test_scatter_data = None
+
+        # finalize metrics
+        self.model_metrics['rmse_train'] = metrics['rmse_train']
+        self.model_metrics['rmse_test'] = rmse_test
+        self.model_metrics['R2_train'] = metrics['R2_train']
+        self.model_metrics['R2_test'] = r2_test
+        self.model_metrics['AIC'] = metrics['AIC']
+        self.model_metrics['BIC'] = metrics['BIC']
 
     def _setup_rows(self,
                     train_size: Union[int, float],
@@ -196,9 +211,10 @@ class Optimizer(BaseOptimizer):
         """ comprehensive information about the optimizer """
         info = super().summary
 
+        # add metrics
+        info = {**info, **self.model_metrics}
+
         # Add class specific data
-        info['rmse_train'] = self.rmse_train
-        info['rmse_test'] = self.rmse_test
         info['train_size'] = self.train_size
         info['train_set'] = self.train_set
         info['test_size'] = self.test_size
@@ -225,12 +241,16 @@ class Optimizer(BaseOptimizer):
     @property
     def rmse_train(self) -> float:
         """ root mean squared error for training set """
-        return self._rmse_train
+        if 'rmse_train' not in self.model_metrics:
+            return None
+        return self.model_metrics['rmse_train']
 
     @property
     def rmse_test(self) -> float:
         """ root mean squared error for test set """
-        return self._rmse_test
+        if 'rmse_test' not in self.model_metrics:
+            return None
+        return self.model_metrics['rmse_test']
 
     @property
     def train_set(self) -> List[int]:

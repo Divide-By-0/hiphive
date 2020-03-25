@@ -203,6 +203,103 @@ def _fit_lassoCV(X: np.ndarray,
     return results
 
 
+def _fit_adaptive_lasso(X, y, stop_tol=1e-5, n_lasso_iters=30, alpha=None, **kwargs):
+    """
+    Returns the solution `a` to the linear problem `Xa=y` obtained by
+    using an adaptive LASSO method.
+
+    Parameters
+    ----------
+    X
+        fit matrix
+    y
+        target array
+    alpha
+        alpha value
+    lasso_iter
+        number of LASSO fits to carry out
+    """
+
+    def update_weights(x):
+        return 1 / (2 * np.sqrt(np.abs(x)) + 1e-12)
+
+    # line scan
+    if alpha is None:
+        return _fit_adaptive_lasso_line_scan(
+            X, y, n_lasso_iters=n_lasso_iters, stop_tol=stop_tol, **kwargs)
+
+    # adaptive-lasso fit
+    n_cols = X.shape[1]
+    weights = np.ones(n_cols)
+    x = np.zeros(n_cols)
+
+    for it in range(n_lasso_iters):
+        X_w = X / weights.reshape(1, -1)
+        lasso = Lasso(alpha=alpha, fit_intercept=False, **kwargs)
+        lasso.fit(X_w, y)
+
+        x_new = lasso.coef_ / weights
+        dx = np.linalg.norm(x_new - x)
+        x = x_new
+        weights = update_weights(x)
+
+        print('adaptive-lasso   iter {:3d},   |x|: {:11.8f},   |dx|: {:11.8f},   |dx|/|x|: {:11.8f}'
+              .format(it, np.linalg.norm(x), dx, dx/np.linalg.norm(x)))
+
+        if dx < stop_tol:
+            break
+
+    results = dict(parameters=x, weights=weights)
+    return results
+
+
+def _fit_adaptive_lasso_line_scan(X: np.ndarray,
+                                  y: np.ndarray,
+                                  cv_splits: int = 5,
+                                  alphas: List[float] = None,
+                                  **kwargs) -> Dict[str, Any]:
+    """Adaptive-lasso with line-scan for optimal alpha.
+
+    Parameters
+    -----------
+    X
+        fit matrix
+    y
+        target array
+    alphas
+        list of alpha values to be evaluated. The optimal
+        alpha found will be used in the final fit.
+    cv_splits
+        how many CV splits to carry out when evaluating each lambda value.
+    """
+    from .cross_validation import CrossValidationEstimator
+
+    # default lambda values to scan
+    if alphas is None:
+        alphas = np.logspace(-7, -1, 15)
+
+    # run lin-scan of lambda values
+    cv_data = []
+    for alpha in alphas:
+        cve = CrossValidationEstimator((X, y), fit_method='adaptive-lasso',
+                                       validation_method='shuffle-split',
+                                       alpha=alpha, test_size=0.1, train_size=0.9,
+                                       n_splits=cv_splits, **kwargs)
+        cve.validate()
+        print('adaptive-lasso   alpha {},  cv-rmse {:11.8f}'.format(alpha, cve.rmse_validation))
+        cv_data.append([alpha, cve.rmse_validation])
+
+    # select best lambda
+    cv_data = np.array(cv_data)
+    optimal_ind = cv_data[:, 1].argmin()
+    alpha_optimal = cv_data[optimal_ind, 0]
+
+    # final fit with optimal lambda
+    results = _fit_adaptive_lasso(X, y, alpha=alpha_optimal, **kwargs)
+    results['alpha_optimal'] = alpha_optimal
+    return results
+
+
 def _fit_ridge(X, y, alpha=None, fit_intercept=False, **kwargs):
     results = dict()
     if alpha is None:
@@ -394,7 +491,6 @@ def _fit_ardr_line_scan(X: np.ndarray,
     cv_splits
         how many CV splits to carry out when evaluating each lambda value.
     """
-
     from .cross_validation import CrossValidationEstimator
 
     # default lambda values to scan
@@ -575,6 +671,8 @@ fit_methods = OrderedDict([
     ('elasticnet', _fit_elasticnet),
     ('split-bregman', fit_split_bregman),
     ('ardr', _fit_ardr),
+    ('adaptive-lasso', _fit_adaptive_lasso),
     ('rfe', _fit_rfe),
     ])
+
 available_fit_methods = sorted(fit_methods.keys())
