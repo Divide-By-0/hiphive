@@ -152,11 +152,12 @@ class BaseOptimizer(ABC):
         _write_pickle(fname, self.summary)
 
     def __str__(self) -> str:
+        info = self.summary
         width = 54
         s = []
         s.append(' {} '.format(self.__class__.__name__).center(width, '='))
-        for key in sorted(self.summary.keys()):
-            value = self.summary[key]
+        for key in info.keys():
+            value = info[key]
             if isinstance(value, (str, int, np.integer)):
                 s.append('{:30} : {}'.format(key, value))
             elif isinstance(value, (float)):

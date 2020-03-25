@@ -4,11 +4,13 @@ Optimizer with cross validation score
 
 import numpy as np
 from sklearn.model_selection import KFold, ShuffleSplit
+from sklearn.metrics import r2_score
 from typing import Any, Dict, Tuple
 from .base_optimizer import BaseOptimizer
 from .optimizer import Optimizer
 from .fit_methods import fit
 from .tools import ScatterData
+from .model_selection import get_model_metrics
 
 
 validation_methods = {
@@ -107,14 +109,21 @@ class CrossValidationEstimator(BaseOptimizer):
         self._parameters_splits = None
         self._rmse_train_splits = None
         self._rmse_valid_splits = None
-        self._rmse_train_final = None
+        self.model_metrics = {}
 
     def train(self) -> None:
         """ Constructs the final model using all input data available. """
         self._fit_results = fit(self._A, self._y, self.fit_method,
                                 self.standardize, self._check_condition,
                                 **self._fit_kwargs)
-        self._rmse_train_final = self.compute_rmse(self._A, self._y)
+        y_train_predicted = np.dot(self._A, self.parameters)
+        metrics = get_model_metrics(self._A, self.parameters, self._y, y_train_predicted)
+
+        # finalize metrics
+        self.model_metrics['rmse_train_final'] = metrics['rmse_train']
+        self.model_metrics['R2_train'] = metrics['R2_train']
+        self.model_metrics['AIC'] = metrics['AIC']
+        self.model_metrics['BIC'] = metrics['BIC']
 
     def validate(self) -> None:
         """ Runs validation. """
@@ -147,6 +156,9 @@ class CrossValidationEstimator(BaseOptimizer):
         self.validation_scatter_data = ScatterData(
             target=np.array(valid_target), predicted=np.array(valid_predicted))
 
+        self.model_metrics['rmse_validation'] = np.sqrt(np.mean(self._rmse_valid_splits**2))
+        self.model_metrics['R2_validation'] = r2_score(valid_target, valid_predicted)
+
     def _set_kwargs(self, kwargs: dict) -> None:
         """
         Sets up fit_kwargs and split_kwargs.
@@ -172,18 +184,21 @@ class CrossValidationEstimator(BaseOptimizer):
     @property
     def summary(self) -> Dict[str, Any]:
         """ comprehensive information about the optimizer """
+
         info = super().summary
 
         # Add class specific data
         info['validation_method'] = self.validation_method
         info['n_splits'] = self.n_splits
-        info['rmse_train_final'] = self.rmse_train_final
         info['rmse_train'] = self.rmse_train
         info['rmse_train_splits'] = self.rmse_train_splits
         info['rmse_validation'] = self.rmse_validation
         info['rmse_validation_splits'] = self.rmse_validation_splits
         info['train_scatter_data'] = self.train_scatter_data
         info['validation_scatter_data'] = self.validation_scatter_data
+
+        # add metrics
+        info = {**info, **self.model_metrics}
 
         # add kwargs used for fitting and splitting
         info = {**info, **self._fit_kwargs, **self._split_kwargs}
@@ -227,7 +242,9 @@ class CrossValidationEstimator(BaseOptimizer):
         """
         root mean squared error when using the full set of input data
         """
-        return self._rmse_train_final
+        if 'rmse_train_final' not in self.model_metrics:
+            return None
+        return self.model_metrics['rmse_train_final']
 
     @property
     def rmse_train(self) -> float:

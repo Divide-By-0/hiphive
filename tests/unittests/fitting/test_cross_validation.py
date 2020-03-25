@@ -48,10 +48,10 @@ class TestCrossValidationEstimator(unittest.TestCase):
         """Tests train."""
         cve = CrossValidationEstimator((self.A, self.y))
         self.assertIsNone(cve.parameters)
-        self.assertIsNone(cve._rmse_train_final)
+        self.assertIsNone(cve.rmse_train_final)
         cve.train()
         self.assertIsNotNone(cve.parameters)
-        self.assertIsNotNone(cve._rmse_train_final)
+        self.assertIsNotNone(cve.rmse_train_final)
 
     def test_validate(self):
         """Tests validate."""

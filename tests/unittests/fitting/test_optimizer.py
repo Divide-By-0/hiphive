@@ -131,26 +131,26 @@ class TestOptimizer(unittest.TestCase):
         # with test set
         train_size = 0.75
         opt = Optimizer((self.A, self.y), train_size=train_size)
-        self.assertIsNone(opt._rmse_train)
-        self.assertIsNone(opt._rmse_test)
+        self.assertIsNone(opt.rmse_train)
+        self.assertIsNone(opt.rmse_test)
         self.assertIsNone(opt.train_scatter_data)
         self.assertIsNone(opt.test_scatter_data)
         opt.train()
-        self.assertIsNotNone(opt._rmse_train)
-        self.assertIsNotNone(opt._rmse_test)
+        self.assertIsNotNone(opt.rmse_train)
+        self.assertIsNotNone(opt.rmse_test)
         self.assertIsNotNone(opt.train_scatter_data)
         self.assertIsNotNone(opt.test_scatter_data)
 
         # without testing
         train_size = 1.0
         opt = Optimizer((self.A, self.y), train_size=train_size)
-        self.assertIsNone(opt._rmse_train)
-        self.assertIsNone(opt._rmse_test)
+        self.assertIsNone(opt.rmse_train)
+        self.assertIsNone(opt.rmse_test)
         self.assertIsNone(opt.train_scatter_data)
         self.assertIsNone(opt.test_scatter_data)
         opt.train()
-        self.assertIsNotNone(opt._rmse_train)
-        self.assertIsNone(opt._rmse_test)
+        self.assertIsNotNone(opt.rmse_train)
+        self.assertIsNone(opt.rmse_test)
         self.assertIsNotNone(opt.train_scatter_data)
         self.assertIsNone(opt.test_scatter_data)
 

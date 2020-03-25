@@ -1,7 +1,8 @@
 import numpy as np
 import unittest
 
-from hiphive.fitting.tools import compute_correlation_matrix, estimate_loocv
+from hiphive.fitting.tools import compute_correlation_matrix
+from hiphive.fitting.model_selection import estimate_loocv
 
 
 class TestFittingTools(unittest.TestCase):
