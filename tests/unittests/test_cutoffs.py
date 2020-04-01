@@ -40,8 +40,7 @@ class TestCutoffs(unittest.TestCase):
 
         # Make sure is_cutoff_allowed works correctly
         allowed_cutoffs = np.linspace(0.0, maximum_cutoff - tol, 15)
-        nonallowed_cutoffs = \
-            np.linspace(maximum_cutoff + tol, 4 * maximum_cutoff, 15)
+        nonallowed_cutoffs = np.linspace(maximum_cutoff + tol, 4 * maximum_cutoff, 15)
 
         for c in allowed_cutoffs:
             self.assertTrue(is_cutoff_allowed(atoms, c))

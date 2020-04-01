@@ -57,8 +57,16 @@ class TestFitMethods(unittest.TestCase):
         res = fit(self.A, self.y, fit_method='lasso', alpha=1e-5)
         self.assertIsNotNone(res['parameters'])
 
+        # lasso with alphas
+        res = fit(self.A, self.y, fit_method='lasso', alphas=[1e-5, 1e-3, 1])
+        self.assertIsNotNone(res['parameters'])
+
         # ridge with alpha
-        res = fit(self.A, self.y, fit_method='lasso', alpha=1e-5)
+        res = fit(self.A, self.y, fit_method='ridge', alpha=1e-5)
+        self.assertIsNotNone(res['parameters'])
+
+        # ridge with alphas
+        res = fit(self.A, self.y, fit_method='ridge', alphas=[1e-5, 1e-3, 1])
         self.assertIsNotNone(res['parameters'])
 
         # elasticnet with alpha

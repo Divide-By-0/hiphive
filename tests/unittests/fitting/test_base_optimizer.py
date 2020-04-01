@@ -47,10 +47,18 @@ class TestBaseOptimizer(unittest.TestCase):
         with self.assertRaises(ValueError):
             RandomOptimizer((self.A, self.y), 'asdasd')
 
+        # test init with bad fit data shape
+        with self.assertRaises(ValueError):
+            RandomOptimizer((self.A, self.y, self.y), 'asdasd')
+
         # test init with a non-aligned fit data
         with self.assertRaises(ValueError):
             A_faulty = np.random.normal(0, 1, (self.n_rows+20, self.n_cols))
             RandomOptimizer((A_faulty, self.y), 'least-squares')
+
+        # test init without fit data
+        with self.assertRaises(TypeError):
+            RandomOptimizer(fitdata=None, fit_method='least-squares')
 
     def test_str(self):
         """Tests str dunder."""
