@@ -78,6 +78,14 @@ class TestSortedForceConstants(unittest.TestCase):
         with self.assertRaises(ValueError):
             SortedForceConstants(fc_dict, self.supercell)
 
+        # without PBC
+        fc_dict = self.fc_dict.copy()
+        fc_dict[-1, 0] = np.random.random((3, 3))
+        supercell = self.supercell.copy()
+        supercell.pbc = [True, False, True]
+        with self.assertRaises(ValueError):
+            SortedForceConstants(fc_dict, supercell)
+
     def test_getitem(self):
         """ Test dunder getitem. """
 

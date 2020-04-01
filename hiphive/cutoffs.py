@@ -24,12 +24,10 @@ class Cutoffs:
 
     def __init__(self, cutoff_matrix):
 
-        try:
-            self._cutoff_matrix = np.array(cutoff_matrix, dtype=np.float)
-        except Exception:
-            raise Exception('Please specify cutoffs as a matrix of numbers')
+        self._cutoff_matrix = np.array(cutoff_matrix, dtype=np.float)
+
         if len(self._cutoff_matrix.shape) != 2:
-            raise TypeError('Please specify cutoff matrix as a 2D array')
+            raise ValueError('Please specify cutoff matrix as a 2D array')
         for i, row in enumerate(self._cutoff_matrix):
             if np.any(row[i:] < 0):
                 raise ValueError('Negative number as cutoff')

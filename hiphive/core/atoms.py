@@ -112,10 +112,7 @@ class Atoms(aseAtoms):
         data['basis'] = self.basis
         data['numbers'] = self.numbers
 
-        try:
-            pickle.dump(data, f)
-        except Exception:
-            raise Exception('Failed writing to file.')
+        pickle.dump(data, f)
 
     @staticmethod
     def read(f):
@@ -130,10 +127,7 @@ class Atoms(aseAtoms):
         -------
         hiPhive Atoms object
         """
-        try:
-            data = pickle.load(f)
-        except Exception:
-            raise Exception('Failed loading from file.')
+        data = pickle.load(f)
         atoms = aseAtoms(numbers=data['numbers'],
                          scaled_positions=data['basis'],
                          cell=data['cell'],

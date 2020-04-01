@@ -156,7 +156,6 @@ class BiMap:
         try:
             return self._dict[value]
         except KeyError:
-            print(self._dict)
             raise ValueError('{} is not in list'.format(value))
 
     def copy(self):

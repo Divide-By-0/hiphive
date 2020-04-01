@@ -331,10 +331,7 @@ class OrientationFamily:
         f : str or file object
             name of input file (str) or stream to write to (file object)
         """
-        try:
-            pickle.dump(self, f)
-        except Exception:
-            raise Exception('Failed writing to file.')
+        pickle.dump(self, f)
 
     @staticmethod
     def read(f):
@@ -349,10 +346,7 @@ class OrientationFamily:
         -------
         OrientationFamily object
         """
-        try:
-            return pickle.load(f)
-        except Exception:
-            raise Exception('Failed loading from file.')
+        return pickle.load(f)
 
 
 def get_geometrical_radius(positions):

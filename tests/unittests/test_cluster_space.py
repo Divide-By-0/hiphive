@@ -5,6 +5,7 @@ import sys
 
 from ase.build import bulk
 from hiphive import ClusterSpace
+from hiphive.config import Config
 from hiphive.cutoffs import Cutoffs, BaseClusterFilter
 from io import StringIO
 
@@ -79,8 +80,14 @@ class TestClusterSpace(unittest.TestCase):
 
     def test_init_with_cutoffs(self):
         """ Test that initializing ClusterSpace with Cutoffs object works. """
+        # with cutoffs object
         cutoffs_obj = Cutoffs(np.array([[5.0, 5.0, 5.0], [4.0, 4.0, 4.0]]))
         ClusterSpace(self.prim, cutoffs_obj)
+
+        # fail with non-list cutoffs
+        cutoffs = (5.4, 4.35)
+        with self.assertRaises(TypeError):
+            ClusterSpace(self.prim, cutoffs)
 
     def test_init_with_different_settings(self):
         """ Test that initializing ClusterSpace with different settings works. """
@@ -90,6 +97,15 @@ class TestClusterSpace(unittest.TestCase):
 
         # without sum rules
         ClusterSpace(self.prim, [5.0, 5.0], acoustic_sum_rules=False)
+
+        # with Config object
+        conf = Config(acoustic_sum_rules=False)
+        ClusterSpace(self.prim, [5.0, 5.0], config=conf)
+
+        # fail with Config object and kwargs
+        conf = Config(acoustic_sum_rules=False)
+        with self.assertRaises(ValueError):
+            ClusterSpace(self.prim, [5.0, 5.0], config=conf, symprec=1e-3)
 
         # check that ValueErrors are raised with bad kwargs
         with self.assertRaises(ValueError):
