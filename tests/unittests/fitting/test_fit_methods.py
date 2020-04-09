@@ -80,12 +80,20 @@ class TestFitMethods(unittest.TestCase):
 
         # rfe with n_features
         kwargs = dict(n_features=int(0.5*self.n_cols),
-                      step=0.12, estimator='split-bregman',
+                      step=0.12, estimator='least-squares',
                       final_estimator='rfe')
         res = fit(self.A, self.y, fit_method='rfe', **kwargs)
         self.assertIsNotNone(res['parameters'])
         self.assertEqual(len(res['parameters']), self.n_cols)
         self.assertEqual(sum(res['features']), kwargs['n_features'])
+
+        # split Bregman with mu
+        res = fit(self.A, self.y, fit_method='split-bregman', mu=1e5)
+        self.assertIsNotNone(res['parameters'])
+
+        # split Bregman with automatic mu
+        res = fit(self.A, self.y, fit_method='split-bregman', mu=None)
+        self.assertIsNotNone(res['parameters'])
 
     def test_fit_with_invalid_fit_method(self):
         """Tests correct raise with unavailable fit_method."""
