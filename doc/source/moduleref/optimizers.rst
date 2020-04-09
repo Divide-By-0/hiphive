@@ -145,19 +145,25 @@ where :math:`\boldsymbol{d}` is an auxiliary quantity, while :math:`\mu` and
 :math:`\lambda` are hyperparameters that control the sparseness of the solution
 and the efficiency of the algorithm.
 
-The split-Bregman implementation supports the following additional
-keywords.
+The approach can be optimized by addition of a preconditioning step [Zhou19]_.
+This speed-up enables efficient hyperparameter optimization of mu values.
+By default, the ``split-bregman`` fit method will trial a range of
+:math:`\mu` values and choose the optimal based on cross validation.
+
+The split-Bregman implementation supports the following keywords.
 
 ==================== ========= =================================================== =========
 Parameter            Type      Description                                         Default
 ==================== ========= =================================================== =========
-``mu``               ``float`` sparseness parameter                                ``1e-3``
-``lmbda``            ``float`` weight of additional L2-norm in split-Bregman       ``100``
+``mu``               ``float`` sparseness parameter                                ``None``
+``lmbda``            ``float`` weight of additional L2-norm in split-Bregman       ``3``
 ``n_iters``          ``int``   maximal number of split-Bregman iterations          ``1000``
-``tol``              ``float`` convergence criterion iterative minimization        ``1e-6``
-``verbose``          ``bool``  print additional information to stdout              ``False``
+``tol``              ``float`` convergence criterion of iterative minimization     ``1e-4``
+``cg_tol``           ``float`` convergence criterion of conjugate gradient step    ``1e-1``
+``cg_n_iters``       ``float`` maximal number of conjugate gradient iterations     ``None``
+``cv_splits``        ``int``   number of CV splits for finding optimal mu value    ``5``
+``iprint``           ``int``   how often to print fitting information to stdout    ``False``
 ==================== ========= =================================================== =========
-
 
 Recursive feature elimination
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
