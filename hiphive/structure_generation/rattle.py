@@ -84,7 +84,7 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
         number of structures to generate
     rattle_std : float
         rattle amplitude (standard deviation in normal distribution);
-        note this value is not *directly* connected to the final
+        note this value is not connected to the final
         average displacement for the structures
     d_min : float
         interatomic distance used for computing the probability for each rattle
@@ -92,6 +92,8 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
     seed : int
         seed for setting up NumPy random state from which random numbers are
         generated
+    n_iter : int
+        number of Monte Carlo cycles
 
     Returns
     -------
