@@ -72,7 +72,6 @@ run_flake8:
   script:
     - export PATH=${PATH}:${HOME}/.local/bin
     - flake8 doc/ examples/ hiphive/ tests/
-  allow_failure: true
 
 
 pages:
@@ -84,10 +83,6 @@ pages:
     # prepare homepage
     - mkdir -p public/dev
     - mv doc/google*.html public/
-    # letsencrypt setup
-    - fname=`awk '{split($0, s, "."); print s[1]}' doc/letsencrypt-setup.html`
-    - mkdir -p public/.well-known/acme-challenge/
-    - mv doc/letsencrypt-setup.html public/.well-known/acme-challenge/$fname
     # prepare
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
