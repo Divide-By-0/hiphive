@@ -1,3 +1,22 @@
+0.7
+---
+* additional fitting methods (OMP, adaptive-LASSO, split-Bregman with pre-conditioning) !206 !223 !225
+* support for modeling selection via AIC and BIC !225
+* support for GPUMD format !200 !230
+* refactored and improved handling of constraints !224
+* changed the training set size default fraction from 0.75 to 0.9 !226
+* improved documentation !207 !209 !219
+* improved tests !211 !216 !217 !218 !229
+* updated dependencies and compatibility with external libraries !210 !212 !220
+* various fixes and smaller improvements !199 !205 !221 !222 !228 !231 !232
+
+0.6
+---
+* added line search option for lambda-parameter in ARDR (default is no line search)
+* added read/write functions for optimizer
+* target values are now normalized during fitting when standardize=True
+* adjusted to changes in ase 3.18 concerning Cell object
+
 0.5
 ---
 * IO functions for Optimizer
