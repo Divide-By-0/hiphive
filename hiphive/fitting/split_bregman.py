@@ -94,8 +94,7 @@ def fit_split_bregman(A: np.ndarray,
         mu = np.logspace(2, 6, 5)
 
     if isinstance(mu, (float, int, np.float, np.int)):
-        results = _split_bregman(A, y, mu, lmbda, n_iters,
-                                                tol, cg_tol, cg_n_iters, iprint)
+        results = _split_bregman(A, y, mu, lmbda, n_iters, tol, cg_tol, cg_n_iters, iprint)
 
     else:
         # multiple mu values given, use CV to select the best one
