@@ -98,3 +98,8 @@ texinfo_documents = [
      author, 'hiPhive', 'Higher order force constants for everyone',
      'Miscellaneous'),
 ]
+
+
+html_css_files = [
+    'custom.css',
+]
