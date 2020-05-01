@@ -152,10 +152,7 @@ def find_permutation(atoms: Atoms,
 
     Examples
     --------
-    After obtaining the permutation via
-    ```
-    p = find_permutation(atoms1, atoms2)
-    ```
+    After obtaining the permutation via ``p = find_permutation(atoms1, atoms2)``
     the reordered structure ``atoms1[p]`` will give the closest match
     to ``atoms2``.
     """
