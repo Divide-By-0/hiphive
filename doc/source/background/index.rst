@@ -14,11 +14,12 @@ The most essential ingredient required for analyzing phonons in a
 material is the set of :ref:`force constants (FCs)
 <force_constants>`. :program:`hiPhive` enables one to efficiently
 obtain high order FCs (e.g., of fourth or sixth order) including large
-and low-symmetry systems. It employs a supercell approach similar to
+and low-symmetry systems. To this end, it employs a supercell approach similar to
 `phonopy <https://atztogo.github.io/phonopy/>`_ [TogTan15]_, `shengBTE
 <http://www.shengbte.org/>`_ [LiCarKat14]_, or `alamode
-<http://alamode.readthedocs.io/en/latest/intro.html>`_ [TadGohTsu14]_
-but does not rely on a specific type of input configuration
+<http://alamode.readthedocs.io/en/latest/intro.html>`_ [TadGohTsu14]_.
+
+:program:`hiPhive` does not rely on a specific type of input configuration
 (i.e. enumerated displacements or configurations from MD
 simulations). Rather it employs advanced optimization techniques that
 are designed to find sparse solutions, which in the present case

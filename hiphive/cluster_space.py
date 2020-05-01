@@ -40,11 +40,11 @@ class ClusterSpace:
         accepts a subclass of hiphive.filters.BaseClusterFilter to further
         control which orbits to include.
     config : Config object
-        config object containing information on how the cluster space should
-        be built, e.g. values for tolerances and if acoustic sum rules be
-        enforced
-
-    If not config is given then kwargs can be used to specify:
+        a configuration object that holds information on how the cluster space
+        should be built, e.g., values for tolerances and specifications
+        regarding the handling of acoustic sum rules; if ``config`` is
+        not given then the keyword arguments that follow below can be
+        used for configuration.
     acoustic_sum_rules : bool
         If True the aucostic sum rules will be enforced by constraining the
         parameters.
@@ -68,6 +68,7 @@ class ClusterSpace:
     >>> from ase.build import bulk
     >>> prim = bulk('W')
     >>> cs = ClusterSpace(prim, [5.0, 4.0])
+
     """
     # TODO: This class probably need some more documentation and a reference to
     # the thesis
