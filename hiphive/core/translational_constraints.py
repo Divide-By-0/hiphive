@@ -45,6 +45,11 @@ def create_constraint_map(cs):
             row.append(r)
             col.append(c)
             data.append(np.float64(v))
+
+    # sanity check that there are orbits still present
+    if len(nullspace) == 0:
+        raise ValueError('There are no degrees of freedom, error!')
+
     # This is the final product, the constraint map (or constraint vectors)
     cs._cvs = coo_matrix((data, (row, col)), shape=(len(vec), len(nullspace)))
 

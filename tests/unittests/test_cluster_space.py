@@ -42,6 +42,27 @@ class TestClusterSpace(unittest.TestCase):
             prim_tmp.pbc = [1, 0, 1]
             ClusterSpace(prim_tmp, self.cutoffs)
 
+    def test_init_with_short_cutoff(self):
+        """ Test that initializing ClusterSpace with a cutoff shorter than NN
+        distance does not work if this is the only order. """
+
+        atoms = bulk('Al', 'fcc', a=4.0).repeat(2)
+        nn_distance = 2.8284271247461903
+        cutoff = nn_distance - 1e-2
+
+        # no third order orbits
+        cs = ClusterSpace(atoms, [5.0, cutoff])
+        self.assertEqual(cs.get_n_dofs_by_order(order=3), 0)
+
+        # no second order dofs
+        cs = ClusterSpace(atoms, [cutoff, 5.0])
+        self.assertEqual(cs.get_n_dofs_by_order(order=2), 0)
+
+        # no dofs at all
+        with self.assertRaises(ValueError) as cm:
+            cs = ClusterSpace(atoms, [cutoff])
+        self.assertIn('There are no degrees of freedom', str(cm.exception))
+
     def test_init_with_with_cluster_filter(self):
         """ Test that initializing ClusterSpace with a primitive cell with
         positions close to edge of cell. """
