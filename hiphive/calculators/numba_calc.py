@@ -66,8 +66,8 @@ try:
     @numba.jit(nopython=True)
     def contraction(fc, d, cluster, pos, order, prefac, f):
         i = 0
-        for l in range(pos):
-            v = d[cluster[l], :]
+        for m in range(pos):
+            v = d[cluster[m], :]
             tvl(fc, v, order - i)
             i += 1
         for r in range(order - pos - 1):
