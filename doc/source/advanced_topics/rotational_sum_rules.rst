@@ -88,6 +88,35 @@ Source code
     .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/MoS2_monolayer/3_plot_dispersions.py
 
 
+Fitting with constraints
+------------------------
+
+In the example above the rotational constraints are imposed after the fitting of
+the parameters is completed. This post processing method has a parameter :math:`\alpha` which determines how much the parameters can change in order to enforce the sum rules.
+Below the phonon dispersion for various values of :math:`\alpha` is shown.
+
+.. figure:: _static/rotational_sum_rules.svg
+
+The analysis shows that for small values of :math:`\alpha` the rotational sum rules are correctly enforced as the parameters are allowed to change a lot.
+It is also apparent that the lowest optical branch is affected by the post-processing of the force constants.
+When :math:`\alpha` increases the dispersion moves towards the dispersions without rotational sum rules.
+
+Another approach to enforcing rotational constraints is to include them during fitting.
+This task can be cast in an extended linear form
+
+.. math::
+  \left\Vert\boldsymbol{A}\boldsymbol{x} - \boldsymbol{f}\right\Vert^2_2 + \lambda \left\Vert\ \boldsymbol{A}_\text{rotational} \boldsymbol{x}\right\Vert^2_2
+
+where the first term is the normal equation for minizing the error of the forces, :math:`\boldsymbol{A}_\text{rotational}` is the rotational constraint matrix, and :math:`\lambda` is the parameter that adjusts how strongly to enforce the rotational constraints.
+This integrated approach is advantageous to the post-processing approach as the enforcement of the rotational sum rules has a smaller effect on the overall dispersion as shown in the figure below.
+The quadratic dispersion is recovered and the lowest optical mode is not affected by this approach.
+
+.. figure:: _static/rotational_sum_rules_when_fitting.svg
+
+The source code for this analysis can be found in the `hiphive-examples repository <https://gitlab.com/materials-modeling/hiphive-examples>`_, see `here <https://gitlab.com/materials-modeling/hiphive-examples/-/tree/master/advanced/rotational_sum_rules>`_.
+The same scheme also allow on eto enforce the translational sum rules as demonstrated `here <https://gitlab.com/materials-modeling/hiphive-examples/-/tree/master/advanced/translational_sum_rules>`_.
+
+
 Graphene
 --------
 
@@ -126,3 +155,6 @@ Source code
        ``examples/advanced_topics/rotational_sum_rules/graphene/graphene.py``
 
     .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/graphene/1_graphene.py
+
+
+
