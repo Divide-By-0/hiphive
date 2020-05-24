@@ -167,8 +167,8 @@ class ForceConstants(ABC):
             assert_msg += ' {}' * (order - 1) + ' x'
             for ijk in product(atomic_indices, repeat=order-1):
                 fc_sum_ijk = np.zeros((3, )*order)
-                for l in atomic_indices:
-                    cluster = ijk + (l, )
+                for m in atomic_indices:
+                    cluster = ijk + (m, )
                     fc_sum_ijk += self[cluster]
                 assert np.linalg.norm(fc_sum_ijk) < tol, assert_msg.format(order, *ijk)
 

@@ -23,6 +23,9 @@ archive
 <https://hiphive.materialsmodeling.org/dev/advanced_topics.zip>`_
 instead.
 
+In a separate repository, `hiphive-examples <https://gitlab.com/materials-modeling/hiphive-examples>`_,
+additional tutorials, examples and advanced topics can be found.
+
 .. toctree::
    :maxdepth: 2
    :caption: Contents:
@@ -39,6 +42,6 @@ instead.
    effective_harmonic_models
    self_consistent_phonons
    anharmonic_energy_surface
-   rotational_sum_rules
    fcs_sensing
-
+   rotational_sum_rules
+   bayesian_phonons
