@@ -145,7 +145,7 @@ where :math:`\boldsymbol{d}` is an auxiliary quantity, while :math:`\mu` and
 :math:`\lambda` are hyperparameters that control the sparseness of the solution
 and the efficiency of the algorithm.
 
-The approach can be optimized by addition of a preconditioning step [Zhou19]_.
+The approach can be optimized by addition of a preconditioning step [ZhoSadAbe19]_.
 This speed-up enables efficient hyperparameter optimization of mu values.
 By default, the ``split-bregman`` fit method will trial a range of
 :math:`\mu` values and choose the optimal based on cross validation.

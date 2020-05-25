@@ -113,8 +113,8 @@ The quadratic dispersion is recovered and the lowest optical mode is not affecte
 
 .. figure:: _static/rotational_sum_rules_when_fitting.svg
 
-The source code for this analysis can be found in the `hiphive-examples repository <https://gitlab.com/materials-modeling/hiphive-examples>`_, see `here <https://gitlab.com/materials-modeling/hiphive-examples/-/tree/master/advanced/rotational_sum_rules>`_.
-The same scheme also allow on eto enforce the translational sum rules as demonstrated `here <https://gitlab.com/materials-modeling/hiphive-examples/-/tree/master/advanced/translational_sum_rules>`_.
+The `source code for this analysis <https://gitlab.com/materials-modeling/hiphive-examples/-/tree/master/advanced/rotational_sum_rules>`_ can be found in the `hiphive-examples repository <https://gitlab.com/materials-modeling/hiphive-examples>`_.
+The same scheme also allow one to enforce the translational sum rules as demonstrated by `this example <https://gitlab.com/materials-modeling/hiphive-examples/-/tree/master/advanced/translational_sum_rules>`_.
 
 
 Graphene

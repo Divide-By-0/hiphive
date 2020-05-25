@@ -23,8 +23,13 @@ archive
 <https://hiphive.materialsmodeling.org/dev/advanced_topics.zip>`_
 instead.
 
-In a separate repository, `hiphive-examples <https://gitlab.com/materials-modeling/hiphive-examples>`_,
-additional tutorials, examples and advanced topics can be found.
+Additional examples can be found in the `hiphive-examples repository
+<https://gitlab.com/materials-modeling/hiphive-examples>`_, this
+includes, e.g.,
+[folding of force constants onto smaller cells](https://gitlab.com/materials-modeling/hiphive-examples/-/tree/master/advanced/force_constant_folding_onto_small_cells)
+and
+[using Bayesian statistics to carry out a sensitivity analyses](https://gitlab.com/materials-modeling/hiphive-examples/-/tree/master/advanced/bayesian_phonon_dispersions).
+
 
 .. toctree::
    :maxdepth: 2
