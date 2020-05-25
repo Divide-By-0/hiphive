@@ -66,12 +66,12 @@ class ClusterSpace:
     third order terms up to a distance of 4 A.
 
     >>> from ase.build import bulk
+    >>> from hiphive import ClusterSpace
     >>> prim = bulk('W')
     >>> cs = ClusterSpace(prim, [5.0, 4.0])
 
     """
-    # TODO: This class probably need some more documentation and a reference to
-    # the thesis
+    # TODO: This class probably needs some more documentation
     # TODO: Fix doc for n-body cutoff
 
     def __init__(self, prototype_structure, cutoffs, config=None,
