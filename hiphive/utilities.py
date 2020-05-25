@@ -116,11 +116,14 @@ def prepare_structures(structures: List[Atoms],
 
     Example
     -------
-    >>> db = connect('dft_training_structures.db')
-    >>> training_structures = [row.toatoms() for row in db.select()]
-    >>> training_structures = prepare_structures(training_structures, atoms_ideal)
-    >>> for s in training_structures:
-    >>>     sc.add_structure(s)
+
+    The following example illustrates the use of this function::
+
+        db = connect('dft_training_structures.db')
+        training_structures = [row.toatoms() for row in db.select()]
+        training_structures = prepare_structures(training_structures, atoms_ideal)
+        for s in training_structures:
+            sc.add_structure(s)
 
     Parameters
     ----------

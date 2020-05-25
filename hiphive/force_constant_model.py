@@ -4,7 +4,13 @@ constant information of a super cell object.
 """
 import math
 import pickle
+
+from typing import IO, Tuple, Union
+
 import numpy as np
+
+from ase import Atoms
+from scipy.sparse import coo_matrix, vstack
 
 from .cluster_space import ClusterSpace
 from .core.atoms import Atom, atom_to_spos, spos_to_atom
@@ -13,11 +19,10 @@ from .core.orbits import Orbit, OrientationFamily
 from .core.tensors import (rotation_to_cart_coord,
                            rotate_tensor_precalc, rotation_tensor_as_matrix)
 from .core.utilities import Progress, BiMap
-from .force_constants import SortedForceConstants
+from .force_constants import ForceConstants, SortedForceConstants
 from .input_output.logging_tools import logger
 from .calculators.numba_calc import (clusters_force_contribution,
                                      cluster_force_contribution)
-from scipy.sparse import coo_matrix, vstack
 
 logger = logger.getChild('fcm')
 
@@ -30,12 +35,12 @@ class ForceConstantModel:
 
     Parameters
     ----------
-    atoms : ase.Atoms
+    atoms
         configuration to which the cluster space is to be applied
-    cs : ClusterSpace
+    cs
         a cluster space compatible with the structure of the atoms
     """
-    def __init__(self, atoms, cs):
+    def __init__(self, atoms: Atoms, cs: ClusterSpace):
 
         self.atoms = atoms.copy()
         self.orbits = []
@@ -44,7 +49,7 @@ class ForceConstantModel:
         self._populate_orbits(atoms)
 
     # TODO: refactor
-    def _populate_orbits(self, atoms):
+    def _populate_orbits(self, atoms: Atoms):
         """Map the orbits from the underlying force constant potential onto the
         supercell structure associated with this force constant model.
 
@@ -169,12 +174,12 @@ class ForceConstantModel:
         if isinstance(cs, ClusterSpace):
             self._parameters = np.zeros(self.cs.n_dofs)
 
-    def get_force_constants(self):
+    def get_force_constants(self) -> SortedForceConstants:
         """Returns the force constants of the super cell.
 
         Returns
         -------
-        force constants : ForceConstants
+        force constants
             complete set of force constants
         """
 
@@ -190,12 +195,12 @@ class ForceConstantModel:
         return SortedForceConstants(fc_dict, self.atoms)
 
     @property
-    def parameters(self):
+    def parameters(self) -> np.ndarray:
         """ list(float): parameters """
         return self._parameters
 
     @parameters.setter
-    def parameters(self, parameters):
+    def parameters(self, parameters: np.ndarray) -> None:
         self._parameters = parameters
         mapped_parameters = self.cs._map_parameters(parameters)
         p = 0
@@ -217,14 +222,14 @@ class ForceConstantModel:
                         of.force_constant += et * a
             p += len(orb.eigentensors)
 
-    def get_forces(self, displacements):
+    def get_forces(self, displacements: np.ndarray) -> np.ndarray:
         """ Returns the forces in the system given displacements.
 
         The parameters of the model must be set to get any result.
 
         Parameters
         ----------
-        displacements : numpy.ndarray
+        displacements
             displacements of each atom in the supercell (`N, 3` array)
         """
         F = np.zeros(displacements.shape)
@@ -248,14 +253,14 @@ class ForceConstantModel:
                             cluster, f, F)
         return F
 
-    def get_fit_matrix(self, displacements):
+    def get_fit_matrix(self, displacements: np.ndarray) -> np.ndarray:
         """ Returns the matrix used to fit the parameters.
 
         Represents the linear relation between the parameters and the forces.
 
         Parameters
         ----------
-        displacements : numpy.ndarrya
+        displacements
             displacements of each atom in the supercell (`(N, 3)` array)
         """
 
@@ -288,7 +293,7 @@ class ForceConstantModel:
         bar.close()
         return M
 
-    def get_fcs_sensing(self, fcs):
+    def get_fcs_sensing(self, fcs: ForceConstants) -> Tuple[np.ndarray, np.ndarray]:
         """ Creates a fit matrix from force constants directly.
 
         If the underlying cluster space can completely span the force constants
@@ -297,21 +302,18 @@ class ForceConstantModel:
         naively incorporate only one force constant per orbit into the sensing
         matrix.
 
-        The parameters can be extracted using e.g. least squares from numpy
+        The parameters can be extracted using e.g. least squares from numpy::
 
-        >>> parameters = np.linalg.lstsq(*fcm.get_fcs_sensing(fcs))[0]
+            parameters = np.linalg.lstsq(*fcm.get_fcs_sensing(fcs))[0]
 
         Parameters
         ----------
-        fcs: ForceConstants
-            Must be compatible with the ideal structure of the model
+        fcs
+            force constants that are compatible with the ideal structure of the model
 
         Returns
         -------
-        M : np.array
-            The sensing matrix
-        F : np.array
-            The flattened, irreducible force constants
+        a tuple comprising the sensing matrix and the flattened, irreducible force constants
         """
         M, F = [], []
         et_index = 0
@@ -335,18 +337,17 @@ class ForceConstantModel:
         return M, F
 
     @staticmethod
-    def read(f):
+    def read(f: Union[str, IO]):
         """Reads a force constant model from file.
 
         Parameters
         ----------
-        f : str or file object
-            name of input file (str) or stream to load from (file object)
+        f
+            name of input file (`str`) or stream to load from (`IO`)
 
         Returns
         -------
-        ForceConstantModel
-            the original object as stored in the file
+        the force constant model object as stored in the file
         """
         if isinstance(f, str):
             with open(f, 'rb') as fobj:
@@ -354,13 +355,13 @@ class ForceConstantModel:
         else:
             return pickle.load(f)
 
-    def write(self, f):
+    def write(self, f: Union[str, IO]) -> None:
         """Writes a force constant model to file.
 
         Parameters
         ----------
-        f : str or file object
-            name of input file (str) or stream to write to (file object)
+        f
+            name of input file (`str`) or stream to write to (`IO`)
         """
         if isinstance(f, str):
             with open(f, 'wb') as fobj:

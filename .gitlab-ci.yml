@@ -1,44 +1,43 @@
-image: registry.gitlab.com/materials-modeling/hiphive:latest
+image: registry.gitlab.com/materials-modeling/hiphive/ci:latest
+
+
+before_script:
+  - INSTDIR=$PWD/opt/lib/python
+  - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+
 
 build_linux:
   stage: build
   tags:
     - linux
   script:
-    - INSTDIR=$PWD/opt/lib/python
     - mkdir -p $INSTDIR
-    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     - python3 ./setup.py install --home=$PWD/opt
   artifacts:
+    expire_in: 14 days
     paths:
       - opt/
-    expire_in: 14 days
 
 
-run_tests:
+basic_tests:
   stage: test
-  dependencies:
-    - build_linux
   tags:
     - linux
+  dependencies:
+    - build_linux
   script:
-    - export PATH=${PATH}:${HOME}/.local/bin
-    # Python path used throughout
-    - INSTDIR=$PWD/opt/lib/python
-    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
-    # run tests via coverage
+    - xdoctest hiphive
     - coverage run tests/main.py
     - coverage report -m --omit=hiphive/calculators/numba_calc.py
-    # generate html version of detailed coverage report
     - coverage html --omit=hiphive/calculators/numba_calc.py
   coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
   artifacts:
+    expire_in: 14 days
     paths:
       - htmlcov
-    expire_in: 14 days
 
 
-test_benchmarks_tutorial:
+test_examples:
   stage: test
   only:
     - schedules
@@ -47,16 +46,14 @@ test_benchmarks_tutorial:
   dependencies:
     - build_linux
   script:
-    - export PATH=${PATH}:${HOME}/.local/bin
-    - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     - pwd=`pwd`
     - |
-      for dir in `find examples/ -name '*.py' | xargs dirname | sort -uk1 | grep -v compare_fcs_phono3py` ; do
+      for dir in $(find examples/ -name '*.py' | xargs dirname | sort -uk1 | grep -v compare_fcs_phono3py) ; do
         echo "dir= $dir"
         cd $pwd
         cd $dir
-        for file in `ls *.py | sort -gk1` ; do
+        for file in $(ls *.py | sort -gk1) ; do
           echo "Running $file -- `date`"
           python3 $file
           echo "Finished running $file -- `date`"
@@ -65,20 +62,35 @@ test_benchmarks_tutorial:
       done
 
 
-run_flake8:
+style_check:
   stage: test
   tags:
     - linux
   script:
-    - export PATH=${PATH}:${HOME}/.local/bin
     - flake8 doc/ examples/ hiphive/ tests/
+
+
+test_documentation:
+  stage: test
+  dependencies:
+    - build_linux
+  script:
+    - mkdir public
+    - sphinx-build -b doctest -W doc/source/ public/
+    - sphinx-build -W doc/source/ public/
+  except:
+   - master
+  artifacts:
+    expire_in: 1 days
+    paths:
+      - public
 
 
 pages:
   stage: deploy
   dependencies:
     - build_linux
-    - run_tests
+    - basic_tests
   script:
     # prepare homepage
     - mkdir -p public/dev
@@ -94,7 +106,7 @@ pages:
     # code coverage report
     - cp -dr htmlcov/ public/coverage/
     # build user guide
-    - sphinx-build doc/source/ public/
+    - sphinx-build -W doc/source/ public/
     # make tests and examples downloadable
     - cd examples
     - find tutorial/ -print | zip ../public/tutorial.zip -@
@@ -111,7 +123,7 @@ pages:
     # build user guide
     - sed -i "s/version = ''/version = '$tag'/" doc/source/conf.py
     - cat doc/source/conf.py
-    - sphinx-build doc/source/ public/dev/
+    - sphinx-build -W doc/source/ public/dev/
     # make tests and examples downloadable
     - cd examples
     - find tutorial/ -print | zip ../public/dev/tutorial.zip -@

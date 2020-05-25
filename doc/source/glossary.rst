@@ -37,18 +37,18 @@ Optimization and machine learning
         <https://scikit-learn.org/stable/modules/linear_model.html#automatic-relevance-determination-ard>`_
 	[PedVarGra11]_
 
-   Compressive sensing
+   compressive sensing
         `Compressive sensing (CS)
         <https://en.wikipedia.org/wiki/Compressed_sensing>`_, also known as
         compressive sampling, is an efficient method for constructing sparse
         solutions for linear systems.
 
    CV
-   Cross validation
+   cross validation
         `Cross validation (CV)
         <https://en.wikipedia.org/wiki/Cross-validation_(statistics)>`_
-        is commonly employed to evaluated the transferability and accuracy of 
-	linear problems.
+        is commonly employed to evaluated the transferability and accuracy of
+        linear problems.
 
    LASSO
         The `least absolute shrinkage and selection operator (LASSO)
@@ -56,13 +56,13 @@ Optimization and machine learning
         performing variable selection and regularization in problems in
         statistics and machine learning.
 
-   Kernel ridge regression
+   kernel ridge regression
         `Kernel ridge regression (KRR) <http://scikit-
         learn.org/stable/modules/kernel_ridge.html>`_ combines `ridge
         regression <https://en.wikipedia.org/wiki/Tikhonov_regularization>`_
         with the `kernel trick <https://en.wikipedia.org/wiki/Kernel_method>`_.
 
-   Regularization
+   regularization
         `Regularization
         <https://en.wikipedia.org/wiki/Regularization_(mathematics)>`_,
         is commonly used in machine learning to combat overfitting and
@@ -86,29 +86,29 @@ Crystal symmetry and clusters
 =============================
 .. glossary::
 
-   Crystal symmetry operation
+   crystal symmetry operation
         A crystal symmetry operation for a specific lattice means that the
         lattice is invariant under this operation. An operation comprises
         translational and rotational components.
 
-   Cluster
+   cluster
         A cluster is defined as a set of points on a lattice.
 
-   Cluster size
+   cluster size
         The size of a cluster (commonly refered to as the cluster radius) is
         defined as the average distance to the geometrical center of the cluster.
 
-   Cluster space
+   cluster space
         The set of clusters into which a structure can be decomposed.
 
-   Cutoff
+   cutoff
         Cutoffs define the longest allowed distance between two atoms in a
         cluster for each order.
 
-   Orbit
+   orbit
         An orbit is defined as a set of symmetry equivalent clusters
 
-   Orientation family
+   orientation family
         An orientation family is a subgroup to an orbit, which contains those
         clusters that are oriented identically in the lattice.
 
@@ -117,13 +117,13 @@ Force constants
 ===============
 .. glossary::
 
-   Irreducible parameters
+   irreducible parameters
         Many elements of the force constant matrices are related to each other
         by symmetry operations. The irreducible set up of parameters is
         obtained by applying all symmetry operations allowed by the space group
         of the ideal lattice and the sum rules.
 
-   Sum rules
+   sum rules
         In order for a force constant potential to fulfill translational
         invariance certain constraints are imposed on the force constants.
         These constraints are commonly referred to as sum rules.
