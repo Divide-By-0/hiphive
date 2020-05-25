@@ -93,6 +93,12 @@ Bibliography
    | Physical Review Letters **113**, 185501 (2014);
    | `doi: 10.1103/PhysRevLett.113.185501 <http://doi.org/10.1103/PhysRevLett.113.185501>`_
 
+.. [ZhoSadAbe19]
+   | F. Zhou, B. Sadigh, D. Åberg, Y. Xia, and V. Ozolins
+   | *Compressive sensing lattice dynamics. II. Efficient phonon calculations and long-range interactions*
+   | Physical Review B **100**, 184309 (2019)
+   | `doi: 10.1103/PhysRevB.100.184309 <https://doi.org/10.1103/PhysRevB.100.184309>`_
+
 .. [Zim60]
    | J. M. Ziman
    | *Electrons and Phonons*
