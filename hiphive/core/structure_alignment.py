@@ -47,12 +47,13 @@ def relate_structures(reference, target, symprec=1e-5):
     The rotation and translation in Cartesian coordinates will map the
     reference structure onto the target
 
-    Aligning reference with target can be achieved via the transformations
-    >>> R, T = relate_structures(atoms_ref, atoms_target)
-    >>> atoms_ref_rotated = rotate_atoms(atoms_ref, R)
-    >>> atoms_ref_rotated.translate(T)
-    >>> atoms_ref_rotated.wrap()
-    >>> atoms_ref_rotated == atoms_target
+    Aligning reference with target can be achieved via the transformations::
+
+        R, T = relate_structures(atoms_ref, atoms_target)
+        atoms_ref_rotated = rotate_atoms(atoms_ref, R)
+        atoms_ref_rotated.translate(T)
+        atoms_ref_rotated.wrap()
+        atoms_ref_rotated == atoms_target
 
     Parameters
     ----------
