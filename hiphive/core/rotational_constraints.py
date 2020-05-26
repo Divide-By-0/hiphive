@@ -7,7 +7,7 @@ from scipy.sparse import coo_matrix
 from .utilities import SparseMatrix
 
 
-def enforce_rotational_sum_rules(cs, parameters, sum_rules=None, alpha=1e-6):
+def enforce_rotational_sum_rules(cs, parameters, sum_rules=None, alpha=1e-6, **ridge_kwargs):
     """ Enforces rotational sum rules by projecting parameters.
 
     Note
@@ -22,10 +22,12 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules=None, alpha=1e-6):
         parameters to be constrained
     sum_rules : list(str)
         type of sum rules to enforce; possible values: 'Huang', 'Born-Huang'
-    ridge_alpha : float
+    alpha : float
         hyperparameter to the ridge regression algorithm; keyword argument
         passed to the optimizer; larger values specify stronger regularization,
         i.e. less correction but higher stability [default: 1e-6]
+    ridge_kwargs : dict
+        kwargs to be passed to sklearn Ridge
 
     Returns
     -------
@@ -65,7 +67,7 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules=None, alpha=1e-6):
     print('Rotational sum-rules before, ||Ax|| = {:20.15f}'.format(delta))
 
     # fitting
-    ridge = Ridge(alpha=alpha, fit_intercept=False, solver='sparse_cg')
+    ridge = Ridge(alpha=alpha, fit_intercept=False, solver='sparse_cg', **ridge_kwargs)
     ridge.fit(M, d)
     parameters -= ridge.coef_
 
