@@ -1,24 +1,19 @@
 # Base image
-FROM python:3.6
+FROM continuumio/miniconda
 
 # Base packages
 RUN \
   apt-get update -qy && \
   apt-get upgrade -qy && \
-  apt-get install -qy graphviz zip
+  apt-get install -qy \
+    graphviz \
+    python3-pip \
+    zip
 
-# Set up Python3 packages via pip
 RUN \
   pip3 install --upgrade \
     pip \
-    setuptools
-
-# Install entrypoints "manually" to ensure a sufficiently recent version is
-# available for flake8 since the version from python3-dev/pip is too old.
-RUN \
-  pip3 install --upgrade \
-    entrypoints \
-    && \
+  && \
   pip3 install --upgrade \
     coverage \
     flake8 \
@@ -26,13 +21,13 @@ RUN \
 
 # Packages needed for hiphive
 RUN \
-  pip3 install --upgrade \
+  pip3 install \
     h5py \
     numba \
     numpy \
     sympy \
   && \
-  pip3 install --upgrade \
+  pip3 install \
     ase \
     scikit-learn \
     scipy \
@@ -47,14 +42,12 @@ RUN \
     sphinxcontrib-bibtex \
     cloud_sptheme
 
-# Packages needed for phono3py compilation
-RUN apt-get install -qy liblapack-dev liblapacke-dev libopenblas-dev
-
 # Packages for running examples
 RUN \
-  pip3 install --upgrade \
+  pip3 install \
     pandas \
-    phonopy==1.13.2 \
-    phono3py==1.13.3.27
+    phonopy \
+  && \
+  conda install -c atztogo phono3py
 
 CMD /bin/bash
