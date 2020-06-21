@@ -358,7 +358,7 @@ class ForceConstants(ABC):
         return cls.from_arrays(supercell, fc3_array=fc3_array)
 
     @classmethod
-    def read_shengBTE(cls, supercell: Atoms, fname: str, prim: Atoms):
+    def read_shengBTE(cls, supercell: Atoms, fname: str, prim: Atoms, symprec=1e-5):
         """ Reads third order force constants from a shengBTE calculation.
 
         shengBTE force constants will be mapped onto a supercell.
@@ -372,8 +372,10 @@ class ForceConstants(ABC):
         prim
             primitive configuration (must be equivalent to structure used in
             the shengBTE calculation)
+        symprec
+            structural symmetry tolerance
         """
-        fcs = shengBTEIO.read_shengBTE_fc3(fname, prim, supercell)
+        fcs = shengBTEIO.read_shengBTE_fc3(fname, prim, supercell, symprec)
         return fcs
 
     @classmethod
