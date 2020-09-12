@@ -56,6 +56,7 @@ hiphive@materialsmodeling.org.
    advanced_topics/index
    faq
    credits
+   related_codes
 
 .. toctree::
    :maxdepth: 2
