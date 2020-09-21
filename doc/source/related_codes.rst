@@ -17,6 +17,6 @@ Related Codes
 * `TDEP <https://ollehellman.github.io/>`_
 * `fhi-vibes <https://vibes-developers.gitlab.io/vibes/>`_
 * `alamode <https://sourceforge.net/projects/alamode/>`_
-* `PHONON <https://github.com/phonon-framework/phonon>`_
+* `PHONON <http://www.computingformaterials.com/>`_
 * `GPUMD <https://github.com/brucefan1983/GPUMD>`_
 * `CSLD <https://github.com/LLNL/csld>`_
