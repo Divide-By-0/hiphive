@@ -21,10 +21,20 @@ and the Swedish National Infrastructure for Computing.
 
 When using :program:`hiphive` in your research please cite the following paper:
 
-* *The Hiphive Package for the Extraction of High‐Order Force Constants by Machine Learning* |br|
+* *The Hiphive Package for the Extraction of High-Order Force Constants by Machine Learning* |br|
   Fredrik Eriksson, Erik Fransson, and Paul Erhart |br|
-  Advanced Theory and Simulations, DOI:`10.1002/adts.201800184 <https://doi.org/10.1002/adts.201800184>`_ (2019)
+  Advanced Theory and Simulations **2**, 1800184 (2019) |br|
+  `doi: 10.1002/adts.201800184 <https://doi.org/10.1002/adts.201800184>`_ |br|
+  [EriFraErh19]_
 
+You might also find the following paper useful, which discusses in detail the advantages and disadvantages of different regression schemes in various different application scenarios:
+
+* *Efficient construction of linear models in materials modeling and applications to force constant expansions* |br|
+  Erik Fransson, Fredrik Eriksson, and Paul Erhart |br|
+  npj Computational Materials **6**, 135 (2020) |br|
+  `doi: 10.1038/s41524-020-00404-5 <https://doi.org/10.1038/s41524-020-00404-5>`_ |br|
+  [FraEriErh20]_
+  
 :program:`hiphive` implements methods that have evolved in the field over many
 years including work by, e.g.,
 

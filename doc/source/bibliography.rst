@@ -10,6 +10,12 @@ Bibliography
    | Oxford University Press (1998)
    | `ISBN: 0198503695 <https://global.oup.com/academic/product/dynamical-theory-of-crystal-lattices-9780198503699>`_
 
+.. [EriFraErh19]
+   | Fredrik Eriksson, Erik Fransson, and Paul Erhart
+   | *The Hiphive Package for the Extraction of High-Order Force Constants by Machine Learning*
+   | Advanced Theory and Simulations **2**, 1800184 (2019)
+   | `doi: 10.1002/adts.201800184 <https://doi.org/10.1002/adts.201800184>`_
+
 .. [ErrCalMau14]
    | I. Errea, M. Callandra, and F. Mauri
    | *Anharmonic free energies and phonon dispersions from the stochastic self-consistent harmonic approximation: Application to platinum and palladium hydrides*
@@ -21,6 +27,12 @@ Bibliography
    | *Method to extract anharmonic force constants from first principles calculations*,
    | Physical Review B **77**, 144112 (2008);
    | `doi: 10.1103/PhysRevB.77.144112 <http://doi.org/10.1103/PhysRevLett.77.144112>`_
+
+.. [FraEriErh20]
+   | Erik Fransson, Fredrik Eriksson, and Paul Erhart
+   | *Efficient construction of linear models in materials modeling and applications to force constant expansions*
+   | npj Computational Materials **6**, 135 (2020)
+   | `doi: 10.1038/s41524-020-00404-5 <https://doi.org/10.1038/s41524-020-00404-5>`_
 
 .. [Ful10]
    | B. Fultz
