@@ -126,8 +126,8 @@ def _probability_mc_rattle(d, d_min, width):
     return (erf((d-d_min)/width) + 1.0) / 2
 
 
-def mc_rattle(atoms, rattle_std, d_min, width=0.1, n_iter=10,
-              max_attempts=5000, max_disp=2.0, active_atoms=None, seed=42):
+def mc_rattle(atoms, rattle_std, d_min, width=0.1, n_iter=10, max_attempts=5000,
+              max_disp=2.0, active_atoms=None, nbr_cutoff=None, seed=42):
     """Generate displacements using the Monte Carlo rattle method
 
     Parameters
@@ -152,6 +152,9 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, n_iter=10,
         if this limit is reached an `Exception` is raised.
     active_atoms : list
         list of which atomic indices should undergo Monte Carlo rattling
+    nbr_cutoff : float
+        The cutoff used to construct the neighborlist used for checking
+        interatomic distances, defaults to 2 * d_min
     seed : int
         seed for setting up NumPy random state from which random numbers are
         generated
@@ -161,14 +164,19 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, n_iter=10,
     numpy.ndarray
         atomic displacements (`Nx3`)
     """
+
+    # setup
     rs = np.random.RandomState(seed)
+
+    if nbr_cutoff is None:
+        nbr_cutoff = 2 * d_min
 
     if active_atoms is None:
         active_atoms = range(len(atoms))
 
     atoms_rattle = atoms.copy()
     reference_positions = atoms_rattle.get_positions()
-    nbr_list = NeighborList([d_min]*len(atoms_rattle), skin=0.0,
+    nbr_list = NeighborList([nbr_cutoff/2]*len(atoms_rattle), skin=0.0,
                             self_interaction=False, bothways=True)
     nbr_list.update(atoms_rattle)
 
@@ -177,15 +185,30 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, n_iter=10,
         for i in active_atoms:
             i_nbrs = np.setdiff1d(nbr_list.get_neighbors(i)[0], [i])
             for n in range(max_attempts):
+
+                # generate displacement
                 delta_disp = rs.normal(0.0, rattle_std, 3)
                 atoms_rattle.positions[i] += delta_disp
                 disp_i = atoms_rattle.positions[i] - reference_positions[i]
+
+                # if total displacement of atom is greater than max_disp, then reject delta_disp
                 if np.linalg.norm(disp_i) > max_disp:
+                    # revert delta_disp
+                    atoms_rattle[i].position -= delta_disp
                     continue
-                min_distance = np.min(atoms_rattle.get_distances(i, i_nbrs, mic=True))
-                if _probability_mc_rattle(min_distance, d_min, width) > rs.rand():  # accept disp_i
+
+                # compute min distance
+                if len(i_nbrs) == 0:
+                    min_distance = np.inf
+                else:
+                    min_distance = np.min(atoms_rattle.get_distances(i, i_nbrs, mic=True))
+
+                # accept or reject delta_disp
+                if _probability_mc_rattle(min_distance, d_min, width) > rs.rand():
+                    # accept delta_disp
                     break
-                else:  # revert disp_i
+                else:
+                    # revert delta_disp
                     atoms_rattle[i].position -= delta_disp
             else:
                 raise Exception('Maxmium attempts for atom {}'.format(i))
