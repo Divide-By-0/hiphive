@@ -94,10 +94,14 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
 
         # update parameters
         parameters_new = alpha * opt.parameters + (1-alpha) * parameters_old
+
+        # print iteration summary
+        disps = [atoms.get_array('displacements') for atoms in phonon_rattled_structures]
+        disp_ave = np.mean(np.abs(disps))
         x_new_norm = np.linalg.norm(parameters_new)
         delta_x_norm = np.linalg.norm(parameters_old-parameters_new)
-        print('    |x_new| = {:.5f}, |delta x| = {:.8f}, rmse = {:.5f}'.format(
-            x_new_norm, delta_x_norm, opt.rmse_train))
+        print('    |x_new| = {:.5f}, |delta x| = {:.8f}, disp_ave = {:.5f}, rmse = {:.5f}'.format(
+            x_new_norm, delta_x_norm, disp_ave, opt.rmse_train))
         parameters_traj.append(parameters_new)
         parameters_old = parameters_new
 
