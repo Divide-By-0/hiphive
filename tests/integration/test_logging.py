@@ -57,7 +57,7 @@ set_config(filename=logfile.name)
 
 cs = ClusterSpace(atoms, cutoffs)
 logfile.seek(0)
-lines2 = [m.replace('\n', '') for m in logfile.readlines()]
+lines2 = [line.replace('\n', '') for line in logfile.readlines()]
 
 # assert lines1 (from stringIO stream) and lines (from file stream) are equal
 assert len(lines1) == len(lines2)

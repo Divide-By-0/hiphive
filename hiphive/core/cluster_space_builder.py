@@ -10,7 +10,7 @@ from .orbits import get_orbits
 from ..input_output.logging_tools import logger
 from .eigentensors import create_eigentensors as _create_eigentensors
 from .tensors import rotate_tensor_precalc, rotation_tensor_as_matrix
-from .translational_constraints import create_constraint_map as _create_constraint_map  # noqa
+from .translational_constraints import create_constraint_map as _create_constraint_map
 from .utilities import BiMap
 
 
@@ -89,12 +89,12 @@ def build_cluster_space(cluster_space, prototype_structure):
     _create_constraint_map(cluster_space)
     logger.info('Constraints:')
     logger.info('    Acoustic: {}'.format(cluster_space.acoustic_sum_rules))
-    ndofs_by_order = {o: cluster_space.get_n_dofs_by_order(o) for o in
-                      cluster_space.cutoffs.orders}
-    logger.info('    Number of degrees of freedom: {}'
-                .format(ndofs_by_order))
-    logger.info('    Total number of degrees of freedom: {}'
-                .format(cluster_space.n_dofs))
+    ndofs_by_order = {o: cluster_space.get_n_dofs_by_order(o) for o in cluster_space.cutoffs.orders}
+    logger.info('    Number of degrees of freedom: {}'.format(ndofs_by_order))
+    for order, count in ndofs_by_order.items():
+        if count == 0:
+            logger.warning('    Warning: No degrees of freedom exists for order {}'.format(order))
+    logger.info('    Total number of degrees of freedom: {}'.format(cluster_space.n_dofs))
 
     """  The eigentensors are rescaled depending on order to create a more well
     behaved system for fitting. NOTE! In here the constratints are rescaled too
@@ -320,6 +320,10 @@ def _drop_orbits(cs):
         logger.info('    Discarded orbits:')
         for orb in cs._dropped_orbits:
             logger.info('        {}'.format(cs.cluster_list[orb.prototype_index]))
+    counter = Counter(orb.order for orb in cs._orbits)
+    for order in cs.cutoffs.orders:
+        if counter[order] == 0:
+            logger.warning('    Warning: No orbits exists for order {}'.format(order))
     logger.info('')
 
 
