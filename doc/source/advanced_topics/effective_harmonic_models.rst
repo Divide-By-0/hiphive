@@ -22,9 +22,9 @@ training set:
     =============== ==================
     Temperature (K) Train RMSE (meV/A)
     =============== ==================
-    200              71.2
-    800              234.8
-    1400             449.7
+    300              41.3
+    1000             148.7
+    2000             315.2
     =============== ==================
 
 The phonon dispersions obtained in this fashion are shown in the following
