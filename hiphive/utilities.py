@@ -55,6 +55,10 @@ def prepare_structure(atoms: Atoms,
     """Prepare a structure in the format suitable for a
     :class:`StructureContainer <hiphive.StructureContainer>`.
 
+    Either forces should be attached to input atoms object as an array,
+    or the atoms object should have a SinglePointCalculator attached to it containing
+    forces, or a calculator (calc) should be supplied.
+
     Parameters
     ----------
     atoms
@@ -79,6 +83,8 @@ def prepare_structure(atoms: Atoms,
         forces = atoms_tmp.get_forces()
     elif isinstance(atoms.calc, SinglePointCalculator):
         forces = atoms.get_forces()
+    else:
+        raise ValueError('Unable to find forces')
 
     # setup new atoms
     perm = find_permutation(atoms, atoms_ideal)
