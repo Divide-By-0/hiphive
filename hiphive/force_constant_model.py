@@ -18,7 +18,7 @@ from .core.structure_alignment import align_supercell
 from .core.orbits import Orbit, OrientationFamily
 from .core.tensors import (rotation_to_cart_coord,
                            rotate_tensor_precalc, rotation_tensor_as_matrix)
-from .core.utilities import Progress, BiMap
+from .core.utilities import BiMap
 from .force_constants import ForceConstants, SortedForceConstants
 from .input_output.logging_tools import logger
 from .calculators.numba_calc import (clusters_force_contribution,
@@ -96,7 +96,6 @@ class ForceConstantModel:
                 new_cluster.append(index)
             return new_cluster
         logger.debug('Populating orbits')
-        bar = Progress(len(cs.orbits))
         scR_tensormatrix_lookup = dict()
         R_inv_tensormatrix_lookup = dict()
         for orbit_index, orbit in enumerate(cs.orbits):
@@ -169,8 +168,7 @@ class ForceConstantModel:
                     new_of.cluster_indices.append(new_cluster_index)
                 new_orbit.orientation_families.append(new_of)
             self.orbits.append(new_orbit)
-            bar.tick()
-        bar.close()
+
         if isinstance(cs, ClusterSpace):
             self._parameters = np.zeros(self.cs.n_dofs)
 
@@ -268,9 +266,7 @@ class ForceConstantModel:
         f = np.zeros(3)
         M = np.zeros((F.size, self.cs._cvs.shape[0]))
         et_index = 0
-        bar = Progress(len(self.orbits))
         for orbit in self.orbits:
-            bar.tick()
             fc_tmp = np.zeros(3**orbit.order)
             for of in orbit.orientation_families:
                 clusters = np.zeros((len(of.cluster_indices), orbit.order),
@@ -290,7 +286,6 @@ class ForceConstantModel:
                     M[:, et_index + i] += F.flat
             et_index += len(orbit.eigentensors)
         M = M.dot(self.cs._cvs.toarray())
-        bar.close()
         return M
 
     def get_energy_fit_vector(self, fit_matrix, displacements):
