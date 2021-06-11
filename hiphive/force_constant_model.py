@@ -293,6 +293,27 @@ class ForceConstantModel:
         bar.close()
         return M
 
+    def get_energy_fit_vector(self, fit_matrix, displacements):
+        """ Returns the energy fit vector.
+
+        The vector represents the linear relation between the parameters and the energy of
+        the structure.
+
+        Parameters
+        ----------
+        fit_matrix
+            fit_matrix for the given supercell, can be obtained by fcm.get_fit_matrx()
+        displacements
+            displacements of each atom in the supercell (`(N, 3)` array)
+        """
+        energy_row = np.zeros(fit_matrix.shape[1])
+        for order in self.cs.cutoffs.orders:
+            params = self.cs.get_parameter_indices(order)
+            M = fit_matrix[:, params]
+            M = - (M.T * displacements.ravel()).T / order
+            energy_row[params] = M.sum(axis=0)
+        return energy_row
+
     def get_fcs_sensing(self, fcs: ForceConstants) -> Tuple[np.ndarray, np.ndarray]:
         """ Creates a fit matrix from force constants directly.
 
