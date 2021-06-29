@@ -81,17 +81,11 @@ def _phonon_rattle(m_a, T, w2_s, e_sai):
     n_modes = 3 * len(m_a)
     prefactor_a = np.sqrt(2 * kB * T / m_a)
 
-    # The three modes closest to zero are assumed to be zero, i.e. acoustic sum rules are assumed
     argsort = np.argsort(np.abs(w2_s))
-    w2_gamma = w2_s[argsort][:3]
     e_sai = e_sai[argsort][3:]
     w2_s = w2_s[argsort][3:]
-    if np.any(np.abs(w2_gamma) > 1e-6):
-        logger.warning('Acoustic sum rules not enforced, squared frequencies: {}'.format(w2_gamma))
 
     # treat imaginary modes as real
-    if np.any(w2_s < 0):
-        logger.warning('Imaginary modes present')
     w_s = np.sqrt(np.abs(w2_s))
 
     phases_s = np.random.uniform(0, 2 * np.pi, size=n_modes - 3)
@@ -133,6 +127,16 @@ class _PhononRattler:
         self.w2_s = w2_s
         self.e_sai = e_sai
         self.masses = masses
+
+        # The three modes closest to zero are assumed to be zero, ie acoustic sum rules are assumed
+        argsort = np.argsort(np.abs(w2_s))
+        w2_gamma = w2_s[argsort][:3]
+        if np.any(np.abs(w2_gamma) > 1e-6):
+            logger.warning(f'Acoustic sum rules not enforced, squared frequencies: {w2_gamma}')
+
+        # warning if any imaginary modes
+        if np.any(w2_s < 0):
+            logger.warning('Imaginary modes present')
 
     def __call__(self, atoms, T):
         """ rattle atoms by adding displacements
