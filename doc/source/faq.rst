@@ -69,3 +69,62 @@ controlled via the `n_jobs parameter
 default value (``n_jobs=-1``) attempts to use *all* available CPUs. To
 reduce the memory consumption the maximum number of concurrently
 running jobs should be set explicitly, e.g., ``n_jobs=2``.
+
+
+How do I enforce rotational sum rules for force constants calculated with phonopy
+---------------------------------------------------------------------------------
+Enforcing rotational sum rules for force constants calculated with phonopy is possible with hiphive, but it requires several steps.
+
+First, the phonopy-FCS must be converted to a :class:`ForceConstantPotential <hiphive.ForceConstantPotential>`. This may introduce small errors in the force constant, as discussed in :ref:`here <fcs_sensing>`.
+
+Next, the rotational sum rules are enforced as described :ref:`here <rotational_sum_rules>`.
+Here, one must use the post-processing approach, and it might be necessary to try a few different values for :math:`\alpha` to correctly enforce the rotational sum rules.
+This approach generally works fine, but in our experience the best approach for enforcing rotational sum rules is to include the rotational constraints when fitting the force constants.
+However, this is not possible when using force constants from e.g. phonopy.
+
+
+We recommend that you compare the dispersion between the original force constants, the
+ones produced by hiphive, and the ones produced by hiphive after enforcing the
+rotational sum rules.
+If the first two look the same, then the conversion of the force-constants to a :class:`ForceConstantPotential <hiphive.ForceConstantPotential>` likely worked correctly. 
+
+
+The code below can serve as a template and starting point when enforcing rotational sum rules for force constants calculated with phonopy.::
+
+        from ase.io import read
+        from hiphive import ClusterSpace, ForceConstantPotential
+        from hiphive.utilities import extract_parameters
+
+        # Define a cluster space using the largest cutoff you can
+        cutoffs = [7]  # only second order needed
+        prim = read('POSCAR')
+        cs = ClusterSpace(prim, cutoffs)
+
+        # import the phonopy force constants using the correct supercell also provided by phonopy
+        supercell = read('SPOSCAR')
+        fcs = ForceConstants.read_phonopy(supercell, 'fc2.hdf5')
+
+        # Find the parameters that best fits the force constants given you cluster space
+        parameters = extract_parameters(fcs, cs)
+
+        # Enforce the rotational sum rules
+        parameters_rot = enforce_rotational_sum_rules(cs, parameters, ['Huang', 'Born-Huang'])
+
+        # use the new parameters to make a fcp and then create the force constants and write to a phonopy file
+        fcp = ForceConstantPotential(cs, parameters_rot)
+        fcs = fcp.get_force_constants(supercell)
+        fcs.write_to_phonopy('fc2_rotinv.hdf5', format='hdf5')
+
+
+If you're unsure about any line try the search function in the documentation.
+Relevant pages include:
+
+* `Constructing a cluster space <https://hiphive.materialsmodeling.org/tutorial/construct_fcp.html#preparation-of-cluster-space>`_
+* `Module reference about reading phonopy force constants <https://hiphive.materialsmodeling.org/moduleref/force_constants.html#hiphive.force_constants.ForceConstants.read_phonopy>`_
+* `Example using reading force constants functionality <https://hiphive.materialsmodeling.org/advanced_topics/compare_fcs.html#comparison-of-force-constant-matrices>`_
+* `Representing force constants from phonopy <https://hiphive.materialsmodeling.org/advanced_topics/fcs_sensing.html>`_
+* `Enforcing rotation sum rules <https://hiphive.materialsmodeling.org/advanced_topics/rotational_sum_rules.html>`_
+* `Module reference about writing force constants <https://hiphive.materialsmodeling.org/moduleref/force_constants.html#hiphive.force_constants.ForceConstants.write_to_phonopy>`_
+* `Example using write force constants functionality <https://hiphive.materialsmodeling.org/tutorial/compute_third_order_properties.html>`_
+
+
