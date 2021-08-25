@@ -34,6 +34,16 @@ parameters in the usual manner::
 
     fcp = ForceConstantPotential(cs, parameters)
 
+Note that the :class:`ForceConstantPotential <hiphive.ForceConstantPotential>` might not
+correspond perfectly to underlying (external) force constants. Small errors can arise during the projection due to e.g.
+
+1. If the external force constants do not obey the same crystal symmetries or acoustic sum rules as the ClusterSpace, then there will be some errors in the projection.
+2. The force constants outside the cutoff for the :class:`ClusterSpace <hiphive.ClusterSpace>` will not be captured in the FCP.
+3. Potentially some issues with supercell/force constant folding.
+
+Here, we note that 1. is often not a problem as most programs calculating force constants enforce symmetries and acoustic sum rules.
+Problems regarding 2. and 3. might be an indication that the supercell used for the force constant calculation is too small, and using a larger supercell will likely resolves these problems.
+
 
 .. container:: toggle
 
