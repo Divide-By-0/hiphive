@@ -1,5 +1,5 @@
 # Base image
-FROM continuumio/miniconda
+FROM continuumio/miniconda3
 
 # Base packages
 RUN \
@@ -8,7 +8,11 @@ RUN \
   apt-get install -qy \
     graphviz \
     python3-pip \
+    twine \
     zip
+
+RUN \
+  conda install -c conda-forge phono3py
 
 RUN \
   pip3 install --upgrade \
@@ -20,11 +24,12 @@ RUN \
     xdoctest
 
 # Packages needed for hiphive
+# (The version limit on numpy is dictated by numba.)
 RUN \
   pip3 install \
     h5py \
     numba \
-    numpy \
+    'numpy<1.21' \
     sympy \
   && \
   pip3 install \
@@ -46,8 +51,6 @@ RUN \
 RUN \
   pip3 install \
     pandas \
-    phonopy \
-  && \
-  conda install -c atztogo phono3py
+    phonopy
 
 CMD /bin/bash
