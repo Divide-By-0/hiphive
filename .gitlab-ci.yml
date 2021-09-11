@@ -4,7 +4,7 @@ variables:
   INSTDIR: "local_installation"
 
 before_script:
-  - export PYTHONPATH=$INSTDIR:${PYTHONPATH}
+  - export PYTHONPATH=$PWD/$INSTDIR:${PYTHONPATH}
 
 
 #------------------- build stage -------------------
@@ -52,12 +52,12 @@ basic_tests:linux:
 
 benchmarks_examples:
   stage: test
-  needs:
-    - build:linux
   tags:
     - linux
   only:
     - schedules
+  needs:
+    - build:linux
   script:
     - basedir=$PWD
     - |
