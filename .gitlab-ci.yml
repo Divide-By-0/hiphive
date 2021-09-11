@@ -2,7 +2,7 @@ image: registry.gitlab.com/materials-modeling/hiphive/ci:latest
 
 
 before_script:
-  - INSTDIR=$PWD/opt/lib/python
+  - INSTDIR=$PWD/build/lib/python
   - export PYTHONPATH=$INSTDIR:$PYTHONPATH
 
 
@@ -46,12 +46,11 @@ test_examples:
   dependencies:
     - build_linux
   script:
-    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
-    - pwd=`pwd`
+    - basedir=$PWD
     - |
       for dir in $(find examples/ -name '*.py' | xargs dirname | sort -uk1 | grep -v compare_fcs_phono3py) ; do
         echo "dir= $dir"
-        cd $pwd
+        cd $basedir
         cd $dir
         for file in $(ls *.py | sort -gk1) ; do
           echo "Running $file -- `date`"
