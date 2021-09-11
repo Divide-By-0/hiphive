@@ -1,50 +1,63 @@
-image: registry.gitlab.com/materials-modeling/hiphive/ci:latest
+image: registry.gitlab.com/materials-modeling/$CI_PROJECT_NAME/ci
 
+variables:
+  INSTDIR: "local_installation"
 
 before_script:
-  - INSTDIR=$PWD/build/lib/python
-  - export PYTHONPATH=$INSTDIR:$PYTHONPATH
+  - export PYTHONPATH=$INSTDIR:${PYTHONPATH}
 
 
-build_linux:
+#------------------- build stage -------------------
+
+.build:
   stage: build
-  tags:
-    - linux
-  script:
-    - mkdir -p $INSTDIR
-    - python3 ./setup.py install --home=$PWD/opt
   artifacts:
-    expire_in: 14 days
+    expire_in: 2 days
     paths:
-      - opt/
+      - local_installation/
+  script:
+    - pip3 install --target=$INSTDIR .
 
-
-basic_tests:
-  stage: test
+build:linux:
+  extends: .build
   tags:
     - linux
-  dependencies:
-    - build_linux
+
+
+#------------------- test stage -------------------
+
+.basic_tests:
+  stage: test
+  except:
+    - schedules
+  coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
   script:
     - xdoctest hiphive
-    - coverage run tests/main.py
+    - coverage run -m pytest --verbose --junitxml=report.xml tests/
     - coverage report -m --omit=hiphive/calculators/numba_calc.py
     - coverage html --omit=hiphive/calculators/numba_calc.py
-  coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
-  artifacts:
-    expire_in: 14 days
-    paths:
-      - htmlcov
 
-
-test_examples:
-  stage: test
-  only:
-    - schedules
+basic_tests:linux:
+  extends: .basic_tests
+  needs:
+    - build:linux
   tags:
     - linux
-  dependencies:
-    - build_linux
+  artifacts:
+    expire_in: 2 days
+    paths:
+      - htmlcov/
+    reports:
+      junit: report.xml
+
+benchmarks_examples:
+  stage: test
+  needs:
+    - build:linux
+  tags:
+    - linux
+  only:
+    - schedules
   script:
     - basedir=$PWD
     - |
@@ -60,44 +73,55 @@ test_examples:
         echo
       done
 
-
 style_check:
   stage: test
   tags:
     - linux
+  except:
+   - schedules
   script:
     - flake8 doc/ examples/ hiphive/ tests/
 
-
 test_documentation:
   stage: test
-  dependencies:
-    - build_linux
-  script:
-    - mkdir public
-    - sphinx-build -b doctest -W doc/source/ public/
-    - sphinx-build -W doc/source/ public/
+  tags:
+    - linux
+  needs:
+    - build:linux
   except:
    - master
+   - schedules
   artifacts:
     expire_in: 1 days
     paths:
       - public
-
+  script:
+    - mkdir public
+    - sphinx-build -b doctest -W doc/source/ public/
+    - sphinx-build -W doc/source/ public/
 
 include:
   - template: Code-Quality.gitlab-ci.yml
-
 code_quality:
   artifacts:
     paths: [gl-code-quality-report.json]
 
 
+#------------------- deploy stage -------------------
+
 pages:
   stage: deploy
-  dependencies:
-    - build_linux
-    - basic_tests
+  tags:
+    - linux
+  only:
+    - master
+    - tags
+  except:
+   - schedules
+  artifacts:
+    expire_in: 14 days
+    paths:
+      - public
   script:
     # prepare homepage
     - mkdir -p public/dev
@@ -141,13 +165,6 @@ pages:
     # clean up
     - ls -l public/
     - chmod go-rwX -R public/
-  artifacts:
-    paths:
-      - public
-  only:
-    - master
-    - tags
-
 
 pypi:
   stage: deploy
@@ -155,11 +172,12 @@ pypi:
     - linux
   only:
     - tags
+  except:
+    - schedules
   when: manual
   environment:
       name: pypi-upload
   script:
-    - export
     # check out the latest tag (redundant if job is limited to tags; still a sensible precaution)
     - tag=$(git tag | tail -1)
     - echo "tag= $tag"

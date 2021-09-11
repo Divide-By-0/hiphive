@@ -8,7 +8,6 @@ RUN \
   apt-get install -qy \
     graphviz \
     python3-pip \
-    twine \
     zip
 
 RUN \
@@ -21,6 +20,8 @@ RUN \
   pip3 install --upgrade \
     coverage \
     flake8 \
+    pytest \
+    twine \
     xdoctest
 
 # Packages needed for hiphive
