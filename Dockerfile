@@ -7,6 +7,7 @@ RUN \
   apt-get upgrade -qy && \
   apt-get install -qy \
     graphviz \
+    pandoc \
     python3-pip \
     zip
 
@@ -20,6 +21,7 @@ RUN \
   pip3 install --upgrade \
     coverage \
     flake8 \
+    nbmake \
     pytest \
     twine \
     xdoctest
@@ -46,7 +48,8 @@ RUN \
     sphinx-rtd-theme \
     sphinx_sitemap \
     sphinxcontrib-bibtex \
-    cloud_sptheme
+    cloud_sptheme \
+    nbsphinx
 
 # Packages for running examples
 RUN \
