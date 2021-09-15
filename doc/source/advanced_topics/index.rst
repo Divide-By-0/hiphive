@@ -37,6 +37,7 @@ and
 
    structure_generation
    reference_calculations
+   long_range_forces
    cutoffs_and_cluster_filters
    cluster_analysis
    force_constants_io

@@ -4,6 +4,7 @@ local/
 tmp*
 html/
 public*/
+*.DS_Store
 
 # data files that should not be included
 log.*

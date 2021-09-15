@@ -1,4 +1,4 @@
-image: registry.gitlab.com/materials-modeling/$CI_PROJECT_NAME/ci
+image: $CI_REGISTRY/materials-modeling/$CI_PROJECT_NAME/ci
 
 variables:
   INSTDIR: "local_installation"
@@ -28,8 +28,6 @@ build:linux:
 
 .basic_tests:
   stage: test
-  except:
-    - schedules
   coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
   script:
     - xdoctest hiphive
@@ -50,7 +48,7 @@ basic_tests:linux:
     reports:
       junit: report.xml
 
-benchmarks_examples:
+test_examples:
   stage: test
   tags:
     - linux
@@ -73,12 +71,21 @@ benchmarks_examples:
         echo
       done
 
+test_notebooks:
+  stage: test
+  tags:
+    - linux
+  only:
+    - schedules
+  needs:
+    - build:linux
+  script:
+    - pytest --nbmake $(find examples/ -name '*.ipynb')
+
 style_check:
   stage: test
   tags:
     - linux
-  except:
-   - schedules
   script:
     - flake8 doc/ examples/ hiphive/ tests/
 
@@ -90,7 +97,6 @@ test_documentation:
     - build:linux
   except:
    - master
-   - schedules
   artifacts:
     expire_in: 1 days
     paths:

@@ -26,7 +26,8 @@ extensions = [
     'sphinx.ext.graphviz',
     'sphinx_autodoc_typehints',
     'sphinx_sitemap',
-    'cloud_sptheme.ext.table_styling']
+    'cloud_sptheme.ext.table_styling',
+    'nbsphinx']
 
 graphviz_output_format = 'svg'
 templates_path = ['_templates']
@@ -67,6 +68,9 @@ intersphinx_mapping = \
      'h5py':    ('http://docs.h5py.org/en/latest/', None),
      'scipy':   ('https://docs.scipy.org/doc/scipy/reference', None),
      'sklearn': ('https://scikit-learn.org/stable', None)}
+
+# Settings for nbsphinx
+nbsphinx_execute = 'never'
 
 # Options for LaTeX output
 _PREAMBLE = r"""
