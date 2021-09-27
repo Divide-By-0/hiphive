@@ -266,7 +266,8 @@ def get_neighbor_shells(atoms: Atoms,
 
 
 def extract_parameters(fcs: ForceConstants,
-                       cs: ClusterSpace) -> Tuple[np.ndarray, np.ndarray, int, np.ndarray]:
+                       cs: ClusterSpace,
+                       sanity_check: bool = True) -> Tuple[np.ndarray, np.ndarray, int, np.ndarray]:
     """ Extracts parameters from force constants.
 
     TODO: Rename this function with more explanatory name?
@@ -282,23 +283,31 @@ def extract_parameters(fcs: ForceConstants,
         force constants
     cs
         cluster space
+    sanity_check
+        bool whether or not to perform a sanity check by computing the relative error between
+        the input fcs and the output fcs
 
     Returns
     -------
-    x : {(N,), (N, K)} ndarray
-        Least-squares solution. If `b` is two-dimensional,
-        the solutions are in the `K` columns of `x`.
-    residuals : {(1,), (K,), (0,)} ndarray
-        Sums of residuals; squared Euclidean 2-norm for each column in
-        ``b - a*x``.
-        If the rank of `a` is < N or M <= N, this is an empty array.
-        If `b` is 1-dimensional, this is a (1,) shape array.
-        Otherwise the shape is (K,).
-    rank : int
-        Rank of matrix `a`.
-    s : (min(M, N),) ndarray
-        Singular values of `a`.
+    parameters
+        parameters that together with the ClusterSpace generates the best representation of the FCs
+
     """
     from .force_constant_model import ForceConstantModel
+    from .force_constant_potential import ForceConstantPotential
+
+    # extract the parameters
     fcm = ForceConstantModel(fcs.supercell, cs)
-    return np.linalg.lstsq(*fcm.get_fcs_sensing(fcs), rcond=None)[0]
+    parameters = np.linalg.lstsq(*fcm.get_fcs_sensing(fcs), rcond=None)[0]
+
+    # calculate the relative force constant error
+    if sanity_check:
+        fcp = ForceConstantPotential(cs, parameters)
+        fcs_hiphive = fcp.get_force_constants(fcs.supercell)
+        for order in cs.cutoffs.orders:
+            fc_original = fcs.get_fc_array(order=order)
+            fc_reconstructed = fcs_hiphive.get_fc_array(order=order)
+            rel_error = np.linalg.norm(fc_original-fc_reconstructed) / np.linalg.norm(fc_original)
+            print(f'Force constant reconstruction error order {order}: {100*rel_error:9.4f}%')
+
+    return parameters
