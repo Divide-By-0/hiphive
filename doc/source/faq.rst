@@ -93,15 +93,18 @@ The code below can serve as a template and starting point when enforcing rotatio
 
         from ase.io import read
         from hiphive import ClusterSpace, ForceConstantPotential
+        from hiphive.cutoffs import estimate_maximum_cutoff
         from hiphive.utilities import extract_parameters
 
-        # Define a cluster space using the largest cutoff you can
-        cutoffs = [7]  # only second order needed
         prim = read('POSCAR')
+        supercell = read('SPOSCAR')
+        
+        # Define a cluster space using the largest cutoff you can
+        max_cutoff = estimate_maximum_cutoff(supercell) - 0.01
+        cutoffs = [max_cutoff]  # only second order needed
         cs = ClusterSpace(prim, cutoffs)
 
         # import the phonopy force constants using the correct supercell also provided by phonopy
-        supercell = read('SPOSCAR')
         fcs = ForceConstants.read_phonopy(supercell, 'fc2.hdf5')
 
         # Find the parameters that best fits the force constants given you cluster space
