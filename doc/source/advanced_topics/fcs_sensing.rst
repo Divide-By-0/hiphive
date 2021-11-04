@@ -21,9 +21,9 @@ enforce rotational sum rules <rotational_sum_rules>`.
 
 Firstly these force constants :ref:`have to be imported <force_constants_io>`
 as a :class:`ForceConstants <hiphive.force_constants.ForceConstants>` object.
-Secondly, one has to construct the :class:`ClusterSpace <hiphive.ClusterSpace>`
-on which the force constants will be projected. Then one can obtain the
-parameters as follows::
+Secondly, one has to construct the :class:`ClusterSpace <hiphive.ClusterSpace>` on which the force constants will be projected.
+Here, we recommend using the longest possible cutoffs for the supercell when constructing the :class:`ClusterSpace <hiphive.ClusterSpace>`.
+Then one can obtain the parameters as follows::
 
     from hiphive.utilities import extract_parameters
     parameters = extract_parameters(fcs, cs)
