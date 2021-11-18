@@ -120,9 +120,9 @@ Optimizers
 
 Optimizers allow one to train the parameters associated with each :term:`orbit`
 in the :ref:`cluster space <cluster_space>`. They are available in the form of
-optimizer classes such as :class:`Optimizer <hiphive.fitting.Optimizer>`,
-:class:`EnsembleOptimizer <hiphive.fitting.EnsembleOptimizer>`, or
-:class:`CrossValidationEstimator <hiphive.fitting.CrossValidationEstimator>`.
+optimizer classes such as :class:`Optimizer <trainstation.Optimizer>`,
+:class:`EnsembleOptimizer <trainstation.EnsembleOptimizer>`, or
+:class:`CrossValidationEstimator <trainstation.CrossValidationEstimator>`.
 
 .. _force_constant_potential:
 

@@ -6,7 +6,7 @@ Runs in approximately 100 seconds on an Intel Core i5-4670K CPU.
 
 from ase.io import read
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 
 # read structures containing displacements and forces
 structures = read('rattled_structures.extxyz@:')

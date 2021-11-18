@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 from ase.io import read
 from ase.calculators.emt import EMT
 from hiphive import StructureContainer, ForceConstantPotential
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 from hiphive.calculators import ForceConstantCalculator
 from tools import compute_energy_landscape
 

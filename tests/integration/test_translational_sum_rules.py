@@ -2,7 +2,7 @@ import numpy as np
 from ase.build import bulk
 from hiphive import ClusterSpace, StructureContainer
 from hiphive.core.translational_constraints import get_translational_constraint_matrix
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 from hiphive.utilities import prepare_structure
 from ase.calculators.emt import EMT
 

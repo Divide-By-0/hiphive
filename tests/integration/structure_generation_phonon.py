@@ -10,7 +10,7 @@ from ase.calculators.emt import EMT
 from ase.units import kB
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 from hiphive.calculators import ForceConstantCalculator
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 from hiphive.utilities import get_displacements
 from hiphive.structure_generation import generate_phonon_rattled_structures
 

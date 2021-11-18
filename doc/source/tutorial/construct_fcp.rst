@@ -21,9 +21,9 @@ The construction of an FCP comprises the following key steps
   :class:`StructureContainer <hiphive.StructureContainer>` class
 * train the parameters associated with each :term:`orbit` in the
   :term:`cluster space` using an optimizer class (e.g.,
-  :class:`Optimizer <hiphive.fitting.Optimizer>`,
-  :class:`EnsembleOptimizer <hiphive.fitting.EnsembleOptimizer>`, or
-  :class:`CrossValidationEstimator <hiphive.fitting.CrossValidationEstimator>`)
+  :class:`Optimizer <trainstation.Optimizer>`,
+  :class:`EnsembleOptimizer <trainstation.EnsembleOptimizer>`, or
+  :class:`CrossValidationEstimator <trainstation.CrossValidationEstimator>`)
 * set up an FCP from the final parameters using the
   :class:`ForceConstantPotential <hiphive.ForceConstantPotential>` class
 
@@ -147,10 +147,10 @@ possible agreement with a set of training data, which represents a
 subset of all the data stored in the :class:`StructureContainer
 <hiphive.StructureContainer>`. In practice, this is a two step process
 that involves (1) the initiation of an :class:`Optimizer
-<hiphive.fitting.Optimizer>` object with the list of target properties
+<trainstation.Optimizer>` object with the list of target properties
 produced by the :func:`StructureContainer.get_fit_data
 <hiphive.StructureContainer.get_fit_data>` method as input argument,
-and (2) calling the :func:`train <hiphive.fitting.Optimizer.train>`
+and (2) calling the :func:`train <trainstation.Optimizer.train>`
 function of the optimizer object.
 
 .. literalinclude:: ../../../examples/tutorial/2_construct_fcp.py
@@ -162,8 +162,8 @@ algorithm. Other algorithms can be easily selected via the ``fit_method``
 keyword of the optimizer object.
 
 Note 2: More elaborate optimizers are available via the
-:class:`EnsembleOptimizer <hiphive.fitting.EnsembleOptimizer>` and
-:class:`CrossValidationEstimator <hiphive.fitting.CrossValidationEstimator>`
+:class:`EnsembleOptimizer <trainstation.EnsembleOptimizer>` and
+:class:`CrossValidationEstimator <trainstation.CrossValidationEstimator>`
 class.
 
 A concise overview of state of the optimizer after training is obtained via
@@ -180,7 +180,7 @@ A concise overview of state of the optimizer after training is obtained via
   ======================================================
 
 Various data can also be accessed directly as attributes of the
-:class:`Optimizer <hiphive.fitting.Optimizer>` object. For example one can
+:class:`Optimizer <trainstation.Optimizer>` object. For example one can
 access the root-mean-squared errors (RMSE) over the training and testing sets as
 follows::
 

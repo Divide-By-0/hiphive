@@ -51,7 +51,7 @@ indication of the number of training structures required.
 
 Furthermore, it is a good idea to check the convergence of the force
 constant potential with respect to the number of training structures
-used. For example the :term:`RMSE` score from the term:`cross
+used. For example the :term:`RMSE` score from the :term:`cross
 validation` analysis, as done in :ref:`learning curve topic
 <learning_curve>`, provides a good means to check convergence.
 

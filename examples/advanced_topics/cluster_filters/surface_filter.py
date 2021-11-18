@@ -6,7 +6,7 @@ from ase.optimize import BFGS
 
 from hiphive.cutoffs import BaseClusterFilter
 from hiphive import ClusterSpace, StructureContainer
-from hiphive.fitting import CrossValidationEstimator
+from trainstation import CrossValidationEstimator
 from hiphive.structure_generation import generate_rattled_structures
 from hiphive.utilities import prepare_structures
 

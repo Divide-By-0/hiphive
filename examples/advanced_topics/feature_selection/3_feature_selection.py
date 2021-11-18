@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from hiphive import StructureContainer, ForceConstantPotential
-from hiphive.fitting import CrossValidationEstimator
+from trainstation import CrossValidationEstimator
 
 
 def run_cve(fit_kwargs):

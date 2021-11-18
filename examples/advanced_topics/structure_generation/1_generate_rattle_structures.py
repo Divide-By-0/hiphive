@@ -15,7 +15,7 @@ from ase.build import bulk
 from ase.io import write
 from ase.calculators.emt import EMT
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 from hiphive.utilities import prepare_structures
 from hiphive.structure_generation import (generate_rattled_structures,
                                           generate_mc_rattled_structures,

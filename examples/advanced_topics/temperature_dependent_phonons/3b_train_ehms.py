@@ -1,6 +1,6 @@
 from ase.io import read
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 
 
 temperatures = [2000, 1000, 300]
