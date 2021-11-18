@@ -43,11 +43,10 @@ the repo and then install **hiPhive** via::
 **hiPhive** requires Python3 and invokes functionality from
 several external libraries including the
 `atomic simulation environment <https://wiki.fysik.dtu.dk/ase>`_,
-`spglib <https://atztogo.github.io/spglib/>`_ and
-`SymPy <http://www.sympy.org/en/index.html>`_.
-Please note that the dependency on
-`scikit-learn <http://scikit-learn.org/>`_
-is not enforced during installation via `pip`.
+`scikit-learn <http://scikit-learn.org/>`_,
+`spglib <https://atztogo.github.io/spglib/>`_,
+`SymPy <http://www.sympy.org/en/index.html>`_, and
+`trainstation <https://trainstation.materialsmodeling.org/>`_.
 Please consult the
 `installation section of the user guide <https://hiphive.materialsmodeling.org/installation.html>`_
 for details.

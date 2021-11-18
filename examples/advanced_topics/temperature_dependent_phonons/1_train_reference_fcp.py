@@ -1,7 +1,7 @@
 import os
 from ase.io import read
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 from hiphive.cutoffs import Cutoffs
 
 

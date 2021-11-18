@@ -15,8 +15,7 @@ and
 `automated relevance detection regression (ARDR) <http://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ARDRegression.html>`_.
 
 After  the generation of several reference structures, a fourth-order model for
-EMT Ni is constructed. Subsequently, the `CrossValidationEstimator
-<fitting.CrossValidationEstimator>`_ is used to obtain the variation of the
+EMT Ni is constructed. Subsequently, the :class:`CrossValidationEstimator <trainstation.CrossValidationEstimator>` is used to obtain the variation of the
 cross validation (CV) score with training set size and the results are plotted.
 
 Notes

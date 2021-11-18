@@ -10,7 +10,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from collections import defaultdict
 from hiphive import StructureContainer
-from hiphive.fitting import CrossValidationEstimator
+from trainstation import CrossValidationEstimator
 
 
 # parameters

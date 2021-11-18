@@ -1,10 +1,10 @@
 import numpy as np
 from hiphive.force_constant_model import ForceConstantModel
 from hiphive import StructureContainer
-from hiphive.fitting import Optimizer
 from hiphive.utilities import prepare_structures
 from hiphive.structure_generation import generate_rattled_structures, \
                                          generate_phonon_rattled_structures
+from trainstation import Optimizer
 
 
 def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,

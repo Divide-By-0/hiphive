@@ -1,6 +1,6 @@
 from hiphive import ForceConstantPotential, StructureContainer
 from hiphive import enforce_rotational_sum_rules
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 
 
 # fit model

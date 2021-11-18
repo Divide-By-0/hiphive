@@ -1,6 +1,6 @@
 from ase.io import read
 from hiphive import StructureContainer, ForceConstantPotential
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 
 
 supercell = read('phono3py_calculation/SPOSCAR')

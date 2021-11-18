@@ -2,7 +2,7 @@ import numpy as np
 from ase.build import fcc100
 from hiphive import ClusterSpace, enforce_rotational_sum_rules, StructureContainer
 from hiphive.core.rotational_constraints import get_rotational_constraint_matrix
-from hiphive.fitting import Optimizer
+from trainstation import Optimizer
 from hiphive.utilities import prepare_structure
 from ase.calculators.emt import EMT
 
