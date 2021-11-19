@@ -7,9 +7,18 @@ from scipy.sparse import coo_matrix
 from collections import defaultdict
 from sympy.core import S
 from ..input_output.logging_tools import Progress
-
+from ase import Atoms
+from typing import Tuple
 
 __all__ = ['Progress']
+
+
+def ase_atoms_to_spglib_tuple(structure: Atoms) -> Tuple:
+    """
+    Returns a tuple of three components: cell metric, atomic positions, and
+    atomic species of the input ASE Atoms object.
+    """
+    return (structure.cell, structure.get_scaled_positions(), structure.get_atomic_numbers())
 
 
 class SparseMatrix(sympy.SparseMatrix):

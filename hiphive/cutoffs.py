@@ -4,7 +4,6 @@ from ase.neighborlist import NeighborList
 from hiphive.input_output.pretty_table_prints import table_array_to_string
 
 
-# TODO: Use another base class to hide internals from user
 class Cutoffs:
     """ This class maintains information about the cutoff configuration,
     i.e. which clusters will be included (="inside cutoff"). It also
@@ -24,7 +23,7 @@ class Cutoffs:
 
     def __init__(self, cutoff_matrix):
 
-        self._cutoff_matrix = np.array(cutoff_matrix, dtype=np.float)
+        self._cutoff_matrix = np.array(cutoff_matrix, dtype=float)
 
         if len(self._cutoff_matrix.shape) != 2:
             raise ValueError('Please specify cutoff matrix as a 2D array')

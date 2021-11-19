@@ -30,7 +30,7 @@ class TestStructureContainer(unittest.TestCase):
         rattled_structures = []
         for i in range(7):
             atoms = supercell.copy()
-            atoms.set_calculator(calc)
+            atoms.calc = calc
             atoms.rattle(0.05, seed=i)
             forces = atoms.get_forces()
             displacements = atoms.positions - supercell.positions

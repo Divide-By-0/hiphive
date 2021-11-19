@@ -52,4 +52,4 @@ Problems regarding 2. and 3. might be an indication that the supercell used for 
        A minimal example can be found in |br|
        ``tests/integration/fcs_sensing.py``
 
-    .. literalinclude:: ../../../tests/integration/fcs_sensing.py
+    .. literalinclude:: ../../../tests/integration/test_fcs_sensing.py
