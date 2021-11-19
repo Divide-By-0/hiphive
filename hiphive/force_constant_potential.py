@@ -13,7 +13,6 @@ from .core.orbits import OrientationFamily
 from .core.tensors import rotation_to_cart_coord, rotate_tensor
 
 
-# TODO: Fix the relation with cluster space
 class ForceConstantPotential:
     """ A finalized force constant model. Can produce force constants for any
     structure compatible with the structure for which the model was set up.

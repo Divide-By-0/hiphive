@@ -6,35 +6,37 @@ from hiphive.force_constant_model import ForceConstantModel
 from hiphive.calculators import ForceConstantCalculator
 
 
-# setup
-cutoffs = [5, 3]
-prim = bulk('Ti', 'hcp')
-prim[0].symbol = 'Ta'
-cs = ClusterSpace(prim, cutoffs)
+def test_energy_fit_vector():
 
-# supercell with displacements
-size = 3
-supercell_ideal = prim.repeat(size)
-supercell_rattle = prim.repeat(size)
-disp = np.linspace(-1, 1, len(supercell_rattle)*3).reshape(-1, 3)
-supercell_rattle.positions += disp
+    # setup
+    cutoffs = [5, 3]
+    prim = bulk('Ti', 'hcp')
+    prim[0].symbol = 'Ta'
+    cs = ClusterSpace(prim, cutoffs)
 
-# make FCP
-parameters = np.linspace(-5, 10, cs.n_dofs)
-fcp = ForceConstantPotential(cs, parameters)
+    # supercell with displacements
+    size = 3
+    supercell_ideal = prim.repeat(size)
+    supercell_rattle = prim.repeat(size)
+    disp = np.linspace(-1, 1, len(supercell_rattle)*3).reshape(-1, 3)
+    supercell_rattle.positions += disp
 
-# get energy with calculator
-fcs = fcp.get_force_constants(supercell_ideal)
-calc = ForceConstantCalculator(fcs)
-supercell_rattle.set_calculator(calc)
-E_calc = supercell_rattle.get_potential_energy()
+    # make FCP
+    parameters = np.linspace(-5, 10, cs.n_dofs)
+    fcp = ForceConstantPotential(cs, parameters)
 
-# get energy via fit row
-fcm = ForceConstantModel(supercell_ideal, cs)
-A_forces = fcm.get_fit_matrix(disp)
-A_energy = fcm.get_energy_fit_vector(A_forces, disp)
-E_fcm = A_energy.dot(parameters)
+    # get energy with calculator
+    fcs = fcp.get_force_constants(supercell_ideal)
+    calc = ForceConstantCalculator(fcs)
+    supercell_rattle.calc = calc
+    E_calc = supercell_rattle.get_potential_energy()
 
-# test
-assert abs(E_fcm) > 1e-4
-assert abs(E_fcm - E_calc) < 1e-8
+    # get energy via fit row
+    fcm = ForceConstantModel(supercell_ideal, cs)
+    A_forces = fcm.get_fit_matrix(disp)
+    A_energy = fcm.get_energy_fit_vector(A_forces, disp)
+    E_fcm = A_energy.dot(parameters)
+
+    # test
+    assert abs(E_fcm) > 1e-4
+    assert abs(E_fcm - E_calc) < 1e-8

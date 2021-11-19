@@ -45,9 +45,10 @@ The typical workflow involves the following steps:
    and validation
 
 #. fit the parameters using an :ref:`optimizer <overview_optimizers>` (e.g.,
-   :class:`Optimizer <Optimizer>`,
-   :class:`EnsembleOptimizer <EnsembleOptimizer>`, or
-   :class:`CrossValidationEstimator <CrossValidationEstimator>`)
+   :class:`Optimizer <trainstation.Optimizer>`,
+   :class:`EnsembleOptimizer <trainstation.EnsembleOptimizer>`, or
+   :class:`CrossValidationEstimator <trainstation.CrossValidationEstimator>`)
+
 
 #. construct a :ref:`force constant potential <force_constant_potential>`
    (via :class:`ForceConstantPotential <hiphive.ForceConstantPotential>`)

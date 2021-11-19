@@ -19,7 +19,7 @@ These 200 models are used to predict the harmonic phonon dispersion shown in the
 
 .. figure:: _static/Ni_bayesian_dispersion.svg
 
-This type of sensitivity analysis can also be carried out via the :class:`EnsembleOptimizer <mchammer.ensembles.EnsembleOptimizer>` using bagging, which is also demonstrated in the jupyter notebook.
+This type of sensitivity analysis can also be carried out via the :class:`EnsembleOptimizer <trainstation.EnsembleOptimizer>` using bagging, which is also demonstrated in the jupyter notebook.
 
 Sensitivity analysis can equally be employed for other properties such ase, e.g., the free energy or the thermal conducitvity.
 It also allows one to identify regions of the configurational space for which the model sensitivity is poor and thus guide the selection of additional training structures.

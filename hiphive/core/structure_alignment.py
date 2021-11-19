@@ -3,6 +3,7 @@ import numpy as np
 import spglib as spg
 from . import atoms as atoms_module
 from ..input_output.logging_tools import logger
+from .utilities import ase_atoms_to_spglib_tuple
 
 logger = logger.getChild('relate_structures')
 
@@ -207,7 +208,8 @@ def get_primitive_cell(atoms, to_primitive=True, no_idealize=True,
     """
     if not all(atoms.pbc):
         raise ValueError('atoms must have pbc.')
-    spg_primitive_cell = spg.standardize_cell(atoms, to_primitive=True,
+    atoms_as_tuple = ase_atoms_to_spglib_tuple(atoms)
+    spg_primitive_cell = spg.standardize_cell(atoms_as_tuple, to_primitive=True,
                                               no_idealize=True,
                                               symprec=symprec)
     primitive_cell = atoms_module.Atoms(cell=spg_primitive_cell[0],

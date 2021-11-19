@@ -11,7 +11,7 @@ from ..input_output.logging_tools import logger
 from .eigentensors import create_eigentensors as _create_eigentensors
 from .tensors import rotate_tensor_precalc, rotation_tensor_as_matrix
 from .translational_constraints import create_constraint_map as _create_constraint_map
-from .utilities import BiMap
+from .utilities import BiMap, ase_atoms_to_spglib_tuple
 
 
 # TODO: Add longer description of each step
@@ -136,7 +136,8 @@ def _create_permutations(cs):
 # TODO: Send the tolerance as a parameter instef of the whole cs.
 def _create_primitive_cell(cs, prototype_structure):
 
-    spgPrim = spg.standardize_cell(prototype_structure, no_idealize=True,
+    structure_as_tuple = ase_atoms_to_spglib_tuple(prototype_structure)
+    spgPrim = spg.standardize_cell(structure_as_tuple, no_idealize=True,
                                    to_primitive=True, symprec=cs.symprec)
 
     numbers_match = sorted(spgPrim[2]) == sorted(prototype_structure.numbers)
@@ -179,8 +180,8 @@ def _create_primitive_cell(cs, prototype_structure):
 # TODO: Sen prim and symprec as parameters
 def _create_symmetry_dataset(cs):
 
-    prim = cs._prim
-    symmetry_dataset = spg.get_symmetry_dataset(prim, symprec=cs.symprec)
+    prim_as_tuple = ase_atoms_to_spglib_tuple(cs.primitive_structure)
+    symmetry_dataset = spg.get_symmetry_dataset(prim_as_tuple, symprec=cs.symprec)
     cs._symmetry_dataset = symmetry_dataset
 
     logger.info('Crystal symmetry:')
