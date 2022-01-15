@@ -1,24 +1,29 @@
 import numpy as np
-from itertools import product
+from itertools import permutations, product
 
 
-def write_fcs_gpumd(fname_fc, fname_clusters, fcs, order, tol=1e-10):
+def write_fcs_gpumd(fname_fc: str,
+                    fname_clusters: str,
+                    fcs,
+                    order: int,
+                    tol: float = 1e-10):
     """
     Writes force constants of given order in GPUMD format.
 
     Parameters
     ----------
-    fname_fc : str
+    fname_fc
         name of file which contains the lookup force constants
-    fname_clusters : str
-        name of file which contains the clusters and the fc lookup index
-    fcs : ForceConstants
+    fname_clusters
+        name of file which contains the clusters and the force constant lookup index
+    fcs
         force constants
-    order : int
+    order
         force constants for this order will be written to file
-    tol : float
-        if the norm of a force constant is less than tol then it is not written.
-        if two force-constants are within tol; they are considered equal.
+    tol
+        if the norm of a force constant term is less than this value it will be excluded
+        from the output;
+        if two force-constants differ by this value or less, they are considered equal.
     """
     cluster_lookup, fc_lookup = _get_lookup_data_smart(fcs, order, tol)
     _write_clusters(fname_clusters, cluster_lookup, order)
@@ -46,14 +51,58 @@ def _write_clusters(fname, cluster_lookup, order):
             f.write(line)
 
 
-def _get_lookup_data_smart(fcs, order, tol):
+def _get_clusters(fcs,
+                  order: int,
+                  tol: float):
+    """ Collect all relevant clusters; for 2nd and 3rd-order force constants
+    all permutations are included.
+    """
+    if order in [2, 3]:
+        clusters = []
+        for c in fcs._fc_dict.keys():
+            if len(c) == order and np.linalg.norm(fcs[c]) > tol:
+                for ci in permutations(c):
+                    clusters.append(ci)
+        clusters = list(sorted(set(clusters)))
+    else:
+        clusters = [c for c in fcs._fc_dict.keys() if len(c) == order and np.linalg.norm(fcs[c]) > tol]  # noqa
+    return clusters
+
+
+def _get_lookup_data_naive(fcs,
+                           order: int,
+                           tol: float):
+    """ Groups force constants for a given order into groups for which the
+    force constant is identical. """
+    fc_lookup = []
+    cluster_lookup = dict()
+
+    clusters = _get_clusters(fcs, order, tol)
+
+    for c in clusters:
+        fc1 = fcs[c]
+        if np.linalg.norm(fc1) < tol:
+            continue
+        for i, fc2 in enumerate(fc_lookup):
+            if np.linalg.norm(fc1 - fc2) < tol:
+                cluster_lookup[c] = i
+                break
+        else:
+            cluster_lookup[c] = len(fc_lookup)
+            fc_lookup.append(fc1)
+    return cluster_lookup, fc_lookup
+
+
+def _get_lookup_data_smart(fcs,
+                           order: int,
+                           tol: float):
     """ Groups force constants for a given order into groups for which the
     force constant is identical. """
     fc_lookup = []
     cluster_lookup = dict()
     axis = tuple(range(1, order+1))
 
-    clusters = [c for c in fcs._fc_dict.keys() if len(c) == order and np.linalg.norm(fcs[c]) > tol]
+    clusters = _get_clusters(fcs, order, tol)
     fc_all = np.array([fcs[c] for c in clusters])
 
     indices = list(range(len(clusters)))
@@ -69,26 +118,6 @@ def _get_lookup_data_smart(fcs, order, tol):
         for j in inds_to_del:
             indices.remove(j)
             cluster_lookup[clusters[j]] = len(fc_lookup)-1
-    return cluster_lookup, fc_lookup
-
-
-def _get_lookup_data_naive(fcs, order, tol):
-    """ Groups force constants for a given order into groups for which the
-    force constant is identical. """
-    fc_lookup = []
-    cluster_lookup = dict()
-    clusters = [c for c in fcs._fc_dict.keys() if len(c) == order]
-    for c in clusters:
-        fc1 = fcs[c]
-        if np.linalg.norm(fc1) < tol:
-            continue
-        for i, fc2 in enumerate(fc_lookup):
-            if np.linalg.norm(fc1 - fc2) < tol:
-                cluster_lookup[c] = i
-                break
-        else:
-            cluster_lookup[c] = len(fc_lookup)
-            fc_lookup.append(fc1)
     return cluster_lookup, fc_lookup
 
 

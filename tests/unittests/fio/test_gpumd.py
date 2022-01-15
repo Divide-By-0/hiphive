@@ -5,8 +5,8 @@ import unittest
 from ase.build import bulk
 from hiphive import ClusterSpace
 from hiphive.force_constant_model import ForceConstantModel
-from hiphive.input_output.gpumd import _get_lookup_data_naive, _get_lookup_data_smart
-from hiphive.input_output.gpumd import write_fcp_txt, write_r0
+from hiphive.input_output.gpumd import write_fcp_txt, write_r0, _get_lookup_data_naive, \
+    _get_lookup_data_smart
 
 
 class TestGPUMDIO(unittest.TestCase):
