@@ -152,7 +152,7 @@ pages:
     - find advanced_topics/ -print | zip ../public/dev/advanced_topics.zip -@
     - cd ..
     - find tests/ -print | zip public/dev/tests.zip tests/structure_databases/*.db -@
-    - git checkout -- doc/userguide/conf.py
+    - git checkout -- doc/source/conf.py
     # --------------------------
     # STABLE VERSION
     - tag=$(git tag | tail -1)
