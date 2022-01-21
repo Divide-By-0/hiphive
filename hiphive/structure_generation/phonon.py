@@ -135,7 +135,7 @@ class _PhononRattler:
             logger.warning(f'Acoustic sum rules not enforced, squared frequencies: {w2_gamma}')
 
         # warning if any imaginary modes
-        if np.any(w2_s < 0):
+        if np.any(w2_s < -1e-6):
             logger.warning('Imaginary modes present')
 
     def __call__(self, atoms, T):
