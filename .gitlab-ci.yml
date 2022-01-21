@@ -159,6 +159,7 @@ pages:
     - git checkout $tag
     # reinstall to make sure we are referring to the correct version
     - rm -r $INSTDIR
+    - git checkout .
     - pip3 install --target=$INSTDIR .
     # code coverage report
     - cp -dr htmlcov/ public/coverage/
