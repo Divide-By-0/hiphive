@@ -152,6 +152,7 @@ pages:
     - find advanced_topics/ -print | zip ../public/dev/advanced_topics.zip -@
     - cd ..
     - find tests/ -print | zip public/dev/tests.zip tests/structure_databases/*.db -@
+    - git checkout -- doc/userguide/conf.py
     # --------------------------
     # STABLE VERSION
     - tag=$(git tag | tail -1)
@@ -159,7 +160,6 @@ pages:
     - git checkout $tag
     # reinstall to make sure we are referring to the correct version
     - rm -r $INSTDIR
-    - git checkout .
     - pip3 install --target=$INSTDIR .
     # code coverage report
     - cp -dr htmlcov/ public/coverage/
