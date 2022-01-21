@@ -160,8 +160,9 @@ class ForceConstantModel:
                     new_cluster = tuple(get_mapped_cluster(cluster, offset))
                     sorted_new_cluster = tuple(sorted(new_cluster))
                     if sorted_new_cluster in sorted_cluster_list:
-                        raise Exception('Found cluster {} twice, check '
-                                        'cutoff!'.format(sorted_new_cluster))
+                        msg = f'Found cluster {sorted_new_cluster} in two orbits, decrease cutoff'\
+                               ' (less than L/2) or increase supercell size.'
+                        raise Exception(msg)
                     sorted_cluster_list.append(sorted_new_cluster)
                     self.cluster_list.append(new_cluster)
                     new_cluster_index = len(self.cluster_list) - 1
