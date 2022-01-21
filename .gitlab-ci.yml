@@ -132,9 +132,6 @@ pages:
     # prepare homepage
     - mkdir -p public/dev
     - mv doc/google*.html public/
-    # prepare
-    - INSTDIR=$PWD/opt/lib/python
-    - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     # --------------------------
     # DEVELOPMENT VERSION
     - git checkout master
@@ -159,7 +156,7 @@ pages:
     - echo "tag= $tag"
     - git checkout $tag
     # reinstall to make sure we are referring to the correct version
-    - rm -r $INSTDIR
+    - rm -fr $INSTDIR
     - pip3 install --target=$INSTDIR .
     # code coverage report
     - cp -dr htmlcov/ public/coverage/
