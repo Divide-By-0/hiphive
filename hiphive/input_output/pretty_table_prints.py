@@ -16,7 +16,8 @@ def _obj2str(a, none_char='-'):
 _array2str = np.vectorize(_obj2str)
 
 
-def print_table(matrix, sum_=False):
+def print_table(matrix: np.ndarray,
+                include_sum: bool = False) -> None:
     """ Prints matrix data in a nice table format.
 
     The matrix element matrix[i][j] should correspond to information about
@@ -34,36 +35,54 @@ def print_table(matrix, sum_=False):
 
     Parameters
     ----------
-    matrix : numpy.ndarray
+    matrix
         matrix to be printed
-    sum: : bool
+    include_sum
         whether or not to print the sum along each row and column
     """
-    table_str = table_array_to_string(matrix, sum_)
+    table_str = table_array_to_string(matrix, include_sum)
     print(table_str)
 
 
-def table_array_to_string(matrix, sum_=False):
-    """ Generate nice table string from a numpy array with floats/ints """
-    table_array = _generate_table_array(matrix, sum_)
+def table_array_to_string(matrix: np.ndarray,
+                          include_sum: bool = False) -> str:
+    """Generate nice table string from a numpy array with floats/ints.
+
+    Parameters
+    ----------
+    matrix
+        matrix to be printed
+    include_sum
+        whether or not to print the sum along each row and column
+    """
+    table_array = _generate_table_array(matrix, include_sum)
     table_array_str = _array2str(table_array)
     table_str = _generate_table_str(table_array_str)
     return table_str
 
 
-def _generate_table_array(table_array, sum_=False):
-    """ Generate table in numpy array format """
+def _generate_table_array(table_array: np.ndarray,
+                          include_sum: bool = False):
+    """Generate table in numpy array format.
+
+    Parameters
+    ----------
+    table_array
+        matrix to be printed
+    include_sum
+        whether or not to print the sum along each row and column
+    """
 
     # initialze table
     n_rows, n_cols = table_array.shape
-    A = _build_table_frame(order=n_cols+1, nbody=n_rows, sum_=sum_)
+    A = _build_table_frame(order=n_cols+1, nbody=n_rows, include_sum=include_sum)
 
     # fill table
     for order, nbody in product(range(2, n_cols+2), range(1, n_rows+1)):
         if nbody <= order:
             A[nbody, order-1] = table_array[nbody-1, order-2]
 
-    if sum_:
+    if include_sum:
         for i, row in enumerate(A[1:-1, 1:-1], start=1):
             A[i, -1] = sum(val for val in row if val is not None)
         for i, col in enumerate(A[1:-1, 1:-1].T, start=1):
@@ -73,8 +92,14 @@ def _generate_table_array(table_array, sum_=False):
     return A
 
 
-def _generate_table_str(table_array):
-    """ Generate a string from a numpy array of strings """
+def _generate_table_str(table_array: np.ndarray) -> str:
+    """Generate a string from a numpy array of strings.
+
+    Parameters
+    ----------
+    table_array
+        matrix to be printed
+    """
     table_str = []
     n_rows, n_cols = table_array.shape
 
@@ -95,9 +120,11 @@ def _generate_table_str(table_array):
     return table_str
 
 
-def _build_table_frame(order, nbody, sum_=False):
+def _build_table_frame(order: int,
+                       nbody: int,
+                       include_sum: bool = False):
     """ Builds/initializes table/array. """
-    if sum_:
+    if include_sum:
         A = np.empty((nbody+2, order+1), dtype='object')
         A[0, -1] = 'sum'
         A[-1, 0] = 'sum'
@@ -126,6 +153,6 @@ if __name__ == "__main__":
 
     print_table(cutoffs)
     print('\n')
-    print_table(cluster_counts, sum_=False)
+    print_table(cluster_counts, include_sum=False)
     print('\n')
-    print_table(cluster_counts, sum_=True)
+    print_table(cluster_counts, include_sum=True)
