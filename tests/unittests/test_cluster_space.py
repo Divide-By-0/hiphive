@@ -173,6 +173,7 @@ class TestClusterSpace(unittest.TestCase):
             cs.write(file.name)
             cs_read = ClusterSpace.read(file.name)
             self.assertEqual(str(cs), str(cs_read))
+            self.assertEqual(str(cs.summary), str(cs_read.summary))
 
     def test_get_parameter_indices(self):
         """ Test the get_parameter_indices function. """

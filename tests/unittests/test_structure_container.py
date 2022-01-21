@@ -156,7 +156,7 @@ class TestStructureContainer(unittest.TestCase):
         forces = structure.get_array('forces')
         structure.set_array('forces', None)  # delete forces array
         calc = SinglePointCalculator(structure, forces=forces)
-        structure.set_calculator(calc)
+        structure.calc = calc
         self.sc.add_structure(structure)
         self.assertEqual(len(self.sc._structure_list), 1)
 

@@ -35,6 +35,7 @@ class ForceConstantPotential:
         self.orbits = []
         self.spacegroup = cs.spacegroup
         self._config = cs._config
+        self.cs_summary = cs.summary
 
         # add metadata
         if metadata is None:
@@ -168,6 +169,11 @@ class ForceConstantPotential:
             d['force_constant_norm'] = np.linalg.norm(orbit.force_constant)
             data.append(d)
         return data
+
+    def print_tables(self):
+        """ Prints information concerning the underlying cluster space to stdout,including,
+        e.g., the number of cluster, orbits, and parameters by order and number of bodies. """
+        self.cs_summary.print_tables()
 
     def get_force_constants(self, atoms):
         """ Return the force constants of a compatible structure.

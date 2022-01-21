@@ -47,6 +47,7 @@ class TestForceConstantPotential(unittest.TestCase):
             self.fcp.write(file.name)
             fcp_read = ForceConstantPotential.read(file.name)
             self.assertEqual(str(self.fcp), str(fcp_read))
+            self.assertEqual(str(self.fcp.cs_summary), str(fcp_read.cs_summary))
 
     def test_orbit_data(self):
         """ Test orbit_data property """

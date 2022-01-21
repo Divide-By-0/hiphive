@@ -12,8 +12,8 @@ from copy import deepcopy
 from .core.cluster_space_builder import build_cluster_space
 from .core.atoms import Atoms
 from .core.orbits import Orbit
+from .cluster_space_data import ClusterSpaceData
 from .input_output.logging_tools import logger
-from .input_output.pretty_table_prints import print_table
 from .input_output.read_write_files import (add_items_to_tarfile_pickle,
                                             add_items_to_tarfile_custom,
                                             add_list_to_tarfile_custom,
@@ -26,7 +26,6 @@ logger = logger.getChild('ClusterSpace')
 
 
 class ClusterSpace:
-    # TODO: Inherit from base class to ease the use of FCP
     """Primitive object for handling clusters and force constants of a structure.
 
     Parameters
@@ -72,7 +71,6 @@ class ClusterSpace:
 
     """
     # TODO: This class probably needs some more documentation
-    # TODO: Fix doc for n-body cutoff
 
     def __init__(self, prototype_structure, cutoffs, config=None,
                  cluster_filter=None, **kwargs):
@@ -115,9 +113,9 @@ class ClusterSpace:
         # Is this the best way or should the prim be instantiated separately?
 
         build_cluster_space(self, prototype_structure)
+        self.summary = ClusterSpaceData(self)
 
     # TODO: Should everything here be properties? deepcopy/ref etc.?
-    # TODO: Docstrings for properties
     @property
     def n_dofs(self):
         """int : number of free parameters in the model
@@ -304,37 +302,9 @@ class ClusterSpace:
         return self._cvs.dot(parameters)
 
     def print_tables(self):
-        """ Prints table data, i.e. information as a function of order and
-        n-body for the clusterspace. """
-
-        n_rows = self.cutoffs.max_nbody
-        n_cols = self.cutoffs.max_order - 1
-
-        # collect cutoff matrix
-        cutoff_matrix = self.cutoffs.cutoff_matrix
-        cutoff_matrix = np.vstack(([[None] * n_cols], cutoff_matrix))
-
-        # collect cluster, orbit, eigentensor counts
-        cluster_counts = np.zeros((n_rows, n_cols), dtype=int)
-        orbit_counts = np.zeros((n_rows, n_cols), dtype=int)
-        eigentensor_counts = np.zeros((n_rows, n_cols), dtype=int)
-        for orbit in self.orbits:
-            proto_cluster = self.cluster_list[orbit.prototype_index]
-            order = len(proto_cluster)
-            nbody = len(set(proto_cluster))
-            cluster_counts[nbody-1, order-2] += len(orbit.orientation_families)
-            orbit_counts[nbody-1, order-2] += 1
-            eigentensor_counts[nbody-1, order-2] += len(orbit.eigentensors)
-
-        # print
-        print('Cutoff Matrix')
-        print_table(cutoff_matrix)
-        print('\nCluster counts')
-        print_table(cluster_counts, sum_=True)
-        print('\nOrbit counts')
-        print_table(orbit_counts, sum_=True)
-        print('\nEigentensor counts')
-        print_table(eigentensor_counts, sum_=True)
+        """ Prints information concerning the underlying cluster space to stdout,including,
+        e.g., the number of cluster, orbits, and parameters by order and number of bodies. """
+        self.summary.print_tables()
 
     def print_orbits(self):
         """ Prints a list of all orbits. """
@@ -528,4 +498,9 @@ class ClusterSpace:
             tar_file, 'dropped_orbits', Orbit.read)
 
         tar_file.close()
+
+        # create summary object based on CS
+        cs.summary = ClusterSpaceData(cs)
+
+        # Done!
         return cs
