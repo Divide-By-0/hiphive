@@ -136,21 +136,6 @@ pages:
     - INSTDIR=$PWD/opt/lib/python
     - export PYTHONPATH=$INSTDIR:$PYTHONPATH
     # --------------------------
-    # STABLE VERSION
-    - tag=$(git tag | tail -1)
-    - echo "tag= $tag"
-    - git checkout $tag
-    # code coverage report
-    - cp -dr htmlcov/ public/coverage/
-    # build user guide
-    - sphinx-build -W doc/source/ public/
-    # make tests and examples downloadable
-    - cd examples
-    - find tutorial/ -print | zip ../public/tutorial.zip -@
-    - find advanced_topics/ -print | zip ../public/advanced_topics.zip -@
-    - cd ..
-    - find tests/ -print | zip public/tests.zip tests/structure_databases/*.db -@
-    # --------------------------
     # DEVELOPMENT VERSION
     - git checkout master
     - tag=$(git describe | tail -1)
@@ -167,6 +152,24 @@ pages:
     - find advanced_topics/ -print | zip ../public/dev/advanced_topics.zip -@
     - cd ..
     - find tests/ -print | zip public/dev/tests.zip tests/structure_databases/*.db -@
+    # --------------------------
+    # STABLE VERSION
+    - tag=$(git tag | tail -1)
+    - echo "tag= $tag"
+    - git checkout $tag
+    # reinstall to make sure we are referring to the correct version
+    - rm -r $INSTDIR
+    - pip3 install --target=$INSTDIR .
+    # code coverage report
+    - cp -dr htmlcov/ public/coverage/
+    # build user guide
+    - sphinx-build -W doc/source/ public/
+    # make tests and examples downloadable
+    - cd examples
+    - find tutorial/ -print | zip ../public/tutorial.zip -@
+    - find advanced_topics/ -print | zip ../public/advanced_topics.zip -@
+    - cd ..
+    - find tests/ -print | zip public/tests.zip tests/structure_databases/*.db -@
     # --------------------------
     # clean up
     - ls -l public/
