@@ -30,7 +30,7 @@ n_rows, n_cols = sc.data_shape
 columns = ['train_size', 'rmse_ave', 'rmse_std']
 learning_curves = dict()
 for fit_method in fit_methods:
-    df = pd.DataFrame(columns=columns)
+    records = []
     for train_size in train_sizes:
         train_fraction = train_size / n_rows
         test_fraction = 1.0 - train_fraction - 1e-10
@@ -45,8 +45,8 @@ for fit_method in fit_methods:
         row = dict(train_size=train_size,
                    rmse_ave=cve.rmse_validation,
                    rmse_std=cve.rmse_validation_splits.std())
-        df = df.append(row, ignore_index=True)
-    learning_curves[fit_method] = df
+        records.append(row)
+    learning_curves[fit_method] = pd.DataFrame(records)
 
 
 # plotting
