@@ -5,14 +5,31 @@ Helper functions for reading and writing objects to tar files
 import pickle
 import tempfile
 import warnings
+from tarfile import TarFile
 import ase.io as aseIO
+from ase import Atoms
 with warnings.catch_warnings():
     warnings.filterwarnings('ignore', category=FutureWarning)
     import h5py
 
 
-def add_ase_atoms_to_tarfile(tar_file, atoms, arcname, format='json'):
-    """ Adds an ase.Atoms object to tar_file """
+def add_ase_atoms_to_tarfile(tar_file: TarFile,
+                             atoms: Atoms,
+                             arcname: str,
+                             format: str = 'json'):
+    """ Adds an ase.Atoms object to tar_file.
+
+    Parameters
+    ----------
+    tar_file
+        tar file to write to
+    atoms
+        atomic configuration
+    arcname
+        name of field in archive
+    format
+        format to use for writing (see ase)
+    """
     temp_file = tempfile.NamedTemporaryFile()
     aseIO.write(temp_file.name, atoms, format=format)
     temp_file.seek(0)
@@ -20,8 +37,20 @@ def add_ase_atoms_to_tarfile(tar_file, atoms, arcname, format='json'):
     tar_file.addfile(tar_info, temp_file)
 
 
-def read_ase_atoms_from_tarfile(tar_file, arcname, format='json'):
-    """ Reads ase.Atoms from tar file """
+def read_ase_atoms_from_tarfile(tar_file: TarFile,
+                                arcname: str,
+                                format: str = 'json') -> Atoms:
+    """ Reads ase.Atoms from tar file.
+
+    Parameters
+    ----------
+    tar_file
+        tar file from which to read
+    arcname
+        name of field in archive
+    format
+        format to use for writing (see ase)
+    """
     temp_file = tempfile.NamedTemporaryFile()
     temp_file.write(tar_file.extractfile(arcname).read())
     temp_file.seek(0)
