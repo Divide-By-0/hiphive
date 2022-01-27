@@ -1,19 +1,16 @@
 """
 Contains the Orbit class which hold onformation about equivalent clusters.
 """
-import pickle
 import numpy as np
 import tarfile
+import pickle
 
 from .utilities import BiMap
 from .atoms import Atom
 from ..input_output.logging_tools import logger
-from ..input_output.read_write_files import (add_items_to_tarfile_hdf5,
-                                             add_items_to_tarfile_pickle,
-                                             add_list_to_tarfile_custom,
-                                             read_items_hdf5,
-                                             read_items_pickle,
-                                             read_list_custom)
+from ..input_output.read_write_files import add_items_to_tarfile_pickle, read_items_pickle
+
+
 logger = logger.getChild('orbits')
 
 
@@ -226,6 +223,9 @@ class Orbit:
         self.orientation_families = []
         self.eigensymmetries = []
         self.eigentensors = []
+        self.radius = None
+        self.order = None
+        self.maximum_distance = None
 
     @property
     def prototype_index(self):
@@ -245,21 +245,8 @@ class Orbit:
         """
         tar_file = tarfile.open(mode='w', fileobj=f)
 
-        # add eigentensors as NumPy array
-        items_hdf5 = dict(eigentensors=np.array(self.eigentensors),
-                          )
-        add_items_to_tarfile_hdf5(tar_file, items_hdf5, 'eigentensors')
-
-        # add eigensymmetries as list
-        items_pickle = dict(eigensymmetries=self.eigensymmetries,
-                            order=self.order, radius=self.radius,
-                            maximum_distance=self.maximum_distance)
-        add_items_to_tarfile_pickle(tar_file, items_pickle, 'attributes')
-
-        # add orientation families
-        add_list_to_tarfile_custom(tar_file, self.orientation_families,
-                                   'orientation_families')
-        tar_file.close()
+        # add all available attributes
+        add_items_to_tarfile_pickle(tar_file, self.__dict__, 'attributes')
 
     @staticmethod
     def read(f):
@@ -274,19 +261,10 @@ class Orbit:
         orb = Orbit()
         tar_file = tarfile.open(mode='r', fileobj=f)
 
-        # read eigentensors hdf5
-        items_hdf5 = read_items_hdf5(tar_file, 'eigentensors')
-        orb.eigentensors = [et for et in items_hdf5['eigentensors']]
-
         # read attributes pickle
         attributes = read_items_pickle(tar_file, 'attributes')
         for name, value in attributes.items():
             orb.__setattr__(name, value)
-
-        # read orientation families
-        ofs = read_list_custom(tar_file, 'orientation_families',
-                               OrientationFamily.read)
-        orb.orientation_families = ofs
         return orb
 
 

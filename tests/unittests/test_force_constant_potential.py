@@ -35,19 +35,31 @@ class TestForceConstantPotential(unittest.TestCase):
     def test_write_and_read(self):
         """ Test the write and read functionality. """
 
-        # test with file object
-        with tempfile.TemporaryFile() as file:
-            self.fcp.write(file)
-            file.seek(0)
-            fcp_read = ForceConstantPotential.read(file)
-            self.assertEqual(str(self.fcp), str(fcp_read))
-
         # test with file name
         with tempfile.NamedTemporaryFile() as file:
             self.fcp.write(file.name)
             fcp_read = ForceConstantPotential.read(file.name)
             self.assertEqual(str(self.fcp), str(fcp_read))
             self.assertEqual(str(self.fcp.cs_summary), str(fcp_read.cs_summary))
+
+        # assert write raise with non-string input
+        with tempfile.TemporaryFile() as file:
+            with self.assertRaises(ValueError):
+                self.fcp.write(file)
+
+        # assert read raise with non-string input
+        with tempfile.NamedTemporaryFile() as file:
+            self.fcp.write(file.name)
+            with self.assertRaises(ValueError):
+                fcp_read = ForceConstantPotential.read(file)
+
+    def test_old_write_and_read(self):
+        """ Test the old (pickle) write and read functionality. """
+
+        with tempfile.NamedTemporaryFile() as file:
+            self.fcp._write_old(file.name)
+            fcp_read = ForceConstantPotential.read(file.name)
+            self.assertEqual(str(self.fcp), str(fcp_read))
 
     def test_orbit_data(self):
         """ Test orbit_data property """

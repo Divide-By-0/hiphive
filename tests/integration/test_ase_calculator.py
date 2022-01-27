@@ -35,7 +35,7 @@ def test_ase_calculator():
     # ForceConstantCalculator
     calc = ForceConstantCalculator(fcs)
     atoms.positions += disps
-    atoms.set_calculator(calc)
+    atoms.calc = calc
     forces_ase = atoms.get_forces()
     E_ase = atoms.get_potential_energy()
 
