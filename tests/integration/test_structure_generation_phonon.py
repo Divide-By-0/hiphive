@@ -7,12 +7,13 @@ import numpy as np
 
 from ase.build import bulk
 from ase.calculators.emt import EMT
-from ase.units import kB
+from ase.units import (kB, _hbar, J, s)
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
 from hiphive.calculators import ForceConstantCalculator
 from trainstation import Optimizer
 from hiphive.utilities import get_displacements
 from hiphive.structure_generation import generate_phonon_rattled_structures
+from hiphive.structure_generation.phonon import _PhononRattler
 
 
 def check_structure_displacements(atoms_ideal, atoms, max_disp, cell_tol):
@@ -76,3 +77,25 @@ def test_phonon_rattle():
         potential_energies.append(atoms.get_potential_energy())
 
     assert np.isclose(np.mean(potential_energies), len(atoms) * 3 / 2 * kB * T, 1.0)
+
+    # Bose-Einstein rattle
+    structures = generate_phonon_rattled_structures(
+        atoms_ideal, fc2, n_structs, T, QM_statistics=True)
+    for atoms in structures:
+        check_structure_displacements(atoms_ideal, atoms, max_disp, cell_tol)
+
+    fc_calc = ForceConstantCalculator(fcs)
+    atoms = atoms_ideal.copy()
+    atoms.calc = fc_calc
+    potential_energies = []
+    for rattled_atoms in structures:
+        atoms.positions = rattled_atoms.positions
+        potential_energies.append(atoms.get_potential_energy())
+
+    pr = _PhononRattler(atoms_ideal.get_masses(), fc2)
+    w_s = pr.w2_s[3:]
+    hbar = _hbar * J * s
+    n_BE = 1 / (np.exp(hbar * w_s / (kB * T)) - 1)
+    ET = (hbar * w_s * n_BE)
+    E0 = hbar * w_s * 0.5
+    assert np.isclose(np.mean(potential_energies), 0.5 * (ET + E0).sum(), 1.0)

@@ -1,11 +1,12 @@
 import numpy as np
-from ase.units import kB
+import ase.units as aunits
 from hiphive.input_output.logging_tools import logger
 
 logger = logger.getChild(__name__)
 
 
-def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature):
+def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature,
+                                       QM_statistics=False):
     """
     Returns list of phonon-rattled configurations.
 
@@ -28,6 +29,22 @@ def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature):
 
     See: West and Estreicher, Physical Review Letters **96**, 115504 (2006)
 
+    or
+
+    .. math::
+
+        \\boldsymbol{R}_a
+        = \\boldsymbol{R}^0_a
+        + \\sum_i
+         \\left(\\frac{\\hbar(0.5 + n(\\omega_i, T))}{m_a\\omega_i} \\right)^{1/2}
+         \\boldsymbol{X}_{ai}
+         \\sqrt{-2 \\ln Q_i} \\cos(\\pi \\omega_i U_i)
+
+    where
+
+    .. math::
+        n = \\frac{1}{e^{\\hbar\\omega_i/k_BT}-1}
+
     Parameters
     ----------
     atoms : ase.Atoms
@@ -39,6 +56,9 @@ def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature):
         number of structures to generate
     temperature : float
         temperature in Kelvin
+    QM_statistics : bool
+        if the amplitude of the quantum harmonic oscillator shoule be used
+        instead of the classical amplitude
 
     Returns
     -------
@@ -49,12 +69,36 @@ def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature):
     pr = _PhononRattler(atoms.get_masses(), fc2)
     for _ in range(n_structures):
         atoms_tmp = atoms.copy()
-        pr(atoms_tmp, temperature)
+        pr(atoms_tmp, temperature, QM_statistics)
         structures.append(atoms_tmp)
     return structures
 
 
-def _phonon_rattle(m_a, T, w2_s, e_sai):
+def _n_BE(T, w_s):
+    """
+    Bose-Einstein distribution function.
+
+    Parameters
+    ---------
+    T : float
+        Temperature in Kelvin
+    w_s: numpy.ndarray
+        frequencies in eV (3*N,)
+
+    Returns
+    ------
+    Bose-Einstein distribution for each energy at a given temperature
+    """
+
+    with np.errstate(over="raise"):
+        try:
+            n = 1 / (np.exp(w_s / (aunits.kB * T)) - 1)
+        except Exception:
+            n = np.zeros_like(w_s)
+    return n
+
+
+def _phonon_rattle(m_a, T, w2_s, e_sai, QM_statistics):
     """ Thermal excitation of phonon modes as described by West and
     Estreicher, Physical Review Letters  **96**, 115504 (2006).
 
@@ -69,9 +113,12 @@ def _phonon_rattle(m_a, T, w2_s, e_sai):
     T : float
         temperature in Kelvin
     w2_s : numpy.ndarray
-        the squared frequencies from the igenvalue problem (3*N,)
+        the squared frequencies from the eigenvalue problem (3*N,)
     e_sai : numpy.ndarray
         polarizations (3*N, N, 3)
+    QM_statistics : bool
+        if the amplitude of the quantum harmonic oscillator shoule be used
+        instead of the classical amplitude
 
     Returns
     -------
@@ -79,7 +126,6 @@ def _phonon_rattle(m_a, T, w2_s, e_sai):
         shape (N, 3)
     """
     n_modes = 3 * len(m_a)
-    prefactor_a = np.sqrt(2 * kB * T / m_a)
 
     argsort = np.argsort(np.abs(w2_s))
     e_sai = e_sai[argsort][3:]
@@ -88,12 +134,19 @@ def _phonon_rattle(m_a, T, w2_s, e_sai):
     # treat imaginary modes as real
     w_s = np.sqrt(np.abs(w2_s))
 
-    phases_s = np.random.uniform(0, 2 * np.pi, size=n_modes - 3)
-    amplitudes_s = np.sqrt(-np.log(1 - np.random.random(n_modes - 3)))
+    prefactor_a = np.sqrt(1 / m_a).reshape(-1, 1)
+    if QM_statistics:
+        hbar = aunits._hbar * aunits.J * aunits.s
+        frequencyfactor_s = np.sqrt(hbar * (0.5 + _n_BE(T, hbar * w_s)) / w_s)
+    else:
+        frequencyfactor_s = 1 / w_s
+        prefactor_a *= np.sqrt(aunits.kB * T)
 
-    # prefactors are reshaped in order for numpy broadcast to work
-    prefactor_a = prefactor_a.reshape(-1, 1)
-    u_ai = prefactor_a * np.tensordot(amplitudes_s * np.cos(phases_s) / w_s, e_sai, (0, 0))
+    phases_s = np.random.uniform(0, 2 * np.pi, size=n_modes - 3)
+    amplitudes_s = np.sqrt(-2 * np.log(1 - np.random.random(n_modes - 3)))
+
+    u_ai = prefactor_a * np.tensordot(
+            amplitudes_s * np.cos(phases_s) * frequencyfactor_s, e_sai, (0, 0))
     return u_ai  # displacements
 
 
@@ -138,7 +191,7 @@ class _PhononRattler:
         if np.any(w2_s < -1e-6):
             logger.warning('Imaginary modes present')
 
-    def __call__(self, atoms, T):
+    def __call__(self, atoms, T, QM_statistics):
         """ rattle atoms by adding displacements
 
         Parameters
@@ -148,5 +201,6 @@ class _PhononRattler:
         T : float
             temperature in Kelvin
         """
-        u_ai = _phonon_rattle(self.masses, T, self.w2_s, self.e_sai)
+        u_ai = _phonon_rattle(self.masses, T, self.w2_s, self.e_sai,
+                              QM_statistics)
         atoms.positions += u_ai

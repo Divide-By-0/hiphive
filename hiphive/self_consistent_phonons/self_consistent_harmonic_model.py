@@ -9,7 +9,8 @@ from trainstation import Optimizer
 
 def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
                                    n_iterations, n_structures,
-                                   parameters_start=None, fit_kwargs={}):
+                                   QM_statistics=False, parameters_start=None,
+                                   fit_kwargs={}):
     """
     Constructs a set of self-consistent second-order force constants
     that provides the closest match to the potential energy surface at
@@ -33,6 +34,9 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
         number of iterations in poor mans
     n_structures : int
         number of structures to use when fitting
+    QM_statistics : bool
+        if the amplitude of the quantum harmonic oscillator shoule be used
+        instead of the classical amplitude in the phonon rattler
     parameters_start : numpy.ndarray
         parameters from which to start the optimization
     fit_kwargs : dict
@@ -77,7 +81,7 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
         fcm.parameters = parameters_old
         fc2 = fcm.get_force_constants().get_fc_array(order=2, format='ase')
         phonon_rattled_structures = generate_phonon_rattled_structures(
-            atoms_ideal, fc2, n_structures, T)
+            atoms_ideal, fc2, n_structures, T, QM_statistics=QM_statistics)
         phonon_rattled_structures = prepare_structures(phonon_rattled_structures, atoms_ideal, calc)
 
         # fit new model
