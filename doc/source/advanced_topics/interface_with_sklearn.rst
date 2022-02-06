@@ -21,7 +21,7 @@ Regression
 :program:`scikit-learn` that can be of interest to advanced users. This
 tutorial demonstrates how to use :program:`hiPhive` in such situations. The
 following snippet illustrates for example how to use the `HuberRegressor`
-linear model (which is not included among the standard `fitting` methods) to
+linear model (which is not included among the standard fitting methods) to
 find optimal parameters.
 
 .. code-block:: python
