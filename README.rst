@@ -16,7 +16,7 @@ For example using the following snippet one can train a force constant potential
    opt.train()
    fcp = ForceConstantPotential(cs, opt.parameters)
 
-after wich it can be used in various ways, e.g., for generating phonon dispersions, computing phonon lifetimes, or running molecular dynamics simulations.
+after which it can be used in various ways, e.g., for generating phonon dispersions, computing phonon lifetimes, or running molecular dynamics simulations.
 
 For questions and help please use the `hiphive discussion forum on matsci.org <https://matsci.org/hiphive>`_.
 **hiPhive** and its development are hosted on `gitlab <https://gitlab.com/materials-modeling/hiphive>`_.
