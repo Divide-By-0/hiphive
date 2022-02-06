@@ -8,18 +8,12 @@
 :program:`hiPhive` — High-order force constants for the masses
 **************************************************************
 
-:program:`hiPhive` is a tool for efficiently extracting high-order force
-constants from atomistic simulations, most commonly density functional theory
-calculations. It has been implemented in the form of a Python library, which
-allows it to be readily integrated with many first-principles codes and
-analysis tools accessible in Python.
+**hiPhive** is a tool for efficiently extracting high-order force constants from atomistic simulations, most commonly density functional theory calculations.
+A detailed description of the functionality provided as well as an extensive tutorial can be found in the `user guide <https://hiphive.materialsmodeling.org/>`_.
+Complete examples of using **hiphive** for force constants extraction can be found in the `hiphive-examples repository <https://gitlab.com/materials-modeling/hiphive-examples/>`_.
+:program:`hiPhive` is written in Python, which allows easy integration with countless first-principles codes and analysis tools accessible in Python, and allows for a simple and intuitive user interface.
 
-The following snippet illustrates the construction of a force constant
-potential object (``fcp``), which  can be subsequently used to run molecular
-dynamics (MD) simulations or analyzed using e.g., `phonopy
-<https://atztogo.github.io/phonopy/>`_, `phono3py
-<https://atztogo.github.io/phono3py/>`_, or `shengBTE
-<http://www.shengbte.org/>`_::
+The following snippet illustrates the construction of a force constant potential object (``fcp``), which can be subsequently used, e.g., for generating phonon dispersions, computing phonon lifetimes, or running molecular dynamics simulations::
 
     cs = ClusterSpace(ideal_cell, cutoffs=[6.0, 4.5])
     sc = StructureContainer(cs)
@@ -29,22 +23,11 @@ dynamics (MD) simulations or analyzed using e.g., `phonopy
     opt.train()
     fcp = ForceConstantPotential(cs, opt.parameters)
 
-:program:`hiphive` has been developed by
-`Fredrik Eriksson <https://materialsmodeling.org/people/fredrik-eriksson/>`_,
-`Erik Fransson <https://www.chalmers.se/en/staff/Pages/erikfr.aspx>`_, and
-`Paul Erhart <https://materialsmodeling.org/people/paul-erhart/>`_
-at the
-`Department of Physics <https://www.chalmers.se/en/departments/physics/Pages/default.aspx>`_
-of `Chalmers University of Technology <https://www.chalmers.se/>`_ in
-Gothenburg, Sweden. Please consult the :ref:`credits page <credits>` for
-information on how to cite :program:`hiphive`.
+:program:`hiPhive` has been developed at the `Department of Physics <https://www.chalmers.se/en/departments/physics/Pages/default.aspx>`_ of `Chalmers University of Technology <https://www.chalmers.se/>`_ (Gothenburg, Sweden) in the `Condensed Matter and Materials Theory division <http://www.materialsmodeling.org>`_.
+Please consult the :ref:`credits page <credits>` for information on how to cite :program:`hiphive`.
 
-:program:`hiPhive` and its development are hosted on `gitlab
-<https://gitlab.com/materials-modeling/hiphive>`_. Bugs and feature
-requests are ideally submitted via the `gitlab issue tracker
-<https://gitlab.com/materials-modeling/hiphive/issues>`_. If you do
-not have a gitlab account you also send questions by email to
-hiphive@materialsmodeling.org.
+For questions and help please use the `hiphive discussion forum on matsci.org <https://matsci.org/hiphive>`_.
+:program:`hiPhive` and its development are hosted on `gitlab <https://gitlab.com/materials-modeling/hiphive>`_.
 
 .. toctree::
    :maxdepth: 2
