@@ -34,6 +34,14 @@ You might also find the following paper useful, which discusses in detail the ad
   npj Computational Materials **6**, 135 (2020) |br|
   `doi: 10.1038/s41524-020-00404-5 <https://doi.org/10.1038/s41524-020-00404-5>`_ |br|
   [FraEriErh20]_
+
+If you want to run large-scale molecular dynamics simulations with force constant potentials constructed via :program:`hiphive`, you should find the GPU implementation in the :program:`GPUMD` code useful, which is described in the following paper:
+
+* *Efficient calculation of the lattice thermal conductivity by atomistic simulations with ab-initio accuracy* |br|
+  Joakim Brorsson, Arsalan Hashemi, Zheyong Fan, Erik Fransson, Fredrik Eriksson, Tapio Ala-Nissila, Arkady V. Krasheninnikov, Hannu-Pekka Komsa, and Paul Erhart |br|
+  Advanced Theory and Simulations **4**,  2100217 (2021) |br|
+  `doi: 10.1002/adts.202100217 <http://doi.org/10.1002/adts.202100217>`_ |br|
+  [BroHasFan21]_
   
 :program:`hiphive` implements methods that have evolved in the field over many
 years including work by, e.g.,

@@ -64,9 +64,9 @@ html_context = {
 htmlhelp_basename = 'hiPhivedoc'
 intersphinx_mapping = \
     {'ase':     ('https://wiki.fysik.dtu.dk/ase', None),
-     'numpy':   ('https://docs.scipy.org/doc/numpy/', None),
+     'numpy':   ('https://numpy.org/doc/stable/', None),
      'h5py':    ('http://docs.h5py.org/en/latest/', None),
-     'scipy':   ('https://docs.scipy.org/doc/scipy/reference', None),
+     'scipy':   ('https://scipy.github.io/devdocs/', None),
      'sklearn': ('https://scikit-learn.org/stable', None),
      'trainstation': ('https://trainstation.materialsmodeling.org/', None)}
 

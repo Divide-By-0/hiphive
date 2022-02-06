@@ -47,7 +47,7 @@ The typical workflow involves the following steps:
 #. fit the parameters using an :ref:`optimizer <overview_optimizers>` (e.g.,
    :class:`Optimizer <trainstation.Optimizer>`,
    :class:`EnsembleOptimizer <trainstation.EnsembleOptimizer>`, or
-   :class:`CrossValidationEstimator <trainstation.CrossValidationEstimator>`)
+   :class:`CrossValidationEstimator <trainstation.CrossValidationEstimator>` from the :program:`trainstation` package)
 
 
 #. construct a :ref:`force constant potential <force_constant_potential>`
