@@ -121,38 +121,44 @@ def _get_lookup_data_smart(fcs,
     return cluster_lookup, fc_lookup
 
 
-def write_fcp_txt(fname, path, n_types, max_order):
+def write_fcp_txt(fname: str,
+                  path: str,
+                  n_types: int,
+                  max_order: int,
+                  heat_current_order: int = 2):
     """ Write driver potential file for GPUMD.
 
     Parameters
     ----------
-    fname : str
+    fname
         file name
-    path : str
+    path
         path to directory with force constant file
-    n_types : int
+    n_types
         number of atom types
-    max_order : int
+    max_order
         maximum order of the force constant potential
+    heat_current_order
+        heat current order used in thermal conductivity
 
-    Format
-    ------
+
     Format is a simple file containing the following
 
     fcp number_of_atom_types
-    highest_order
+    highest_force_order heat_current_order
     path_to_force_constant_files
 
-    which in practice for a binary system with a sixth order model would mean
+    which in practice for a binary system with a sixth order model,
+    consider third-order heat-currents, would mean
 
     fcp 2
-    6
+    6 3
     /path/to/your/folder
     """
 
     with open(fname, 'w') as f:
         f.write('fcp {}\n'.format(n_types))
-        f.write('{}\n'.format(max_order))
+        f.write('{} {}\n'.format(max_order, heat_current_order))
         f.write('{}'.format(path.rstrip('/')))  # without a trailing '/'
 
 
