@@ -20,13 +20,11 @@ Self-consistent phonons
    single: Function reference; Utilities
    single: Class reference; Shell
 
-Utilities
----------
+MD tools
+--------
 
-.. automodule:: hiphive.utilities
-   :members:
-   :undoc-members:
-
+.. autofunction:: hiphive.md_tools.spectral_energy_density.compute_sed
+   :noindex:
 
 
 Enforcing rotational sum rules
@@ -34,3 +32,11 @@ Enforcing rotational sum rules
 
 .. autofunction:: hiphive.core.rotational_constraints.enforce_rotational_sum_rules
    :noindex:
+
+
+Utilities
+---------
+
+.. automodule:: hiphive.utilities
+   :members:
+   :undoc-members:
