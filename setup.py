@@ -33,10 +33,10 @@ setup(name=name,
       platforms=['unix'],
       install_requires=['ase',
                         'h5py',
-                        'numba',
-                        'numpy>=1.12,<1.21',
+                        'numba>=0.55',
+                        'numpy>=1.18,<1.22',  # imposed by numba
                         'pandas',
-                        'scipy',
+                        'scipy>=1.0.0',  # imposed by numba
                         'scikit-learn',
                         'spglib',
                         'sympy>=1.1',

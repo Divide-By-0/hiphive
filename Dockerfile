@@ -31,14 +31,14 @@ RUN \
 RUN \
   pip3 install \
     h5py \
-    numba \
-    'numpy<1.21' \
-    sympy \
+    numba>=0.55 \
+    'numpy<1.22' \
+    sympy>=1.1 \
   && \
   pip3 install \
     ase \
     scikit-learn \
-    scipy \
+    scipy>=1.0.0 \
     spglib
 
 # Packages for building documentation
@@ -49,7 +49,11 @@ RUN \
     sphinx_sitemap \
     sphinxcontrib-bibtex \
     cloud_sptheme \
-    nbsphinx
+    nbsphinx \
+  && \
+  pip3 install --upgrade \
+    jinja2==3.0.3
+
 
 # Packages for running examples
 RUN \
