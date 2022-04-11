@@ -76,7 +76,6 @@ test_examples:manual:
 test_examples:schedules:
   extends: .test_examples
   only:
-   - master
    - schedules
 
 .test_notebooks:
@@ -95,7 +94,6 @@ test_notebooks:manual:
 test_notebooks:schedules:
   extends: .test_notebooks
   only:
-   - master
    - schedules
 
 style_check:
