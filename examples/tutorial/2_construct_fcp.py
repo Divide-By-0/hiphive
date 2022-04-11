@@ -6,18 +6,23 @@ Runs in approximately 100 seconds on an Intel Core i5-4670K CPU.
 
 from ase.io import read
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
+from hiphive.utilities import prepare_structures
 from trainstation import Optimizer
 
+
 # read structures containing displacements and forces
-structures = read('rattled_structures.extxyz@:')
+prim = read('prim.extxyz')
+atoms_ideal = read('supercell_ideal.extxyz')
+rattled_structures = read('supercells_rattled.extxyz', index=':')
 
 # set up cluster space
 cutoffs = [5.0, 4.0, 4.0]
-cs = ClusterSpace(structures[0], cutoffs)
+cs = ClusterSpace(prim, cutoffs)
 print(cs)
 cs.print_orbits()
 
 # ... and structure container
+structures = prepare_structures(rattled_structures, atoms_ideal)
 sc = StructureContainer(cs)
 for structure in structures:
     sc.add_structure(structure)

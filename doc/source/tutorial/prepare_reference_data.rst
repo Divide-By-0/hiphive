@@ -65,7 +65,8 @@ provides a means to overcome this issue. It implements a simple Monte Carlo
 procedure, which enforces a lower limit on any interatomic distance in the
 final structure (``minimum_distance``). Here, it is used to generate structures
 with randomized displacements. A more detailed discussion of this subject can
-be found :ref:`here <advanced_topics_structure_generation>`.
+be found :ref:`here <advanced_topics_structure_generation>`, and we recommend
+looking into the phonon-rattle approach for generating large but physical displacements.
 
 .. warning::
 
