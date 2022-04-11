@@ -2,17 +2,19 @@
 FROM continuumio/miniconda3
 
 # Base packages
+# git is used in hiphive-testing and included here to avoid two near identical images
 RUN \
   apt-get update -qy && \
   apt-get upgrade -qy && \
   apt-get install -qy \
+    git \
     graphviz \
     pandoc \
     python3-pip \
     zip
 
 RUN \
-  conda install -c conda-forge phono3py
+  conda install -c conda-forge phono3py=2.0.0
 
 RUN \
   pip3 install --upgrade \
@@ -23,6 +25,7 @@ RUN \
     flake8 \
     nbmake \
     pytest \
+    setuptools_scm \
     twine \
     xdoctest
 

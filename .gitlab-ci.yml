@@ -48,12 +48,10 @@ basic_tests:linux:
     reports:
       junit: report.xml
 
-test_examples:
+.test_examples:
   stage: test
   tags:
     - linux
-  only:
-    - schedules
   needs:
     - build:linux
   script:
@@ -71,16 +69,34 @@ test_examples:
         echo
       done
 
-test_notebooks:
+test_examples:manual:
+  extends: .test_examples
+  when: manual
+
+test_examples:schedules:
+  extends: .test_examples
+  only:
+   - master
+   - schedules
+
+.test_notebooks:
   stage: test
   tags:
     - linux
-  only:
-    - schedules
   needs:
     - build:linux
   script:
     - pytest --nbmake $(find examples/ -name '*.ipynb')
+
+test_notebooks:manual:
+  extends: .test_notebooks
+  when: manual
+
+test_notebooks:schedules:
+  extends: .test_notebooks
+  only:
+   - master
+   - schedules
 
 style_check:
   stage: test
