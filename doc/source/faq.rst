@@ -3,6 +3,11 @@
 Frequently asked questions
 ***************************
 
+Here are answers to some frequently asked questions.
+Feel free to also read through previously asked questions by users on `matsci.org <https://matsci.org/hiphive>`_ and in the `gitlab issue tracker <https://gitlab.com/materials-modeling/hiphive/-/issues?sort=updated_desc&state=all&label_name[]=User>`_.
+
+
+
 Failing tests
 --------------
 
