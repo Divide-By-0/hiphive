@@ -85,7 +85,7 @@ test_examples:schedules:
   needs:
     - build:linux
   script:
-    - pytest --nbmake $(find examples/ -name '*.ipynb')
+    - pytest --nbmake --nbmake-timeout=3600 $(find examples/ -name '*.ipynb')
 
 test_notebooks:manual:
   extends: .test_notebooks
