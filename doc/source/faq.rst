@@ -97,7 +97,7 @@ If the first two look the same, then the conversion of the force-constants to a 
 The code below can serve as a template and starting point when enforcing rotational sum rules for force constants calculated with phonopy.::
 
         from ase.io import read
-        from hiphive import ClusterSpace, ForceConstantPotential
+        from hiphive import ClusterSpace, ForceConstantPotential, enforce_rotational_sum_rules
         from hiphive.cutoffs import estimate_maximum_cutoff
         from hiphive.utilities import extract_parameters
 

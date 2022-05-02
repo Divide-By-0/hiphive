@@ -73,6 +73,13 @@ def prepare_structure(atoms: Atoms,
     ASE atoms object
         prepared ASE atoms object with forces and displacements as arrays
     """
+    # sanity check that forces and calc are both not present
+    if 'forces' in atoms.arrays and calc is not None:
+        raise ValueError('Forces are present in atoms.arrays and calculator was provided')
+
+    # sanity check that forces and calc are both not present
+    if 'forces' in atoms.arrays and atoms.calc is not None:
+        raise ValueError('Forces are present in atoms.arrays and atoms has calculator attached')
 
     # get forces
     if 'forces' in atoms.arrays:
