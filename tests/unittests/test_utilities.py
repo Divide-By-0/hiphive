@@ -122,6 +122,29 @@ class TestUtilities(unittest.TestCase):
         self.assertIn('forces', atoms.arrays)
         np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
 
+        # check that errors are raised if no forces are given
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        with self.assertRaises(ValueError):
+            prepare_structure(atoms, atoms_ideal)
+
+        # check that errors are raised if forces are given via array and calculator
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        forces = np.arange(0, 3 * len(atoms), 1).reshape(-1, 3)
+        atoms.set_array('forces', forces)
+        with self.assertRaises(ValueError):
+            prepare_structure(atoms, atoms_ideal, calc=EMT())
+
+        # check that errors are raised if forces are given via array and calculator is attached
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        atoms.calc = EMT()
+        forces = np.arange(0, 3 * len(atoms), 1).reshape(-1, 3)
+        atoms.set_array('forces', forces)
+        with self.assertRaises(ValueError):
+            prepare_structure(atoms, atoms_ideal)
+
     def test_find_permutation(self):
         """ Test find_permutation function. """
         atoms_ideal = bulk('NaCl', 'rocksalt', a=5).repeat(2)
