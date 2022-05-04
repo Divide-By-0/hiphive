@@ -173,27 +173,29 @@ def spos_to_atom(spos, basis, tol=1e-4):
          supercell atom
     """
     # TODO: Fix tolerance
-    # Loop over all sites in the basis
-    for site, base in enumerate(basis):
-        # If the scaled position belongs to this site, the offset is the
-        # difference in scaled coordinates and should be integer
-        offset = np.subtract(spos, base)
-        # The diff is the difference between the offset vector and the nearest
-        # integer vector.
-        diff = offset - np.round(offset, 0)
-        # It should be close to the null vector if this is the correct site.
-        if np.linalg.norm(diff) < tol:
-            # If the difference is less than the tol make the offset integers
-            offset = np.round(offset, 0).astype(int)
-            # This should be the correct atom
-            atom = Atom(site, offset)
-            # Just to be sure we check that the atom actually produces the
-            # input spos given the input basis
-            s = ('Atom=[{},{}] with basis {} != {}'
-                 .format(atom.site, atom.offset, basis, spos))
-            assert np.linalg.norm(spos - atom_to_spos(atom, basis)) < tol, s
-            return atom
-    # If no atom was found we throw an error
-    s = '{} not compatible with {} and tolerance {}'.format(spos, basis, tol)
-    # TODO: Should we throw more explicit error?
-    raise Exception(s)
+    # If needed, convert inputs to arrays to make use of numpy vectorization
+    spos = np.asarray(spos)
+    basis = np.asarray(basis)
+    # If the scaled position belongs to this site, the offset is the
+    # difference in scaled coordinates and should be integer
+    offsets = spos - basis
+    # The diff is the difference between the offset vector and the nearest
+    # integer vector.
+    diffs = offsets - np.round(offsets, 0)
+    # It should be close to the null vector if this is the correct site.
+    match_indices = np.nonzero(np.linalg.norm(diffs, axis=1) < tol)[0]
+    # If no atom was found or more than one atoms were found we throw an error
+    if len(match_indices) != 1:
+        raise ValueError(f'{spos} not compatible with {basis} and tolerance {tol}')
+
+    # This should be the correct atom
+    site = match_indices[0]
+    # If the difference is less than the tol make the offset integers
+    offset = np.rint(offsets[site])
+    atom = Atom(site, offset)
+    # Just to be sure we check that the atom actually produces the
+    # input spos given the input basis
+    s = ('Atom=[{},{}] with basis {} != {}'
+         .format(atom.site, atom.offset, basis, spos))
+    assert np.linalg.norm(spos - atom_to_spos(atom, basis)) < tol, s
+    return atom

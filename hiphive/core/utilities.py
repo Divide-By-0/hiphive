@@ -5,7 +5,6 @@ import sympy
 import numpy as np
 from scipy.sparse import coo_matrix
 from collections import defaultdict
-from sympy.core import S
 from ..input_output.logging_tools import Progress
 from ase import Atoms
 from typing import Tuple
@@ -104,6 +103,8 @@ class SparseMatrix(sympy.SparseMatrix):
 
     def nullspace(self, simplify=False):
         """ This is a slightly patched version which also uses the sparse rref
+            and is faster due to up-front creation of empty SparseMatrix
+            vectors instead of conversion of the finished vectors
         """
         if (max(*self.shape) < 10):  # If matrix small use the dense version
             reduced, pivots = self.rref(simplify=simplify)
@@ -116,12 +117,15 @@ class SparseMatrix(sympy.SparseMatrix):
         for free_var in free_vars:
             # for each free variable, we will set it to 1 and all others
             # to 0.  Then, we will use back substitution to solve the system
-            vec = [S.Zero]*self.cols
-            vec[free_var] = S.One
+
+            # initialize each vector as an empty SparseMatrix
+            vec = self._new(self.cols, 1, 0)
+            vec[free_var] = 1
             for piv_row, piv_col in enumerate(pivots):
                 vec[piv_col] -= reduced[piv_row, free_var]
             basis.append(vec)
-        return [self._new(self.cols, 1, b) for b in basis]
+
+        return basis
 
     def to_array(self):
         """ Cast SparseMatrix instance to numpy array """
