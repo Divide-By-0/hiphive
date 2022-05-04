@@ -166,11 +166,10 @@ def find_permutation(atoms: Atoms,
     to ``atoms2``.
     """
     assert np.linalg.norm(atoms.cell - atoms_ref.cell) < 1e-6
-    dist_matrix = get_distances(
-        atoms.positions, atoms_ref.positions, cell=atoms_ref.cell, pbc=True)[1]
     permutation = []
     for i in range(len(atoms_ref)):
-        dist_row = dist_matrix[:, i]
+        dist_row = get_distances(
+            atoms.positions, atoms_ref.positions[i], cell=atoms_ref.cell, pbc=True)[1][:, 0]
         permutation.append(np.argmin(dist_row))
 
     if len(set(permutation)) != len(permutation):
