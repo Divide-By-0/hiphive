@@ -1,13 +1,18 @@
 """
 Functionality for enforcing rotational sum rules
 """
-from sklearn.linear_model import Ridge
 import numpy as np
-from scipy.sparse import coo_matrix
-from .utilities import SparseMatrix
+from typing import List
+from sklearn.linear_model import Ridge
+from scipy.sparse import coo_matrix, lil_matrix
+from ..cluster_space import ClusterSpace
 
 
-def enforce_rotational_sum_rules(cs, parameters, sum_rules=None, alpha=1e-6, **ridge_kwargs):
+def enforce_rotational_sum_rules(cs: ClusterSpace,
+                                 parameters: np.ndarray,
+                                 sum_rules: List[str] = None,
+                                 alpha: float = 1e-6,
+                                 **ridge_kwargs: dict) -> np.ndarray:
     """ Enforces rotational sum rules by projecting parameters.
 
     Note
@@ -16,17 +21,17 @@ def enforce_rotational_sum_rules(cs, parameters, sum_rules=None, alpha=1e-6, **r
 
     Parameters
     ----------
-    cs : ClusterSpace
+    cs
         the underlying cluster space
-    parameters : numpy.ndarray
+    parameters
         parameters to be constrained
-    sum_rules : list(str)
+    sum_rules
         type of sum rules to enforce; possible values: 'Huang', 'Born-Huang'
-    alpha : float
+    alpha
         hyperparameter to the ridge regression algorithm; keyword argument
         passed to the optimizer; larger values specify stronger regularization,
-        i.e. less correction but higher stability [default: 1e-6]
-    ridge_kwargs : dict
+        i.e., less correction but higher stability [default: 1e-6]
+    ridge_kwargs
         kwargs to be passed to sklearn Ridge
 
     Returns
@@ -108,12 +113,6 @@ def get_rotational_constraint_matrix(cs, sum_rules=None):
     # transform and stack matrices
     cvs_trans = cs._cvs
     for i, M in enumerate(Ms):
-        row, col, data = [], [], []
-        for r, c, v in M.row_list():
-            row.append(r)
-            col.append(c)
-            data.append(np.float64(v))
-        M = coo_matrix((data, (row, col)), shape=M.shape)
         M = M.dot(cvs_trans)
         M = M.toarray()
         Ms[i] = M
@@ -146,7 +145,7 @@ def _get_fc_lookup(cs):
 
 def _create_Huang_constraint(lookup, parameter_map, atom_list, prim):
 
-    m = SparseMatrix(3**4, parameter_map[-1][-1] + 1, 0)
+    m = np.zeros((parameter_map[-1][-1] + 1, 3**4))
 
     def R(i, j):
         pi = atom_list[i].pos(prim.basis, prim.cell)
@@ -165,17 +164,20 @@ def _create_Huang_constraint(lookup, parameter_map, atom_list, prim):
                 Rij = R(i, j)
                 Cij = np.einsum(et, [0, 1], Rij, [2], Rij, [3])
                 Cij -= Cij.transpose([2, 3, 0, 1])
-                for k in range(3**4):
-                    m[k, et_index] += Cij.flat[k]
+                m[et_index] += Cij.flat
+
+    m = coo_matrix(m.transpose())
     return m
 
 
 def _create_Born_Huang_constraint(lookup, parameter_map, atom_list, prim):
 
-    constraints = []
-
+    # Use scipy list-of-lists sparse matrix for good tradeoff between
+    # restructuring, indexing/slicing and memory footprint
+    M = lil_matrix((len(prim) * 3**3, parameter_map[-1][-1] + 1))
     for i in range(len(prim)):
-        m = SparseMatrix(3**3, parameter_map[-1][-1] + 1, 0)
+        # Use smaller numpy arrays for speedy arithmetic
+        m = np.zeros((parameter_map[-1][-1] + 1, 3**3))
         for j in range(len(atom_list)):
             ets, orbit_index = lookup.get(tuple(sorted((i, j))), (None, None))
             if ets is None:
@@ -187,9 +189,8 @@ def _create_Born_Huang_constraint(lookup, parameter_map, atom_list, prim):
                 et = et.transpose(inv_perm)
                 tmp = np.einsum(et, [0, 1], R, [2])
                 tmp -= tmp.transpose([0, 2, 1])
-                for k in range(3**3):
-                    m[k, et_index] += tmp.flat[k]
-        constraints.append(m)
+                m[et_index] += tmp.flat
+        M[i*3**3:(i+1)*3**3, :] = m.transpose()
 
-    M = SparseMatrix.vstack(*constraints)
-    return M
+    # Convert lil_matrix to coo_matrix
+    return M.tocoo()

@@ -253,9 +253,13 @@ class ForceConstants(ABC):
     def _sanity_check_dict(self, fc_dict: dict) -> None:
         """ Checks that all indices in clusters are between 0 and number of
         atoms. """
-        for cluster in fc_dict.keys():
-            if not all(0 <= i < self.n_atoms for i in cluster):
-                raise ValueError('Cluster {} not in supercell'.format(cluster))
+        # Use flat numpy array for fast check
+        cluster_indices = np.concatenate([cluster for cluster in fc_dict.keys()])
+        if not np.all((0 <= cluster_indices) & (cluster_indices < self.n_atoms)):
+            # If the check failed, do slower list processing to find the erring cluster
+            for cluster in fc_dict.keys():
+                if not all(0 <= i < self.n_atoms for i in cluster):
+                    raise ValueError('Cluster {} not in supercell'.format(cluster))
 
     @classmethod
     def from_arrays(cls, supercell: Atoms,

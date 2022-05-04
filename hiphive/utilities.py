@@ -274,15 +274,21 @@ def get_neighbor_shells(atoms: Atoms,
 
 def extract_parameters(fcs: ForceConstants,
                        cs: ClusterSpace,
-                       sanity_check: bool = True) -> Tuple[np.ndarray, np.ndarray, int, np.ndarray]:
+                       sanity_check: bool = True,
+                       lstsq_method: str = 'numpy') \
+        -> Tuple[np.ndarray, np.ndarray, int, np.ndarray]:
     """ Extracts parameters from force constants.
 
-    TODO: Rename this function with more explanatory name?
 
     This function can be used to extract parameters to create a
     ForceConstantPotential from a known set of force constants.
     The return values come from NumPy's `lstsq function
-    <https://docs.scipy.org/doc/numpy/reference/generated/numpy.linalg.lstsq.html>`_.
+    <https://docs.scipy.org/doc/numpy/reference/generated/numpy.linalg.lstsq.html>`_
+    or from SciPy's `sparse lsqr function
+    <https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.lsqr.html>`_.
+    Using `lstsq_method='scipy'` might be faster and have a smaller memory footprint for large
+    systems, at the expense of some accuracy. This is due to the use of sparse matrices
+    and an iterative solver.
 
     Parameters
     ----------
@@ -293,6 +299,9 @@ def extract_parameters(fcs: ForceConstants,
     sanity_check
         bool whether or not to perform a sanity check by computing the relative error between
         the input fcs and the output fcs
+    lstsq_method
+        method to use when making a least squares fit of a ForceConstantModel to the given fcs,
+        allowed values are 'numpy' for `np.linalg.lstsq` or 'scipy' `for scipy.sparse.linalg.lsqr`
 
     Returns
     -------
@@ -302,10 +311,21 @@ def extract_parameters(fcs: ForceConstants,
     """
     from .force_constant_model import ForceConstantModel
     from .force_constant_potential import ForceConstantPotential
+    from scipy.sparse.linalg import lsqr
+
+    if lstsq_method not in ['numpy', 'scipy']:
+        raise ValueError('lstsq_method must be either numpy or scipy')
 
     # extract the parameters
     fcm = ForceConstantModel(fcs.supercell, cs)
-    parameters = np.linalg.lstsq(*fcm.get_fcs_sensing(fcs), rcond=None)[0]
+    # If the cluster space large, a sparse least squares solver is faster
+    if lstsq_method == 'numpy':
+        A, b = fcm.get_fcs_sensing(fcs, sparse=False)
+        parameters = np.linalg.lstsq(A, b, rcond=None)[0]
+    elif lstsq_method == 'scipy':
+        A, b = fcm.get_fcs_sensing(fcs, sparse=True)
+        # set minimal tolerances to maximize iterative least squares accuracy
+        parameters = lsqr(A, b, atol=0, btol=0, conlim=0)[0]
 
     # calculate the relative force constant error
     if sanity_check:

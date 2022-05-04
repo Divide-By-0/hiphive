@@ -310,7 +310,10 @@ class ForceConstantModel:
             energy_row[params] = M.sum(axis=0)
         return energy_row
 
-    def get_fcs_sensing(self, fcs: ForceConstants) -> Tuple[np.ndarray, np.ndarray]:
+    def get_fcs_sensing(self,
+                        fcs: ForceConstants,
+                        sparse: bool = False) \
+            -> Union[Tuple[np.ndarray, np.ndarray], Tuple[coo_matrix, np.ndarray]]:
         """ Creates a fit matrix from force constants directly.
 
         If the underlying cluster space can completely span the force constants
@@ -349,7 +352,9 @@ class ForceConstantModel:
             M.append(m)
             et_index += len(orbit.eigentensors)
         M = vstack(M)
-        M = M.dot(self.cs._cvs).toarray()
+        M = M.dot(self.cs._cvs)
+        if not sparse:
+            M = M.toarray()
         F = np.concatenate(F)
         return M, F
 

@@ -6,7 +6,8 @@ from hiphive.utilities import extract_parameters
 
 
 def test_fcs_sensing():
-    tol = 1e-12
+    tols = [1e-12, 1e-10]
+    methods = ['numpy', 'scipy']
 
     cutoffs = [5.0, 4.0]
     prim = bulk('Al', a=4.05)
@@ -18,6 +19,6 @@ def test_fcs_sensing():
     parameters = np.random.random(cs.n_dofs)
     fcp = ForceConstantPotential(cs, parameters)
     fcs = fcp.get_force_constants(ideal)
-    fitted_parameters = extract_parameters(fcs, cs)
-
-    assert np.linalg.norm(fitted_parameters - parameters) < tol
+    for tol, method in zip(tols, methods):
+        fitted_parameters = extract_parameters(fcs, cs, lstsq_method=method)
+        assert np.linalg.norm(fitted_parameters - parameters) < tol
