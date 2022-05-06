@@ -49,6 +49,42 @@ def get_displacements(atoms: Atoms,
     return wrapped_mic_displacements
 
 
+def _get_forces_from_atoms(atoms: Atoms, calc=None) -> np.ndarray:
+    """ Try to get forces from an atoms object """
+
+    # Check if two calculators are available
+    if atoms.calc is not None and calc is not None:
+        raise ValueError('Atoms.calc is not None and calculator was provided')
+
+    # If calculator is provided as argument
+    if calc is not None:
+        atoms_tmp = atoms.copy()
+        atoms_tmp.calc = calc
+        forces_calc = atoms_tmp.get_forces()
+        if 'forces' in atoms.arrays:
+            if not np.allclose(forces_calc, atoms.get_array('forces')):
+                raise ValueError('Forces in atoms.arrays are different from the calculator forces')
+        return forces_calc
+
+    # If calculator is attached
+    if atoms.calc is not None:
+        if not isinstance(atoms.calc, SinglePointCalculator):
+            raise ValueError('atoms.calc is not a SinglePointCalculator')
+
+        forces_calc = atoms.get_forces()
+        if 'forces' in atoms.arrays:
+            if not np.allclose(forces_calc, atoms.get_array('forces')):
+                raise ValueError('Forces in atoms.arrays are different from the calculator forces')
+        return forces_calc
+
+    # No calculator attached or provided as argument, forces should therefore be in atoms.arrays
+    if 'forces' in atoms.arrays:
+        forces = atoms.get_array('forces')
+    else:
+        raise ValueError('Unable to find forces')
+    return forces
+
+
 def prepare_structure(atoms: Atoms,
                       atoms_ideal: Atoms,
                       calc: SinglePointCalculator = None) -> Atoms:
@@ -73,25 +109,8 @@ def prepare_structure(atoms: Atoms,
     ASE atoms object
         prepared ASE atoms object with forces and displacements as arrays
     """
-    # sanity check that forces and calc are both not present
-    if 'forces' in atoms.arrays and calc is not None:
-        raise ValueError('Forces are present in atoms.arrays and calculator was provided')
-
-    # sanity check that forces and calc are both not present
-    if 'forces' in atoms.arrays and atoms.calc is not None:
-        raise ValueError('Forces are present in atoms.arrays and atoms has calculator attached')
-
     # get forces
-    if 'forces' in atoms.arrays:
-        forces = atoms.get_array('forces')
-    elif calc is not None:
-        atoms_tmp = atoms.copy()
-        atoms_tmp.calc = calc
-        forces = atoms_tmp.get_forces()
-    elif isinstance(atoms.calc, SinglePointCalculator):
-        forces = atoms.get_forces()
-    else:
-        raise ValueError('Unable to find forces')
+    forces = _get_forces_from_atoms(atoms, calc=calc)
 
     # setup new atoms
     perm = find_permutation(atoms, atoms_ideal)

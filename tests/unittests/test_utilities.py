@@ -102,6 +102,21 @@ class TestUtilities(unittest.TestCase):
         np.testing.assert_almost_equal(atoms.arrays['forces'], forces_ref)
         np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
 
+        # with forces as arrays, but atoms object is permutated
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        forces_ref = np.random.random((N, 3))
+        atoms.new_array('forces', forces_ref)
+
+        p = np.arange(0, N, 1)
+        np.random.shuffle(p)
+        atoms = atoms[p]
+
+        atoms = prepare_structure(atoms, atoms_ideal)
+        self.assertIn('displacements', atoms.arrays)
+        np.testing.assert_almost_equal(atoms.arrays['forces'], forces_ref)
+        np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
+
         # with SinglePointCalculator
         atoms = atoms_ideal.copy()
         atoms.rattle(0.1)
@@ -122,26 +137,61 @@ class TestUtilities(unittest.TestCase):
         self.assertIn('forces', atoms.arrays)
         np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
 
-        # check that errors are raised if no forces are given
+        # With both calculator attached and forces as array and they are the same
         atoms = atoms_ideal.copy()
         atoms.rattle(0.1)
-        with self.assertRaises(ValueError):
-            prepare_structure(atoms, atoms_ideal)
+        forces_ref = np.random.random((N, 3))
+        spc = SinglePointCalculator(atoms, forces=forces_ref)
+        atoms.calc = spc
+        atoms.set_array('forces', forces_ref)
+        atoms = prepare_structure(atoms, atoms_ideal)
+        self.assertIn('displacements', atoms.arrays)
+        np.testing.assert_almost_equal(atoms.arrays['forces'], forces_ref)
+        np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
 
-        # check that errors are raised if forces are given via array and calculator
-        atoms = atoms_ideal.copy()
-        atoms.rattle(0.1)
-        forces = np.arange(0, 3 * len(atoms), 1).reshape(-1, 3)
-        atoms.set_array('forces', forces)
-        with self.assertRaises(ValueError):
-            prepare_structure(atoms, atoms_ideal, calc=EMT())
-
-        # check that errors are raised if forces are given via array and calculator is attached
+        # With both calculator provided and forces as array and they are the same
         atoms = atoms_ideal.copy()
         atoms.rattle(0.1)
         atoms.calc = EMT()
-        forces = np.arange(0, 3 * len(atoms), 1).reshape(-1, 3)
-        atoms.set_array('forces', forces)
+        forces_ref = atoms.get_forces()
+        atoms.calc = None
+        atoms.set_array('forces', forces_ref)
+        atoms = prepare_structure(atoms, atoms_ideal, calc=EMT())
+        self.assertIn('displacements', atoms.arrays)
+        np.testing.assert_almost_equal(atoms.arrays['forces'], forces_ref)
+        np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
+
+        # check that error is raised if two calculators are given
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        atoms.calc = EMT()
+        atoms.get_forces()
+        with self.assertRaises(ValueError):
+            prepare_structure(atoms, atoms_ideal, calc=EMT())
+
+        # check that error is raised if calculator attached and forces as array differ
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        forces_ref = np.random.random((N, 3))
+        spc = SinglePointCalculator(atoms, forces=forces_ref)
+        atoms.calc = spc
+        atoms.set_array('forces', forces_ref + 0.1)
+        with self.assertRaises(ValueError):
+            prepare_structure(atoms, atoms_ideal)
+
+        # check that error is raised if calculator provided and forces as array differ
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        atoms.calc = EMT()
+        forces_ref = atoms.get_forces()
+        atoms.calc = None
+        atoms.set_array('forces', forces_ref + 0.1)
+        with self.assertRaises(ValueError):
+            prepare_structure(atoms, atoms_ideal, calc=EMT())
+
+        # check that errors are raised if no forces are given
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
         with self.assertRaises(ValueError):
             prepare_structure(atoms, atoms_ideal)
 
