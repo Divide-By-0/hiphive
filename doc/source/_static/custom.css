@@ -41,14 +41,10 @@
     background: #ffebcd !important;
 }
 
-.rst-content dl:not(.docutils) dt { /* class definitions */
-    background: #e4f3f2;
-    color: #005248;
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple)>dt {
+    /* Class definitions */
     border-top: solid 3px #005248;
-}
-
-.rst-content dl:not(.docutils) dl dt{ /* functions */
-    border-left:solid 3px #005248;
+    border-left: none;
     background: #e4f3f2;
-    color: #005248;
+    color: black;
 }
