@@ -88,11 +88,9 @@ Source code
     .. literalinclude:: ../../../examples/advanced_topics/rotational_sum_rules/MoS2_monolayer/3_plot_dispersions.py
 
 
-Fitting with constraints
-------------------------
-
-In the example above the rotational constraints are imposed after the fitting of
-the parameters is completed. This post processing method has a parameter :math:`\alpha` which determines how much the parameters can change in order to enforce the sum rules.
+The alpha parameter
+-------------------
+This post processing method has a parameter :math:`\alpha` which determines how much the parameters can change in order to enforce the sum rules.
 Below the phonon dispersion for various values of :math:`\alpha` is shown.
 
 .. figure:: _static/rotational_sum_rules.svg
@@ -101,6 +99,10 @@ The analysis shows that for small values of :math:`\alpha` the rotational sum ru
 It is also apparent that the lowest optical branch is affected by the post-processing of the force constants.
 When :math:`\alpha` increases the dispersion moves towards the dispersions without rotational sum rules.
 
+Fitting with constraints
+------------------------
+In the examples above the rotational constraints are imposed after the fitting/extraction of
+the parameters (force-constants) is completed.
 Another approach to enforcing rotational constraints is to include them during fitting.
 This task can be cast in an extended linear form
 
