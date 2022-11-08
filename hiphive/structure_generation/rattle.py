@@ -211,6 +211,6 @@ def mc_rattle(atoms, rattle_std, d_min, width=0.1, n_iter=10, max_attempts=5000,
                     # revert delta_disp
                     atoms_rattle[i].position -= delta_disp
             else:
-                raise Exception('Maxmium attempts for atom {}'.format(i))
+                raise Exception(f'Exceeded the maximum number of attempts for atom {i}')
     displacements = atoms_rattle.positions - reference_positions
     return displacements
