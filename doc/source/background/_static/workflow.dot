@@ -38,8 +38,8 @@ digraph g {
                        href="../moduleref/structures.html#hiphive.StructureContainer",
                        target="_top" ];
   Optimizer [ label="Optimizer",
-              href="../moduleref/optimizers.html",
-              target="_top"];
+              href="https://trainstation.materialsmodeling.org/moduleref.html",
+              target="_blank"];
   ForceConstantPotential [ label="Force constant potential",
                            href="../moduleref/force_constants.html#hiphive.ForceConstantPotential",
                            target="_top" ];
