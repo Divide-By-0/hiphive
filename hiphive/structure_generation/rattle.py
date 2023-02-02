@@ -49,7 +49,7 @@ def generate_rattled_structures(atoms, n_structures, rattle_std, seed=42):
     return atoms_list
 
 
-def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
+def generate_mc_rattled_structures(atoms, n_structures, rattle_std, d_min,
                                    seed=42, **kwargs):
     """Returns list of Monte Carlo rattled configurations.
 
@@ -76,6 +76,9 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
     distribution for the displacements `kwargs` will be forwarded to
     `mc_rattle` (see user guide for a detailed explanation)
 
+    The displacements generated will roughly be n_iter**0.5 * rattle_std
+    for small values of n_iter
+
     Parameters
     ----------
     atoms : ase.Atoms
@@ -93,7 +96,8 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
         seed for setting up NumPy random state from which random numbers are
         generated
     n_iter : int
-        number of Monte Carlo cycles
+        number of Monte Carlo cycles (iterations), larger number of iterations will
+        generate larger displacements (defaults to 10)
 
     Returns
     -------
@@ -102,11 +106,10 @@ def generate_mc_rattled_structures(atoms, n_configs, rattle_std, d_min,
     """
     rs = np.random.RandomState(seed)
     atoms_list = []
-    for _ in range(n_configs):
+    for _ in range(n_structures):
         atoms_tmp = atoms.copy()
         seed = rs.randint(1, 1000000000)
-        displacements = mc_rattle(atoms_tmp, rattle_std, d_min, seed=seed,
-                                  **kwargs)
+        displacements = mc_rattle(atoms_tmp, rattle_std, d_min, seed=seed, **kwargs)
         atoms_tmp.positions += displacements
         atoms_list.append(atoms_tmp)
     return atoms_list
