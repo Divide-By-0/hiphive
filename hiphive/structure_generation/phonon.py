@@ -6,7 +6,7 @@ logger = logger.getChild(__name__)
 
 
 def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature,
-                                       QM_statistics=False):
+                                       QM_statistics=False, imag_freq_factor=1.0):
     """
     Returns list of phonon-rattled configurations.
 
@@ -59,6 +59,9 @@ def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature,
     QM_statistics : bool
         if the amplitude of the quantum harmonic oscillator shoule be used
         instead of the classical amplitude
+    imag_freq_factor: float
+        If a squared frequency, w2, is negative then it is set to
+        w2 = imag_freq_factor * np.abs(w2)
 
     Returns
     -------
@@ -66,7 +69,7 @@ def generate_phonon_rattled_structures(atoms, fc2, n_structures, temperature,
         generated structures
     """
     structures = []
-    pr = _PhononRattler(atoms.get_masses(), fc2)
+    pr = _PhononRattler(atoms.get_masses(), fc2, imag_freq_factor)
     for _ in range(n_structures):
         atoms_tmp = atoms.copy()
         pr(atoms_tmp, temperature, QM_statistics)
@@ -90,7 +93,7 @@ def _n_BE(T, w_s):
     Bose-Einstein distribution for each energy at a given temperature
     """
 
-    with np.errstate(over="raise"):
+    with np.errstate(divide="raise", over="raise"):
         try:
             n = 1 / (np.exp(w_s / (aunits.kB * T)) - 1)
         except Exception:
@@ -127,11 +130,11 @@ def _phonon_rattle(m_a, T, w2_s, e_sai, QM_statistics):
     """
     n_modes = 3 * len(m_a)
 
+    # skip 3 translational modes
     argsort = np.argsort(np.abs(w2_s))
     e_sai = e_sai[argsort][3:]
     w2_s = w2_s[argsort][3:]
 
-    # treat imaginary modes as real
     w_s = np.sqrt(np.abs(w2_s))
 
     prefactor_a = np.sqrt(1 / m_a).reshape(-1, 1)
@@ -162,8 +165,11 @@ class _PhononRattler:
     force_constants : numpy.ndarray
         second order force constant matrix, with shape `(3N, 3N)` or
         `(N, N, 3, 3)`. The conversion will be done internally if.
+    imag_freq_factor: float
+        If a squared frequency, w2, is negative then it is set to
+        w2 = imag_freq_factor * np.abs(w2)
     """
-    def __init__(self, masses, force_constants):
+    def __init__(self, masses, force_constants, imag_freq_factor=1.0):
         n_atoms = len(masses)
         if len(force_constants.shape) == 4:  # assume shape = (n_atoms, n_atoms, 3, 3)
             force_constants = force_constants.transpose(0, 2, 1, 3)
@@ -173,23 +179,29 @@ class _PhononRattler:
         inv_root_masses = (1 / np.sqrt(masses)).repeat(3)
         D = np.outer(inv_root_masses, inv_root_masses)
         D *= force_constants
-        # find modes and energies
+        # find frequnecies and eigenvectors
         w2_s, e_sai = np.linalg.eigh(D)
         # reshape to get atom index and Cartesian index separate
         e_sai = e_sai.T.reshape(-1, n_atoms, 3)
-        self.w2_s = w2_s
-        self.e_sai = e_sai
-        self.masses = masses
 
         # The three modes closest to zero are assumed to be zero, ie acoustic sum rules are assumed
+        frequency_tol = 1e-6
         argsort = np.argsort(np.abs(w2_s))
         w2_gamma = w2_s[argsort][:3]
-        if np.any(np.abs(w2_gamma) > 1e-6):
+        if np.any(np.abs(w2_gamma) > frequency_tol):
             logger.warning(f'Acoustic sum rules not enforced, squared frequencies: {w2_gamma}')
 
         # warning if any imaginary modes
-        if np.any(w2_s < -1e-6):
+        if np.any(w2_s < -frequency_tol):
             logger.warning('Imaginary modes present')
+
+        # treat imaginary modes as real
+        imag_mask = w2_s < -frequency_tol
+        w2_s[imag_mask] = imag_freq_factor * np.abs(w2_s[imag_mask])
+
+        self.w2_s = w2_s
+        self.e_sai = e_sai
+        self.masses = masses
 
     def __call__(self, atoms, T, QM_statistics):
         """ rattle atoms by adding displacements

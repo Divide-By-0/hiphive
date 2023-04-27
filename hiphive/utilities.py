@@ -87,7 +87,8 @@ def _get_forces_from_atoms(atoms: Atoms, calc=None) -> np.ndarray:
 
 def prepare_structure(atoms: Atoms,
                       atoms_ideal: Atoms,
-                      calc: SinglePointCalculator = None) -> Atoms:
+                      calc: SinglePointCalculator = None,
+                      check_permutation: bool = True) -> Atoms:
     """Prepare a structure in the format suitable for a
     :class:`StructureContainer <hiphive.StructureContainer>`.
 
@@ -101,6 +102,8 @@ def prepare_structure(atoms: Atoms,
         input structure
     atoms_ideal
         reference structure relative to which displacements are computed
+    check_permutation
+        whether find_permutation should be used or not
     calc
         ASE calculator used for computing forces
 
@@ -113,7 +116,10 @@ def prepare_structure(atoms: Atoms,
     forces = _get_forces_from_atoms(atoms, calc=calc)
 
     # setup new atoms
-    perm = find_permutation(atoms, atoms_ideal)
+    if check_permutation:
+        perm = find_permutation(atoms, atoms_ideal)
+    else:
+        perm = np.array([f for f in range(len(atoms))])
     atoms_new = atoms.copy()
     atoms_new = atoms_new[perm]
     atoms_new.arrays['forces'] = forces[perm]
@@ -126,7 +132,8 @@ def prepare_structure(atoms: Atoms,
 
 def prepare_structures(structures: List[Atoms],
                        atoms_ideal: Atoms,
-                       calc: SinglePointCalculator = None) -> List[Atoms]:
+                       calc: SinglePointCalculator = None,
+                       check_permutation: bool = True) -> List[Atoms]:
     """Prepares a set of structures in the format suitable for adding them to
     a :class:`StructureContainer <hiphive.StructureContainer>`.
 
@@ -170,11 +177,10 @@ def prepare_structures(structures: List[Atoms],
     -------
     list of prepared structures with forces and displacements as arrays
     """
-    return [prepare_structure(s, atoms_ideal, calc) for s in structures]
+    return [prepare_structure(s, atoms_ideal, calc, check_permutation) for s in structures]
 
 
-def find_permutation(atoms: Atoms,
-                     atoms_ref: Atoms) -> List[int]:
+def find_permutation(atoms: Atoms, atoms_ref: Atoms) -> List[int]:
     """ Returns the best permutation of atoms for mapping one
     configuration onto another.
 

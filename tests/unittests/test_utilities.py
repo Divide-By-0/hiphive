@@ -102,6 +102,16 @@ class TestUtilities(unittest.TestCase):
         np.testing.assert_almost_equal(atoms.arrays['forces'], forces_ref)
         np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
 
+        # without checking permutation and forces as arrays
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        forces_ref = np.random.random((N, 3))
+        atoms.new_array('forces', forces_ref)
+        atoms = prepare_structure(atoms, atoms_ideal, check_permutation=False)
+        self.assertIn('displacements', atoms.arrays)
+        np.testing.assert_almost_equal(atoms.arrays['forces'], forces_ref)
+        np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
+
         # with forces as arrays, but atoms object is permutated
         atoms = atoms_ideal.copy()
         atoms.rattle(0.1)
@@ -133,6 +143,16 @@ class TestUtilities(unittest.TestCase):
         atoms.rattle(0.1)
         calc = EMT()
         atoms = prepare_structure(atoms, atoms_ideal, calc=calc)
+        self.assertIn('displacements', atoms.arrays)
+        self.assertIn('forces', atoms.arrays)
+        np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
+
+        # with calculator and without check permutation
+        atoms = atoms_ideal.copy()
+        atoms.rattle(0.1)
+        calc = EMT()
+        atoms = prepare_structure(atoms, atoms_ideal, calc=calc,
+                                  check_permutation=False)
         self.assertIn('displacements', atoms.arrays)
         self.assertIn('forces', atoms.arrays)
         np.testing.assert_almost_equal(atoms.positions, atoms_ideal.positions)
@@ -194,6 +214,25 @@ class TestUtilities(unittest.TestCase):
         atoms.rattle(0.1)
         with self.assertRaises(ValueError):
             prepare_structure(atoms, atoms_ideal)
+
+        # check that displacements are correct with and without permutations
+        alat = 4.0
+        atoms_ideal = bulk('Al', a=alat).repeat(4)
+        atoms = atoms_ideal.copy()
+        inds = np.arange(0, len(atoms_ideal), 1)[::-1]
+        atoms = atoms[inds]
+        atoms.new_array('forces', np.zeros((len(atoms), 3)))
+
+        # displacements with permutation
+        atoms2 = prepare_structure(atoms, atoms_ideal)
+        u = atoms2.get_array('displacements')
+        assert np.allclose(u, 0)
+
+        # displacements without permutation
+        atoms2 = prepare_structure(atoms, atoms_ideal, check_permutation=False)
+        u = atoms2.get_array('displacements')
+        self.assertTrue(np.allclose(u.min(), -alat))
+        self.assertTrue(np.allclose(u.max(), alat))
 
     def test_find_permutation(self):
         """ Test find_permutation function. """
