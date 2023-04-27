@@ -78,7 +78,7 @@ def test_phonon_rattle():
 
     assert np.isclose(np.mean(potential_energies), len(atoms) * 3 / 2 * kB * T, 1.0)
 
-    # Bose-Einstein rattle
+    # Bose-Einstein rattle in classical regime
     structures = generate_phonon_rattled_structures(
         atoms_ideal, fc2, n_structs, T, QM_statistics=True)
     for atoms in structures:
@@ -98,4 +98,30 @@ def test_phonon_rattle():
     n_BE = 1 / (np.exp(hbar * w_s / (kB * T)) - 1)
     ET = (hbar * w_s * n_BE)
     E0 = hbar * w_s * 0.5
+
+    # For such a high temperature the equipartition theorem should hold.
     assert np.isclose(np.mean(potential_energies), 0.5 * (ET + E0).sum(), 1.0)
+
+    # Bose-Einstein rattle T = 0
+    T = 0
+    structures = generate_phonon_rattled_structures(
+        atoms_ideal, fc2, n_structs, T, QM_statistics=True)
+    for atoms in structures:
+        check_structure_displacements(atoms_ideal, atoms, max_disp, cell_tol)
+
+    fc_calc = ForceConstantCalculator(fcs)
+    atoms = atoms_ideal.copy()
+    atoms.calc = fc_calc
+    potential_energies = []
+    for rattled_atoms in structures:
+        atoms.positions = rattled_atoms.positions
+        potential_energies.append(atoms.get_potential_energy())
+
+    pr = _PhononRattler(atoms_ideal.get_masses(), fc2)
+    w_s = pr.w2_s[3:]
+    hbar = _hbar * J * s
+    E0 = hbar * w_s * 0.5
+
+    # There is no equipartition theorem for quantum systems.
+    # For T = 0 total energy = potential energy
+    assert np.isclose(np.mean(potential_energies), E0.sum(), 1.0)

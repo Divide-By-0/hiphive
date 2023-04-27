@@ -10,7 +10,7 @@ from trainstation import Optimizer
 def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
                                    n_iterations, n_structures,
                                    QM_statistics=False, parameters_start=None,
-                                   fit_kwargs={}):
+                                   imag_freq_factor=1.0, fit_kwargs={}):
     """
     Constructs a set of self-consistent second-order force constants
     that provides the closest match to the potential energy surface at
@@ -39,6 +39,9 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
         instead of the classical amplitude in the phonon rattler
     parameters_start : numpy.ndarray
         parameters from which to start the optimization
+    image_freq_factor: float
+        If a squared frequency, w2, is negative then it is set to
+        w2 = imag_freq_factor * np.abs(w2)
     fit_kwargs : dict
         kwargs to be used in the fitting process (via Optimizer)
 
@@ -63,7 +66,7 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
     if parameters_start is None:
         print('Creating initial model')
         rattled_structures = generate_rattled_structures(atoms_ideal, n_structures, 0.03)
-        rattled_structures = prepare_structures(rattled_structures, atoms_ideal, calc)
+        rattled_structures = prepare_structures(rattled_structures, atoms_ideal, calc, False)
         for structure in rattled_structures:
             sc.add_structure(structure)
         opt = Optimizer(sc.get_fit_data(), train_size=1.0, **fit_kwargs)
@@ -81,8 +84,10 @@ def self_consistent_harmonic_model(atoms_ideal, calc, cs, T, alpha,
         fcm.parameters = parameters_old
         fc2 = fcm.get_force_constants().get_fc_array(order=2, format='ase')
         phonon_rattled_structures = generate_phonon_rattled_structures(
-            atoms_ideal, fc2, n_structures, T, QM_statistics=QM_statistics)
-        phonon_rattled_structures = prepare_structures(phonon_rattled_structures, atoms_ideal, calc)
+            atoms_ideal, fc2, n_structures, T, QM_statistics=QM_statistics,
+            imag_freq_factor=imag_freq_factor)
+        phonon_rattled_structures = prepare_structures(
+            phonon_rattled_structures, atoms_ideal, calc, False)
 
         # fit new model
         for structure in phonon_rattled_structures:
