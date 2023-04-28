@@ -34,7 +34,7 @@ setup(name=name,
       install_requires=['ase',
                         'h5py',
                         'numba>=0.55',
-                        'numpy>=1.18,<1.22',  # imposed by numba
+                        'numpy>=1.18',  # imposed by numba
                         'pandas',
                         'scipy>=1.0.0',  # imposed by numba
                         'scikit-learn',
