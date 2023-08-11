@@ -4,8 +4,8 @@ import re
 import sys
 from setuptools import setup, find_packages
 
-if sys.version_info < (3, 6, 0, 'final', 0):
-    raise SystemExit('Python 3.6 or later is required!')
+if sys.version_info < (3, 8, 0, 'final', 0):
+    raise SystemExit('Python 3.8 or later is required!')
 
 with open('README.rst', encoding='utf-8') as fd:
     long_description = fd.read()
@@ -47,8 +47,6 @@ setup(name=name,
           'Operating System :: OS Independent',
           'Programming Language :: Python :: 3 :: Only',
           'Programming Language :: Python :: 3',
-          'Programming Language :: Python :: 3.6',
-          'Programming Language :: Python :: 3.7',
           'Programming Language :: Python :: 3.8',
           'Programming Language :: Python :: 3.9',
           'Intended Audience :: Science/Research',
