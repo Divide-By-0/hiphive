@@ -1,4 +1,3 @@
-.. _background:
 .. index:: Force constants
 
 .. _force_constants:

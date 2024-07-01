@@ -41,6 +41,16 @@
     background: #ffebcd !important;
 }
 
+.label { /* citation keys */
+    border-top: solid 3px #f89f3dff;
+    background: #f89f3d33;
+    font-weight: bold;
+    padding: 4px;
+    padding-left: 6px;
+    padding-right: 6px;
+    color: black;
+}
+
 html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple)>dt {
     /* Class definitions */
     border-top: solid 3px #005248;

@@ -25,7 +25,7 @@ class Config(dict):
         for k, v in kwargs.items():
             if k not in default_config:
                 raise ValueError('{} is not a valid setting'.format(k))
-            if type(default_config[k]) != type(v):
+            if not isinstance(v, type(default_config[k])):
                 raise TypeError('Value {} of kw {} is not a valid type'
                                 .format(v, k))
         super().update(kwargs)

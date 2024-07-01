@@ -50,7 +50,7 @@ def find_script_tests(suite, script_dir):
         suite.addTest(test)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
 
     set_config(level=40, continuous=False)
 
@@ -60,7 +60,7 @@ if __name__ == "__main__":
     integration_dir = os.path.join(main_dir, 'integration')
 
     # Collect tests
-    suite = unittest.TestLoader().discover(unittest_dir, pattern="*.py")
+    suite = unittest.TestLoader().discover(unittest_dir, pattern='*.py')
     find_script_tests(suite, integration_dir)
 
     # Run tests

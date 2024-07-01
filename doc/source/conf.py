@@ -26,7 +26,6 @@ extensions = [
     'sphinx.ext.graphviz',
     'sphinx_autodoc_typehints',
     'sphinx_sitemap',
-    'cloud_sptheme.ext.table_styling',
     'nbsphinx']
 
 graphviz_output_format = 'svg'
@@ -48,8 +47,8 @@ project = re.search("__project__ = '(.*)'", lines).group(1)
 author = re.search("__maintainer__ = '(.*)'", lines).group(1)
 
 site_url = 'https://hiphive.materialsmodeling.org'
-html_logo = "_static/logo.png"
-html_favicon = "_static/logo.ico"
+html_logo = '_static/logo.png'
+html_favicon = '_static/logo.ico'
 html_theme = 'sphinx_rtd_theme'
 html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
 html_static_path = ['_static']

@@ -4,6 +4,7 @@ local/
 tmp*
 html/
 public*/
+public.tgz
 *.DS_Store
 
 # data files that should not be included

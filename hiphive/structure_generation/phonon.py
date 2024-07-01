@@ -93,7 +93,7 @@ def _n_BE(T, w_s):
     Bose-Einstein distribution for each energy at a given temperature
     """
 
-    with np.errstate(divide="raise", over="raise"):
+    with np.errstate(divide='raise', over='raise'):
         try:
             n = 1 / (np.exp(w_s / (aunits.kB * T)) - 1)
         except Exception:

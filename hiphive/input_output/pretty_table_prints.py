@@ -137,7 +137,7 @@ def _build_table_frame(order: int,
     return A
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     # input dummy cutoff table
     # insert row for nbody=1
     cutoffs = np.array([[None, None, None, None, None],
