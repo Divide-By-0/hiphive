@@ -30,7 +30,7 @@ class Cutoffs:
         for i, row in enumerate(self._cutoff_matrix):
             if np.any(row[i:] < 0):
                 raise ValueError('Negative number as cutoff')
-            row[:i] = np.NaN
+            row[:i] = np.nan
         self._cutoff_matrix = self._cutoff_matrix[:(self.max_nbody-1), :(self.max_order-1)]
 
     @property
