@@ -8,7 +8,7 @@ from itertools import product, combinations_with_replacement
 from ase.build import bulk
 from hiphive import ClusterSpace, ForceConstantPotential, ForceConstants
 from hiphive.force_constants import SortedForceConstants, RawForceConstants
-from hiphive.force_constants import symbolize_force_constant,\
+from hiphive.force_constants import symbolize_force_constant, \
     array_to_dense_dict, check_label_symmetries, dense_dict_to_sparse_dict
 
 

@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 
 from ase.build import bulk
-from hiphive.utilities import get_displacements, get_neighbor_shells, prepare_structure,\
+from hiphive.utilities import get_displacements, get_neighbor_shells, prepare_structure, \
     find_permutation
 from ase.calculators.emt import EMT
 from ase.calculators.singlepoint import SinglePointCalculator

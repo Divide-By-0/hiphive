@@ -18,7 +18,7 @@ def get_partial_fit_matrix(sc, tags, n_rows):
 n_rows = 300
 perplexity = 30
 learning_rate = 50
-n_iter = 2000
+max_iter = 2000
 
 # read data
 sc = StructureContainer.read('structure_container')
@@ -27,7 +27,7 @@ M, tags = get_partial_fit_matrix(sc, unique_tags, n_rows)
 
 
 # t-SNE transformation
-tsne = TSNE(perplexity=perplexity, n_iter=n_iter, learning_rate=learning_rate,
+tsne = TSNE(perplexity=perplexity, max_iter=max_iter, learning_rate=learning_rate,
             verbose=1)
 XY_tsne = tsne.fit_transform(M)
 
@@ -43,8 +43,6 @@ for unique_tag in unique_tags:
                 label=unique_tag)
 
 legend = plt.legend(fontsize=fs)
-for lh in legend.legendHandles:
-    lh.set_alpha(1)
 
 plt.tight_layout()
 plt.savefig('Ti_tsne_analysis.svg')

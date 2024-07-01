@@ -15,7 +15,7 @@ from ase import Atoms, units
 
 from .input_output import shengBTE as shengBTEIO
 from .input_output import phonopy as phonopyIO
-from .input_output.read_write_files import add_items_to_tarfile_pickle, read_items_pickle,\
+from .input_output.read_write_files import add_items_to_tarfile_pickle, read_items_pickle, \
     add_ase_atoms_to_tarfile, read_ase_atoms_from_tarfile
 from .input_output import gpumd as gpumdIO
 
@@ -53,7 +53,7 @@ class ForceConstants(ABC):
 
     def __add__(self, fcs_other) -> None:
         """ ForceConstants : addition of two force constants """
-        if type(self) != type(fcs_other):
+        if not isinstance(fcs_other, type(self)):
             raise ValueError('ForceConstants objects are of different types')
 
         # if they have overlapping orders, raise

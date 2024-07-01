@@ -14,9 +14,6 @@ RUN \
     zip
 
 RUN \
-  conda install -c conda-forge phono3py=2.0.0
-
-RUN \
   pip3 install --upgrade \
     pip \
   && \
@@ -30,38 +27,31 @@ RUN \
     xdoctest
 
 # Packages needed for hiphive
-# (The version limit on numpy is dictated by numba.)
 RUN \
   pip3 install \
     h5py \
     numba>=0.55 \
-    'numpy<1.22' \
+    numpy>=1.18 \
     sympy>=1.1 \
   && \
   pip3 install \
     ase \
+    pandas \
+    phonopy \
     scikit-learn \
     scipy>=1.0.0 \
     spglib
 
 # Packages for building documentation
 RUN \
-  pip3 install --upgrade \
+  pip3 install \
     sphinx_autodoc_typehints \
     sphinx-rtd-theme \
     sphinx_sitemap \
     sphinxcontrib-bibtex \
-    cloud_sptheme \
-    nbsphinx \
-  && \
-  pip3 install --upgrade \
-    jinja2==3.0.3
+    nbsphinx
 
-
-# Packages for running examples
 RUN \
-  pip3 install \
-    pandas \
-    phonopy
+  conda install -c conda-forge phono3py
 
 CMD /bin/bash
