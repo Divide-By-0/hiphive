@@ -149,6 +149,7 @@ pages:
     # --------------------------
     # DEVELOPMENT VERSION
     - git checkout master
+    - git pull
     - tag=$(git describe | tail -1)
     - echo "tag= $tag"
     # code coverage report
