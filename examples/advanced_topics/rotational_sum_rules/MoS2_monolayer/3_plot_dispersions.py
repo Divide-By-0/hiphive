@@ -21,20 +21,22 @@ def compute_dispersion(prim, fcp):
                       primitive_matrix=None)
 
     # set force constants
-    supercell = phonopy.get_supercell()
+    supercell = phonopy.supercell
     supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
-                      scaled_positions=supercell.get_scaled_positions())
+                      scaled_positions=supercell.scaled_positions)
     fcs = fcp.get_force_constants(supercell)
-    phonopy.set_force_constants(fcs.get_fc_array(order=2))
+    phonopy.force_constants = fcs.get_fc_array(order=2)
 
     # get dispersion
     band1 = get_band(np.array([0, 0, 0]), np.array([0.5, 0, 0]))
     bands = [band1]
 
     # get phonon dispersion
-    phonopy.set_band_structure(bands)
-    qvecs, qnorms, freqs, _ = phonopy.get_band_structure()
-    return qnorms[0], freqs[0]
+    phonopy.run_band_structure(bands)
+    result = phonopy.get_band_structure_dict()
+    qnorms = result['distances'][0]
+    freqs = result['frequencies'][0]
+    return qnorms, freqs
 
 
 # compute dispersions

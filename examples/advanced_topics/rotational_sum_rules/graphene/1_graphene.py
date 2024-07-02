@@ -20,13 +20,13 @@ def get_band(q_start, q_stop, N):
 
 def plot_dispersion(fcs, color, label):
     # set force constants
-    phonopy.set_force_constants(fcs.get_fc_array(order=2))
+    phonopy.force_constants = fcs.get_fc_array(order=2)
 
     # get dispersion
-    phonopy.set_band_structure(bands)
-    _, qnorms, freqs, _ = phonopy.get_band_structure()
-    qnorms = np.hstack(qnorms)
-    freqs = THz_to_meV * np.vstack(freqs)
+    phonopy.run_band_structure(bands)
+    result = phonopy.get_band_structure_dict()
+    qnorms = np.hstack(result['distances'])
+    freqs = THz_to_meV * np.vstack(result['frequencies'])
     lines = ax1.plot(qnorms, freqs, color=color)
     lines[0].set_label(label)
 
@@ -55,9 +55,9 @@ phonopy.generate_displacements()
 supercell = read('graphene_phonopy_supercell.extxyz')
 
 # Add forces to phonopy and calculate force constants
-phonopy.set_forces([supercell.arrays['forces']])
+phonopy.forces = [supercell.get_forces()]
 phonopy.produce_force_constants()
-fcs_phonopy = ForceConstants.from_arrays(supercell, phonopy.get_force_constants())
+fcs_phonopy = ForceConstants.from_arrays(supercell, phonopy.force_constants)
 
 # map fcs_phonopy onto ClusterSpace and produce fcs_hiphive
 cs = ClusterSpace(prim, [cutoff])

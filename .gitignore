@@ -6,6 +6,7 @@ html/
 public*/
 public.tgz
 *.DS_Store
+local_installation
 
 # data files that should not be included
 log.*
@@ -14,6 +15,8 @@ reference-data/
 *.npy
 benchmark/logs*
 *.fcp
+*.sc
+*.svg
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
