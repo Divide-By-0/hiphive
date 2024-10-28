@@ -136,3 +136,13 @@ Relevant pages include:
 * `Example using write force constants functionality <https://hiphive.materialsmodeling.org/tutorial/compute_third_order_properties.html>`_
 
 
+ValueError when constructing ClusterSpace
+-----------------------------------------
+If you get a value error like `ValueError: (2, 417) is not in list` when trying to construt a :class:`ClusterSpace <hiphive.ClusterSpace>` it could be due to poor tolerance/precision of the input structure.
+If this is the case it can usually be solved by
+
+    .. code-block:: python
+
+        atoms.set_scaled_positions(atoms.get_scaled_positions().round(6)%1)
+        ClusterSpace(atoms, ...)
+
