@@ -20,8 +20,6 @@ before_script:
 
 build:linux:
   extends: .build
-  tags:
-    - linux
 
 
 #------------------- test stage -------------------
@@ -39,8 +37,6 @@ basic_tests:linux:
   extends: .basic_tests
   needs:
     - build:linux
-  tags:
-    - linux
   artifacts:
     expire_in: 2 days
     paths:
@@ -50,8 +46,6 @@ basic_tests:linux:
 
 .test_examples:
   stage: test
-  tags:
-    - linux
   needs:
     - build:linux
   script:
@@ -80,8 +74,6 @@ test_examples:schedules:
 
 .test_notebooks:
   stage: test
-  tags:
-    - linux
   needs:
     - build:linux
   script:
@@ -98,15 +90,11 @@ test_notebooks:schedules:
 
 style_check:
   stage: test
-  tags:
-    - linux
   script:
     - flake8 doc/ examples/ hiphive/ tests/
 
 test_documentation:
   stage: test
-  tags:
-    - linux
   needs:
     - build:linux
   except:
@@ -131,8 +119,6 @@ code_quality:
 
 pages:
   stage: deploy
-  tags:
-    - linux
   only:
     - master
     - tags
@@ -190,8 +176,6 @@ pages:
 
 pypi:
   stage: deploy
-  tags:
-    - linux
   only:
     - tags
   except:
