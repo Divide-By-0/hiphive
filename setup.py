@@ -38,7 +38,7 @@ setup(name=name,
                         'pandas',
                         'scipy>=1.0.0',  # imposed by numba
                         'scikit-learn',
-                        'spglib',
+                        'spglib>=2.5',
                         'sympy>=1.1',
                         'trainstation>=0.2'],
       packages=find_packages(),

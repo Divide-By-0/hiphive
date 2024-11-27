@@ -40,7 +40,7 @@ RUN \
     phonopy \
     scikit-learn \
     scipy>=1.0.0 \
-    spglib
+    spglib>=2.5
 
 # Packages for building documentation
 RUN \
