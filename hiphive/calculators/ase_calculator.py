@@ -129,7 +129,7 @@ class ForceConstantCalculator(Calculator):
                         self.prefactors[key],
                         nbody, order,
                         forces, E, self.displacements)
-        return float(E), forces
+        return float(E[0]), forces
 
     def __repr__(self) -> str:
         fc_dict_str = '{{{}: {}, ...}}'.format(self.clusters[0], self.force_constants[0])

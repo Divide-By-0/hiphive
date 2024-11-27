@@ -153,26 +153,25 @@ class ClusterSpace:
     @property
     def spacegroup(self):
         """ str : space group of the lattice structure obtained from spglib """
-        return self._symmetry_dataset['international'] + ' ({})'.format(
-            self._symmetry_dataset['number'])
+        return f'{self._symmetry_dataset.international} ({self._symmetry_dataset.number})'
 
     @property
     def wyckoff_sites(self):
         """ list : wyckoff sites in the primitive cell """
-        return self._symmetry_dataset['equivalent_atoms']
+        return self._symmetry_dataset.equivalent_atoms
 
     @property
     def rotation_matrices(self):
         """ list(numpy.ndarray) : symmetry elements (`3x3` matrices)
         representing rotations """
-        return self._symmetry_dataset['rotations'].copy()
+        return self._symmetry_dataset.rotations.copy()
 
     @property
     def translation_vectors(self):
         """ list(numpy.ndarray) : symmetry elements representing
         translations """
         # TODO: bug incoming!
-        return (self._symmetry_dataset['translations'] % 1).copy()
+        return (self._symmetry_dataset.translations % 1).copy()
 
     @property
     def permutations(self):
