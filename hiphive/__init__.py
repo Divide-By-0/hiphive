@@ -9,16 +9,6 @@ from .force_constants import ForceConstants
 from .core.config import config
 from .core.rotational_constraints import enforce_rotational_sum_rules
 
-__project__ = 'hiPhive'
-__description__ = 'High-order force constants for the masses'
-__authors__ = ['Fredrik Eriksson',
-               'Erik Fransson',
-               'Paul Erhart']
-__copyright__ = '2024'
-__license__ = 'MIT License'
-__credits__ = ['Fredrik Eriksson',
-               'Erik Fransson',
-               'Paul Erhart']
 __version__ = '1.4'
 __all__ = ['ClusterSpace',
            'StructureContainer',
@@ -26,7 +16,3 @@ __all__ = ['ClusterSpace',
            'ForceConstants',
            'config',
            'enforce_rotational_sum_rules']
-__maintainer__ = 'The hiPhive developers team'
-__maintainer_email__ = 'hiphive@materialsmodeling.org'
-__status__ = 'Stable'
-__url__ = 'http://hiphive.materialsmodeling.org/'
