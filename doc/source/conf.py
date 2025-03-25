@@ -3,7 +3,8 @@
 
 import os
 import sys
-import re
+import importlib
+import importlib.metadata
 
 sys.path.insert(0, os.path.abspath('../../hiphive'))
 sys.path.insert(0, os.path.abspath('../../hiphive/trainstation'))
@@ -35,15 +36,12 @@ pygments_style = 'sphinx'
 todo_include_todos = True
 
 # Collect basic information from main module
-with open('../../hiphive/__init__.py') as fd:
-    lines = '\n'.join(fd.readlines())
-version = ''
-if len(version) == 0:
-    version = re.search("__version__ = '(.*)'", lines).group(1)
+metadata = importlib.metadata.metadata('hiphive')
+version = metadata['version']
 release = ''
-copyright = re.search("__copyright__ = '(.*)'", lines).group(1)
-project = re.search("__project__ = '(.*)'", lines).group(1)
-author = re.search("__maintainer__ = '(.*)'", lines).group(1)
+copyright = '2025'
+project = metadata['name']
+author = metadata['author']
 
 site_url = 'https://hiphive.materialsmodeling.org'
 html_logo = '_static/logo.png'
