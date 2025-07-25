@@ -1,0 +1,10 @@
+[
+    {
+        "version": "stable",
+        "url": "https://calorine.materialsmodeling.org/"
+    },
+    {
+        "version": "latest",
+        "url": "https://calorine.materialsmodeling.org/dev/"
+    },
+]

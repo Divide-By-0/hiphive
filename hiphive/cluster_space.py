@@ -50,7 +50,7 @@ class ClusterSpace:
     symprec : float
         numerical precision that will be used for analyzing the symmetry (this
         parameter will be forwarded to
-        `spglib <https://atztogo.github.io/spglib/>`_)
+        `spglib <https://phonopy.github.io/spglib/>`_)
     length_scale : float
         This will be used as a normalization constant for the eigentensors
 

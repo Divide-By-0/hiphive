@@ -47,7 +47,9 @@ RUN \
   pip3 install \
     sphinx_autodoc_typehints \
     sphinx-rtd-theme \
+    pydata-sphinx-theme \
     sphinx_sitemap \
+    sphinx-design \
     sphinxcontrib-bibtex \
     nbsphinx
 
