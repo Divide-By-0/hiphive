@@ -1,0 +1,24 @@
+@import url("css/theme.css");
+
+html[data-theme="light"] {
+    --pst-color-primary: #005247;
+    --pst-color-secondary: #e07908;
+    --pst-color-accent: #534439;
+}
+
+html[data-theme="dark"] {
+    --pst-color-primary: #f8f6f5;
+    --pst-color-secondary: #f2c99c;
+}
+
+/* Add FA external link icon after all external links */
+a.reference.external::after {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  content: "\f35d";
+  margin-left: 0.3em;
+  font-size: 0.85em;
+  vertical-align: middle;
+  color: #999;
+  opacity: 0.7;
+}

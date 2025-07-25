@@ -105,8 +105,8 @@ test_documentation:
       - public
   script:
     - mkdir public
-    - sphinx-build -b doctest -W doc/source/ public/
-    - sphinx-build -W doc/source/ public/
+    - sphinx-build -b doctest -W doc/ public/
+    - sphinx-build -W doc/ public/
 
 include:
   - template: Code-Quality.gitlab-ci.yml
@@ -141,16 +141,16 @@ pages:
     # code coverage report
     - cp -dr htmlcov/ public/dev/coverage/
     # build user guide
-    - sed -i "s/version = ''/version = '$tag'/" doc/source/conf.py
-    - cat doc/source/conf.py
-    - sphinx-build -W doc/source/ public/dev/
+    - sed -i "s/version = ''/version = '$tag'/" doc/conf.py
+    - cat doc/conf.py
+    - sphinx-build -W doc/ public/dev/
     # make tests and examples downloadable
     - cd examples
     - find tutorial/ -print | zip ../public/dev/tutorial.zip -@
     - find advanced_topics/ -print | zip ../public/dev/advanced_topics.zip -@
     - cd ..
     - find tests/ -print | zip public/dev/tests.zip tests/structure_databases/*.db -@
-    - git checkout -- doc/source/conf.py
+    - git checkout -- doc/conf.py
     # --------------------------
     # STABLE VERSION
     - tag=$(git tag | tail -1)
@@ -162,7 +162,7 @@ pages:
     # code coverage report
     - cp -dr htmlcov/ public/coverage/
     # build user guide
-    - sphinx-build -W doc/source/ public/
+    - sphinx-build -W doc/ public/
     # make tests and examples downloadable
     - cd examples
     - find tutorial/ -print | zip ../public/tutorial.zip -@
