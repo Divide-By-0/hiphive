@@ -9,7 +9,7 @@ from .force_constants import ForceConstants
 from .core.config import config
 from .core.rotational_constraints import enforce_rotational_sum_rules
 
-__version__ = '1.4'
+__version__ = '1.5'
 __all__ = ['ClusterSpace',
            'StructureContainer',
            'ForceConstantPotential',
