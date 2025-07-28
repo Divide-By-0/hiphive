@@ -55,7 +55,7 @@ html_theme = 'pydata_sphinx_theme'
 html_theme_options = {
     'secondary_sidebar_items': ['page-toc'],
     'switcher': {
-        'json_url': 'https://calorine.materialsmodeling.org/_static/switcher.json',
+        'json_url': 'https://hiphive.materialsmodeling.org/_static/switcher.json',
         'version_match': version,
     },
     'navbar_start': ['navbar-logo', 'version-switcher'],
