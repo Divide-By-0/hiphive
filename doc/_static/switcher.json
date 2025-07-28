@@ -1,10 +1,10 @@
 [
     {
-        "version": "stable",
+        "version": "release (stable)",
         "url": "https://hiphive.materialsmodeling.org/"
     },
     {
-        "version": "latest",
+        "version": "development (latest)",
         "url": "https://hiphive.materialsmodeling.org/dev/"
     }
 ]
