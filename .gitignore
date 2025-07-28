@@ -17,6 +17,8 @@ benchmark/logs*
 *.fcp
 *.sc
 *.svg
+md_runs
+scph_trajs
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

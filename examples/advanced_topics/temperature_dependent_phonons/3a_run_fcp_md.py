@@ -40,21 +40,21 @@ calc = ForceConstantCalculator(fcs)
 
 for temperature in temperatures:
 
-    print('Temperature: {}'.format(temperature))
+    print(f'Temperature: {temperature}')
 
     # set up molecular dynamics simulation
     atoms = atoms_ideal.copy()
-    atoms.set_calculator(calc)
-    dyn = Langevin(atoms, time_step * units.fs, temperature * units.kB, 0.02)
+    atoms.calc = calc
+    dyn = Langevin(atoms, time_step * units.fs, temperature_K=temperature, friction=0.02)
 
     # equilibration run
     rs = np.random.RandomState(2020)
-    MaxwellBoltzmannDistribution(atoms, temperature * units.kB, rng=rs)
+    MaxwellBoltzmannDistribution(atoms, temperature_K=temperature, rng=rs)
     dyn.run(number_of_equilibration_steps)
 
     # production run
-    log_file = 'md_runs/T{:}.log'.format(temperature)
-    traj_file = 'md_runs/T{:}.traj'.format(temperature)
+    log_file = f'md_runs/T{temperature}.log'
+    traj_file = f'md_runs/T{temperature}.traj'
     logger = MDLogger(dyn, atoms, log_file,
                       header=True, stress=False,
                       peratom=True, mode='w')
@@ -72,5 +72,5 @@ for temperature in temperatures:
         atoms.new_array('displacements', displacements)
         atoms.new_array('forces', forces)
         frames.append(atoms.copy())
-    print(' Number of snapshots: {}'.format(len(frames)))
-    write('md_runs/snapshots_T{:}.xyz'.format(temperature), frames, format='extxyz')
+    print(f' Number of snapshots: {len(frames)}')
+    write(f'md_runs/snapshots_T{temperature}.xyz', frames, format='extxyz')

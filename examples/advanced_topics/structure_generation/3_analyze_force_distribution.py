@@ -37,7 +37,7 @@ def get_distributions(structure_list, ref_pos, calc):
     for atoms in structure_list:
         distances.extend(atoms.get_all_distances(mic=True).flatten())
         displacements.extend(np.linalg.norm(atoms.positions-ref_pos, axis=1))
-        atoms.set_calculator(calc)
+        atoms.calc = calc
         forces.extend(np.linalg.norm(atoms.get_forces(), axis=1))
     distributions = {}
     distributions['distance'] = get_histogram_data(distances, bins['distance'])

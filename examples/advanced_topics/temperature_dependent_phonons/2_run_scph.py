@@ -33,5 +33,5 @@ for T in temperatures:
     parameters_traj = self_consistent_harmonic_model(
         supercell, calc, cs, T, alpha, n_iterations, n_structures)
     fcp_scph = ForceConstantPotential(cs, parameters_traj[-1])
-    fcp_scph.write('fcps/scph_T{}.fcp'.format(T))
-    np.savetxt('scph_trajs/scph_parameters_T{}'.format(T), np.array(parameters_traj))
+    fcp_scph.write(f'fcps/scph_T{T}.fcp')
+    np.savetxt(f'scph_trajs/scph_parameters_T{T}', np.array(parameters_traj))

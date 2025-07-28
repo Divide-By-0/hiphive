@@ -7,7 +7,7 @@ temperatures = [2000, 1000, 300]
 cutoffs = [6.0]
 
 for T in temperatures:
-    structures = read('md_runs/snapshots_T{:}.xyz'.format(T), index=':')
+    structures = read(f'md_runs/snapshots_T{T}.xyz', index=':')
 
     cs = ClusterSpace(structures[0], cutoffs)
     sc = StructureContainer(cs)
@@ -18,4 +18,4 @@ for T in temperatures:
     opt.train()
     print(opt)
     fcp = ForceConstantPotential(cs, opt.parameters)
-    fcp.write('fcps/ehm_T{}.fcp'.format(T))
+    fcp.write(f'fcps/ehm_T{T}.fcp')

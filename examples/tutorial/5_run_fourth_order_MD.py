@@ -39,9 +39,9 @@ fcs = fcp.get_force_constants(atoms)
 calc = ForceConstantCalculator(fcs)
 
 # run molecular dynamics simulations
-atoms.set_calculator(calc)
+atoms.calc = calc
 for temperature in temperatures:
-    dyn = Langevin(atoms, time_step * units.fs, temperature * units.kB, 0.02)
+    dyn = Langevin(atoms, time_step * units.fs, temperature_K=temperature, friction=0.02)
     logger = MDLogger(dyn, atoms, log_file.format(temperature),
                       header=True, stress=False, peratom=True, mode='w')
     traj_writer = Trajectory(traj_file.format(temperature), 'w', atoms)
@@ -49,7 +49,7 @@ for temperature in temperatures:
     dyn.attach(traj_writer.write, interval=dump_interval)
 
     # run MD
-    MaxwellBoltzmannDistribution(atoms, temperature * units.kB)
+    MaxwellBoltzmannDistribution(atoms, temperature_K=temperature)
     dyn.run(number_of_MD_steps)
 
 # compute mean-square displacement from MD trajectories
