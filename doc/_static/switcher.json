@@ -1,10 +1,10 @@
 [
     {
         "version": "stable",
-        "url": "https://calorine.materialsmodeling.org/"
+        "url": "https://hiphive.materialsmodeling.org/"
     },
     {
         "version": "latest",
-        "url": "https://calorine.materialsmodeling.org/dev/"
-    },
+        "url": "https://hiphive.materialsmodeling.org/dev/"
+    }
 ]
