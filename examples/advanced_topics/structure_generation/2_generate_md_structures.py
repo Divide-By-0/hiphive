@@ -24,10 +24,10 @@ reference_positions = atoms.get_positions()
 calc = EMT()
 
 # setup molecular dynamics simulations
-atoms.set_calculator(calc)
-dyn = Langevin(atoms, time_step * units.fs, temperature * units.kB, 0.02)
+atoms.calc = calc
+dyn = Langevin(atoms, time_step * units.fs, temperature_K=temperature, friction=0.02)
 traj_writer = Trajectory(traj_file.format(temperature), 'w', atoms)
-MaxwellBoltzmannDistribution(atoms, temperature * units.kB)
+MaxwellBoltzmannDistribution(atoms, temperature_K=temperature)
 
 # run equilibration
 dyn.run(number_of_MD_steps)

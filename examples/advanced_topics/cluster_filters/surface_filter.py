@@ -48,7 +48,7 @@ atoms.pbc = True
 calc = EMT()
 
 # relax structure
-atoms.set_calculator(calc)
+atoms.calc = calc
 dyn = BFGS(atoms)
 converged = dyn.run(fmax=0.0001, steps=1000)
 

@@ -16,7 +16,7 @@ rattle_std = 0.02
 # setup
 atoms_ideal = Icosahedron('Al', particle_size, a0)
 calc = EMT()
-atoms_ideal.set_calculator(calc)
+atoms_ideal.calc = calc
 
 # center atoms and add pbc
 atoms_ideal.center(vacuum=20)

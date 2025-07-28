@@ -79,7 +79,7 @@ def write_vaspruns(out_dir, poscars, calc, translate=False):
         if translate:
             atoms.translate([0.1, 0.2, 0.3])
             atoms.wrap()
-        atoms.set_calculator(calc)
+        atoms.calc = calc
         forces = atoms.get_forces()
         write_vasprun(os.path.join(out_dir, vasprun_name), forces)
 

@@ -19,7 +19,7 @@ atoms_ideal.center(vacuum=20, axis=2)
 atoms_ideal.pbc = True
 
 # relax structure
-atoms_ideal.set_calculator(calc)
+atoms_ideal.calc = calc
 dyn = BFGS(atoms_ideal)
 converged = dyn.run(fmax=0.0001, steps=1000)
 

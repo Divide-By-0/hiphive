@@ -12,7 +12,7 @@ dim = 6
 # read fcps
 fcps = dict()
 for T in temperatures:
-    fcps[T] = ForceConstantPotential.read('fcps/scph_T{}.fcp'.format(T))
+    fcps[T] = ForceConstantPotential.read(f'fcps/scph_T{T}.fcp')
 
 # collect dispersion
 dispersions = dict()
@@ -56,7 +56,7 @@ for T, (qnorms, freqs) in dispersions.items():
     color = colors[T]
     for q, freq, in zip(qnorms, freqs):
         ax1.plot(q, freq, color=color)
-    ax1.plot(np.nan, np.nan, color=color, label='{}K'.format(T))
+    ax1.plot(np.nan, np.nan, color=color, label=f'{T} K')
 
 ax1.set_xlabel('Wave vector $\\vec{q}$')
 ax1.set_ylabel('Frequency (meV)')
