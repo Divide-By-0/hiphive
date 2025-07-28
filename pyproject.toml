@@ -27,7 +27,6 @@ maintainers = [
   {name = "The hiPhive developers team", email = "hiphive@materialsmodeling.org"}
 ]
 readme = "README.rst"
-license = "MIT"
 keywords = ["chemistry", "physics", "scientific"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -41,6 +40,9 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Intended Audience :: Science/Research",
 ]
+
+[project.license]
+file = "LICENSE"
 
 [project.urls]
 Documentation = "https://hiphive.materialsmodeling.org"
