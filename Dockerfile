@@ -18,6 +18,7 @@ RUN \
     pip \
   && \
   pip3 install --upgrade \
+    build \
     coverage \
     flake8 \
     nbmake \
