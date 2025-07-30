@@ -12,8 +12,8 @@ structures = read('training_structures.extxyz@:')
 cutoffs = Cutoffs([[6.0, 6.0, 6.0, 4.0, 4.0]])
 cs = ClusterSpace(structures[0], cutoffs)
 sc = StructureContainer(cs)
-for x in structures:
-    sc.add_structure(x)
+for s in structures:
+    sc.add_structure(s)
 print(sc)
 
 # train
