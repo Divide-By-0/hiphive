@@ -33,11 +33,11 @@ def get_displacements(atoms: Atoms,
     Parameters
     ----------
     atoms
-        configuration with displaced atoms
+        Configuration with displaced atoms.
     atoms_ideal
-        ideal configuration relative to which displacements are computed
+        Ideal configuration relative to which displacements are computed.
     cell_tol
-        cell tolerance; if cell missmatch more than tol value error is raised
+        Cell tolerance; if cell missmatch more than tol value error is raised.
     """
     if not np.array_equal(atoms.numbers, atoms_ideal.numbers):
         raise ValueError('Atomic numbers do not match.')
@@ -54,7 +54,7 @@ def _get_forces_from_atoms(atoms: Atoms, calc=None) -> np.ndarray:
 
     # Check if two calculators are available
     if atoms.calc is not None and calc is not None:
-        raise ValueError('Atoms.calc is not None and calculator was provided')
+        raise ValueError('Atoms.calc is not None and calculator was provided.')
 
     # If calculator is provided as argument
     if calc is not None:
@@ -63,25 +63,25 @@ def _get_forces_from_atoms(atoms: Atoms, calc=None) -> np.ndarray:
         forces_calc = atoms_tmp.get_forces()
         if 'forces' in atoms.arrays:
             if not np.allclose(forces_calc, atoms.get_array('forces')):
-                raise ValueError('Forces in atoms.arrays are different from the calculator forces')
+                raise ValueError('Forces in atoms.arrays are different from the calculator forces.')
         return forces_calc
 
     # If calculator is attached
     if atoms.calc is not None:
         if not isinstance(atoms.calc, SinglePointCalculator):
-            raise ValueError('atoms.calc is not a SinglePointCalculator')
+            raise ValueError('atoms.calc is not a SinglePointCalculator.')
 
         forces_calc = atoms.get_forces()
         if 'forces' in atoms.arrays:
             if not np.allclose(forces_calc, atoms.get_array('forces')):
-                raise ValueError('Forces in atoms.arrays are different from the calculator forces')
+                raise ValueError('Forces in atoms.arrays are different from the calculator forces.')
         return forces_calc
 
     # No calculator attached or provided as argument, forces should therefore be in atoms.arrays
     if 'forces' in atoms.arrays:
         forces = atoms.get_array('forces')
     else:
-        raise ValueError('Unable to find forces')
+        raise ValueError('Unable to find forces.')
     return forces
 
 
@@ -99,18 +99,17 @@ def prepare_structure(atoms: Atoms,
     Parameters
     ----------
     atoms
-        input structure
+        Input structure.
     atoms_ideal
-        reference structure relative to which displacements are computed
+        Reference structure relative to which displacements are computed.
     check_permutation
-        whether find_permutation should be used or not
+        Whether :func:`find_permutation` should be used or not.
     calc
-        ASE calculator used for computing forces
+        ASE calculator to use for computing forces.
 
     Returns
     -------
-    ASE atoms object
-        prepared ASE atoms object with forces and displacements as arrays
+        Prepared ASE :class:`Atoms` object with forces and displacements as arrays.
     """
     # get forces
     forces = _get_forces_from_atoms(atoms, calc=calc)
@@ -137,7 +136,7 @@ def prepare_structures(structures: List[Atoms],
     """Prepares a set of structures in the format suitable for adding them to
     a :class:`StructureContainer <hiphive.StructureContainer>`.
 
-    `structures` should represent a list of supercells with displacements
+    :attr:`structures` should represent a list of supercells with displacements
     while `atoms_ideal` should provide the ideal reference structure (without
     displacements) for the given structures.
 
@@ -146,7 +145,7 @@ def prepare_structures(structures: List[Atoms],
     atoms objects.
 
     If no calculator is provided, then there must be an ASE
-    `SinglePointCalculator <ase.calculators.singlepoint>` object attached to
+    :class:`SinglePointCalculator <ase.calculators.singlepoint>` object attached to
     the structures or the forces should already be attached as
     arrays to the structures.
 
@@ -167,15 +166,15 @@ def prepare_structures(structures: List[Atoms],
     Parameters
     ----------
     structures
-        list of input displaced structures
+        List of input displaced structures.
     atoms_ideal
-        reference structure relative to which displacements are computed
+        Reference structure relative to which displacements are computed.
     calc
-        ASE calculator used for computing forces
+        ASE calculator to use for computing forces.
 
     Returns
     -------
-    list of prepared structures with forces and displacements as arrays
+        List of prepared structures with forces and displacements as arrays.
     """
     return [prepare_structure(s, atoms_ideal, calc, check_permutation) for s in structures]
 
@@ -218,12 +217,12 @@ class Shell:
 
     Parameters
     ----------
-    types : list or tuple
-        atomic types for neighbor shell
+    types : Union[list, tuple]
+        Atomic types for neighbor shell.
     distance : float
-        interatomic distance for neighbor shell
+        Interatomic distance for neighbor shell.
     count : int
-        number of pairs in the neighbor shell
+        Number of pairs in the neighbor shell.
     """
 
     def __init__(self,
@@ -259,11 +258,11 @@ def get_neighbor_shells(atoms: Atoms,
     Parameters
     ----------
     atoms
-        configuration used for finding shells
+        Configuration used for finding shells.
     cutoff
-        exclude neighbor shells which have a distance larger than this value
+        Exclude neighbor shells which have a distance larger than this value.
     dist_tol
-        distance tolerance
+        Distance tolerance.
     """
 
     # get distances
@@ -317,21 +316,20 @@ def extract_parameters(fcs: ForceConstants,
     Parameters
     ----------
     fcs
-        force constants
+        Force constants.
     cs
-        cluster space
+        Cluster space.
     sanity_check
-        bool whether or not to perform a sanity check by computing the relative error between
-        the input fcs and the output fcs
+        Bool whether or not to perform a sanity check by computing the relative error between
+        the input fcs and the output FCs.
     lstsq_method
-        method to use when making a least squares fit of a ForceConstantModel to the given fcs,
-        allowed values are 'numpy' for `np.linalg.lstsq` or 'scipy' `for scipy.sparse.linalg.lsqr`
+        Method to use when making a least-squares fit of a :class:`ForceConstantModel` to the
+        given FCs, allowed values are `'numpy'` for :func:`np.linalg.lstsq`
+        and `'scipy'` for :func:`scipy.sparse.linalg.lsqr`.
 
     Returns
     -------
-    parameters
-        parameters that together with the ClusterSpace generates the best representation of the FCs
-
+        Parameters that together with the ClusterSpace give the best representation of the FCs.
     """
     from .force_constant_model import ForceConstantModel
     from .force_constant_potential import ForceConstantPotential

@@ -28,7 +28,7 @@ logger = logger.getChild('fcm')
 
 
 class ForceConstantModel:
-    """Transfers a cluster space onto a super structure
+    """Transfers a cluster space onto a super structure.
 
     Contains the full description of all clusters and the force constants
     within a super cell with periodic boundary conditions.
@@ -36,9 +36,9 @@ class ForceConstantModel:
     Parameters
     ----------
     atoms
-        configuration to which the cluster space is to be applied
+        Configuration to which the cluster space is to be applied.
     cs
-        a cluster space compatible with the structure of the atoms
+        A cluster space compatible with the structure of the atoms.
     """
     def __init__(self, atoms: Atoms, cs: ClusterSpace):
 
@@ -178,8 +178,7 @@ class ForceConstantModel:
 
         Returns
         -------
-        force constants
-            complete set of force constants
+            Complete set of force constants.
         """
 
         fc_dict = dict()
@@ -195,7 +194,7 @@ class ForceConstantModel:
 
     @property
     def parameters(self) -> np.ndarray:
-        """ list(float): parameters """
+        """ Parameters. """
         return self._parameters
 
     @parameters.setter
@@ -223,13 +222,12 @@ class ForceConstantModel:
 
     def get_forces(self, displacements: np.ndarray) -> np.ndarray:
         """ Returns the forces in the system given displacements.
-
         The parameters of the model must be set to get any result.
 
         Parameters
         ----------
         displacements
-            displacements of each atom in the supercell (`N, 3` array)
+            Displacements of each atom in the supercell (`N, 3` array).
         """
         F = np.zeros(displacements.shape)
         f = np.zeros(3)
@@ -254,13 +252,12 @@ class ForceConstantModel:
 
     def get_fit_matrix(self, displacements: np.ndarray) -> np.ndarray:
         """ Returns the matrix used to fit the parameters.
-
         Represents the linear relation between the parameters and the forces.
 
         Parameters
         ----------
         displacements
-            displacements of each atom in the supercell (`(N, 3)` array)
+            Displacements of each atom in the supercell (`(N, 3)` array).
         """
 
         F = np.zeros(displacements.shape)
@@ -289,18 +286,21 @@ class ForceConstantModel:
         M = M.dot(self.cs._cvs.toarray())
         return M
 
-    def get_energy_fit_vector(self, fit_matrix, displacements):
+    def get_energy_fit_vector(
+            self,
+            fit_matrix: np.ndarray,
+            displacements: np.ndarray,
+    ) -> np.ndarray:
         """ Returns the energy fit vector.
-
         The vector represents the linear relation between the parameters and the energy of
         the structure.
 
         Parameters
         ----------
         fit_matrix
-            fit_matrix for the given supercell, can be obtained by fcm.get_fit_matrx()
+            Fit matrix for the given supercell, can be obtained by :func:`get_fit_matrix()`.
         displacements
-            displacements of each atom in the supercell (`(N, 3)` array)
+            Displacements of each atom in the supercell (`(N, 3)` array).
         """
         energy_row = np.zeros(fit_matrix.shape[1])
         for order in self.cs.cutoffs.orders:
@@ -322,18 +322,18 @@ class ForceConstantModel:
         naively incorporate only one force constant per orbit into the sensing
         matrix.
 
-        The parameters can be extracted using e.g. least squares from numpy::
+        The parameters can be extracted using, e.g., least squares from numpy::
 
             parameters = np.linalg.lstsq(*fcm.get_fcs_sensing(fcs))[0]
 
         Parameters
         ----------
         fcs
-            force constants that are compatible with the ideal structure of the model
+            Force constants that are compatible with the ideal structure of the model.
 
         Returns
         -------
-        a tuple comprising the sensing matrix and the flattened, irreducible force constants
+            A tuple comprising the sensing matrix and the flattened, irreducible force constants.
         """
         M, F = [], []
         et_index = 0
@@ -369,7 +369,8 @@ class ForceConstantModel:
 
         Returns
         -------
-        the force constant model object as stored in the file
+        ForceConstantModel
+            Force constant model object as stored in the file.
         """
         if isinstance(f, str):
             with open(f, 'rb') as fobj:

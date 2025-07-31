@@ -1,12 +1,14 @@
 """
 Contains the Orbit class which hold onformation about equivalent clusters.
 """
-import numpy as np
+
 import tarfile
 import pickle
-
+from typing import Union, BinaryIO, TextIO
+import numpy as np
 from .utilities import BiMap
 from .atoms import Atom
+from . import atoms as atoms_module
 from ..input_output.logging_tools import logger
 from ..input_output.read_write_files import add_items_to_tarfile_pickle, read_items_pickle
 
@@ -14,9 +16,139 @@ from ..input_output.read_write_files import add_items_to_tarfile_pickle, read_it
 logger = logger.getChild('orbits')
 
 
+class Orbit:
+    """
+    This class serves as a container for storing data pertaining to an orbit.
+
+    Attributes
+    ----------
+    orientation_families : list[OrientationFamily]
+        Orientation families of the orbit.
+    eigensymmetries : list[tuple]
+        Each eigensymmetry corresponds to a pair where the first index
+        is the symmetry and the second is the permutation.
+    eigentensors : list[np.ndarray]
+        Decomposition of the force constant into symmetry elements.
+    """
+
+    # TODO: Make properties of the parameters
+    def __init__(self):
+        self.orientation_families = []
+        self.eigensymmetries = []
+        self.eigentensors = []
+        self.radius = None
+        self.order = None
+        self.maximum_distance = None
+
+    @property
+    def prototype_index(self) -> int:
+        """ Index of cluster that serves as prototype for this orbit.
+        In the code the first symmetry is always the identity so the first
+        orientation family should always correspond to the prototype.
+        """
+        return self.orientation_families[0].cluster_indices[0]
+
+    def write(self, f: Union[str, BinaryIO, TextIO]) -> None:
+        """Write an Orbit instance to a file.
+
+        Parameters
+        ----------
+        f
+            Name of input file (`str`) or stream to write to (file object).
+        """
+        tar_file = tarfile.open(mode='w', fileobj=f)
+
+        # add all available attributes
+        add_items_to_tarfile_pickle(tar_file, self.__dict__, 'attributes')
+
+    @staticmethod
+    def read(f: Union[str, BinaryIO, TextIO]):
+        """Load an :class:`Orbit` from file.
+
+        Parameters
+        ----------
+        f
+            Name of input file (`str`) or stream to load from (file object).
+        """
+
+        orb = Orbit()
+        tar_file = tarfile.open(mode='r', fileobj=f)
+
+        # read attributes pickle
+        attributes = read_items_pickle(tar_file, 'attributes')
+        for name, value in attributes.items():
+            orb.__setattr__(name, value)
+        return orb
+
+
+class OrientationFamily:
+    """A container for storing information for a "family of orientations".
+
+    An orbit contains many clusters. Some of the clusters can be translated
+    onto each other and other must first be rotated. A set of clusters in the
+    orbit which can all be translated onto each other are oriented in the same
+    way and belong to the same orientation family. The family is characterized
+    by the symmetry (rotation) which relates it to the prototype structure of
+    the orbit.
+    Since the clusters are generally stored sorted the permutation information
+    must also be stored.
+
+    Parameters
+    ----------
+    symmetry_index : int
+        The index of the symmetry corresponding to spglibs symmetry.
+
+    Attributes
+    ----------
+    symmetry_index : int
+        The index of the symmetry corresponding to the symmetry according to spglib.
+    cluster_indices : list[int]
+        The indices of the clusters belonging to this family.
+    permutation_indices : list[int]
+        The indices of the permutation vector.
+    """
+
+    def __init__(self, symmetry_index=None):
+        self.symmetry_index = symmetry_index
+        self.cluster_indices = []
+        self.permutation_indices = []
+
+    def write(self, f: Union[str, BinaryIO, TextIO]):
+        """ Write the object to file.
+
+        Parameters
+        ----------
+        f
+            Name of input file (`str`) or stream to write to (file object).
+        """
+        pickle.dump(self, f)
+
+    @staticmethod
+    def read(f: Union[str, BinaryIO, TextIO]):
+        """Load an :class:`OrientationFamily` object from a pickle file.
+
+        Parameters
+        ----------
+        f
+            Name of input file (`str`) or stream to load from (file object).
+
+        Returns
+        -------
+        OrientationFamily
+        """
+        return pickle.load(f)
+
+
 # This is the interface accessible for cluster_space
-def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
-               permutations, prim, symprec):
+def get_orbits(
+        cluster_list: BiMap,
+        atom_list: BiMap,
+        rotation_matrices: list[np.ndarray],
+        translation_vectors: list[np.ndarray],
+        permutations: list,
+        prim: atoms_module.Atoms,
+        symprec: float,
+) -> list[Orbit]:
     """Generate a list of the orbits for the clusters in a supercell
     configuration.
 
@@ -28,23 +160,22 @@ def get_orbits(cluster_list, atom_list, rotation_matrices, translation_vectors,
 
     Parameters
     ----------
-    cluster_list : BiMap object
-        a list of clusters
-    atom_list : BiMap object
-        a list of atoms in a supercell
-    rotation_matrices : list of NumPy (3,3) arrays
-        rotational symmetries to be imposed (e.g., from spglib)
-    translation_vectors : list of NumPy (3) arrays
-        translational symmetries to be imposed (e.g., from spglib)
-    permutations : list of permutations
-        lookup table for permutations
-    prim : hiPhive Atoms object
-        primitive structure
+    cluster_list
+        List of clusters.
+    atom_list
+        List of atoms in a supercell.
+    rotation_matrices
+        Rotational symmetries as 3x3 matrices to be imposed (e.g., from spglib).
+    translation_vectors
+        Translational symmetries as 3 vectors to be imposed (e.g., from spglib).
+    permutations
+        Look-up table for permutations.
+    prim
+        Primitive structure.
 
     Returns
     -------
-    list of Orbits objs
-        orbits associated with the list of input clusters
+        Orbits associated with the list of input clusters.
 
     """
 
@@ -203,163 +334,37 @@ def populate_orbit(orbit, permutations, clusters,
     return orbit
 
 
-class Orbit:
-    """
-    This class serves as a container for storing data pertaining to an orbit.
-
-    Attributes
-    ----------
-    orientation_families : list of OrientationFamily objs
-        orientation families of the orbit
-    eigensymmetries : list of tuples
-        each eigensymmetry corresponds to a pair where the first index
-        is the symmetry and the second is the permutation
-    eigentensors : list(numpy.ndarray)
-        decomposition of the force constant into symmetry elements
-    """
-
-    # TODO: Make properties of the parameters
-    def __init__(self):
-        self.orientation_families = []
-        self.eigensymmetries = []
-        self.eigentensors = []
-        self.radius = None
-        self.order = None
-        self.maximum_distance = None
-
-    @property
-    def prototype_index(self):
-        """int : index of cluster that serves as prototype for this orbit
-
-        In the code the first symmetry is always the identity so the first
-        orientation family should always correspond to the prototype"""
-        return self.orientation_families[0].cluster_indices[0]
-
-    def write(self, f):
-        """Write a Orbit instance to a file.
-
-        Parameters
-        ----------
-        f : str or file object
-            name of input file (str) or stream to write to (file object)
-        """
-        tar_file = tarfile.open(mode='w', fileobj=f)
-
-        # add all available attributes
-        add_items_to_tarfile_pickle(tar_file, self.__dict__, 'attributes')
-
-    @staticmethod
-    def read(f):
-        """Load a ClusterSpace from file
-
-        Parameters
-        ----------
-        f : string or file object
-            name of input file (string) or stream to load from (file object)
-        """
-
-        orb = Orbit()
-        tar_file = tarfile.open(mode='r', fileobj=f)
-
-        # read attributes pickle
-        attributes = read_items_pickle(tar_file, 'attributes')
-        for name, value in attributes.items():
-            orb.__setattr__(name, value)
-        return orb
-
-
-class OrientationFamily:
-    """A container for storing information for a "family of orientations".
-
-    An orbit contains many clusters. Some of the clusters can be tranlsated
-    onto each other and other must first be rotated. A set of clusters in the
-    orbit which can all be translated onto each other are oriented in the same
-    way and belongs to the same orientation family. The family is haracterized
-    by the symmetry (rotation) which relates it to the prototype structure of
-    the orbit.
-
-    Since the clusters are generally stored sorted the permutation information
-    must also be stored.
-
-    Parameters
-    ----------
-    symmetry_index : int
-        The index of the symmetry corresponding to spglibs symmetry
-
-    Attributes
-    ----------
-    symmetry_index : int
-        The index of the symmetry corresponding to spglibs symmetry
-    cluster_indices : list of ints
-        The indices of the clusters belonging to this family
-    permutation_indices : list of ints
-        The indices of the permutation vector
-    """
-
-    def __init__(self, symmetry_index=None):
-        self.symmetry_index = symmetry_index
-        self.cluster_indices = []
-        self.permutation_indices = []
-
-    def write(self, f):
-        """ Write the object to file.
-
-        Parameters
-        ----------
-        f : str or file object
-            name of input file (str) or stream to write to (file object)
-        """
-        pickle.dump(self, f)
-
-    @staticmethod
-    def read(f):
-        """Load a OrientationFamily object from a pickle file.
-
-        Parameters
-        ----------
-        f : str or file object
-            name of input file (str) or stream to load from (file object)
-
-        Returns
-        -------
-        OrientationFamily object
-        """
-        return pickle.load(f)
-
-
-def get_geometrical_radius(positions):
+def get_geometrical_radius(positions: list[np.ndarray]) -> float:
     """Compute the geometrical size of a 3-dimensional point cloud. The
     geometrical size is defined as the average distance to the geometric
     center.
 
     Parameters
     ----------
-    positions : list of 3-dimensional vectors
-        positions of points in cloud
+    positions
+        Positions of points in cloud.
 
     Returns
     -------
-    float
-        geometric size of point cloud
+        Geometric size of point cloud.
     """
     geometric_center = np.mean(positions, axis=0)
     return np.mean(np.sqrt(np.sum((positions - geometric_center)**2, axis=1)))
 
 
-def get_maximum_distance(positions):
+def get_maximum_distance(positions: list[np.ndarray]) -> float:
     """Compute the maximum distance between any two points in a 3-dimensional
     point cloud. This is equivalent to the "size" criterion used when imposing
     a certain (pair) cutoff criterion during construction of a set of clusters.
 
     Parameters
     ----------
-    positions : list of 3-dimensional vectors
-        positions of points in cloud
+    positions
+        Positions of points in cloud.
 
     Returns
     -------
-    float
-        maximum distance betwee any two points
+        Maximum distance betwee any two points.
     """
     if len(positions) == 0:
         return 0.0

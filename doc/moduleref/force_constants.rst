@@ -34,6 +34,19 @@ ForceConstants
 
 .. automodule:: hiphive.force_constants
    :members:
+   :undoc-members:
+
+
+
+.. index::
+   single: Class reference; ForceConstantModel
+
+ForceConstantModel
+------------------
+
+.. automodule:: hiphive.force_constant_model
+   :members:
+   :undoc-members:
 
 
 

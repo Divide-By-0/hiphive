@@ -24,7 +24,8 @@ def rotate_tensor_precalc(T, R):
 
 
 def rotate_tensor(T, R, path=None):
-    """Equivalent to T_abc... = T_ijk... R_ia R_jb R_kc ... """
+    r"""Equivalent to
+    :math:`T_{abc} \ldots = T_{ijk} \ldots R_{ia} R_{jb} R_{kc} \ldots`."""
 
     order = len(T.shape)
     if order not in _paths:
@@ -40,6 +41,6 @@ def rotate_tensor(T, R, path=None):
     return np.einsum(*einsum_input, optimize=_paths[order])
 
 
-def rotation_to_cart_coord(R, cell):
-    """Return the rotation matrix in cart coord given a cell metric """
+def rotation_to_cart_coord(R: np.ndarray, cell: np.ndarray):
+    """Returns the rotation matrix in cart coord given a cell metric. """
     return np.dot(np.dot(cell.T, R), np.linalg.inv(cell.T))

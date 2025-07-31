@@ -1,4 +1,4 @@
-from typing import Any, Dict, List
+from typing import Any
 import numpy as np
 from .input_output.pretty_table_prints import print_table
 from pandas import DataFrame
@@ -12,7 +12,7 @@ class ClusterSpaceData:
     Parameters
     ----------
     cs : ClusterSpace
-        cluster space
+        Cluster space.
     """
 
     def __init__(self, cs) -> None:
@@ -53,10 +53,10 @@ class ClusterSpaceData:
 
     @property
     def _cutoff_matrix_padded(self) -> np.array:
-        """ Padded cutoff matrix with None for nbody=1 terms """
+        """ Padded cutoff matrix with None for nbody=1 terms. """
         return np.vstack(([[None] * (self.max_order - 1)], self._cutoff_matrix))
 
-    def to_list(self) -> List[Dict[str, Any]]:
+    def to_list(self) -> list[dict[str, Any]]:
         """ Returns cluster space data in the form of a list of dicts. """
         records = []
         for order in range(2, self.max_order+1):
@@ -72,7 +72,7 @@ class ClusterSpaceData:
         return records
 
     def to_dataframe(self) -> DataFrame:
-        """ Returns cluster space data in the form of a pandas DataFrame. """
+        """ Returns cluster space data in the form of a pandas :class:`DataFrame`. """
         return DataFrame.from_dict(self.to_list())
 
     def __str__(self) -> str:

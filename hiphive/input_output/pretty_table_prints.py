@@ -36,9 +36,9 @@ def print_table(matrix: np.ndarray,
     Parameters
     ----------
     matrix
-        matrix to be printed
+        Matrix to be printed.
     include_sum
-        whether or not to print the sum along each row and column
+        Whether or not to print the sum along each row and column.
     """
     table_str = table_array_to_string(matrix, include_sum)
     print(table_str)
@@ -51,9 +51,9 @@ def table_array_to_string(matrix: np.ndarray,
     Parameters
     ----------
     matrix
-        matrix to be printed
+        Matrix to be printed.
     include_sum
-        whether or not to print the sum along each row and column
+        Whether or not to print the sum along each row and column.
     """
     table_array = _generate_table_array(matrix, include_sum)
     table_array_str = _array2str(table_array)
@@ -68,9 +68,9 @@ def _generate_table_array(table_array: np.ndarray,
     Parameters
     ----------
     table_array
-        matrix to be printed
+        Matrix to be printed.
     include_sum
-        whether or not to print the sum along each row and column
+        Whether or not to print the sum along each row and column.
     """
 
     # initialze table
@@ -98,7 +98,7 @@ def _generate_table_str(table_array: np.ndarray) -> str:
     Parameters
     ----------
     table_array
-        matrix to be printed
+        Matrix to be printed.
     """
     table_str = []
     n_rows, n_cols = table_array.shape

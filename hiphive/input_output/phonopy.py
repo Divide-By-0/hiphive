@@ -6,9 +6,8 @@ in phonopy and phono3py formats.
 import os
 import warnings
 from itertools import product
-
-import hiphive
 import numpy as np
+import hiphive
 from .logging_tools import logger
 
 with warnings.catch_warnings():
@@ -20,7 +19,7 @@ logger = logger.getChild('io_phonopy')
 
 
 def _filename_to_format(filename: str) -> str:
-    """ Tries to guess the format from the filename """
+    """ Tries to guess the format from the filename. """
     basename = os.path.basename(filename)
 
     if basename == 'FORCE_CONSTANTS':
@@ -38,17 +37,17 @@ def read_phonopy_fc2(filename: str, format: str = None) -> np.ndarray:
 
     Parameters
     ----------
-    filename : str
-        input file name
-    format : str
-       specify the file-format, if None tries to guess the format from filename;
-       possible values: "text", "hdf5"
+    filename
+        Input file name.
+    format
+       Specify the file-format, if `None` tries to guess the format from filename;
+       possible values: `'text'`, `'hdf5'`.
 
     Returns
     -------
     numpy.ndarray
-        second-order force constant matrix (`N,N,3,3` array)
-        where `N` is the number of atoms
+        Second-order force constant matrix (`N,N,3,3` array)
+        where `N` is the number of atoms.
     """
     fc2_readers = {
         'text': _read_phonopy_fc2_text,
@@ -69,13 +68,13 @@ def write_phonopy_fc2(filename: str,
 
     Parameters
     ----------
-    filename : str
-        output file name
-    fc2 : ForceConstants or numpy.ndarray
-        second-order force constant matrix
-    format : str
-       specify the file-format, if None try to guess the format from filename;
-       possible values: "text", "hdf5"
+    filename
+        Output file name.
+    fc2
+        Second-order force constant matrix as :class:`ForceConstants` object or as `np.ndarray`.
+    format
+       Specify the file-format, if `None` try to guess the format from filename;
+       possible values: `'text'`, `'hdf5'`.
      """
 
     fc2_writers = {
@@ -89,7 +88,7 @@ def write_phonopy_fc2(filename: str,
     elif isinstance(fc2, np.ndarray):
         fc2_array = fc2
     else:
-        raise TypeError('fc2 should be ForceConstants or NumPy array')
+        raise TypeError('fc2 should be a ForceConstants object or a NumPy array.')
 
     # check that fc2 has correct shape
     n_atoms = fc2_array.shape[0]
@@ -109,13 +108,12 @@ def read_phonopy_fc3(filename: str) -> np.ndarray:
 
     Parameters
     ----------
-    filename : str
-        input file name
+    filename
+        Input file name.
 
     Returns
     -------
-    numpy.ndarray
-        third order force constant matrix
+        Third-order force constant matrix.
     """
     with h5py.File(filename, 'r') as hf:
         if 'fc3' in hf.keys():
@@ -125,15 +123,18 @@ def read_phonopy_fc3(filename: str) -> np.ndarray:
     return fc3
 
 
-def write_phonopy_fc3(filename: str, fc3) -> None:
+def write_phonopy_fc3(
+        filename: str,
+        fc3,
+) -> None:
     """Writes third order force constant matrix in phonopy hdf5 format.
 
     Parameters
     ----------
-    filename : str
-        output file name
-    fc3 : ForceConstants or numpy.ndarray
-        third order force constant matrix
+    filename
+        Output file name.
+    fc3
+        Third-order force constant matrix as :class:`ForceConstants` object or as `np.ndarray`.
     """
 
     if isinstance(fc3, hiphive.ForceConstants):
@@ -141,7 +142,7 @@ def write_phonopy_fc3(filename: str, fc3) -> None:
     elif isinstance(fc3, np.ndarray):
         fc3_array = fc3
     else:
-        raise TypeError('fc3 should be ForceConstants or NumPy array')
+        raise TypeError('fc3 should be a ForceConstants object or a NumPy array.')
 
     # check that fc3 has correct shape
     n_atoms = fc3_array.shape[0]

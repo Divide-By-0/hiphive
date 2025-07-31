@@ -1,27 +1,30 @@
-import numpy as np
 from itertools import permutations, product
+import ase
+import numpy as np
 
 
-def write_fcs_gpumd(fname_fc: str,
-                    fname_clusters: str,
-                    fcs,
-                    order: int,
-                    tol: float = 1e-10):
+def write_fcs_gpumd(
+        fname_fc: str,
+        fname_clusters: str,
+        fcs,
+        order: int,
+        tol: float = 1e-10,
+) -> None:
     """
     Writes force constants of given order in GPUMD format.
 
     Parameters
     ----------
     fname_fc
-        name of file which contains the lookup force constants
+        Name of file which contains the lookup force constants.
     fname_clusters
-        name of file which contains the clusters and the force constant lookup index
+        Name of file which contains the clusters and the force constant lookup index.
     fcs
-        force constants
+        Force constants in :class:`ForceConstants` format.
     order
-        force constants for this order will be written to file
+        Force constants for this order will be written to file.
     tol
-        if the norm of a force constant term is less than this value it will be excluded
+        If the norm of a force constant term is less than this value it will be excluded
         from the output;
         if two force-constants differ by this value or less, they are considered equal.
     """
@@ -121,39 +124,41 @@ def _get_lookup_data_smart(fcs,
     return cluster_lookup, fc_lookup
 
 
-def write_fcp_txt(fname: str,
-                  path: str,
-                  n_types: int,
-                  max_order: int,
-                  heat_current_order: int = 2):
+def write_fcp_txt(
+        fname: str,
+        path: str,
+        n_types: int,
+        max_order: int,
+        heat_current_order: int = 2,
+) -> None:
     """ Write driver potential file for GPUMD.
 
     Parameters
     ----------
     fname
-        file name
+        Output file name.
     path
-        path to directory with force constant file
+        Path to directory with force constant file.
     n_types
-        number of atom types
+        Number of atom types.
     max_order
-        maximum order of the force constant potential
+        Maximum order of the force constant potential.
     heat_current_order
-        heat current order used in thermal conductivity
+        Heat current order used in thermal conductivity.
 
 
-    Format is a simple file containing the following
+    Format is a simple file containing the following::
 
-    fcp number_of_atom_types
-    highest_force_order heat_current_order
-    path_to_force_constant_files
+        fcp number_of_atom_types
+        highest_force_order heat_current_order
+        path_to_force_constant_files
 
     which in practice for a binary system with a sixth order model,
-    consider third-order heat-currents, would mean
+    consider third-order heat-currents, would mean::
 
-    fcp 2
-    6 3
-    /path/to/your/folder
+        fcp 2
+        6 3
+        /path/to/your/folder
     """
 
     with open(fname, 'w') as f:
@@ -162,17 +167,16 @@ def write_fcp_txt(fname: str,
         f.write('{}'.format(path.rstrip('/')))  # without a trailing '/'
 
 
-def write_r0(fname, atoms):
+def write_r0(fname: str, atoms: ase.Atoms):
     """
-    Write GPUMD r0 file, with reference atomic positions.
+    Write the GPUMD r0 file with the reference atomic positions.
 
     Parameters
     ----------
-    fname : str
-        name of file to which to write the atomic positions
-    atoms : ase.Atoms
-        input structure
-
+    fname
+        Name of file to which to write the atomic positions.
+    atoms
+        Input structure.
     """
     line = '{} {} {}\n'
     with open(fname, 'w') as f:

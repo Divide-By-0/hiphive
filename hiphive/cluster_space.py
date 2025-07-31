@@ -2,16 +2,19 @@
 Contains the ClusterSpace object central to hiPhive
 """
 
-import numpy as np
-import tarfile
 
-from ase.data import chemical_symbols
+import tarfile
 from collections import OrderedDict
 from copy import deepcopy
+from typing import BinaryIO, TextIO, Union
+
+import numpy as np
+from ase.data import chemical_symbols
 
 from .core.cluster_space_builder import build_cluster_space
 from .core.atoms import Atoms
 from .core.orbits import Orbit
+from .core.utilities import BiMap
 from .cluster_space_data import ClusterSpaceData
 from .input_output.logging_tools import logger
 from .input_output.read_write_files import (add_items_to_tarfile_pickle,
@@ -31,28 +34,27 @@ class ClusterSpace:
     Parameters
     ----------
     prototype_structure : ase.Atoms
-        prototype structure; spglib will be used to find a suitable cell based
+        Prototype structure; spglib will be used to find a suitable cell based
         on this structure unless the cell is already a primitive cell.
     cutoffs : list or Cutoffs
-        cutoff radii for different orders starting with second order
+        Cutoff radii for different orders starting with second order.
     cluster_filter : ClusterFilter
-        accepts a subclass of hiphive.filters.BaseClusterFilter to further
+        Accepts a subclass of hiphive.filters.BaseClusterFilter to further
         control which orbits to include.
     config : Config object
-        a configuration object that holds information on how the cluster space
+        A configuration object that holds information on how the cluster space
         should be built, e.g., values for tolerances and specifications
         regarding the handling of acoustic sum rules; if ``config`` is
         not given then the keyword arguments that follow below can be
         used for configuration.
     acoustic_sum_rules : bool
-        If True the aucostic sum rules will be enforced by constraining the
+        If `True` the aucostic sum rules will be enforced by constraining the
         parameters.
     symprec : float
-        numerical precision that will be used for analyzing the symmetry (this
-        parameter will be forwarded to
-        `spglib <https://phonopy.github.io/spglib/>`_)
+        Numerical precision that will be used for analyzing the symmetry (this
+        parameter will be forwarded to `spglib <https://phonopy.github.io/spglib/>`_).
     length_scale : float
-        This will be used as a normalization constant for the eigentensors
+        This will be used as a normalization constant for the eigentensors.
 
     Examples
     --------
@@ -115,10 +117,9 @@ class ClusterSpace:
         build_cluster_space(self, prototype_structure)
         self.summary = ClusterSpaceData(self)
 
-    # TODO: Should everything here be properties? deepcopy/ref etc.?
     @property
-    def n_dofs(self):
-        """int : number of free parameters in the model
+    def n_dofs(self) -> int:
+        """Number of free parameters in the model.
 
         If the sum rules are not enforced the number of DOFs is the same as
         the total number of eigentensors in all orbits.
@@ -126,78 +127,74 @@ class ClusterSpace:
         return self._get_n_dofs()
 
     @property
-    def cutoffs(self):
-        """ Cutoffs : cutoffs used for constructing the cluster space """
+    def cutoffs(self) -> Cutoffs:
+        """ Cutoffs used for constructing the cluster space. """
         return deepcopy(self._cutoffs)
 
     @property
-    def symprec(self):
-        """ float : symprec value used when constructing the cluster space """
+    def symprec(self) -> float:
+        """ Symprec value used when constructing the cluster space. """
         return self._config['symprec']
 
     @property
-    def acoustic_sum_rules(self):
-        """ bool : True if acoustic sum rules are enforced """
+    def acoustic_sum_rules(self) -> bool:
+        """ True if acoustic sum rules are enforced. """
         return self._config['acoustic_sum_rules']
 
     @property
-    def length_scale(self):
-        """ float : normalization constant of the force constants """
+    def length_scale(self) -> bool:
+        """ Normalization constant of the force constants. """
         return self._config['length_scale']
 
     @property
-    def primitive_structure(self):
-        """ ase.Atoms : structure of the lattice """
+    def primitive_structure(self) -> Atoms:
+        """ Structure of the lattice. """
         return self._prim.copy()
 
     @property
-    def spacegroup(self):
-        """ str : space group of the lattice structure obtained from spglib """
+    def spacegroup(self) -> str:
+        """ Space group of the lattice structure obtained from spglib. """
         return f'{self._symmetry_dataset.international} ({self._symmetry_dataset.number})'
 
     @property
-    def wyckoff_sites(self):
-        """ list : wyckoff sites in the primitive cell """
+    def wyckoff_sites(self) -> list:
+        """ Wyckoff sites in the primitive cell. """
         return self._symmetry_dataset.equivalent_atoms
 
     @property
-    def rotation_matrices(self):
-        """ list(numpy.ndarray) : symmetry elements (`3x3` matrices)
-        representing rotations """
+    def rotation_matrices(self) -> list[np.ndarray]:
+        """ Symmetry elements (`3x3` matrices) representing rotations. """
         return self._symmetry_dataset.rotations.copy()
 
     @property
-    def translation_vectors(self):
-        """ list(numpy.ndarray) : symmetry elements representing
-        translations """
+    def translation_vectors(self) -> list[np.ndarray]:
+        """ Symmetry elements representing translations. """
         # TODO: bug incoming!
         return (self._symmetry_dataset.translations % 1).copy()
 
     @property
-    def permutations(self):
-        """ list(numpy.ndarray) : lookup for permutation references """
+    def permutations(self) -> list[np.ndarray]:
+        """ Lookup for permutation references. """
         return deepcopy(self._permutations)
 
     @property
-    def atom_list(self):
-        """ BiMap : atoms inside the cutoff relative to the of the center cell
-        """
+    def atom_list(self) -> BiMap:
+        """ Atoms inside the cutoff relative to the of the center cell. """
         return self._atom_list
 
     @property
-    def cluster_list(self):
-        """ BiMap : clusters possible within the cutoff """
+    def cluster_list(self) -> BiMap:
+        """ Clusters possible within the cutoff. """
         return self._cluster_list
 
     @property
-    def orbits(self):  # TODO: add __getitem__ method
-        """ list(Orbit) : orbits associated with the lattice structure. """
+    def orbits(self) -> list[Orbit]:  # TODO: add __getitem__ method
+        """ Orbits associated with the lattice structure. """
         return self._orbits
 
     @property
-    def orbit_data(self):
-        """ list(dict) : detailed information for each orbit, e.g., cluster
-        radius and atom types.
+    def orbit_data(self) -> list[dict]:
+        """ Detailed information for each orbit, e.g., cluster radius and atom types.
         """
         data = []
         p = 0
@@ -228,25 +225,24 @@ class ClusterSpace:
 
         return data
 
-    def get_parameter_indices(self, order):
+    def get_parameter_indices(self, order: int) -> list[int]:
         """
         Returns a list of the parameter indices associated with the requested
         order.
 
         Parameters
         ----------
-        order : int
-            order for which to return the parameter indices
+        order
+            Order for which to return the parameter indices.
 
         Returns
         -------
-        list(int)
-            list of parameter indices associated with the requested order
+            List of parameter indices associated with the requested order.
 
         Raises
         ------
         ValueError
-            if the order is not included in the cluster space
+            If the order is not included in the cluster space.
          """
         order = int(order)
         if order not in self.cutoffs.orders:
@@ -272,18 +268,17 @@ class ClusterSpace:
 
         return sorted(parameters)
 
-    def get_n_dofs_by_order(self, order):
+    def get_n_dofs_by_order(self, order: int) -> int:
         """ Returns number of degrees of freedom for the given order.
 
         Parameters
         ----------
-        order : int
-            order for which to return the number of dofs
+        order
+            Order for which to return the number of DOFs.
 
         Returns
         -------
-        int
-            number of degrees of freedom
+            Number of degrees of freedom.
         """
         return len(self.get_parameter_indices(order=order))
 
@@ -301,7 +296,7 @@ class ClusterSpace:
         return self._cvs.dot(parameters)
 
     def print_tables(self):
-        """ Prints information concerning the underlying cluster space to stdout,including,
+        """ Prints information concerning the underlying cluster space to stdout, including,
         e.g., the number of cluster, orbits, and parameters by order and number of bodies. """
         self.summary.print_tables()
 
@@ -344,8 +339,8 @@ class ClusterSpace:
 
     def __str__(self):
 
-        def str_order(order, header=False):
-            formats = {'order':        '{:2}',
+        def str_order(order, header: bool = False):
+            formats = {'order':      '{:2}',
                        'n_orbits':   '{:5}',
                        'n_clusters': '{:5}'}
             s = []
@@ -411,7 +406,7 @@ class ClusterSpace:
     def copy(self):
         return deepcopy(self)
 
-    def write(self, fileobj):
+    def write(self, fileobj: Union[str, BinaryIO, TextIO]):
         """ Writes cluster space to file.
 
         The instance is saved into a custom format based on tar-files. The
@@ -421,7 +416,7 @@ class ClusterSpace:
 
         Parameters
         ----------
-        fileobj : str or file-like object
+        fileobj
             If the input is a string a tar archive will be created in the
             current directory. Otherwise the input must be a valid file
             like object.
@@ -457,13 +452,13 @@ class ClusterSpace:
         # Done!
         tar_file.close()
 
-    def read(f):
+    def read(f: Union[str, BinaryIO, TextIO]):
         """ Reads a cluster space from file.
 
         Parameters
         ----------
-        f : str or file object
-            name of input file (str) or stream to load from (file object)
+        f
+            Name of input file (`str`) or stream to load from (file object).
         """
 
         # Instantiate empty cs obj.

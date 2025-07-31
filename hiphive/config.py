@@ -10,8 +10,8 @@ default_config = {
     'intprec': 1e-12,
     'standardize_prototype': True,
     'shell_tolerance': 1e-5,
-    'max_number_constraint_elements': 1e8
-    }
+    'max_number_constraint_elements': 1e8,
+}
 
 
 class Config(dict):

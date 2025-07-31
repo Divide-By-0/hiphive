@@ -24,9 +24,9 @@ class ForceConstantCalculator(Calculator):
     Parameters
     -----------
     fcs : ForceConstants
-        the force constants instance must include the atomic configuration
+        Force constants instance; must include the atomic configuration.
     max_disp : float
-        maximum allowed displacement before calculator raises ValueError
+        Maximum allowed displacement before calculator raises ValueError.
     """
 
     implemented_properties = ['energy', 'forces']

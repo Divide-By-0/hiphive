@@ -6,6 +6,8 @@ matrices together with target forces and displacements
 import tarfile
 import numpy as np
 from collections import OrderedDict
+from typing import Union, IO
+from ase import Atoms
 from ase.calculators.singlepoint import SinglePointCalculator
 
 from .input_output.read_write_files import (add_items_to_tarfile_hdf5,
@@ -30,9 +32,9 @@ class StructureContainer:
     Parameters
     -----------
     cs : ClusterSpace
-        cluster space that is the basis for the container
-    fit_structure_list : list(FitStructure)
-         structures to be added to the container
+        Cluster space that is the basis for the container.
+    fit_structure_list : list[FitStructure]
+         Structures to be added to the container.
     """
 
     def __init__(self, cs, fit_structure_list=None):
@@ -66,9 +68,9 @@ class StructureContainer:
         return self._structure_list[ind]
 
     @property
-    def data_shape(self):
-        """ tuple : tuple of integers representing the shape of the fit data
-        matrix """
+    def data_shape(self) -> tuple[int]:
+        """ Tuple of integers representing the shape of the fit data
+        matrix. """
         n_cols = self._cs.n_dofs
         n_rows = sum(len(fs) * 3 for fs in self)
         if n_rows == 0:
@@ -76,22 +78,22 @@ class StructureContainer:
         return n_rows, n_cols
 
     @property
-    def cluster_space(self):
-        """ ClusterSpace : copy of the cluster space the structure
+    def cluster_space(self) -> ClusterSpace:
+        """ Copy of the cluster space the structure
         container is based on"""
         return self._cs.copy()
 
     @staticmethod
-    def read(fileobj, read_structures=True):
-        """Restore a StructureContainer object from file.
+    def read(fileobj: Union[str, IO], read_structures: bool = True):
+        """Restore a :class:`StructureContainer` object from file.
 
         Parameters
         ----------
-        f : str or file object
-            name of input file (str) or stream to load from (file object)
-        read_structures : bool
-            if True the structures will be read; if False only the cluster
-            space will be read
+        f
+            Name of input file (`str`) or stream to load from (file object).
+        read_structures
+            If `True` the structures will be read; if `False` only the cluster
+            space will be read.
         """
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
@@ -118,13 +120,13 @@ class StructureContainer:
 
         return sc
 
-    def write(self, f):
-        """Write a StructureContainer instance to a file.
+    def write(self, f: Union[str, IO]):
+        """Write a :class:`StructureContainer` instance to file.
 
         Parameters
         ----------
-        f : str or file object
-            name of input file (str) or stream to write to (file object)
+        f
+            Name of input file (`str`) or stream to write to (file object).
         """
 
         if isinstance(f, str):
@@ -143,7 +145,7 @@ class StructureContainer:
 
         tar_file.close()
 
-    def add_structure(self, atoms, **meta_data):
+    def add_structure(self, atoms: Atoms, **meta_data):
         """Add a structure to the container.
 
         Note that custom information about the atoms object may not be
@@ -152,11 +154,11 @@ class StructureContainer:
 
         Parameters
         ----------
-        atoms : ase.Atoms
-            the structure to be added; the Atoms object must contain
-            supplementary per-atom arrays with displacements and forces
-        meta_data : dict
-            dict with meta_data about the atoms
+        atoms
+            The structure to be added; the Atoms object must contain
+            supplementary per-atom arrays with displacements and forces.
+        meta_data
+            Dict with meta_data about the atoms.
         """
 
         atoms_copy = atoms.copy()
@@ -183,23 +185,25 @@ class StructureContainer:
         self._structure_list.append(structure)
 
     def delete_all_structures(self):
-        """ Remove all current structures in StructureContainer. """
+        """ Remove all current structures in :class:`StructureContainer`. """
         self._structure_list = []
 
-    def get_fit_data(self, structures=None):
+    def get_fit_data(
+            self,
+            structures: Union[list[int], tuple[int]] = None,
+    ) -> tuple[np.ndarray, np.ndarray]:
         """Return fit data for structures. The fit matrices and target forces
         for the structures are stacked into NumPy arrays.
 
         Parameters
         ----------
-        structures: list, tuple
-            list of integers corresponding to structure indices. Defaults to
-            None and in that case returns all fit data available.
+        structures
+            List of integers corresponding to structure indices. Defaults to
+            `None` and in that case returns all fit data available.
 
         Returns
         -------
-        numpy.ndarray, numpy.ndarray
-            stacked fit matrices, stacked target forces for the structures
+            Stacked fit matrices, stacked target forces for the structures.
         """
         if structures is None:
             structures = range(len(self))
@@ -284,12 +288,12 @@ class FitStructure:
 
     Parameters
     ----------
-    atoms : ase.Atoms
-        supercell structure
-    fit_matrix : numpy.ndarray
-        fit matrix, `N, M` array with `N = 3 * len(atoms)`
-    meta_data : dict
-        any meta data that needs to be stored in the FitStructure
+    atoms : Atoms
+        Supercell structure.
+    fit_matrix
+        Fit matrix, `N, M` array with `N = 3 * len(atoms)`.
+    meta_data
+        Any meta data that needs to be stored in the :class:`FitStructure`.
     """
 
     def __init__(self, atoms, fit_matrix, **meta_data):
@@ -300,23 +304,23 @@ class FitStructure:
         self.meta_data = meta_data
 
     @property
-    def fit_matrix(self):
-        """ numpy.ndarray : the fit matrix """
+    def fit_matrix(self) -> np.ndarray:
+        """ The fit matrix. """
         return self._fit_matrix
 
     @property
-    def atoms(self):
-        """ ase.Atoms : supercell structure """
+    def atoms(self) -> Atoms:
+        """ Supercell structure. """
         return self._atoms.copy()
 
     @property
-    def forces(self):
-        """ numpy.ndarray : forces """
+    def forces(self) -> np.ndarray:
+        """ Forces. """
         return self._atoms.get_array('forces')
 
     @property
-    def displacements(self):
-        """ numpy.ndarray : atomic displacements """
+    def displacements(self) -> np.ndarray:
+        """ Atomic displacements. """
         return self._atoms.get_array('displacements')
 
     def __getattr__(self, key):
@@ -369,18 +373,15 @@ class FitStructure:
         tar_file.close()
 
     @staticmethod
-    def read(fileobj, read_fit_matrix=True):
-        """ Read a OrientationFamily instance from a file.
+    def read(fileobj: Union[str, IO], read_fit_matrix: bool = True):
+        """ Read a :class:`FitStructure` instance from file.
 
         Parameters
         ----------
-        fileobj : str or file object
-            name of input file (str) or stream to read from (file object)
-        read_fit_matrix : bool
-            whether or not to read the fit_matrix
-        Returns
-        -------
-        FitStructure instance
+        fileobj
+            Name of input file (`str`) or stream to read from (file object).
+        read_fit_matrix
+            Whether or not to read the fit matrix.
         """
         if isinstance(fileobj, str):
             tar_file = tarfile.open(mode='r', name=fileobj)
@@ -393,19 +394,20 @@ class FitStructure:
         return FitStructure(items['atoms'], fit_matrix, **items['meta_data'])
 
 
-def are_configurations_equal(atoms1, atoms2, tol=1e-10):
+def are_configurations_equal(atoms1: Atoms, atoms2: Atoms, tol: float = 1e-10):
     """ Compare if two configurations are equal within some tolerance. This
     includes checking all available arrays in the two atoms objects.
 
     Parameters
     ----------
-    atoms1 : ase.Atoms
-    atoms2 : ase.Atoms
+    atoms1
+    atoms2
+    tol
+        Numerical tolerance imposed during comparison.
 
     Returns
     -------
-    bool
-        True if atoms are equal, False otherwise
+        `True` if atoms are equal, `False` otherwise.
     """
 
     # pbc
