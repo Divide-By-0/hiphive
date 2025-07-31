@@ -2,32 +2,28 @@ import numpy as np
 from ase import Atoms
 from phonopy import Phonopy
 from phonopy.structure.atoms import PhonopyAtoms
+from phonopy.units import THzToEv
 
 
-THz2meV = 4.13567
+def get_bcc_path(N=100):
+    def get_path(q_start, q_stop, N):
+        """ Return path between q_start and q_stop """
+        return np.array([q_start + (q_stop-q_start) * i / (N - 1) for i in range(N)])
 
-
-def get_band(q_start, q_stop, N):
-    """ Return path between q_start and q_stop """
-    return np.array([q_start + (q_stop-q_start)*i/(N-1) for i in range(N)])
-
-
-def get_bcc_bands(N=100):
-    N2G = get_band(np.array([0, 0, 0.5]), np.array([0, 0, 0]), N)
-    G2H = get_band(np.array([0, 0, 0]), np.array([0.5, -0.5, 0.5]), N)
-    H2P2G = get_band(np.array([0.5, 0.5, 0.5]), np.array([0, 0, 0]), N)
+    N2G = get_path(np.array([0, 0, 0.5]), np.array([0, 0, 0]), N)
+    G2H = get_path(np.array([0, 0, 0]), np.array([0.5, -0.5, 0.5]), N)
+    H2P2G = get_path(np.array([0.5, 0.5, 0.5]), np.array([0, 0, 0]), N)
     bands = [N2G, G2H, H2P2G]
     return bands
 
 
-def get_dispersion(fcp, dim):
-    # setup phonopy and get FCs
-
+def get_dispersion(fcp, size):
+    # set up phonopy and get FCs
     prim = fcp.primitive_structure
     atoms_phonopy = PhonopyAtoms(symbols=prim.get_chemical_symbols(),
                                  scaled_positions=prim.get_scaled_positions(),
                                  cell=prim.cell)
-    phonon = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
+    phonon = Phonopy(atoms_phonopy, supercell_matrix=size*np.eye(3),
                      primitive_matrix=None)
     supercell = Atoms(
         cell=phonon.supercell.cell,
@@ -36,11 +32,12 @@ def get_dispersion(fcp, dim):
         scaled_positions=phonon.supercell.get_scaled_positions())
 
     fcs = fcp.get_force_constants(supercell)
-    phonon.set_force_constants(fcs.get_fc_array(order=2))
+    phonon.force_constants = fcs.get_fc_array(order=2)
 
     # get phonon dispersion
-    bands = get_bcc_bands()
-    phonon.set_band_structure(bands)
-    qvecs, qnorms, freqs, _ = phonon.get_band_structure()
-    freqs = [f * THz2meV for f in freqs]
+    path = get_bcc_path()
+    phonon.run_band_structure(path)
+    qnorms = phonon.band_structure.distances
+    freqs = phonon.band_structure.frequencies
+    freqs = [THzToEv * 1e3 * f for f in freqs]
     return qnorms, freqs
