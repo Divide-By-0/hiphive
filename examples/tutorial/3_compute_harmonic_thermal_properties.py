@@ -25,14 +25,16 @@ prim = bulk('Ni')
 atoms_phonopy = PhonopyAtoms(symbols=prim.get_chemical_symbols(),
                              scaled_positions=prim.get_scaled_positions(),
                              cell=prim.cell)
-phonopy = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
-                  primitive_matrix=None)
+phonon = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
+                 primitive_matrix=None)
 
 # get force constants
 fcp = ForceConstantPotential.read('fcc-nickel.fcp')
-supercell = phonopy.get_supercell()
-supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
-                  scaled_positions=supercell.get_scaled_positions())
+supercell = Atoms(
+    cell=phonon.supercell.cell,
+    numbers=phonon.supercell.numbers,
+    pbc=True,
+    scaled_positions=phonon.supercell.scaled_positions)
 fcs = fcp.get_force_constants(supercell)
 print(fcs)
 # access specific parts of the force constant matrix
@@ -40,29 +42,31 @@ fcs.print_force_constant((0, 1))
 fcs.print_force_constant((10, 12))
 
 # get mean square displacements
-phonopy.set_force_constants(fcs.get_fc_array(order=2))
-phonopy.set_mesh(mesh, is_eigenvectors=True, is_mesh_symmetry=False)
-phonopy.set_thermal_displacements(temperatures=temperatures)
-_, msds = phonopy.get_thermal_displacements()
+phonon.force_constants = fcs.get_fc_array(order=2)
+phonon.get_dynamical_matrix_at_q([0, 0, 0])  # to trigger calculation of dynamical matrix
+phonon.run_mesh(mesh, with_eigenvectors=True, is_mesh_symmetry=False)
+phonon.run_thermal_displacements(temperatures=temperatures)
+msds = phonon.thermal_displacements.thermal_displacements
 msds = np.sum(msds, axis=1)  # sum up the MSD over x,y,z
 for temperature, msd in zip(temperatures, msds):
     print('T = {:4d} K    MSD = {:.5f} A**2'.format(temperature, msd))
 
 
 # FCC q-point paths
-def get_band(q_start, q_stop, N):
+def get_path(q_start, q_stop, N):
     """ Return path between q_start and q_stop """
-    return np.array([q_start + (q_stop-q_start)*i/(N-1) for i in range(N)])
+    return np.array([q_start + (q_stop-q_start) * i / (N - 1) for i in range(N)])
 
 
-G2X = get_band(np.array([0, 0, 0]), np.array([0.5, 0.5, 0]), Nq)
-X2K2G = get_band(np.array([0.5, 0.5, 1.0]), np.array([0, 0, 0]), Nq)
-G2L = get_band(np.array([0, 0, 0]), np.array([0.5, 0.5, 0.5]), Nq)
-bands = [G2X, X2K2G, G2L]
+G2X = get_path(np.array([0, 0, 0]), np.array([0.5, 0.5, 0]), Nq)
+X2K2G = get_path(np.array([0.5, 0.5, 1.0]), np.array([0, 0, 0]), Nq)
+G2L = get_path(np.array([0, 0, 0]), np.array([0.5, 0.5, 0.5]), Nq)
+path = [G2X, X2K2G, G2L]
 
 # get phonon dispersion
-phonopy.set_band_structure(bands)
-qvecs, qnorms, freqs, _ = phonopy.get_band_structure()
+phonon.run_band_structure(path)
+qnorms = phonon.band_structure.distances
+freqs = phonon.band_structure.frequencies
 
 # plot dispersion
 fig = plt.figure()

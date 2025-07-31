@@ -25,14 +25,16 @@ prim = bulk('Ni')
 atoms_phonopy = PhonopyAtoms(symbols=prim.get_chemical_symbols(),
                              scaled_positions=prim.get_scaled_positions(),
                              cell=prim.cell)
-phonopy = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
-                  primitive_matrix=None)
+phonon = Phonopy(atoms_phonopy, supercell_matrix=dim*np.eye(3),
+                 primitive_matrix=None)
 
 # get force constants
 fcp = ForceConstantPotential.read('fcc-nickel.fcp')
-supercell = phonopy.get_supercell()
-supercell = Atoms(cell=supercell.cell, numbers=supercell.numbers, pbc=True,
-                  scaled_positions=supercell.get_scaled_positions())
+supercell = Atoms(
+    cell=phonon.supercell.cell,
+    numbers=phonon.supercell.numbers,
+    pbc=True,
+    scaled_positions=phonon.supercell.scaled_positions)
 fcs = fcp.get_force_constants(supercell)
 
 # write force constants and POSCAR

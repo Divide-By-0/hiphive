@@ -6,8 +6,7 @@ from helpers import get_dispersion
 
 # parameters
 temperatures = [2000, 1000, 300]
-dim = 6
-
+size = 6
 
 # read fcps
 fcps = dict()
@@ -17,14 +16,13 @@ for T in temperatures:
 # collect dispersion
 dispersions = dict()
 for T, fcp in fcps.items():
-    dispersions[T] = get_dispersion(fcp, dim)
+    dispersions[T] = get_dispersion(fcp, size)
 
 # read parameter trajs
 parameter_trajs = np.loadtxt('scph_trajs/scph_parameters_T2000')
 delta_parameters = [np.linalg.norm(p-p2) for p, p2 in zip(parameter_trajs, parameter_trajs[1:])]
 
-
-# setup plot
+# set up plot
 fig = plt.figure(figsize=(8, 3.5))
 ax1 = fig.add_subplot(121)
 ax2 = fig.add_subplot(122)
@@ -58,8 +56,8 @@ for T, (qnorms, freqs) in dispersions.items():
         ax1.plot(q, freq, color=color)
     ax1.plot(np.nan, np.nan, color=color, label=f'{T} K')
 
-ax1.set_xlabel('Wave vector $\\vec{q}$')
-ax1.set_ylabel('Frequency (meV)')
+ax1.set_xlabel(r'Wave vector $\vec{q}$')
+ax1.set_ylabel('Energy (meV)')
 ax1.legend()
 
 # set qpts as x-ticks
