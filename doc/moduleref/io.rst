@@ -5,30 +5,46 @@ The functions and modules described below provide functionality for controlling
 the verbosity of the output as well as for reading and writing force constant
 matrices in different formats.
 
-Input and output
-----------------
-
 .. index::
-   single: Function reference; Input/output
+   single: Function reference; Phonopy IO
+   single: Function reference; Phono3py IO
 
-.. automodule:: hiphive.input_output
+Phonopy and phono3py IO
+-----------------------
+
+.. automodule:: hiphive.input_output.phonopy
    :members:
-   :undoc-members:
-   :noindex:
 
 .. index::
-   single: Function reference; Input/output GPUMD
+   single: Function reference; ShengBTE IO
+
+ShengBTE IO
+-----------
+
+.. automodule:: hiphive.input_output.shengBTE
+   :members:
+
+.. index::
+   single: Function reference; GPUMD IO
+
+GPUMD IO
+--------
 
 .. automodule:: hiphive.input_output.gpumd
    :members:
-   :undoc-members:
-   :noindex:
+
 
 .. index::
    single: Function reference; Logging
 
 Logging
---------
+-------
 
 .. autofunction:: hiphive.input_output.logging_tools.set_config
+   :noindex:
+
+Progress bar
+------------
+
+.. autoclass:: hiphive.input_output.logging_tools.Progress
    :noindex:

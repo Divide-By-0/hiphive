@@ -5,14 +5,10 @@ import sympy
 import numpy as np
 from scipy.sparse import coo_matrix
 from collections import defaultdict
-from ..input_output.logging_tools import Progress
 from ase import Atoms
-from typing import Tuple
-
-__all__ = ['Progress']
 
 
-def ase_atoms_to_spglib_tuple(structure: Atoms) -> Tuple:
+def ase_atoms_to_spglib_tuple(structure: Atoms) -> tuple:
     """
     Returns a tuple of three components: cell metric, atomic positions, and
     atomic species of the input ASE Atoms object.
@@ -23,10 +19,10 @@ def ase_atoms_to_spglib_tuple(structure: Atoms) -> Tuple:
 class SparseMatrix(sympy.SparseMatrix):
 
     def rref_sparse(self, simplify=False):
-        """ A sparse row reduce algorithm mimicing the dense version """
+        """ A sparse row reduce algorithm mimicing the dense version. """
 
         def multiply_and_add_row(row1, factor, row2):
-            """ does row1 += factor * row2 when rows are represented by dicts
+            """ Does row1 += factor * row2 when rows are represented by dicts.
             """
             keys_to_delete = []
             for k, v in row2.items():
@@ -104,7 +100,7 @@ class SparseMatrix(sympy.SparseMatrix):
     def nullspace(self, simplify=False):
         """ This is a slightly patched version which also uses the sparse rref
             and is faster due to up-front creation of empty SparseMatrix
-            vectors instead of conversion of the finished vectors
+            vectors instead of conversion of the finished vectors.
         """
         if (max(*self.shape) < 10):  # If matrix small use the dense version
             reduced, pivots = self.rref(simplify=simplify)
@@ -128,7 +124,7 @@ class SparseMatrix(sympy.SparseMatrix):
         return basis
 
     def to_array(self):
-        """ Cast SparseMatrix instance to numpy array """
+        """ Cast SparseMatrix instance to numpy array. """
         row, col, data = [], [], []
         for r, c, v in self.row_list():
             row.append(r)
@@ -139,11 +135,12 @@ class SparseMatrix(sympy.SparseMatrix):
 
 
 class BiMap:
-    """Simple list like structure with fast dict-lookup
+    """Simple list like structure with fast dict-lookup.
 
     The structure can append objects and supports some simple list interfaces.
     The lookup is fast since an internal dict stores the indices.
     """
+
     def __init__(self):
         self._list = list()
         self._dict = dict()
@@ -162,9 +159,9 @@ class BiMap:
     def __len__(self):
         return len(self._list)
 
-    def index(self, value):
-        """bm.index(values) -> integer -- return index of value
-        Raises ValueError if the values is not present.
+    def index(self, value) -> int:
+        """Returns index of value.
+        Raises ValueError if the value is not present.
         """
         try:
             return self._dict[value]
@@ -172,7 +169,7 @@ class BiMap:
             raise ValueError('{} is not in list'.format(value))
 
     def copy(self):
-        """bm.copy() -> BiMap -- a shallow copy of bm"""
+        """ A shallow copy of the BiMap. """
         tbm = BiMap()
         tbm._list = self._list.copy()
         tbm._dict = self._dict.copy()

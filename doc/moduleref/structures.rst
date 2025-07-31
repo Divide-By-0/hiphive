@@ -39,11 +39,11 @@ StructureContainer
 ------------------
 
 :program:`hiphive` organizes the data for training and testing in a so-called
-:structure container, which provides methods for adding and accessing these
-:data. The structure container is essentially a collection of
-::class:`FitStructure` objects, each of which comprises an original atomic
-:configuration along :with its representation in clusters and reference
-:forces.
+structure container, which provides methods for adding and accessing these
+data. The structure container is essentially a collection of
+:class:`FitStructure` objects, each of which comprises an original atomic
+configuration along :with its representation in clusters and reference
+forces.
 
 .. autoclass:: hiphive.StructureContainer
    :members:

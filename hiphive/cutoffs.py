@@ -1,12 +1,14 @@
 import pickle
+from typing import Union, BinaryIO, TextIO
 import numpy as np
+from ase import Atoms
 from ase.neighborlist import NeighborList
 from hiphive.input_output.pretty_table_prints import table_array_to_string
 
 
 class Cutoffs:
     """ This class maintains information about the cutoff configuration,
-    i.e. which clusters will be included (="inside cutoff"). It also
+    i.e. which clusters will be included ("inside cutoff"). It also
     encapsulates functionality that is used e.g., during cluster space
     construction.
 
@@ -17,8 +19,8 @@ class Cutoffs:
     Parameters
     ----------
     cutoff_matrix : numpy.ndarray
-        the matrix element `ij` provides to the cutoff for order `j+2`
-        and nbody `i+2`; elements with `i>j` will be ignored
+        The matrix element `ij` provides to the cutoff for order `j+2`
+        and nbody `i+2`; elements with `i>j` will be ignored.
     """
 
     def __init__(self, cutoff_matrix):
@@ -34,41 +36,37 @@ class Cutoffs:
         self._cutoff_matrix = self._cutoff_matrix[:(self.max_nbody-1), :(self.max_order-1)]
 
     @property
-    def cutoff_matrix(self):
-        """ numpy.ndarray : copy of cutoff matrix """
+    def cutoff_matrix(self) -> np.ndarray:
+        """ Copy of cutoff matrix. """
         return self._cutoff_matrix.copy()
 
     @property
-    def orders(self):
-        """ list(int) : allowed orders """
+    def orders(self) -> list[int]:
+        """ Allowed orders. """
         return list(range(2, self.max_order + 1))
 
     @property
-    def nbodies(self):
-        """ list(int) : allowed bodies """
+    def nbodies(self) -> list[int]:
+        """ Allowed bodies. """
         return list(range(2, self.max_nbody + 1))
 
-    def get_cutoff(self, order, nbody):
+    def get_cutoff(self, order: int, nbody: int) -> float:
         """
-        Returns cutoff for a given body and order.
+        Returns the cutoff for a given body and order.
 
         Parameters
         ----------
-        order : int
-        nbody : int
+        order
+        nbody
 
         Raises
         ------
         ValueError
-            if order is not in orders
+            If `order` is not in orders.
         ValueError
-            if nbody is not in nbodies
+            If `nbody` is not in nbodies.
         ValueError
-            if nbody is larger than order
-
-        Returns
-        -------
-        float
+            If `nbody` is larger than order.
         """
         if order not in self.orders:
             raise ValueError('order not in orders')
@@ -79,16 +77,16 @@ class Cutoffs:
         return self._cutoff_matrix[nbody - 2, order - 2]
 
     @property
-    def max_cutoff(self):
-        """ float : maximum cutoff """
+    def max_cutoff(self) -> float:
+        """ Maximum cutoff. """
         max_cutoff = 0
         for i, row in enumerate(self._cutoff_matrix):
             max_cutoff = max(max_cutoff, np.max(row[i:]))
         return max_cutoff
 
     @property
-    def max_nbody(self):
-        """ int : maximum body """
+    def max_nbody(self) -> int:
+        """ Maximum body. """
         nbody = 1
         for i, row in enumerate(self._cutoff_matrix):
             if np.any(row[i:]):
@@ -96,24 +94,34 @@ class Cutoffs:
         return nbody
 
     @property
-    def max_order(self):
-        """ int : maximum order """
+    def max_order(self) -> int:
+        """ Maximum order. """
         order = None
         for col in range(self._cutoff_matrix.shape[1]):
             if np.any(self._cutoff_matrix[:col + 1, col]):
                 order = col + 2
         return order
 
-    def max_nbody_cutoff(self, nbody):
-        """ Return maximum cutoff for a given body. """
+    def max_nbody_cutoff(self, nbody: int):
+        """ Return maximum cutoff for a given body.
+
+        Parameters
+        ----------
+        nbody
+        """
         if nbody not in self.nbodies:
-            raise ValueError('nbody not in nbodies')
+            raise ValueError('nbody not in nbodies.')
         return np.max(self._cutoff_matrix[nbody - 2, max(0, nbody - 2):])
 
-    def max_nbody_order(self, nbody):
-        """ Returns maximum order for a given body """
+    def max_nbody_order(self, nbody: int):
+        """ Returns maximum order for a given body.
+
+        Parameters
+        ----------
+        nbody
+        """
         if nbody not in self.nbodies:
-            raise ValueError('nbody not in nbodies')
+            raise ValueError('nbody not in nbodies.')
         row = self._cutoff_matrix[nbody - 2]
         max_order = None
         for order, cutoff in enumerate(row[nbody-2:], start=nbody):
@@ -121,30 +129,30 @@ class Cutoffs:
                 max_order = order
         return max_order
 
-    def write(self, fileobj):
+    def write(self, fileobj: Union[BinaryIO, TextIO]):
         """ Writes instance to file.
 
         Parameters
         ----------
-        fileobj : file-like object
-            file-like object to which the cutoffs will be written to
+        fileobj
+            File-like object to which the cutoffs will be written.
         """
         pickle.dump(self._cutoff_matrix, fileobj)
 
-    def read(fileobj):
-        """ Reads an instance from file.
+    def read(fileobj: Union[BinaryIO, TextIO]):
+        """ Reads a :class:`Cutoffs` instance from file.
 
         Parameters
         ----------
-        fileobj : file-like object
-            input file to read from
+        fileobj
+            Input file to read from.
         """
         data = pickle.load(fileobj)
         return Cutoffs(data)
 
-    def to_filename_tag(self):
-        """ Simple function turning cutoffs into a string to be used in e.g.
-        filenames. """
+    def to_filename_tag(self) -> str:
+        """ Simple function turning cutoffs into a string to be used in,
+        e.g., file names. """
         s = []
         for i, c in enumerate(self._cutoff_matrix.tolist(), start=2):
             s.append('{}body-{}'.format(i, '_'.join(map(str, c))))
@@ -166,17 +174,17 @@ class Cutoffs:
 
 
 class CutoffMaximumBody(Cutoffs):
-    """ Specify cutoff-list plus maximum body
+    """ Class for specifying cutoff-list plus maximum body.
 
-    Usefull when creating e.g. 6th order expansions but with only 3-body
-    interactions.
+    Usefull when creating, e.g., sixth order expansions but with
+    only 3-body interactions.
 
     Parameters
     ----------
-    cutoff_list : list
-        list of cutoffs for order 2, 3, etc. Must be in decresing order
+    cutoff_list : list[float]
+        List of cutoffs for order 2, 3, etc. Must be in decresing order.
     max_nbody : int
-        No clusters containing more than max_nbody atoms will be generated
+        No clusters containing more than `max_nbody` atoms will be generated.
     """
 
     def __init__(self, cutoff_list, max_nbody):
@@ -186,20 +194,19 @@ class CutoffMaximumBody(Cutoffs):
         super().__init__(cutoff_matrix)
 
 
-def is_cutoff_allowed(atoms, cutoff):
-    """ Checks if atoms is compatible with cutoff
+def is_cutoff_allowed(atoms: Atoms, cutoff: float) -> bool:
+    """ Checks if atoms is compatible with cutoff.
 
     Parameters
     ----------
-    atoms : ase.Atoms
-        structure used for checking compatibility with cutoff
-    cutoff : float
-        cutoff to be tested
+    atoms
+        Structure used for checking compatibility with cutoff.
+    cutoff
+        Cutoff to be tested.
 
     Returns
     -------
-    bool
-        True if cutoff compatible with atoms object, else False
+        True if `cutoff` is compatible with `atoms`, else False.
     """
     nbrlist = NeighborList(cutoffs=[cutoff / 2] * len(atoms), skin=0,
                            self_interaction=False, bothways=True)
@@ -214,15 +221,15 @@ def is_cutoff_allowed(atoms, cutoff):
     return True
 
 
-def estimate_maximum_cutoff(atoms, max_iter=11):
-    """ Estimates the maximum possible cutoff given the atoms object
+def estimate_maximum_cutoff(atoms: Atoms, max_iter: int = 11) -> float:
+    """ Estimates the maximum possible cutoff given the atoms object.
 
     Parameters
     ----------
-    atoms : ase.Atoms
-        structure used for checking compatibility with cutoff
-    max_iter : int
-        number of iterations in binary search
+    atoms
+        Structure used for checking compatibility with cutoff.
+    max_iter
+        Number of iterations in binary search.
     """
 
     # First upper boundary of cutoff
@@ -260,23 +267,23 @@ class BaseClusterFilter:
     This filter simply accepts all proposed clusters.  A proper
     subclass must implement the same methods.
     """
-    def setup(self, atoms):
+    def setup(self, atoms: Atoms):
         """ The filter is passed the environment of the primitive cell.
 
         Parameters
         ----------
-        atoms : ase.Atoms
-            non-pbc primitive cell plus neighboring atoms
+        atoms
+            Non-pbc primitive cell plus neighboring atoms.
         """
         self._atoms = atoms
 
-    def __call__(self, cluster):
+    def __call__(self, cluster: tuple[int]):
         """ Returns True or False when a cluster is proposed.
 
         Parameters
         ----------
-        cluster : tuple(int)
-            indices of proposed cluster referenced to the internal
-            atoms object
+        cluster
+            Indices of proposed cluster referenced to the internal
+            :class:`Atoms` object.
         """
         return True

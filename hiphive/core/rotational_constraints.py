@@ -8,11 +8,13 @@ from scipy.sparse import coo_matrix, lil_matrix
 from ..cluster_space import ClusterSpace
 
 
-def enforce_rotational_sum_rules(cs: ClusterSpace,
-                                 parameters: np.ndarray,
-                                 sum_rules: List[str] = None,
-                                 alpha: float = 1e-6,
-                                 **ridge_kwargs: dict) -> np.ndarray:
+def enforce_rotational_sum_rules(
+        cs: ClusterSpace,
+        parameters: np.ndarray,
+        sum_rules: List[str] = None,
+        alpha: float = 1e-6,
+        **ridge_kwargs: dict,
+) -> np.ndarray:
     """ Enforces rotational sum rules by projecting parameters.
 
     Note
@@ -22,22 +24,21 @@ def enforce_rotational_sum_rules(cs: ClusterSpace,
     Parameters
     ----------
     cs
-        the underlying cluster space
+        The underlying cluster space.
     parameters
-        parameters to be constrained
+        Parameters to be constrained.
     sum_rules
-        type of sum rules to enforce; possible values: 'Huang', 'Born-Huang'
+        Type of sum rules to enforce; possible values: `'Huang'`, `'Born-Huang'`.
     alpha
-        hyperparameter to the ridge regression algorithm; keyword argument
+        Hyperparameter of the ridge regression algorithm; keyword argument
         passed to the optimizer; larger values specify stronger regularization,
-        i.e., less correction but higher stability [default: 1e-6]
+        i.e., less correction but higher stability [default: 1e-6].
     ridge_kwargs
-        kwargs to be passed to sklearn Ridge
+        kwargs to be passed to sklearn Ridge.
 
     Returns
     -------
-    numpy.ndarray
-        constrained parameters
+        Constrained parameters.
 
     Examples
     --------

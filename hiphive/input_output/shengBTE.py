@@ -7,27 +7,33 @@ import numpy as np
 from itertools import product
 from collections import namedtuple
 from ..core.structures import Supercell
+import ase
 import hiphive
 
 
-def read_shengBTE_fc3(filename, prim, supercell, symprec=1e-5):
+def read_shengBTE_fc3(
+    filename: str,
+    prim: ase.Atoms,
+    supercell: ase. Atoms,
+    symprec: float = 1e-5,
+):
     """Reads third-order force constants file in shengBTE format.
 
     Parameters
     ----------
-    filename : str
-        input file name
-    prim : ase.Atoms
-        primitive cell for the force constants
-    supercell : ase.Atoms
-        supercell onto which to map force constants
-    symprec : float
-        structural symmetry tolerance
+    filename
+        Input file name.
+    prim
+        Primitive structure for the force constants.
+    supercell
+        Supercell supercell onto which to map the force constants.
+    symprec
+        Structural symmetry tolerance.
 
     Returns
     -------
-    fcs : ForceConstants
-        third order force constants for the specified supercell
+        Third-order force constants for the specified supercell
+        as :class:`ForceConstants` object.
     """
 
     raw_sheng = _read_raw_sheng(filename)
@@ -39,49 +45,51 @@ def read_shengBTE_fc3(filename, prim, supercell, symprec=1e-5):
     return fcs
 
 
-def write_shengBTE_fc3(filename, fcs, prim, symprec=1e-5, cutoff=np.inf,
-                       fc_tol=1e-8):
-    """Writes third-order force constants file in shengBTE format.
+def write_shengBTE_fc3(
+    filename: str,
+    fcs,
+    prim: ase.Atoms,
+    symprec: float = 1e-5,
+    cutoff: float = np.inf,
+    fc_tol: float = 1e-8,
+):
+    """Writes third-order force constants to file in shengBTE format.
 
     Parameters
     -----------
-    filename : str
-        input file name
-    fcs : ForceConstants
-        force constants; the supercell associated with this object must be
-        based on prim
-    prim : ase.Atoms
-        primitive configuration (must be equivalent to structure used in the
-        shengBTE calculation)
-    symprec : float
-        structural symmetry tolerance
-    cutoff : float
-        all atoms in cluster must be within this cutoff
-    fc_tol : float
-        if the absolute value of the largest entry in a force constant is less
-        than fc_tol it will not be written
+    filename
+        Output file name.
+    fcs
+        Force constants in :class:`ForceConstants` format; the supercell
+        associated with this object must be based on :attr:`prim`.
+    prim
+        Primitive structure (must be equivalent to structure used in the
+        shengBTE calculation).
+    symprec
+        Structural symmetry tolerance.
+    cutoff
+        All atoms in cluster must be within this cutoff.
+    fc_tol
+        If the absolute value of the largest entry in a force constant is less
+        than :attr:`fc_tol` it will not be included in the output.
     """
-
     sheng = _fcs_to_sheng(fcs, prim, symprec, cutoff, fc_tol)
-
     raw_sheng = _fancy_to_raw(sheng)
-
     _write_raw_sheng(raw_sheng, filename)
 
 
-def _read_raw_sheng(filename):
+def _read_raw_sheng(filename: str) -> list:
     """ Read shengBTE fc3 file.
 
     Parameters
     ----------
-    filename : str
-        input file name
+    filename
+        Input file name.
 
     Returns
     -------
-    list
         list with shengBTE block entries, where an entry consist of
-        [i, j, k, cell_pos2, cell_pos3, fc3]
+        `[i, j, k, cell_pos2, cell_pos3, fc3]`.
     """
     lines_per_fc_block = 32
 

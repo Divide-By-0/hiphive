@@ -32,11 +32,11 @@ class ForceConstantPotential:
     Parameters
     ----------
     cs : ClusterSpace
-        The cluster space the model is based upon
+        The cluster space the model is based upon.
     parameters : numpy.ndarray
-        The fitted paramteres
+        The fitted parameters.
     metadata : dict
-        metadata dictionary, will be pickled when object is written to file
+        Meta data; will be pickled when object is written to file.
     """
 
     def __init__(self, cs, parameters, metadata=None):
@@ -85,13 +85,13 @@ class ForceConstantPotential:
     def symprec(self):
         return self._config['symprec']
 
-    def write(self, filename):
+    def write(self, filename: str):
         """ Writes a ForceConstantPotential to file.
 
         Parameters
         ----------
-        filename : str
-            name of file to write ForceConstantPotential to
+        filename
+            Name of file to write :class:`ForceConstantPotential` to.
         """
 
         # Create a tar archive
@@ -119,18 +119,18 @@ class ForceConstantPotential:
         tar_file.close()
 
     @staticmethod
-    def read(filename):
-        """ Reads a ForceConstantPotentialfrom file.
+    def read(filename: str):
+        """ Reads a :class:`ForceConstantPotential` object from file.
 
         Parameters
         ----------
-        filename : str
-            name of input file to load ForceConstantPotential from
+        filename
+            Name of input file to load ForceConstantPotential from.
 
         Returns
         -------
         ForceConstantPotential
-            the original object as stored in the file
+            The original object as stored in the file.
         """
 
         # Try usage of old read format, Remove in hiphive 1.0
@@ -220,19 +220,19 @@ class ForceConstantPotential:
             return pickle.load(f)
 
     @property
-    def metadata(self):
-        """ dict : metadata associated with force constant potential """
+    def metadata(self) -> dict[str, Any]:
+        """ Metadata associated with force constant potential. """
         return self._metadata
 
     @property
-    def primitive_structure(self):
-        """ ase.Atoms : atomic structure """
+    def primitive_structure(self) -> Atoms:
+        """ Atomic structure. """
         return self._prim.copy()
 
     @property
     def orbit_data(self) -> List[Dict[str, Any]]:
-        """list of dictionaries containing detailed information for each
-        orbit, e.g. cluster radius and force constant
+        """List of dictionaries containing detailed information for each
+        orbit, e.g., cluster radius and force constant.
         """
         data = []
         for orbit_index, orbit in enumerate(self.orbits):
@@ -261,18 +261,17 @@ class ForceConstantPotential:
         e.g., the number of cluster, orbits, and parameters by order and number of bodies. """
         self.cs_summary.print_tables()
 
-    def get_force_constants(self, atoms):
+    def get_force_constants(self, atoms: Atoms) -> ForceConstantModel:
         """ Return the force constants of a compatible structure.
 
         Parameters
         ----------
-        atoms : ase.Atoms
-            input structure
+        atoms
+            Input structure.
 
         Returns
         -------
-        ForceConstants
-            force constants
+            Force constants in format for the input structure.
         """
         return ForceConstantModel(atoms, self).get_force_constants()
 

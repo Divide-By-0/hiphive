@@ -1,4 +1,6 @@
 import itertools
+from typing import Union
+import ase
 import numpy as np
 import spglib as spg
 from . import atoms as atoms_module
@@ -8,23 +10,26 @@ from .utilities import ase_atoms_to_spglib_tuple
 logger = logger.getChild('relate_structures')
 
 
-def align_supercell(supercell, prim, symprec=None):
-    """Rotate and translate a supercell configuration such that it is aligned
+def align_supercell(
+        supercell: ase.Atoms,
+        prim: ase.Atoms,
+        symprec: float = None,
+) -> tuple[ase.Atoms, np.ndarray, np.ndarray]:
+    """Rotates and translates a supercell configuration such that it is aligned
     with the target primitive cell.
 
     Parameters
     ----------
-    sc : ase.Atoms
-        supercell configuration
-    prim : ase.Atoms
-        target primitive configuration
-    symprec : float
-        precision parameter forwarded to spglib
+    supercell
+        Supercell configuration.
+    prim
+        Target primitive configuration.
+    symprec
+        Precision parameter forwarded to spglib.
 
     Returns
     -------
-    tuple(ase.Atoms, numpy.ndarray, numpy.ndarray)
-        aligned supercell configuration as well as rotation matrix
+        Aligned supercell configuration as well as rotation matrix
         (`3x3` array) and translation vector (`3x1` array) that relate
         the input to the aligned supercell configuration.
     """
@@ -41,14 +46,18 @@ def align_supercell(supercell, prim, symprec=None):
     return aligned_supercell, R, T
 
 
-def relate_structures(reference, target, symprec=1e-5):
+def relate_structures(
+        reference: ase.Atoms,
+        target: ase.Atoms,
+        symprec: float = 1e-5,
+) -> tuple[np.ndarray, np.ndarray]:
     """Finds rotation and translation operations that align two structures with
     periodic boundary conditions.
-
     The rotation and translation in Cartesian coordinates will map the
-    reference structure onto the target
+    reference structure onto the target.
 
-    Aligning reference with target can be achieved via the transformations::
+    Aligning the reference with the target structure can be achieved via the
+    transformations::
 
         R, T = relate_structures(atoms_ref, atoms_target)
         atoms_ref_rotated = rotate_atoms(atoms_ref, R)
@@ -58,17 +67,15 @@ def relate_structures(reference, target, symprec=1e-5):
 
     Parameters
     ----------
-    reference : ase.Atoms
-        The reference structure to be mapped
-    target : ase.Atoms
-        The target structure
+    reference
+        Reference structure to be mapped.
+    target
+        Target structure.
 
     Returns
     -------
-    R : numpy.ndarray
-        rotation matrix in Cartesian coordinates (`3x3` array)
-    T : numpy.ndarray
-        translation vector in Cartesian coordinates
+        A tuple comprising the rotation matrix in Cartesian coordinates (`3x3` array)
+        and the translation vector in Cartesian coordinates.
     """
 
     logger.debug('Reference atoms:')
@@ -120,17 +127,16 @@ def relate_structures(reference, target, symprec=1e-5):
     return R, T
 
 
-def is_rotation(R, cell_metric=None):
-    """Checks if rotation matrix is orthonormal
-
-    A cell metric can be passed of the rotation matrix is in scaled coordinates
+def is_rotation(R: np.ndarray, cell_metric: np.ndarray = None):
+    """Checks if a rotation matrix is orthonormal.
+    A cell metric can be passed if the rotation matrix is in scaled coordinates
 
     Parameters
     ----------
-    R : numpy.ndarray
-        rotation matrix (`3x3` array)
-    cell_metric : numpy.ndarray
-        cell metric if the rotation is in scaled coordinates
+    R
+        Rotation matrix (`3x3` array).
+    cell_metric
+        Cell metric if the rotation is in scaled coordinates.
     """
     if not cell_metric:
         cell_metric = np.eye(3)
@@ -193,18 +199,24 @@ def _assert_structures_match(ref, prim):
             'primitive cell {}\n'.format(ref.get_volume(), prim.get_volume()))
 
 
-def get_primitive_cell(atoms, to_primitive=True, no_idealize=True,
-                       symprec=1e-5):
-    """ Gets primitive cell from spglib.
+def get_primitive_cell(
+        atoms: ase.Atoms,
+        to_primitive: bool = True,
+        no_idealize: bool = True,
+        symprec: float = 1e-5,
+) -> atoms_module.Atoms:
+    """ Returns primitive cell obtained using spglib.
 
     Parameters
     ----------
-    atoms : ase.Atoms
-        atomic structure
-    to_primitive : bool
-        passed to spglib
-    no_idealize : bool
-        passed to spglib
+    atoms
+        Atomic structure.
+    to_primitive
+        Passed to spglib.
+    no_idealize
+        Passed to spglib.
+    symprec
+        Numerical tolerance; passed to spglib.
     """
     if not all(atoms.pbc):
         raise ValueError('atoms must have pbc.')
@@ -226,15 +238,18 @@ def _debug_log_atoms(atoms):
     logger.debug('numbers:\n{}'.format(atoms.numbers))
 
 
-def rotate_atoms(atoms, rotation):
-    """Rotates the cell and positions of Atoms and returns a copy
+def rotate_atoms(
+        atoms: Union[ase.Atoms, atoms_module.Atoms],
+        rotation: np.ndarray,
+) -> atoms_module.Atoms:
+    """Rotates the cell and positions of `atoms` and returns a copy.
 
     Parameters
     ----------
-    atoms : ase.Atoms
-        atomic structure
-    rotation : numpy.ndarray
-        rotation matrix (`3x3` array)
+    atoms
+        Atomic structure.
+    rotation
+        Rotation matrix (`3x3` array).
     """
     cell = np.dot(rotation, atoms.cell.T).T
     positions = np.dot(rotation, atoms.positions.T).T
@@ -277,7 +292,10 @@ def _find_translation(reference, target):
     return None
 
 
-def are_nonpaired_configurations_equal(atoms1, atoms2):
+def are_nonpaired_configurations_equal(
+        atoms1: ase.Atoms,
+        atoms2: ase.Atoms,
+) -> bool:
     """ Checks whether two configurations are identical.  To be considered
     equal the structures must have the same cell metric, elemental
     occupation, scaled positions (modulo one), and periodic boundary
@@ -288,16 +306,15 @@ def are_nonpaired_configurations_equal(atoms1, atoms2):
 
     Parameters
     ----------
-    atoms1 : ase.Atoms
-    atoms2 : ase.Atoms
+    atoms1
+    atoms2
 
     Returns
     -------
-    bool
         True if atoms are equal, False otherwise
 
-    TODO: tol
     """
+    # TODO: add tolerance
     n_atoms = len(atoms1)
     if not (np.allclose(atoms1.cell, atoms2.cell, atol=1e-4) and
             n_atoms == len(atoms2) and

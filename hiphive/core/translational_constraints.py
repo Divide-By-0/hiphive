@@ -134,6 +134,6 @@ def get_translational_constraint_matrix(cs):
             if M.nnz() > cs._config['max_number_constraint_elements']:
                 M = SparseMatrix.rref(M)[0]
 
-    logger.debug('Finished constructing constraint matrices')
-    logger.debug('Starting constructing constraint vectors')
+    logger.debug('Finished constructing constraint matrices.')
+    logger.debug('Starting constructing constraint vectors.')
     return M

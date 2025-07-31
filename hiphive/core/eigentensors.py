@@ -66,8 +66,8 @@ def populate_constraint_matrix(M, ets, R, p_inv):
 
 
 def init_ets_from_label_symmetry(cluster):
-    """ This function creates eigentensor which fulfill the atom label
-    symmetry. The only information needed is the corresponding cluster
+    """ This function creates eigentensors which fulfill the atom label
+    symmetry. The only information needed is the corresponding cluster.
     """
     order = len(cluster)
     assert sorted(cluster) == list(cluster)

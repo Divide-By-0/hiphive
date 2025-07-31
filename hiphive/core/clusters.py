@@ -1,9 +1,10 @@
 # Contains the get_clusters function which generates clusters
 
-import numpy as np
 import itertools
 from collections import defaultdict
 
+import ase
+import numpy as np
 from .utilities import BiMap
 from ..input_output.logging_tools import logger
 
@@ -11,18 +12,23 @@ logger = logger.getChild('get_clusters')
 
 
 # TODO: This function could be made a bit more general
-def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
-                 use_geometrical_order=False):
-    """Generate a list of all clusters in the atoms object which includes the
+def get_clusters(
+        atoms: ase.Atoms,
+        cutoffs: dict[float],
+        n_prim: int,
+        multiplicity: bool = True,
+        use_geometrical_order: bool = False,
+) -> list[tuple[int]]:
+    """Generates a list of all clusters in the atoms object which includes the
     center atoms with positions within the cell metric. The cutoff determines
     up to which order and range clusters should be generated.
 
-    With multiplicity set to True clusters like `[0,0]` and `[3,3,4` etc will
-    be generated. This is useful when doing force constants but not so much for
-    cluster expansions.
+    With multiplicity set to True clusters like `[0, 0]` and `[3, 3, 4]` etc will
+    be generated. This is useful when working with force constants but not so much
+    for cluster expansions.
 
     The geometrical order is the total number of different atoms in the
-    cluster. `[0,0,1]` would have geometrical order 2 and `[1,2,3,4]` would
+    cluster. `[0, 0, 1]` would have geometrical order 2 and `[1, 2, 3, 4]` would
     have order 4. If the key word is True the cutoff criteria will be based on
     the geometrical order of the cluster. This is based on the observation that
     many body interactions decrease fast with cutoff but anharmonic
@@ -30,27 +36,28 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
 
     Parameters
     ----------
-    atoms : ase.Atoms
-        can be a general atoms object but must have pbc=False.
-    cutoffs : dict
-        the keys specify the order while the values specify the cutoff radii
-    multiplicity : bool
-        includes clusters where same atom appears more than once
-    geometrical_order : bool
-        specifies if the geometrical order should be used as cutoff_order,
-        otherwise the normal order of the cluster is used
+    atoms
+        Atomic structure; can be a general ASE:class:`Atoms` object but must have `pbc=False`.
+    cutoffs
+        Cutoffs by order; the keys specify the order while the values specify the cutoff radii.
+    n_prim
+        Number of atoms in the primitive cell.
+    multiplicity
+        Include clusters in which same atom appears more than once.
+    use_geometrical_order
+        Specify if the geometrical order should be used as cutoff order,
+        otherwise the normal order of the cluster is used.
 
     Returns
     -------
-    list(tuple(int))
-        a list of clusters where each entry is a tuple of indices,
-        which refer to the atoms in the input supercell
+        A list of clusters where each entry is a tuple of indices,
+        which refer to the atoms in the input supercell.
     """
 
     logger.debug('Generating clusters...')
     cluster_dict = defaultdict(list)
     # Generate all on-site clusters of all orders (1-body)
-    for i in range(nPrim):
+    for i in range(n_prim):
         for order in cutoffs.orders:
             cluster = (i,) * order
             cluster_dict[order].append(cluster)
@@ -59,7 +66,7 @@ def get_clusters(atoms, cutoffs, nPrim, multiplicity=True,
     for nbody in cutoffs.nbodies:
         cutoff = cutoffs.max_nbody_cutoff(nbody)
         # Generate all n-body, order n clusters compatible with the cutoff
-        nbody_clusters, nbody_cutoffs = generate_geometrical_clusters(atoms, nPrim, cutoff, nbody)
+        nbody_clusters, nbody_cutoffs = generate_geometrical_clusters(atoms, n_prim, cutoff, nbody)
         for order in range(nbody, cutoffs.max_nbody_order(nbody) + 1):
             for cluster, cutoff in zip(nbody_clusters, nbody_cutoffs):
                 # If the cutoff of the n-body cluster is compatible with order (order > n) then

@@ -1,5 +1,5 @@
 """
-Helper functions for reading and writing objects to tar files
+Helper functions for reading and writing objects to tar files.
 """
 
 import pickle
@@ -22,13 +22,13 @@ def add_ase_atoms_to_tarfile(tar_file: TarFile,
     Parameters
     ----------
     tar_file
-        tar file to write to
+        tar-file to write to.
     atoms
-        atomic configuration
+        Atomic configuration.
     arcname
-        name of field in archive
+        Name of field in archive.
     format
-        format to use for writing (see ase)
+        Format to use for writing (see ase).
     """
     temp_file = tempfile.NamedTemporaryFile()
     aseIO.write(temp_file.name, atoms, format=format)
@@ -45,11 +45,11 @@ def read_ase_atoms_from_tarfile(tar_file: TarFile,
     Parameters
     ----------
     tar_file
-        tar file from which to read
+        tar-file from which to read.
     arcname
-        name of field in archive
+        Name of field in archive.
     format
-        format to use for writing (see ase)
+        Format to use for writing (see ase).
     """
     temp_file = tempfile.NamedTemporaryFile()
     temp_file.write(tar_file.extractfile(arcname).read())
@@ -59,7 +59,7 @@ def read_ase_atoms_from_tarfile(tar_file: TarFile,
 
 
 def add_items_to_tarfile_hdf5(tar_file, items, arcname):
-    """ Add items to one hdf5 file """
+    """ Add items to an hdf5 file. """
     temp_file = tempfile.NamedTemporaryFile()
     hf = h5py.File(temp_file.name, 'w')
     for key, value in items.items():
@@ -72,7 +72,7 @@ def add_items_to_tarfile_hdf5(tar_file, items, arcname):
 
 
 def add_items_to_tarfile_pickle(tar_file, items, arcname):
-    """ Add items by pickling them """
+    """ Add items by pickling them. """
     temp_file = tempfile.TemporaryFile()
     pickle.dump(items, temp_file)
     temp_file.seek(0)
@@ -82,7 +82,7 @@ def add_items_to_tarfile_pickle(tar_file, items, arcname):
 
 
 def add_items_to_tarfile_custom(tar_file, items):
-    """ Add items assuming they have a custom write function """
+    """ Add items assuming they have a custom write function. """
     for key, value in items.items():
         temp_file = tempfile.TemporaryFile()
         value.write(temp_file)
@@ -93,7 +93,7 @@ def add_items_to_tarfile_custom(tar_file, items):
 
 
 def add_list_to_tarfile_custom(tar_file, objects, arcname):
-    """ Add list of objects assuming they have a custom write function """
+    """ Add list of objects assuming they have a custom write function. """
     for i, obj in enumerate(objects):
         temp_file = tempfile.TemporaryFile()
         obj.write(temp_file)
@@ -105,7 +105,7 @@ def add_list_to_tarfile_custom(tar_file, objects, arcname):
 
 
 def read_items_hdf5(tar_file, arcname):
-    """ Read items from hdf5file inside tar_file """
+    """ Read items from hdf5file inside tar_file. """
 
     # read hdf5
     temp_file = tempfile.NamedTemporaryFile()

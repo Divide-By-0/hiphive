@@ -1,19 +1,25 @@
 import numpy as np
+from ase import Atoms
 
 
-def compute_sed(traj, ideal, prim, k_points):
+def compute_sed(
+        traj: list[Atoms],
+        ideal: Atoms,
+        prim: Atoms,
+        k_points: list[np.ndarray],
+) -> np.ndarray:
     """ Computes spectral energy density for a trajectory.
 
     Parameters
     ----------
-    traj : list
-        trajectory with atoms objects with velocities
-    ideal : ASE atoms object
-        ideal atoms object
-    prim : ASE atoms object
-        compatible primitive cell. Must be aligned correctly
-    k_points : list
-        list of k points in cart coord (2pi must be included)
+    traj
+        Trajectory with atoms objects with velocities.
+    ideal
+        Ideal reference structure.
+    prim
+        Compatible primitive cell. Must be aligned correctly.
+    k_points
+        List of k-points in Cartesian coord. The factor of 2*pi must be included.
     """
 
     velocities = []

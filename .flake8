@@ -1,2 +1,5 @@
 [flake8]
 max-line-length = 100
+exclude =
+    .ipynb_checkpoints,
+    __pycache__
