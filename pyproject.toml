@@ -24,11 +24,9 @@ authors = [
   {name = "Paul Erhart"}
 ]
 maintainers = [
-  {name = "The hiPhive developers team", email = "hiphive@materialsmodeling.org"}
+  {name = "The hiPhive developers team"}
 ]
 readme = "README.rst"
-license = "MIT"
-license-files = ["LICEN[CS]E.*"]
 keywords = ["chemistry", "physics", "scientific"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -42,6 +40,9 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Intended Audience :: Science/Research",
 ]
+
+[project.license]
+file = "LICENSE"
 
 [project.urls]
 Documentation = "https://hiphive.materialsmodeling.org"
