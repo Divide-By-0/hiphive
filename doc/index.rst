@@ -64,10 +64,13 @@ The following snippet illustrates the construction of a force constant potential
     fcp = ForceConstantPotential(cs, opt.parameters)
 
 :program:`hiPhive` has been developed at the `Department of Physics <https://www.chalmers.se/en/departments/physics/Pages/default.aspx>`_ of `Chalmers University of Technology <https://www.chalmers.se/>`_ (Gothenburg, Sweden) in the `Condensed Matter and Materials Theory division <http://www.materialsmodeling.org>`_.
-Please consult the :ref:`credits page <credits>` for information on how to cite :program:`hiphive`.
-
-For questions and help please use the `hiphive discussion forum on matsci.org <https://matsci.org/hiphive>`_.
 :program:`hiPhive` and its development are hosted on `gitlab <https://gitlab.com/materials-modeling/hiphive>`_.
+
+.. note::
+   
+   For questions and help please use the `hiphive discussion forum on matsci.org <https://matsci.org/hiphive>`_.
+   Please consult the :ref:`credits page <credits>` for information on how to cite :program:`hiphive`.
+
 
 .. toctree::
    :hidden:
