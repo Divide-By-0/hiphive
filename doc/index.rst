@@ -14,7 +14,7 @@ hiPhive — High-order force constants for the masses
 It is written in Python, which allows easy integration with countless first-principles codes and analysis tools accessible in Python, and allows for a simple and intuitive user interface.
 The FCs enable one to compute a variety of thermodynamic properties, including, e.g., phonon dispersions, free energies, thermal conductivities or defect lineshapes.
 
-.. grid:: 4
+.. grid:: 1 2 2 4
    :gutter: 2
 
    .. grid-item-card:: Phonon dispersions
