@@ -8,17 +8,20 @@ from hiphive.utilities import get_displacements, get_neighbor_shells, prepare_st
     find_permutation
 
 
-def test_get_displacements():
-    for symbol in ['Al', 'Ti', 'Si']:
-        atoms_ideal = bulk(symbol).repeat(4)
-        atoms = atoms_ideal.copy()
-        atoms.rattle(1.0)
-        ref_disps = atoms.positions - atoms_ideal.positions
-        atoms.wrap()
-        disps = get_displacements(atoms, atoms_ideal)
-        np.testing.assert_almost_equal(ref_disps, disps)
+@pytest.mark.parametrize('symbol', ['Al', 'Ti', 'Si'])
+def test_get_displacements(symbol):
+    atoms_ideal = bulk(symbol).repeat(4)
+    atoms = atoms_ideal.copy()
+    atoms.rattle(1.0)
+    ref_disps = atoms.positions - atoms_ideal.positions
+    atoms.wrap()
+    disps = get_displacements(atoms, atoms_ideal)
+    np.testing.assert_almost_equal(ref_disps, disps)
 
+
+def test_get_displacements_invalid():
     atoms_ideal = bulk('Al').repeat(4)
+
     atoms = atoms_ideal.copy()
     atoms.numbers[0] = 27
     with pytest.raises(ValueError):
