@@ -3,6 +3,7 @@ Tests building CS, FCP, SC for a few different crystal structures.
 """
 
 import numpy as np
+import pytest
 
 from ase.build import bulk
 from hiphive import ClusterSpace, StructureContainer, ForceConstantPotential
@@ -22,47 +23,59 @@ def generate_supercell(prim, repeat=(4, 4, 5)):
     return supercell
 
 
-def test_CS_FCP_SC_with_crystal_structures():
-    a0 = 3.0
-    cutoffs = [3.5]
+MONOATOMIC = ['sc', 'bcc', 'fcc', 'hcp', 'diamond']
+BINARY = ['rocksalt', 'zincblende', 'cesiumchloride', 'wurtzite']
 
-    # structure lists
-    monoatomic_structures = ['sc', 'bcc', 'fcc', 'hcp', 'diamond']
-    binary_structures = ['rocksalt', 'zincblende', 'cesiumchloride', 'wurtzite']
 
-    # generate structures
-    crystal_structures = {}
-    for crystal in monoatomic_structures:
-        prim = bulk('Ta', crystal, a=a0)
-        supercell = generate_supercell(prim)
-        crystal_structures[crystal] = (prim, supercell)
+@pytest.fixture(params=MONOATOMIC, ids=MONOATOMIC)
+def monoatomic_crystal(request):
+    prim = bulk('Ta', request.param, a=3.0)
+    return prim, generate_supercell(prim)
 
-    for crystal in binary_structures:
-        prim = bulk('NaCl', crystal, a=a0)
-        supercell = generate_supercell(prim)
-        crystal_structures[crystal] = (prim, supercell)
 
-    # test all structures
-    for crystal, (prim, supercell) in crystal_structures.items():
-        try:
-            cs = ClusterSpace(prim, cutoffs)
-        except Exception as e:
-            msg = 'Failed to build ClusterSpace for {}'.format(crystal)
-            msg += '\n{}'.format(e)
-            assert False, msg
+@pytest.fixture(params=BINARY, ids=BINARY)
+def binary_crystal(request):
+    prim = bulk('NaCl', request.param, a=3.0)
+    return prim, generate_supercell(prim)
 
-        try:
-            sc = StructureContainer(cs)
-            sc.add_structure(supercell)
-        except Exception as e:
-            msg = 'Failed to build StructureContainer for {}'.format(crystal)
-            msg += '\n{}'.format(e)
-            assert False, msg
 
-        parameters = np.random.random(cs.n_dofs)
-        try:
-            ForceConstantPotential(cs, parameters)
-        except Exception as e:
-            msg = 'Failed to build ForceConstantPotential for {}'.format(crystal)
-            msg += '\n{}'.format(e)
-            assert False, msg
+@pytest.mark.parametrize('crystal', MONOATOMIC)
+def test_cluster_space_monoatomic(crystal):
+    prim = bulk('Ta', crystal, a=3.0)
+    ClusterSpace(prim, [3.5])
+
+
+@pytest.mark.parametrize('crystal', BINARY)
+def test_cluster_space_binary(crystal):
+    prim = bulk('NaCl', crystal, a=3.0)
+    ClusterSpace(prim, [3.5])
+
+
+@pytest.mark.parametrize('crystal', MONOATOMIC)
+def test_structure_container_monoatomic(crystal):
+    prim = bulk('Ta', crystal, a=3.0)
+    cs = ClusterSpace(prim, [3.5])
+    sc = StructureContainer(cs)
+    sc.add_structure(generate_supercell(prim))
+
+
+@pytest.mark.parametrize('crystal', BINARY)
+def test_structure_container_binary(crystal):
+    prim = bulk('NaCl', crystal, a=3.0)
+    cs = ClusterSpace(prim, [3.5])
+    sc = StructureContainer(cs)
+    sc.add_structure(generate_supercell(prim))
+
+
+@pytest.mark.parametrize('crystal', MONOATOMIC)
+def test_force_constant_potential_monoatomic(crystal):
+    prim = bulk('Ta', crystal, a=3.0)
+    cs = ClusterSpace(prim, [3.5])
+    ForceConstantPotential(cs, np.random.random(cs.n_dofs))
+
+
+@pytest.mark.parametrize('crystal', BINARY)
+def test_force_constant_potential_binary(crystal):
+    prim = bulk('NaCl', crystal, a=3.0)
+    cs = ClusterSpace(prim, [3.5])
+    ForceConstantPotential(cs, np.random.random(cs.n_dofs))

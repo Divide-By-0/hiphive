@@ -56,17 +56,17 @@ def test_init_with_with_cluster_filter():
         assert types in [(11, 17), (17, 17)]
 
 
-def test_init_with_distance_close_to_cutoff():
-    a = 4.0
-    tol = 1e-10
-    prim = bulk('Al', 'fcc', a=a)
+@pytest.mark.parametrize('cutoff', [4.0 - 1e-10, 4.0, 4.0 + 1e-10])
+def test_init_pair_cutoff_near_nn_raises(cutoff):
+    prim = bulk('Al', 'fcc', a=4.0)
+    with pytest.raises(Exception):
+        ClusterSpace(prim, [cutoff])
 
-    for cutoff in [a - tol, a, a + tol]:
-        with pytest.raises(Exception):
-            ClusterSpace(prim, [cutoff])
 
-    for cutoff in [a - tol, a, a + tol]:
-        ClusterSpace(prim, [5.0, cutoff])
+@pytest.mark.parametrize('cutoff', [4.0 - 1e-10, 4.0, 4.0 + 1e-10])
+def test_init_triplet_cutoff_near_nn_ok(cutoff):
+    prim = bulk('Al', 'fcc', a=4.0)
+    ClusterSpace(prim, [5.0, cutoff])
 
 
 def test_init_with_cutoffs():

@@ -21,19 +21,20 @@ def phonopy_fcs():
     return fcs, fcs.get_fc_array(order=2), fcs.get_fc_array(order=3)
 
 
-def test_fc2(phonopy_fcs):
+@pytest.mark.parametrize('use_fcs', [False, True], ids=['fc2_array', 'fcs_object'])
+def test_fc2(phonopy_fcs, use_fcs):
     fcs, fc2, fc3 = phonopy_fcs
+    fc_input = fcs if use_fcs else fc2
 
-    for fc_input in [fcs, fc2]:
-        with tempfile.NamedTemporaryFile() as f:
-            write_phonopy_fc2(f.name, fc_input, format='text')
-            fc2_read = read_phonopy_fc2(f.name, format='text')
-        np.testing.assert_almost_equal(fc2_read, fc2)
+    with tempfile.NamedTemporaryFile() as f:
+        write_phonopy_fc2(f.name, fc_input, format='text')
+        fc2_read = read_phonopy_fc2(f.name, format='text')
+    np.testing.assert_almost_equal(fc2_read, fc2)
 
-        with tempfile.NamedTemporaryFile() as f:
-            write_phonopy_fc2(f.name, fc_input, format='hdf5')
-            fc2_read = read_phonopy_fc2(f.name, format='hdf5')
-        np.testing.assert_almost_equal(fc2_read, fc2)
+    with tempfile.NamedTemporaryFile() as f:
+        write_phonopy_fc2(f.name, fc_input, format='hdf5')
+        fc2_read = read_phonopy_fc2(f.name, format='hdf5')
+    np.testing.assert_almost_equal(fc2_read, fc2)
 
     with tempfile.NamedTemporaryFile(suffix='.hdf5') as f:
         write_phonopy_fc2(f.name, fc2)
@@ -53,14 +54,15 @@ def test_fc2(phonopy_fcs):
                 write_phonopy_fc2(f.name, fc_input, format='text')
 
 
-def test_fc3(phonopy_fcs):
+@pytest.mark.parametrize('use_fcs', [False, True], ids=['fc3_array', 'fcs_object'])
+def test_fc3(phonopy_fcs, use_fcs):
     fcs, fc2, fc3 = phonopy_fcs
+    fc_input = fcs if use_fcs else fc3
 
-    for fc_input in [fcs, fc3]:
-        with tempfile.NamedTemporaryFile() as f:
-            write_phonopy_fc3(f.name, fc_input)
-            fc3_read = read_phonopy_fc3(f.name)
-        np.testing.assert_almost_equal(fc3_read, fc3)
+    with tempfile.NamedTemporaryFile() as f:
+        write_phonopy_fc3(f.name, fc_input)
+        fc3_read = read_phonopy_fc3(f.name)
+    np.testing.assert_almost_equal(fc3_read, fc3)
 
     with tempfile.NamedTemporaryFile() as f:
         with pytest.raises(ValueError):
@@ -78,6 +80,8 @@ def test_filename_to_format():
     assert _filename_to_format('qwerty1337.hdf5') == 'hdf5'
     assert _filename_to_format('asd/bsd/csd.hdf5') == 'hdf5'
 
-    for fname in ['asd', 'fc2', 'fc3.pickle']:
-        with pytest.raises(ValueError):
-            _filename_to_format(fname)
+
+@pytest.mark.parametrize('fname', ['asd', 'fc2', 'fc3.pickle'])
+def test_filename_to_format_invalid(fname):
+    with pytest.raises(ValueError):
+        _filename_to_format(fname)
