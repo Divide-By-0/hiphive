@@ -1,6 +1,6 @@
 import numpy as np
 import tempfile
-import unittest
+import pytest
 
 from ase.build import bulk
 from ase.calculators.singlepoint import SinglePointCalculator
@@ -10,301 +10,234 @@ from hiphive.force_constant_model import ForceConstantModel
 from hiphive.structure_container import FitStructure, are_configurations_equal
 
 
-class TestStructureContainer(unittest.TestCase):
-    """
-    Unittest class for StructureContainer.
-    """
+@pytest.fixture(scope='module')
+def sc_shared():
+    prim = bulk('Al', 'fcc', a=4.05)
+    cs = ClusterSpace(prim, [5.0])
+    supercell = prim.repeat(4)
+    rand_fit_matrix = np.random.random((len(supercell) * 3, cs.n_dofs))
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # setup ClusterSpace
-        cutoffs = [5.0]
-        prim = bulk('Al', 'fcc', a=4.05)
-        self.cs = ClusterSpace(prim, cutoffs)
+    calc = EMT()
+    rattled_structures = []
+    for i in range(7):
+        atoms = supercell.copy()
+        atoms.calc = calc
+        atoms.rattle(0.05, seed=i)
+        forces = atoms.get_forces()
+        displacements = atoms.positions - supercell.positions
+        atoms.positions = supercell.get_positions()
+        atoms.calc = None
+        atoms.new_array('displacements', displacements)
+        atoms.new_array('forces', forces)
+        rattled_structures.append(atoms)
 
-        # setup supercells
-        supercell = prim.repeat(4)
-        self.rand_fit_matrix = np.random.random(
-            (len(supercell)*3, self.cs.n_dofs))
-        calc = EMT()
-        rattled_structures = []
-        for i in range(7):
-            atoms = supercell.copy()
-            atoms.calc = calc
-            atoms.rattle(0.05, seed=i)
-            forces = atoms.get_forces()
-            displacements = atoms.positions - supercell.positions
-            atoms.positions = supercell.get_positions()
-            atoms.calc = None
-            atoms.new_array('displacements', displacements)
-            atoms.new_array('forces', forces)
-            rattled_structures.append(atoms)
-        self.rattled_structures = rattled_structures
-
-    def setUp(self):
-        """ Create an empty StructureContainer. """
-        self.sc = StructureContainer(self.cs)
-
-    def test_init(self):
-        """
-        Test initializing StructureContainer.
-        """
-        # empty
-        sc = StructureContainer(self.cs)
-        self.assertIsInstance(sc, StructureContainer)
-
-        # with FitStructures
-        M = self.rand_fit_matrix
-        fs_list = [FitStructure(atoms, M) for atoms in self.rattled_structures]
-        sc = StructureContainer(self.cs, fs_list)
-        self.assertIsInstance(sc, StructureContainer)
-
-    def test_len(self):
-        """
-        Test dunder len.
-        """
-        for structure in self.rattled_structures:
-            self.sc.add_structure(structure)
-            self.assertEqual(len(self.sc), len(self.sc._structure_list))
-
-    def test_getitem(self):
-        """
-        Test dunder getitem.
-        """
-        for i, structure in enumerate(self.rattled_structures):
-            self.sc.add_structure(structure)
-        for i, structure in enumerate(self.rattled_structures):
-            fs = self.sc[i]
-            self.assertEqual(fs.atoms, structure)
-
-    def test_data_shape(self):
-        """
-        Test data_shape property.
-        """
-        structure = self.rattled_structures[0]
-        self.assertIsNone(self.sc.data_shape)
-        self.sc.add_structure(structure)
-        target_shape = (3 * len(structure), self.cs.n_dofs)
-        self.assertEqual(self.sc.data_shape, target_shape)
-
-    def test_cluster_space(self):
-        """
-        Test cluster_space property.
-        """
-        self.assertEqual(str(self.sc.cluster_space), str(self.cs))
-
-    def test_write_and_read(self):
-        """
-        Test the write and read functionality.
-        """
-
-        # save and read empty structure container
-        temp_file = tempfile.TemporaryFile()
-        self.sc.write(temp_file)
-        temp_file.seek(0)
-        sc_read = StructureContainer.read(temp_file)
-        self.assertEqual(str(self.sc._cs), str(sc_read._cs))
-        self.assertIsNone(sc_read._previous_fcm)
-        temp_file.close()
-
-        # save with structures
-        temp_file = tempfile.TemporaryFile()
-        for i, structure in enumerate(self.rattled_structures):
-            self.sc.add_structure(structure)
-        self.sc.write(temp_file)
-
-        # read with fit matrices
-        temp_file.seek(0)
-        sc_read = StructureContainer.read(temp_file)
-        self.assertIsInstance(sc_read._previous_fcm, ForceConstantModel)
-
-        # check
-        self.assertEqual(str(sc_read), str(self.sc))
-        M, f = self.sc.get_fit_data()
-        M_read, f_read = sc_read.get_fit_data()
-        np.testing.assert_almost_equal(M, M_read)
-        np.testing.assert_almost_equal(f, f_read)
-
-        # read without structures
-        temp_file.seek(0)
-        sc_read = StructureContainer.read(temp_file, read_structures=False)
-        temp_file.close()
-        self.assertEqual(str(self.sc._cs), str(sc_read._cs))
-        self.assertIsNone(sc_read.data_shape)
-
-    def test_add_structure(self):
-        """
-        Test add_structure functionality.
-        """
-
-        # ignore if no displacements
-        structure = self.rattled_structures[0].copy()
-        structure.set_array('displacements', None)
-        with self.assertRaises(ValueError) as cm:
-            self.sc.add_structure(structure)
-        self.assertIn('Atoms must have displacements array', str(cm.exception))
-
-        # ignore if no forces
-        structure = self.rattled_structures[0].copy()
-        structure.set_array('forces', None)
-        with self.assertRaises(ValueError) as cm:
-            self.sc.add_structure(structure)
-        self.assertIn('Atoms must have forces', str(cm.exception))
-
-        # Adding with SinglePointCalculator
-        structure = self.rattled_structures[0].copy()
-        forces = structure.get_array('forces')
-        structure.set_array('forces', None)  # delete forces array
-        calc = SinglePointCalculator(structure, forces=forces)
-        structure.calc = calc
-        self.sc.add_structure(structure)
-        self.assertEqual(len(self.sc._structure_list), 1)
-
-        # ignore duplicates
-        structure = self.rattled_structures[0].copy()
-        with self.assertRaises(ValueError) as cm:
-            self.sc.add_structure(structure)
-        self.assertIn('Atoms is identical to structure', str(cm.exception))
-
-        # add structures with different E_pot (meta data)
-        self.sc.delete_all_structures()
-        for i, structure in enumerate(self.rattled_structures):
-            self.sc.add_structure(structure, E_pot=i)
-        self.assertEqual([fs.E_pot for fs in self.sc].count(0), 1)
-
-    def test_delete_all_structures(self):
-        """
-        Test delete_all_structures functionality.
-        """
-        # add structures
-        for structure in self.rattled_structures:
-            self.sc.add_structure(structure)
-        self.assertEqual(len(self.sc), len(self.rattled_structures))
-
-        # remove structures
-        self.sc.delete_all_structures()
-        self.assertEqual(len(self.sc), 0)
-
-    def test_get_fit_data(self):
-        """
-        Test get fit data.
-        """
-
-        # get fit data from empty StructureContainer
-        self.assertIsNone(self.sc.get_fit_data())
-
-        # add structures
-        for structure in self.rattled_structures:
-            self.sc.add_structure(structure)
-
-        # get partial fit data
-        partial_indices = [0, 3]
-        target_n_rows = 3 * len(structure) * len(partial_indices)
-        M_partial, f_partial = self.sc.get_fit_data(partial_indices)
-        self.assertEqual(M_partial.shape[0], target_n_rows)
-        self.assertEqual(f_partial.shape[0], target_n_rows)
-
-        # get all fit data (default behaviour)
-        target_n_rows = 3 * len(structure) * len(self.rattled_structures)
-        M_full, f_full = self.sc.get_fit_data()
-        self.assertEqual(M_full.shape[0], target_n_rows)
-        self.assertEqual(f_full.shape[0], target_n_rows)
-
-    def test_str(self):
-        """
-        Test dunder str.
-        """
-        self.assertIsInstance(str(self.sc), str)
-
-    def test_repr(self):
-        """
-        Test dunder repr.
-        """
-        self.assertIsInstance(repr(self.sc), str)
-
-    def test_are_configurations_equal(self):
-        """
-        Test the helper function are_configurations_equal
-        """
-
-        # set up atoms objects
-        atoms1 = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
-        atoms1.new_array('forces', np.random.random((len(atoms1), 3)))
-        atoms2 = atoms1.copy()
-
-        # check that they are equal
-        self.assertTrue(are_configurations_equal(atoms1, atoms2))
-
-        # False when pbc is changed
-        atoms2_copy = atoms2.copy()
-        atoms2_copy.pbc = [False, True, True]
-        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
-
-        # False when cell is changed
-        atoms2_copy = atoms2.copy()
-        atoms2_copy.cell[1][2] += 0.1
-        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
-
-        # False when different number of arrays
-        atoms2_copy = atoms2.copy()
-        atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
-        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
-
-        # False when different named arrays
-        atoms2_copy = atoms2.copy()
-        atoms2_copy.set_array('forces', None)  # delete array
-        atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
-        self.assertFalse(are_configurations_equal(atoms1, atoms2_copy))
+    return cs, supercell, rand_fit_matrix, rattled_structures
 
 
-class TestFitStructure(unittest.TestCase):
-    """
-    Unittest class for FitStructure.
-
-    FitStructure will implicitly be tested from the StructureContainer tests.
-    """
-
-    def setUp(self):
-        self.atoms = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
-        self.atoms.set_array('displacements', np.random.random((len(self.atoms), 3)))
-        self.atoms.set_array('forces', np.random.random((len(self.atoms), 3)))
-        self.fit_matrix = np.random.random((len(self.atoms)*3, 50))
-        self.meta_data = dict(tag='123')
-        self.fs = FitStructure(self.atoms, self.fit_matrix, **self.meta_data)
-
-    def test_str(self):
-        """
-        Test dunder str.
-        """
-        self.assertIsInstance(str(self.fs), str)
-
-    def test_repr(self):
-        """
-        Test dunder repr.
-        """
-        self.assertIsInstance(repr(self.fs), str)
-
-    def test_getattr(self):
-        """
-        Test custom getattr function.
-        """
-        meta_data = dict(E_pot=2.123, dft_code='vasp', c=[0.5, 0.5])
-        fs = FitStructure(self.atoms, self.fit_matrix, **meta_data)
-
-        # test the function call
-        for key, val in meta_data.items():
-            self.assertEqual(fs.__getattr__(key), val)
-
-        # test accessing meta_data as an attribute
-        self.assertEqual(fs.E_pot, meta_data['E_pot'])
-        self.assertEqual(fs.dft_code, meta_data['dft_code'])
-        self.assertEqual(fs.c, meta_data['c'])
-
-        # test regular attribute call
-        fs._atoms
-        with self.assertRaises(AttributeError):
-            fs.hello_world
+@pytest.fixture
+def sc(sc_shared):
+    cs, *_ = sc_shared
+    return StructureContainer(cs)
 
 
-if __name__ == '__main__':
-    unittest.main()
+def test_init(sc_shared):
+    cs, supercell, rand_fit_matrix, rattled_structures = sc_shared
+    assert isinstance(StructureContainer(cs), StructureContainer)
+
+    M = rand_fit_matrix
+    fs_list = [FitStructure(atoms, M) for atoms in rattled_structures]
+    assert isinstance(StructureContainer(cs, fs_list), StructureContainer)
+
+
+def test_len(sc, sc_shared):
+    _, _, _, rattled_structures = sc_shared
+    for structure in rattled_structures:
+        sc.add_structure(structure)
+        assert len(sc) == len(sc._structure_list)
+
+
+def test_getitem(sc, sc_shared):
+    _, _, _, rattled_structures = sc_shared
+    for structure in rattled_structures:
+        sc.add_structure(structure)
+    for i, structure in enumerate(rattled_structures):
+        assert sc[i].atoms == structure
+
+
+def test_data_shape(sc, sc_shared):
+    cs, _, _, rattled_structures = sc_shared
+    structure = rattled_structures[0]
+    assert sc.data_shape is None
+    sc.add_structure(structure)
+    assert sc.data_shape == (3 * len(structure), cs.n_dofs)
+
+
+def test_cluster_space(sc, sc_shared):
+    cs, *_ = sc_shared
+    assert str(sc.cluster_space) == str(cs)
+
+
+def test_write_and_read(sc, sc_shared):
+    cs, _, _, rattled_structures = sc_shared
+
+    with tempfile.TemporaryFile() as f:
+        sc.write(f)
+        f.seek(0)
+        sc_read = StructureContainer.read(f)
+    assert str(sc._cs) == str(sc_read._cs)
+    assert sc_read._previous_fcm is None
+
+    for structure in rattled_structures:
+        sc.add_structure(structure)
+
+    with tempfile.TemporaryFile() as f:
+        sc.write(f)
+        f.seek(0)
+        sc_read = StructureContainer.read(f)
+    assert isinstance(sc_read._previous_fcm, ForceConstantModel)
+    assert str(sc_read) == str(sc)
+
+    M, fv = sc.get_fit_data()
+    M_read, fv_read = sc_read.get_fit_data()
+    np.testing.assert_almost_equal(M, M_read)
+    np.testing.assert_almost_equal(fv, fv_read)
+
+    with tempfile.TemporaryFile() as f:
+        sc.write(f)
+        f.seek(0)
+        sc_read = StructureContainer.read(f, read_structures=False)
+    assert str(sc._cs) == str(sc_read._cs)
+    assert sc_read.data_shape is None
+
+
+def test_add_structure(sc, sc_shared):
+    _, _, _, rattled_structures = sc_shared
+
+    structure = rattled_structures[0].copy()
+    structure.set_array('displacements', None)
+    with pytest.raises(ValueError, match='Atoms must have displacements array'):
+        sc.add_structure(structure)
+
+    structure = rattled_structures[0].copy()
+    structure.set_array('forces', None)
+    with pytest.raises(ValueError, match='Atoms must have forces'):
+        sc.add_structure(structure)
+
+    structure = rattled_structures[0].copy()
+    forces = structure.get_array('forces')
+    structure.set_array('forces', None)
+    calc = SinglePointCalculator(structure, forces=forces)
+    structure.calc = calc
+    sc.add_structure(structure)
+    assert len(sc._structure_list) == 1
+
+    structure = rattled_structures[0].copy()
+    with pytest.raises(ValueError, match='Atoms is identical to structure'):
+        sc.add_structure(structure)
+
+    sc.delete_all_structures()
+    for i, structure in enumerate(rattled_structures):
+        sc.add_structure(structure, E_pot=i)
+    assert [fs.E_pot for fs in sc].count(0) == 1
+
+
+def test_delete_all_structures(sc, sc_shared):
+    _, _, _, rattled_structures = sc_shared
+    for structure in rattled_structures:
+        sc.add_structure(structure)
+    assert len(sc) == len(rattled_structures)
+    sc.delete_all_structures()
+    assert len(sc) == 0
+
+
+def test_get_fit_data(sc, sc_shared):
+    _, _, _, rattled_structures = sc_shared
+    assert sc.get_fit_data() is None
+
+    for structure in rattled_structures:
+        sc.add_structure(structure)
+
+    partial_indices = [0, 3]
+    target_n_rows = 3 * len(structure) * len(partial_indices)
+    M_partial, f_partial = sc.get_fit_data(partial_indices)
+    assert M_partial.shape[0] == target_n_rows
+    assert f_partial.shape[0] == target_n_rows
+
+    target_n_rows = 3 * len(structure) * len(rattled_structures)
+    M_full, f_full = sc.get_fit_data()
+    assert M_full.shape[0] == target_n_rows
+    assert f_full.shape[0] == target_n_rows
+
+
+def test_sc_str(sc):
+    assert isinstance(str(sc), str)
+
+
+def test_sc_repr(sc):
+    assert isinstance(repr(sc), str)
+
+
+def test_are_configurations_equal():
+    atoms1 = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
+    atoms1.new_array('forces', np.random.random((len(atoms1), 3)))
+    atoms2 = atoms1.copy()
+
+    assert are_configurations_equal(atoms1, atoms2)
+
+    atoms2_copy = atoms2.copy()
+    atoms2_copy.pbc = [False, True, True]
+    assert not are_configurations_equal(atoms1, atoms2_copy)
+
+    atoms2_copy = atoms2.copy()
+    atoms2_copy.cell[1][2] += 0.1
+    assert not are_configurations_equal(atoms1, atoms2_copy)
+
+    atoms2_copy = atoms2.copy()
+    atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
+    assert not are_configurations_equal(atoms1, atoms2_copy)
+
+    atoms2_copy = atoms2.copy()
+    atoms2_copy.set_array('forces', None)
+    atoms2_copy.new_array('arr', np.random.random((len(atoms2_copy), 3)))
+    assert not are_configurations_equal(atoms1, atoms2_copy)
+
+
+# ---------------------------------------------------------------------------
+# FitStructure tests
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def fit_structure():
+    atoms = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
+    atoms.set_array('displacements', np.random.random((len(atoms), 3)))
+    atoms.set_array('forces', np.random.random((len(atoms), 3)))
+    fit_matrix = np.random.random((len(atoms) * 3, 50))
+    return FitStructure(atoms, fit_matrix, tag='123')
+
+
+def test_fit_structure_str(fit_structure):
+    assert isinstance(str(fit_structure), str)
+
+
+def test_fit_structure_repr(fit_structure):
+    assert isinstance(repr(fit_structure), str)
+
+
+def test_fit_structure_getattr():
+    atoms = bulk('Al', 'fcc', a=4.05).repeat((3, 2, 1))
+    atoms.set_array('displacements', np.random.random((len(atoms), 3)))
+    atoms.set_array('forces', np.random.random((len(atoms), 3)))
+    fit_matrix = np.random.random((len(atoms) * 3, 50))
+    meta_data = dict(E_pot=2.123, dft_code='vasp', c=[0.5, 0.5])
+    fs = FitStructure(atoms, fit_matrix, **meta_data)
+
+    for key, val in meta_data.items():
+        assert fs.__getattr__(key) == val
+
+    assert fs.E_pot == meta_data['E_pot']
+    assert fs.dft_code == meta_data['dft_code']
+    assert fs.c == meta_data['c']
+
+    fs._atoms
+    with pytest.raises(AttributeError):
+        fs.hello_world
