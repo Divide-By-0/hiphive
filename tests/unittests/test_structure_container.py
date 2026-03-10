@@ -1,4 +1,6 @@
+import io
 import numpy as np
+import tarfile
 import tempfile
 import pytest
 
@@ -75,6 +77,24 @@ def test_data_shape(sc, sc_shared):
 def test_cluster_space(sc, sc_shared):
     cs, *_ = sc_shared
     assert str(sc.cluster_space) == str(cs)
+
+
+@pytest.mark.parametrize('content', [
+    b'',                          # empty file
+    b'not a tar file at all',     # garbage data
+    None,                         # truncated: first 32 bytes of a valid tar
+])
+def test_read_corrupt_file(sc, sc_shared, content):
+    """Reading a truncated or corrupt file must raise an exception, not silently succeed."""
+    if content is None:
+        # Build a valid tar then truncate it
+        buf = io.BytesIO()
+        sc.write(buf)
+        content = buf.getvalue()[:32]
+
+    f = io.BytesIO(content)
+    with pytest.raises((tarfile.ReadError, EOFError, Exception)):
+        StructureContainer.read(f)
 
 
 def test_write_and_read(sc, sc_shared):
