@@ -307,15 +307,18 @@ def test_fc_add(fc_potentials):
 
 def test_print_force_constant(fcs_pair):
     fcs2, fcs3 = fcs_pair
-    captured = StringIO()
-    sys.stdout = captured
-    try:
-        fcs2.print_force_constant(fcs2.clusters[0])
-        fcs2.print_force_constant(fcs2.clusters[-1])
-        fcs3.print_force_constant(fcs3.clusters[0])
-        fcs3.print_force_constant(fcs3.clusters[-1])
-    finally:
-        sys.stdout = sys.__stdout__
+    for fcs in [fcs2, fcs3]:
+        for cluster in [fcs.clusters[0], fcs.clusters[-1]]:
+            captured = StringIO()
+            sys.stdout = captured
+            try:
+                fcs.print_force_constant(cluster)
+            finally:
+                sys.stdout = sys.__stdout__
+            output = captured.getvalue()
+            assert f'Cluster: {cluster}' in output
+            assert 'Force constant:' in output
+            assert np.array_str(fcs[cluster], precision=5, suppress_small=True) in output
 
 
 def test_fc_eq(fc_potentials):
