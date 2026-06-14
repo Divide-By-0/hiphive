@@ -13,6 +13,7 @@ def generate_phonon_rattled_structures(
         temperature: float,
         QM_statistics: bool = False,
         imag_freq_factor: float = 1.0,
+        seed: int = None,
 ) -> list[Atoms]:
     r"""
     Returns list of phonon-rattled configurations.
@@ -24,7 +25,8 @@ def generate_phonon_rattled_structures(
     Let :math:`\boldsymbol{X}_{ai}` be the phonon modes indexed by atom
     :math:`a` and mode :math:`i`, :math:`\omega_i` the phonon
     frequencies, and let :math:`0 < Q_i \leq 1` and :math:`0 \leq
-    U_i < 1` be uniformly random numbers.  Then
+    \Phi_i < 2\pi` be, respectively, a uniformly random number on the unit
+    interval and a uniformly random phase.  Then
 
     .. math::
 
@@ -32,7 +34,7 @@ def generate_phonon_rattled_structures(
         = \boldsymbol{R}^0_a
         + \left<\frac{k_B T}{m_a} \right>^{1/2}
         \sum_i \frac{1}{\omega_i} \boldsymbol{X}_{ai}
-        \sqrt{-2 \ln Q_i} \cos(\pi \omega_i U_i)
+        \sqrt{-2 \ln Q_i} \cos(\Phi_i)
 
     See: West and Estreicher, Physical Review Letters **96**, 115504 (2006)
 
@@ -45,12 +47,19 @@ def generate_phonon_rattled_structures(
         + \sum_i
          \left(\frac{\hbar(0.5 + n(\omega_i, T))}{m_a\omega_i} \right)^{1/2}
          \boldsymbol{X}_{ai}
-         \sqrt{-2 \ln Q_i} \cos(\pi \omega_i U_i)
+         \sqrt{-2 \ln Q_i} \cos(\Phi_i)
 
     where
 
     .. math::
         n = \frac{1}{e^{\hbar\omega_i/k_BT}-1}
+
+    Warning
+    -------
+    Repeatedly calling this function *without* providing a seed will
+    draw from the global NumPy random state and thus yield different
+    (and non-reproducible) results on every call. To obtain
+    reproducible structures, pass an explicit ``seed``.
 
     Parameters
     ----------
@@ -69,16 +78,25 @@ def generate_phonon_rattled_structures(
     imag_freq_factor
         If a squared frequency, `w2`, is negative it is set to
         `w2 = imag_freq_factor * np.abs(w2)`.
+    seed
+        Seed for setting up the NumPy random state from which random numbers
+        are generated. If ``None`` (default) the global NumPy random state is
+        used, which reproduces the historical (non-reproducible) behavior.
 
     Returns
     -------
         Generated structures.
     """
+    # REASON: seed defaults to None to preserve backward-compatible behavior
+    # (drawing from the global np.random state). When a seed is given we use a
+    # dedicated RandomState so results are reproducible and independent of the
+    # global RNG, matching generate_rattled_structures / generate_mc_rattled_structures.
+    rs = np.random.RandomState(seed) if seed is not None else None
     structures = []
     pr = _PhononRattler(atoms.get_masses(), fc2, imag_freq_factor)
     for _ in range(n_structures):
         atoms_tmp = atoms.copy()
-        pr(atoms_tmp, temperature, QM_statistics)
+        pr(atoms_tmp, temperature, QM_statistics, rs=rs)
         structures.append(atoms_tmp)
     return structures
 
@@ -107,7 +125,7 @@ def _n_BE(T, w_s):
     return n
 
 
-def _phonon_rattle(m_a, T, w2_s, e_sai, QM_statistics):
+def _phonon_rattle(m_a, T, w2_s, e_sai, QM_statistics, rs=None):
     """ Thermal excitation of phonon modes as described by West and
     Estreicher, Physical Review Letters  **96**, 115504 (2006).
 
@@ -128,12 +146,19 @@ def _phonon_rattle(m_a, T, w2_s, e_sai, QM_statistics):
     QM_statistics : bool
         if the amplitude of the quantum harmonic oscillator shoule be used
         instead of the classical amplitude
+    rs : numpy.random.RandomState or None
+        random state used to draw phases and amplitudes; if ``None`` the global
+        ``numpy.random`` module is used (backward-compatible behavior)
 
     Returns
     -------
     displacements : numpy.ndarray
         shape (N, 3)
     """
+    # REASON: fall back to the global np.random module when no RandomState is
+    # supplied, so existing callers (seed=None) are unaffected.
+    if rs is None:
+        rs = np.random
     n_modes = 3 * len(m_a)
 
     # skip 3 translational modes
@@ -151,8 +176,8 @@ def _phonon_rattle(m_a, T, w2_s, e_sai, QM_statistics):
         frequencyfactor_s = 1 / w_s
         prefactor_a *= np.sqrt(aunits.kB * T)
 
-    phases_s = np.random.uniform(0, 2 * np.pi, size=n_modes - 3)
-    amplitudes_s = np.sqrt(-2 * np.log(1 - np.random.random(n_modes - 3)))
+    phases_s = rs.uniform(0, 2 * np.pi, size=n_modes - 3)
+    amplitudes_s = np.sqrt(-2 * np.log(1 - rs.random_sample(n_modes - 3)))
 
     u_ai = prefactor_a * np.tensordot(
             amplitudes_s * np.cos(phases_s) * frequencyfactor_s, e_sai, (0, 0))
@@ -209,7 +234,7 @@ class _PhononRattler:
         self.e_sai = e_sai
         self.masses = masses
 
-    def __call__(self, atoms, T, QM_statistics):
+    def __call__(self, atoms, T, QM_statistics, rs=None):
         """ rattle atoms by adding displacements
 
         Parameters
@@ -218,7 +243,10 @@ class _PhononRattler:
             Ideal structure to add displacements to.
         T : float
             temperature in Kelvin
+        rs : numpy.random.RandomState or None
+            random state used to draw the random phases and amplitudes; if
+            ``None`` the global ``numpy.random`` module is used.
         """
         u_ai = _phonon_rattle(self.masses, T, self.w2_s, self.e_sai,
-                              QM_statistics)
+                              QM_statistics, rs=rs)
         atoms.positions += u_ai
